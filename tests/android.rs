@@ -21,7 +21,8 @@ case "$1" in
   install) f=$2; case "$f" in *bad*) echo "waydroid-pogue: installing $f: install failed: Failure [INSTALL_FAILED_NO_MATCHING_ABIS: x]" >&2; exit 1;; esac
            p=com.test.$(basename "${f%.*}"); basename "${f%.*}" > "$H/games/$p"; echo "[$(game "$p")]" ;;
   apps) [ "$2" = --refresh ] && touch "$H/apps.json"; s=; printf '['; for g in "$H"/games/*; do [ -f "$g" ] || continue; printf '%s' "$s"; game "$(basename "$g")"; s=,; done; echo ']' ;;
-  uninstall) rm "$H/games/$2"; rm -rf "$H/saves/$2" ;;
+  uninstall) [ -f "$H/half-gone" ] && rm -rf "$H/saves/$2"; [ -f "$H/uninstall-fails" ] && { echo "waydroid-pogue: it stays" >&2; exit 1; }
+             rm "$H/games/$2"; rm -rf "$H/saves/$2" ;;
   backup) [ -f "$H/backup-fails" ] && { echo "waydroid-pogue: no room" >&2; exit 1; }
           python3 -Ic 'import sys, os, zipfile
 h, p, to = sys.argv[1:]; z = zipfile.ZipFile(to, "x"); z.writestr("backup.json", "{\"package\":\"%s\"}" % p)
@@ -321,11 +322,14 @@ fn saves_are_kept_for_the_next_time() {
     play("level 1");
     install();
     assert_eq!(std::fs::read_to_string(&save).unwrap(), "level 1");
-    // deleted with its saves: those from before were never there, and come at the next install
+    // with its saves: those from before go too, and don't come at the next install
     run(&mut h.pogue(&["--test-android-remove", "android:com.test.Kye"]));
-    assert_eq!(kept_files(), ["com.test.Kye.failed", "com.test.Kye.zip"]);
+    assert_eq!(kept_files(), Vec::<String>::new());
+    let trash = || std::fs::read_dir(h.data("Trash/files")).unwrap().count();
+    assert_eq!(trash(), 2);
     install();
-    assert_eq!((std::fs::read_to_string(&save).unwrap(), kept_files()), ("level 10".to_string(), Vec::new()));
+    assert!(!save.exists());
+    play("level 10");
 
     // they failed, and the game was removed again: without having been played, the old ones are the ones that count...
     let fail = |play_it: bool| {
@@ -346,10 +350,94 @@ fn saves_are_kept_for_the_next_time() {
     // ... and after that the newer ones. Neither is lost
     fail(true);
     assert_eq!((std::fs::read_to_string(&save).unwrap(), kept_files()), ("level 2".to_string(), vec!["com.test.Kye-2.zip".to_string(), "com.test.Kye-3.zip".to_string()]));
-    // and with them: nothing is kept
+    // and with them: nothing is kept, also of those set aside, but another game's
+    std::fs::write(kept.join("com.test.Kye2.zip"), "").unwrap();
     run(&mut h.pogue(&["--test-android-remove", "android:com.test.Kye"]));
     install();
-    assert!(!save.exists() && kept_files() == ["com.test.Kye-2.zip", "com.test.Kye-3.zip"]);
+    assert!(!save.exists() && kept_files() == ["com.test.Kye2.zip"]);
+    assert_eq!(trash(), 5);
+}
+
+/// An uninstall that fails, and one without saves.
+#[test]
+fn kept_saves_without_strays() {
+    let h = Home::new("strays", "");
+    assert!(h.setup().status.success());
+    let kye = h.game_file("Kye.apk");
+    let (save, kept) = (h.data("waydroid-pogue/saves/com.test.Kye"), h.data("pogue/android/kept"));
+    let install = || text(&run(&mut h.pogue(&["--test-android-install", &kye])));
+    let flag = |n: &str, on: bool| {
+        let f = h.data(&format!("waydroid-pogue/{n}"));
+        if on { std::fs::write(f, "").unwrap() } else { std::fs::remove_file(f).unwrap() }
+    };
+    let play = |what: &str| {
+        std::fs::create_dir_all(save.parent().unwrap()).unwrap();
+        std::fs::write(&save, what).unwrap();
+    };
+    let files = |d: &Path| {
+        let mut all: Vec<(String, Vec<u8>)> = std::fs::read_dir(d).into_iter().flatten().flatten()
+            .map(|e| (e.file_name().to_string_lossy().to_string(), std::fs::read(e.path()).unwrap())).collect();
+        all.sort();
+        all
+    };
+    let names = |d: &Path| files(d).into_iter().map(|f| f.0).collect::<Vec<_>>();
+    let remove = |keep: bool| {
+        let mut args = vec!["--test-android-remove", "android:com.test.Kye"];
+        args.extend(keep.then_some("--keep"));
+        h.pogue(&args).output().unwrap()
+    };
+    let trash = h.data("Trash/files");
+    // the uninstall fails: the copy goes again, and no second one comes of it
+    install();
+    play("level 9");
+    flag("uninstall-fails", true);
+    for keep in [true, false, true] {
+        assert!(!remove(keep).status.success());
+        assert!(save.exists() && names(&kept).is_empty() && names(&trash).is_empty() && names(&h.data("Trash/info")).is_empty(), "{:?} {:?}", names(&kept), names(&trash));
+    }
+    // it got as far as the saves: the copy is the only one
+    flag("half-gone", true);
+    assert!(!remove(true).status.success());
+    assert!(!save.exists());
+    assert_eq!(names(&kept), ["com.test.Kye.zip"]);
+    flag("half-gone", false);
+    flag("uninstall-fails", false);
+    // without any saves now, nothing new is kept, and those from before are still there for the next install
+    let was = files(&kept);
+    assert!(remove(true).status.success());
+    assert_eq!(files(&kept), was);
+
+    // they can't be put back, and it is removed again without having been played: no copy of nothing
+    flag("restore-fails", true);
+    install();
+    assert!(remove(true).status.success());
+    assert_eq!(names(&kept), ["com.test.Kye.failed", "com.test.Kye.zip"]);
+    // an uninstall that fails leaves the older ones and their mark as they were
+    install();
+    play("level 1");
+    std::fs::create_dir_all(h.data("pogue/play")).unwrap();
+    std::fs::write(h.data("pogue/play/android:com.test.Kye.json"), "{\"seconds\":60}").unwrap();
+    let was = files(&kept);
+    flag("uninstall-fails", true);
+    for keep in [true, false] {
+        assert!(!remove(keep).status.success());
+        assert!(files(&kept) == was && names(&trash).is_empty(), "{:?}", names(&kept));
+    }
+    flag("uninstall-fails", false);
+    flag("restore-fails", false);
+}
+
+/// A kept file that is damaged is the one that is named, and it stays.
+#[test]
+fn a_damaged_file_of_saves() {
+    let h = Home::new("damaged", "");
+    assert!(h.setup().status.success());
+    let kept = h.data("pogue/android/kept/com.test.Kye.zip");
+    std::fs::create_dir_all(kept.parent().unwrap()).unwrap();
+    std::fs::write(&kept, "damaged").unwrap();
+    let said = text(&run(&mut h.pogue(&["--test-android-install", &h.game_file("Kye.apk")])));
+    assert!(said.contains("couldn't be put back") && said.contains(&format!(": {}: ", kept.display())) && !said.contains("Kye.both: "), "{said}");
+    assert_eq!(std::fs::read(&kept).unwrap(), b"damaged");
 }
 
 #[test]
@@ -616,4 +704,72 @@ fn what_a_game_reaches() {
     assert_eq!(play(), None);
     let record = std::fs::read_to_string(h.data("pogue/play/android:com.test.crash.json")).unwrap();
     assert!(record.contains("can't keep a game to the local network yet"), "{record}");
+}
+
+/// The list of installed games can't be read as an update of a game is installed, and saves from before still wait: they never
+/// come over the newer ones.
+#[test]
+fn a_list_of_games_that_fails() {
+    let h = Home::new("list", "");
+    assert!(h.setup().status.success());
+    let kye = h.game_file("Kye.apk");
+    let install = || h.pogue(&["--test-android-install", &kye]).output().unwrap();
+    let save = h.data("waydroid-pogue/saves/com.test.Kye");
+    let play = |t: &str| {
+        std::fs::create_dir_all(save.parent().unwrap()).unwrap();
+        std::fs::write(&save, t).unwrap();
+    };
+    let old_ones_wait = || {
+        install();
+        play("old");
+        run(&mut h.pogue(&["--test-android-remove", "android:com.test.Kye", "--keep"]));
+        std::fs::write(h.data("waydroid-pogue/restore-fails"), "").unwrap();
+        install();
+        std::fs::remove_file(h.data("waydroid-pogue/restore-fails")).unwrap();
+        play("months of playing");
+    };
+    old_ones_wait();
+    let found = Command::new("find").arg(h.data("pogue")).args(["-name", "waydroid-pogue", "-type", "f"]).output().unwrap();
+    let program = String::from_utf8_lossy(&found.stdout).lines().next().unwrap().to_string();
+    let was = std::fs::read_to_string(&program).unwrap();
+    std::fs::write(&program, was.replace("  apps) [", "  apps) exit 1; [")).unwrap();
+    let o = install();
+    assert!(!o.status.success(), "{}", text(&o));
+    assert_eq!(std::fs::read_to_string(&save).unwrap(), "months of playing");
+    // the list says that it isn't there, and is wrong: what the game has now counts, and the old ones are set aside
+    std::fs::write(&program, was.replace("  apps) [", "  apps) [ -f \"$H/late\" ] || { touch \"$H/late\"; echo '[]'; exit; }; [")).unwrap();
+    let said = text(&install());
+    assert!(said.contains("has saves already") && said.contains("com.test.Kye-2.zip"), "{said}");
+    assert_eq!(std::fs::read_to_string(&save).unwrap(), "months of playing");
+    assert!(h.data("pogue/android/kept/com.test.Kye-2.zip").is_file() && !h.data("pogue/android/kept/com.test.Kye.zip").exists());
+}
+
+/// Uninstalled with its saves: they are in the Trash first, in a file that the next install takes once it is put back.
+#[test]
+fn saves_in_the_trash() {
+    let h = Home::new("trash", "");
+    assert!(h.setup().status.success());
+    let kye = h.game_file("Kye.apk");
+    let save = h.data("waydroid-pogue/saves/com.test.Kye");
+    run(&mut h.pogue(&["--test-android-install", &kye]));
+    // a game without any: nothing is put there
+    run(&mut h.pogue(&["--test-android-remove", "android:com.test.Kye"]));
+    assert!(!h.data("Trash/files").exists());
+    run(&mut h.pogue(&["--test-android-install", &kye]));
+    std::fs::create_dir_all(save.parent().unwrap()).unwrap();
+    std::fs::write(&save, "level 9").unwrap();
+    // it can't be put there: the game stays, with its saves
+    std::fs::write(h.data("Trash"), "").unwrap();
+    let o = h.pogue(&["--test-android-remove", "android:com.test.Kye"]).output().unwrap();
+    assert!(!o.status.success() && text(&o).contains("wasn't uninstalled") && h.games().contains("Kye"), "{}", text(&o));
+    let kept = h.data("pogue/android/kept/com.test.Kye.zip");
+    assert!(save.exists() && !kept.exists());
+    std::fs::remove_file(h.data("Trash")).unwrap();
+    run(&mut h.pogue(&["--test-android-remove", "android:com.test.Kye"]));
+    assert!(!h.games().contains("Kye") && !save.exists() && !kept.exists());
+    let about = std::fs::read_to_string(h.data("Trash/info/com.test.Kye.zip.trashinfo")).unwrap();
+    assert!(about.contains(&format!("\nPath={}\n", kept.display())), "{about}");
+    std::fs::rename(h.data("Trash/files/com.test.Kye.zip"), &kept).unwrap();
+    run(&mut h.pogue(&["--test-android-install", &kye]));
+    assert_eq!(std::fs::read_to_string(&save).unwrap(), "level 9");
 }

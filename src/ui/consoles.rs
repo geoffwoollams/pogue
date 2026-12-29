@@ -221,9 +221,9 @@ impl Gui {
         let title = self.title_of(app);
         ui.heading(t!("Remove {title} from the library?", title));
         ui.label(t!("Takes it out of the library, with its menu launcher and Steam shortcut."));
-        self.removal_boxes(ui, &title, boxes, t!("Also delete its saves"));
+        self.removal_boxes(ui, &title, boxes, t!("Also move its saves to the Trash"));
         if let Some(size) = app.other.as_ref().and_then(|g| self.console_facts(c, g.native_id()).1) {
-            super::check(ui, &mut boxes.ticked.installed, t!("Delete what the game installed too ({size})", size = util::human_size(size)))
+            super::check(ui, &mut boxes.ticked.installed, t!("Also move what the game installed to the Trash ({size})", size = util::human_size(size)))
                 .on_hover_text(t!("The game makes it again when it's next started, and its updates and extra content have to be installed again. A few games keep their progress there."));
         }
         ui.add_space(8.0);

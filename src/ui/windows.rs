@@ -1067,7 +1067,7 @@ impl Gui {
         }
         ui.heading(t!("Remove {title}?", title));
         ui.label(t!("Takes it out of the library, with its menu launcher and Steam shortcut."));
-        self.removal_boxes(ui, &title, boxes, t!("Also delete its saves"));
+        self.removal_boxes(ui, &title, boxes, t!("Also move its saves to the Trash"));
         ui.add_space(8.0);
         self.remove_buttons(ui, app, boxes, t!("Remove"))
     }

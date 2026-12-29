@@ -264,7 +264,7 @@ fn vget<'a>(y: &'a Yaml, key: &str) -> Option<&'a Yaml> {
     y.entries().iter().find(|(k, _)| k.eq_ignore_ascii_case(key)).map(|(_, v)| v)
 }
 
-fn steam_roots() -> Vec<(PathBuf, bool)> {
+pub(crate) fn steam_roots() -> Vec<(PathBuf, bool)> {
     let home = paths::home();
     let mut out: Vec<(PathBuf, bool)> = Vec::new();
     for (r, flatpak) in [(home.join(".steam/steam"), false), (home.join(".local/share/Steam"), false), (home.join(".steam/root"), false),

@@ -29,6 +29,8 @@ pub struct Home {
 #[serde(default)]
 struct Made {
     of: PathBuf,
+    /// The top of the drive that one is on, if that isn't the system's own.
+    disk: PathBuf,
     /// The version it was made with, or brought up to date.
     version: String,
     /// What the runner itself put on C:, in small letters: that isn't the games'.
@@ -60,14 +62,27 @@ pub fn runs_in(g: &crate::wingames::WinGame) -> PathBuf {
     other.map_or_else(|| g.prefix.clone(), |h| h.prefix())
 }
 
-/// The families' prefixes for games' prefixes that are gone go too.
-pub fn sweep() {
+/// The top of the drive a prefix is on. Empty: the system's own.
+fn disk_of(p: &Path) -> PathBuf {
+    crate::gamesdir::mounts().into_iter().filter(|m| p.starts_with(m) && m.components().count() > 1).max_by_key(|m| m.components().count()).unwrap_or_default()
+}
+
+/// The families' prefixes for games' prefixes that are gone go too: `take` moves them to the Trash, as what a game put on C:
+/// may not have been moved from there yet. `used`: whether a game still has that prefix. `gone`: what went just now.
+pub fn sweep(gone: &[PathBuf], used: &dyn Fn(&Path) -> bool, take: &dyn Fn(&Path) -> Result<(), String>) {
+    let mounts = crate::gamesdir::mounts();
     for f in Family::ALL {
         for e in std::fs::read_dir(all().join(f.key())).into_iter().flatten().flatten() {
-            let of = read_json::<Made>(&e.path().join("made.json")).of;
-            // (one on a disk that isn't there now comes back)
-            if of.is_absolute() && !of.exists() && of.parent().is_some_and(Path::is_dir) {
-                let _ = std::fs::remove_dir_all(e.path());
+            let made = read_json::<Made>(&e.path().join("made.json"));
+            let of = made.of;
+            // (one on a disk that isn't there now comes back: its place is empty, or not there either)
+            let is_away = !made.disk.as_os_str().is_empty() && !mounts.contains(&made.disk);
+            let has_others = of.parent().and_then(|d| std::fs::read_dir(d).ok()).is_some_and(|mut d| d.next().is_some());
+            let is_gone = of.is_absolute() && of.symlink_metadata().is_err_and(|e| e.kind() == std::io::ErrorKind::NotFound) && (gone.contains(&of) || has_others && !is_away);
+            if is_gone && !used(&of) {
+                if let Err(why) = take(&e.path()) {
+                    eprintln!("pogue: {}: {why}", e.path().display());
+                }
             }
         }
     }
@@ -124,7 +139,7 @@ impl Home {
             if m.version.is_empty() {
                 self.adopt(f).map_err(|e| bad(&self.prefix(), e))?;
             }
-            (m.of, m.version) = (self.of.clone(), version);
+            (m.of, m.disk, m.version) = (self.of.clone(), disk_of(&self.of), version);
             self.untrack();
             write_json(&self.dir.join("made.json"), &m)?;
         }

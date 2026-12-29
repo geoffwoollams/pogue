@@ -202,7 +202,7 @@ impl Gui {
                     ui.heading(t!("Remove version {slot}?", slot));
                     let title = self.title_of(&app);
                     ui.label(t!("This removes the copy of {title} {slot} that wine-pogue unpacked, if there is one.", title, slot));
-                    self.removal_boxes(ui, &title, boxes, &t!("Also delete the saves and settings of version {slot}", slot));
+                    self.removal_boxes(ui, &title, boxes, &t!("Also move the saves and settings of version {slot} to the Trash", slot));
                     ui.add_space(8.0);
                     ui.horizontal(|ui| {
                         if ui.button(RichText::new(t!("Remove")).color(super::theme::red(ui))).clicked() {
@@ -755,8 +755,8 @@ impl Gui {
         ui.heading(t!("Uninstall {title}?", title));
         ui.label(t!("Removes what wine-pogue set up for it: its links in the prefix, its registrations, launchers, settings, and the copies it unpacked from package files."));
         let versions = if app.home.is_some() { 1 } else { app.versions.len() };
-        let saves = if versions > 1 { tn!(versions, "Also delete the saves and settings of all {n} version", "Also delete the saves and settings of all {n} versions") }
-                    else { t!("Also delete its saves and settings").to_string() };
+        let saves = if versions > 1 { tn!(versions, "Also move the saves and settings of all {n} version to the Trash", "Also move the saves and settings of all {n} versions to the Trash") }
+                    else { t!("Also move its saves and settings to the Trash").to_string() };
         self.removal_boxes(ui, &title, boxes, &saves);
         if self.steam_state(app) {
             ui.label(t!("Its Steam shortcut is removed too (Steam must be closed)."));

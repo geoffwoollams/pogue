@@ -1287,6 +1287,7 @@ impl Target {
         let mut m = self.made.borrow_mut();
         if new {
             m.folders.push(folder.into());
+            crate::removal::note_made(folder);
         }
         m.places.push((item.id.clone(), folder.into()));
     }
@@ -1567,6 +1568,7 @@ pub(crate) fn import_from(ctx: &Ctx, rt: &Runtime, m: &Manifest, src: &mut dyn S
                     if g.runner.on_ours() || wingames::umu().is_none() {
                         wingames::ensure_prefix(ctx, rt, &shared, Runner::WinePogue)?;
                     }
+                    std::fs::create_dir_all(&root).map_err(|e| format!("{}: {e}", root.display()))?;
                     root
                 };
                 target.made(item, &root, true);

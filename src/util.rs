@@ -174,6 +174,16 @@ pub fn open_path(p: &Path) {
         .spawn());
 }
 
+/// Delete a file, a link itself, or a folder with all that is in it.
+pub fn delete(p: &Path) -> Result<(), String> {
+    let r = match p.symlink_metadata() {
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Ok(m) if m.is_dir() => std::fs::remove_dir_all(p),
+        _ => std::fs::remove_file(p),
+    };
+    r.map_err(|e| t!("couldn't delete {folder}: {e}", folder = p.display(), e))
+}
+
 /// Held while something here is changed that another copy of Pogue may be changing too: its window, a game's start, or one that
 /// the owner's desk has started. It ends with the process, however that does.
 pub struct Alone(#[allow(dead_code)] std::fs::File);

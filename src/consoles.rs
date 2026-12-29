@@ -1281,9 +1281,10 @@ impl Console {
         self.known(id).map(|k| self.runner().notes(self, id, &k)).unwrap_or_default()
     }
 
-    /// Take a game out of the library. Its files stay; its saves, and what it installed, go if the player wants them to.
+    /// Take a game out of the library. Its files stay; its saves, and what it installed, go if the player wants them to, in the
+    /// way `take` has: to the Trash, or deleted.
     /// An error means that it is still there. What couldn't be deleted of it is returned, once it is out.
-    pub fn remove(self, id: &str, saves: bool, installed: bool) -> Result<Vec<String>, String> {
+    pub fn remove(self, id: &str, saves: bool, installed: bool, take: &dyn Fn(&Path) -> Result<(), String>) -> Result<Vec<String>, String> {
         let one = lock_games();
         let mut all = self.games_to_change()?;
         let Some(k) = all.remove(id) else { return Ok(Vec::new()) };
@@ -1309,7 +1310,7 @@ impl Console {
         }
         crate::instances::Seats::forget(self, id);
         if saves {
-            (1..=self.all_data().len()).for_each(|n| crate::history::History::of(&game, n).forget());
+            left.extend((1..=self.all_data().len()).filter_map(|n| crate::history::History::of(&game, n).give(take).err()));
         }
         if self == Console::Linux && all.values().all(|o| o.path != k.path) {
             self.all_data().iter().for_each(|d| forget_unpacked(&d.join("unpacked"), &k.path));
@@ -1318,14 +1319,11 @@ impl Console {
         if self.runner().names_folders(&k) && all.values().all(|o| o.title_id != k.title_id) {
             let r = self.runner();
             for data in self.all_data() {
-                let mut go = r.leftovers(&data, &k);
+                left.extend(r.leftovers(&data, &k).iter().filter_map(|f| util::delete(f).err()));
+                let mut go = Vec::new();
                 go.extend(if saves { r.saves(&data, &k) } else { Vec::new() });
                 go.extend(if installed { r.installed(&data, &k) } else { Vec::new() });
-                for f in go.iter().filter(|f| f.exists()) {
-                    if let Err(e) = if f.is_dir() { std::fs::remove_dir_all(f) } else { std::fs::remove_file(f) } {
-                        left.push(t!("couldn't delete {folder}: {e}", folder = f.display(), e));
-                    }
-                }
+                left.extend(go.iter().filter(|f| f.exists()).filter_map(|f| take(f).err()));
             }
         }
         Ok(left)

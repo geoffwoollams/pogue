@@ -3,6 +3,7 @@
 mod i18n;
 mod autostart;
 mod background;
+mod trash;
 mod tray;
 mod daily;
 mod analytics;
@@ -494,7 +495,7 @@ fn main() {
             }
             a if test_console(a, "remove").is_some() => {
                 // for testing: remove a console's game (its title id) with its saves and what it installed, as the library's Remove does
-                let r = test_console(a, "remove").unwrap().remove(&args.next().unwrap_or_default(), true, true);
+                let r = test_console(a, "remove").unwrap().remove(&args.next().unwrap_or_default(), true, true, &util::delete);
                 std::process::exit(match r.map(|left| left.join("; ")) {
                     Ok(left) if left.is_empty() => 0,
                     Ok(e) | Err(e) => { eprintln!("{e}"); 1 }
@@ -820,7 +821,7 @@ fn main() {
                 let data = args.next().as_deref() == Some("--data");
                 let rt = runtime::Runtime::current(&settings::Settings::load());
                 let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
-                jobs.queue("remove", move |ctx| uwp::remove(ctx, &rt, &uwp::Data::main(), &name, data, false)); // not translated: a job run in the terminal (CLI), its title never shown
+                jobs.queue("remove", move |ctx| uwp::remove(ctx, &rt, &uwp::Data::main(), &name, data.then_some(&util::delete), false, &mut Vec::new())); // not translated: a job run in the terminal (CLI), its title never shown
                 std::process::exit(job_in_terminal(jobs));
             }
             "--test-remove-game" => {
@@ -830,7 +831,11 @@ fn main() {
                 let on: Vec<String> = args.by_ref().collect();
                 let rt = runtime::Runtime::current(&settings::Settings::load());
                 // (a version of a Store app: its name@the version)
-                let (id, slot) = id.split_once('@').map_or((id.clone(), None), |(i, s)| (i.to_string(), Some(s.to_string())));
+                // (or, with whole= before it, one that has a prefix of its own)
+                let (id, slot) = match id.strip_prefix("whole=") {
+                    Some(whole) => (whole.to_string(), None),
+                    None => id.split_once('@').map_or((id.clone(), None), |(i, s)| (i.to_string(), Some(s.to_string()))),
+                };
                 let app = wingames::as_written(|| others::find(&id)).map(|g| others::to_app(&g)).or_else(|| apps::load(&rt).ok()?.into_iter().find(|a| a.id() == id || slot.is_some() && a.name == id));
                 let Some(app) = app else { std::process::exit(3) };
                 let offer = removal::offer(&app, slot.as_deref());

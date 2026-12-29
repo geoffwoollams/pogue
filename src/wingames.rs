@@ -1132,6 +1132,7 @@ pub fn run_installer(ctx: &Ctx, rt: &Runtime, installer: &Path, prefix: &Path, r
     }
     ctx.step(t!("Looking for what it installed"));
     let found = detect(prefix, &before);
+    snapshot(prefix).top.difference(&before.top).for_each(|d| crate::removal::note_made(d));
     if rc != 0 && found.is_empty() {
         return Err(t!("the installer didn't run to the end (exit status {rc}); its notice's Output button shows what it said", rc));
     }

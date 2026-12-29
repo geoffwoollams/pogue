@@ -216,9 +216,9 @@ impl Gui {
         let title = self.title_of(app);
         ui.heading(t!("Uninstall {title}?", title));
         ui.label(t!("The game is deleted from this computer."));
-        super::check(ui, saves, t!("Also delete its saves"));
+        super::check(ui, saves, t!("Also move its saves to the Trash"));
         if *saves {
-            ui.colored_label(super::theme::warn(ui), t!("This can't be undone."));
+            ui.dim(t!("The space is free once the Trash is emptied."));
         } else {
             ui.dim(t!("Its saves are kept, and are there again once you install it again."));
         }

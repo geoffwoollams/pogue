@@ -7,7 +7,7 @@ use crate::consoles::detect;
 use crate::jobs::Ctx;
 use crate::{bundle, gamesdir, util, wingames};
 use std::io::Read;
-use std::os::unix::fs::PermissionsExt;
+use std::os::unix::fs::{MetadataExt, PermissionsExt};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
@@ -160,12 +160,70 @@ fn name_of(p: &Path) -> String {
     p.file_name().unwrap_or_default().to_string_lossy().to_string()
 }
 
-/// Goes when it is let go of: what was unpacked is moved out of it first.
-struct Coming(PathBuf);
+/// The folder something is being unpacked in: made here, under a name nobody else has, and noted in a file that is locked
+/// until this is done, so that another Pogue tells it from one that was left half done.
+struct Coming {
+    dir: PathBuf,
+    note: PathBuf,
+    _lock: util::Alone,
+}
+
+const NOTES: &str = "unpacking-";
+
+fn random() -> String {
+    let mut b = [0u8; 12];
+    getrandom::fill(&mut b).expect("the system's random numbers");
+    b.iter().map(|b| format!("{b:02x}")).collect()
+}
+
+fn notes() -> PathBuf {
+    crate::paths::gui_data().join("locks")
+}
+
+impl Coming {
+    fn new(home: &Path) -> Result<Coming, String> {
+        let id = random();
+        let (dir, note) = (home.join(format!("{UNPACKING}{id}")), notes().join(format!("{NOTES}{id}")));
+        let lock = util::alone_unless(&format!("{NOTES}{id}"), &|| true)?.ok_or_else(|| note.display().to_string())?;
+        let bad = |e: std::io::Error| format!("{}: {e}", dir.display());
+        let made = std::fs::create_dir(&dir).and_then(|()| dir.symlink_metadata());
+        let written = made.and_then(|m| std::fs::write(&note, serde_json::json!([dir, m.ino()]).to_string()));
+        if let Err(e) = written {
+            let _ = std::fs::remove_dir(&dir);
+            let _ = std::fs::remove_file(&note);
+            return Err(bad(e));
+        }
+        Ok(Coming { dir, note, _lock: lock })
+    }
+}
 
 impl Drop for Coming {
     fn drop(&mut self) {
-        let _ = std::fs::remove_dir_all(&self.0);
+        let _ = std::fs::remove_dir_all(&self.dir);
+        let _ = std::fs::remove_file(&self.note);
+    }
+}
+
+/// What a Pogue that has ended left half done: only the folders that one noted, as long as they are the same.
+fn clean() {
+    for e in std::fs::read_dir(notes()).into_iter().flatten().flatten() {
+        let name = e.file_name().to_string_lossy().to_string();
+        if !name.starts_with(NOTES) {
+            continue;
+        }
+        let Ok(Some(_lock)) = util::alone_unless(&name, &|| true) else { continue };
+        let Ok((dir, inode)) = std::fs::read(e.path()).map_err(|e| e.to_string()).and_then(|d| serde_json::from_slice::<(PathBuf, u64)>(&d).map_err(|e| e.to_string())) else {
+            let _ = std::fs::remove_file(e.path());
+            continue;
+        };
+        let is = dir.symlink_metadata();
+        if is.as_ref().is_ok_and(|m| m.is_dir() && m.ino() == inode) && name_of(&dir).starts_with(UNPACKING) {
+            let _ = std::fs::remove_dir_all(&dir);
+        }
+        // (one on a disk that isn't there now stays noted)
+        if dir.symlink_metadata().is_err() && dir.parent().is_some_and(Path::is_dir) || is.is_ok_and(|m| m.ino() != inode) {
+            let _ = std::fs::remove_file(e.path());
+        }
     }
 }
 
@@ -197,16 +255,9 @@ pub fn unpack(ctx: &Ctx, p: &Path) -> Result<PathBuf, String> {
     }
     let stem = p.file_stem().unwrap_or_default().to_string_lossy().to_string();
     let stem = stem.strip_suffix(".part1").or(stem.strip_suffix(".part01")).unwrap_or(&stem).trim_start_matches('.').to_string();
-    // (what a Pogue that has ended left half done)
-    for e in std::fs::read_dir(home).into_iter().flatten().flatten() {
-        let pid = e.file_name().to_string_lossy().strip_prefix(UNPACKING).and_then(|r| r.split('-').next()?.parse::<u32>().ok());
-        if pid.is_some_and(|n| n != std::process::id() && !Path::new(&format!("/proc/{n}")).exists()) && e.file_type().is_ok_and(|t| t.is_dir()) {
-            let _ = std::fs::remove_dir_all(e.path());
-        }
-    }
-    let coming = Coming(home.join(format!("{UNPACKING}{}-{}", std::process::id(), util::slug(&stem))));
-    let dir = &coming.0;
-    std::fs::create_dir(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+    clean();
+    let coming = Coming::new(home)?;
+    let dir = &coming.dir;
     match tool {
         None => of_zip(ctx, p, dir, total)?,
         Some(t) => {
@@ -219,23 +270,32 @@ pub fn unpack(ctx: &Ctx, p: &Path) -> Result<PathBuf, String> {
             wait(ctx, c.stdout(Stdio::null()), dir, total)?;
         }
     }
-    tidy(dir)?;
     // a folder with everything in it is the game's; else one is made
     let mut top = std::fs::read_dir(dir).into_iter().flatten().flatten().map(|e| e.path());
     let (from, name) = match (top.next(), top.next()) {
-        (Some(d), None) if d.is_dir() => (d.clone(), name_of(&d).trim_start_matches('.').to_string()),
+        (Some(d), None) if d.symlink_metadata().is_ok_and(|m| m.is_dir()) => {
+            // (under a name that no link in it can know: "../Kites" would lead to another game's folder once this is "Kites (2)")
+            let from = dir.join(random());
+            std::fs::rename(&d, &from).map_err(|e| format!("{}: {e}", d.display()))?;
+            (from, name_of(&d).trim_start_matches('.').to_string())
+        }
         (None, _) => return Err(t!("{file} is damaged, or locked with a password", file)),
         _ => (dir.clone(), stem),
     };
+    tidy(&from)?;
     let name = if name.is_empty() || gamesdir::named(name.as_ref()).is_some() { format!("{name} game").trim().to_string() } else { name };
     for n in 1u32.. {
         let to = home.join(if n == 1 { name.clone() } else { format!("{name} ({n})") });
         // (made here, so that nobody else takes it; what is moved takes the place of an empty folder)
         match std::fs::create_dir(&to) {
-            Ok(()) => return std::fs::rename(&from, &to).map(|_| to.clone()).map_err(|e| {
-                let _ = std::fs::remove_dir(&to);
-                format!("{}: {e}", to.display())
-            }),
+            Ok(()) => {
+                std::fs::rename(&from, &to).map_err(|e| {
+                    let _ = std::fs::remove_dir(&to);
+                    format!("{}: {e}", to.display())
+                })?;
+                crate::removal::note_made(&to);
+                return Ok(to);
+            }
             Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {}
             Err(e) => return Err(format!("{}: {e}", to.display())),
         }

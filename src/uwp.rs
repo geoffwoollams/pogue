@@ -675,9 +675,13 @@ fn remove_tree(ctx: &Ctx, p: &Path) {
     ctx.line(format!("  removed {}", p.display()));
 }
 
+/// How saves go when an app is removed.
+pub type Take<'a> = &'a dyn Fn(&Path) -> Result<(), String>;
+
 /// Remove an app: what wine-pogue made for it, never the package folder it was set up from (unless wine-pogue unpacked it).
-/// Its saves (and every version slot's) only with `data_too`.
-pub fn remove(ctx: &Ctx, rt: &Runtime, d: &Data, name: &str, data_too: bool, keep_package: bool) -> Result<String, String> {
+/// Its saves (and every version slot's) only with `data`, which takes them: to the Trash, or deleted. What it couldn't take is
+/// added to `left`.
+pub fn remove(ctx: &Ctx, rt: &Runtime, d: &Data, name: &str, data: Option<Take>, keep_package: bool, left: &mut Vec<String>) -> Result<String, String> {
     if !safe_name(name) {
         return Err(t!("not a package name: '{name}'", name));
     }
@@ -735,18 +739,17 @@ pub fn remove(ctx: &Ctx, rt: &Runtime, d: &Data, name: &str, data_too: bool, kee
             remove_tree(ctx, &s.join(name));
         }
     }
-    if data_too {
+    if let Some(take) = data {
         if let Some(p) = &pkg_data {
             if p.symlink_metadata().is_ok() {
                 if !inside(p, &prefix.join("drive_c/users")) {
                     return Err(t!("{folder} is not in the prefix's users folder", folder = p.display()));
                 }
-                remove_tree(ctx, p);
+                // (a link to the data of the version in use, which follows)
+                if p.is_symlink() { remove_tree(ctx, p) } else { left.extend(take(p).err()) }
             }
         }
-        for s in &slots {
-            remove_tree(ctx, &s.join("data"));
-        }
+        left.extend(slots.iter().map(|s| s.join("data")).filter(|p| p.symlink_metadata().is_ok()).filter_map(|p| take(&p).err()));
     }
     for s in &slots {
         let _ = std::fs::remove_file(s.join("source"));
@@ -765,7 +768,7 @@ pub fn remove(ctx: &Ctx, rt: &Runtime, d: &Data, name: &str, data_too: bool, kee
             ctx.line(format!("Left alone: the package folder it was set up from, {}", s.display()));
         }
     }
-    if !data_too {
+    if data.is_none() {
         if let Some(p) = pkg_data.filter(|p| p.exists()) {
             ctx.line(format!("Kept its saves in {}", p.display()));
         }
@@ -776,8 +779,8 @@ pub fn remove(ctx: &Ctx, rt: &Runtime, d: &Data, name: &str, data_too: bool, kee
     Ok(format!("Removed {name}"))
 }
 
-/// Remove one version kept apart (not the one set up now): its unpacked copy, and with `data_too` its saves.
-pub fn remove_slot(ctx: &Ctx, d: &Data, name: &str, slot: &str, data_too: bool) -> Result<String, String> {
+/// Remove one version kept apart (not the one set up now): its unpacked copy, and with `data` its saves (see `remove`).
+pub fn remove_slot(ctx: &Ctx, d: &Data, name: &str, slot: &str, data: Option<Take>, left: &mut Vec<String>) -> Result<String, String> {
     if !safe_name(name) || !safe_name(slot) {
         return Err(t!("not a package or slot name: {name} {slot}", name, slot));
     }
@@ -791,8 +794,8 @@ pub fn remove_slot(ctx: &Ctx, d: &Data, name: &str, slot: &str, data_too: bool) 
     let src = std::fs::read_to_string(dir.join("source")).ok().map(|s| PathBuf::from(s.lines().next().unwrap_or("").trim()));
     remove_tree(ctx, &dir.join(name));
     let _ = std::fs::remove_file(dir.join("source"));
-    if data_too {
-        remove_tree(ctx, &dir.join("data"));
+    if let Some(take) = data.filter(|_| dir.join("data").symlink_metadata().is_ok()) {
+        left.extend(take(&dir.join("data")).err());
     }
     let _ = std::fs::remove_file(d.sources().join(format!("{name}@{slot}.env")));
     let _ = std::fs::remove_dir(&dir);

@@ -2639,3 +2639,36 @@ fn several_at_once() {
     assert_eq!(electrons, ["45.9.0-x64"]);
     assert_eq!(h.json(&["--desk-state"])["runner"], true);
 }
+
+/// A game of the owner's own in the folder of one that came from a desk: it stays when that one is removed.
+#[test]
+fn the_owners_game_in_a_sent_ones_folder() {
+    let h = Home::new("owngames");
+    let bundle = h.0.join("a.pogue");
+    let o = h.pogue(&["--bundle", bundle.to_str().unwrap(), "nds:id-1"]).stderr(Stdio::piped()).output().unwrap();
+    assert!(o.status.success(), "{o:?}");
+    let other = Home::new("owngames-to");
+    std::fs::remove_file(other.data("nds/games.json")).unwrap();
+    let mut s = other.station();
+    let file = other.data("nds/games.json");
+    let place = |s: &mut Station| {
+        s.order(&format!("install {}", bundle.display()));
+        let all: serde_json::Value = serde_json::from_slice(&std::fs::read(&file).unwrap()).unwrap();
+        (PathBuf::from(all["id-1"]["path"].as_str().unwrap()), all)
+    };
+    let (at, mut all) = place(&mut s);
+    // (the game is that folder)
+    let mine = at.join("mine.nds");
+    std::fs::write(&mine, "x").unwrap();
+    all["id-2"] = serde_json::json!({ "path": mine, "name": "Mine", "title_id": "MINE" });
+    std::fs::write(&file, all.to_string()).unwrap();
+    s.order("remove nds:id-1");
+    assert!(mine.exists());
+    let left: serde_json::Value = serde_json::from_slice(&std::fs::read(&file).unwrap()).unwrap();
+    assert!(left["id-1"].is_null() && !left["id-2"].is_null(), "{left}");
+    // with nothing else in it, its folder goes, and not to anybody's Trash
+    let (again, _) = place(&mut s);
+    assert!(again.is_dir() && again != at, "{}", again.display());
+    s.order("remove nds:id-1");
+    assert!(!again.exists() && mine.exists() && !other.data("Trash").exists());
+}

@@ -390,7 +390,9 @@ pub fn install(file: &Path, busy: &dyn Fn() -> bool, stop: &dyn Fn() -> bool) ->
     if let Err(e) = r {
         got.iter().for_each(|id| { let _ = remove(id); });
         for f in &made.folders {
-            let _ = std::fs::remove_dir_all(f);
+            if let Err(e) = crate::removal::delete_made(f) {
+                eprintln!("pogue: {}", crate::i18n::to_english(&e));
+            }
             // (a Store app's is in one with its title, which may hold others)
             if f.parent().is_some_and(gamesdir::is_in_one) {
                 let _ = f.parent().map(std::fs::remove_dir);
@@ -468,18 +470,17 @@ pub fn remove(id: &str) -> Result<(), String> {
         if play::running(&a.play_key()).is_some() {
             return Err("it is running".into()); // not translated: for the log
         }
+        crate::removal::can_tell()?;
+        let mut left = Vec::new();
         match &a.other {
             None => {
                 let rt = Runtime::current(&Settings::load());
-                crate::uwp::remove(&Ctx::quiet(), &rt, &crate::uwp::Data::main(), &a.name, true, false)?;
+                crate::uwp::remove(&Ctx::quiet(), &rt, &crate::uwp::Data::main(), &a.name, Some(&crate::util::delete), false, &mut left)?;
             }
             Some(o) => match Console::of(o.source) {
                 Some(c) => {
                     // (asked again, it goes on with the rest)
-                    let left = c.remove(o.native_id(), true, true)?;
-                    if !left.is_empty() {
-                        return Err(left.join("; "));
-                    }
+                    left = c.remove(o.native_id(), true, true, &crate::util::delete)?;
                 }
                 None => {
                     if let Some(g) = wingames::load(o.native_id()) {
@@ -488,6 +489,9 @@ pub fn remove(id: &str) -> Result<(), String> {
                     others::remove_launcher(id);
                 }
             },
+        }
+        if !left.is_empty() {
+            return Err(left.join("; "));
         }
         let _ = std::fs::remove_file(paths::play_dir().join(format!("{}.json", a.play_key())));
     }
@@ -498,7 +502,10 @@ pub fn remove(id: &str) -> Result<(), String> {
     let real = s.folder.canonicalize().unwrap_or_default();
     let deep = |top: PathBuf, n: usize| top.canonicalize().ok().and_then(|t| real.strip_prefix(t).ok().map(|r| r.components().count() >= n)).unwrap_or(false);
     if mine && (gamesdir::is_in_one(&real) || deep(paths::default_prefix().parent().map(Path::to_path_buf).unwrap_or_default(), 3)) {
-        std::fs::remove_dir_all(&real).map_err(|e| format!("{}: {e}", real.display()))?;
+        // (the owner may have put a game of their own in it: then it stays)
+        if let Err(e) = crate::removal::delete_made(&real) {
+            eprintln!("pogue: {}", crate::i18n::to_english(&e));
+        }
     }
     let mut c = Config::load();
     c.hidden.retain(|k| k != id);

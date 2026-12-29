@@ -224,10 +224,10 @@ impl History {
         let name = self.dir.file_name().unwrap_or_default().to_string_lossy().to_string();
         Lock::of(top().join("locks").join(name))
     }
-    pub fn forget(&self) {
-        if let Ok(_one) = self.lock() {
-            let _ = std::fs::remove_dir_all(&self.dir);
-        }
+    /// Let go of all copies in a way of the caller's.
+    pub fn give(&self, take: &dyn Fn(&Path) -> Result<(), String>) -> Result<(), String> {
+        let _one = self.lock()?;
+        if self.dir.symlink_metadata().is_ok() { take(&self.dir) } else { Ok(()) }
     }
     pub fn pin(&self, id: u64, on: bool) -> Result<(), String> {
         let _one = self.lock()?;

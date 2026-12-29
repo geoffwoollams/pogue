@@ -294,6 +294,48 @@ fn archives_are_unpacked_when_asked() {
     }
 }
 
+/// A link in an archive that names the folder it says it unpacks to: that is another game's here, as this one gets a new name.
+#[test]
+fn a_link_to_the_game_that_has_the_name() {
+    let h = Home::new("archive-link");
+    h.put("Games/Pogue/DOS/Kites/KITES.EXE", &exe(""));
+    let mut z = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+    let plain = zip::write::SimpleFileOptions::default();
+    z.start_file("Kites/CAVE.EXE", plain).unwrap();
+    z.write_all(&exe("")).unwrap();
+    z.add_symlink("Kites/other", "../Kites/CAVE.EXE", plain).unwrap();
+    z.add_symlink("Kites/all", "../Kites", plain).unwrap();
+    z.add_symlink("Kites/same", "CAVE.EXE", plain).unwrap();
+    h.put("Games/Pogue/DOS/k.zip", &z.finish().unwrap().into_inner());
+    let o = h.command(&["--test-unpack", h.p("Games/Pogue/DOS/k.zip").to_str().unwrap()]).output().unwrap();
+    assert!(o.status.success(), "{}", text(&o));
+    let there = |n: &str| h.p(&format!("Games/Pogue/DOS/Kites (2)/{n}")).symlink_metadata().is_ok();
+    assert!(there("CAVE.EXE") && there("same") && !there("other") && !there("all"));
+}
+
+/// What was left half unpacked goes only when it is known to be a Pogue's that has ended.
+#[test]
+fn half_done_unpackings() {
+    let h = Home::new("half");
+    h.put("Games/Pogue/DOS/Hills.zip", &zip_of(&[("HILLS.EXE", &exe(""))]));
+    // one by another computer on the same disk, whose process number means nothing here
+    let other = h.put("Games/Pogue/DOS/.pogue-unpacking-4000000-hills/HILLS.EXE", b"x");
+    // one that was noted here, by a Pogue that is gone; and one whose name is another folder's by now
+    use std::os::unix::fs::MetadataExt;
+    let note = |n: &str, more: u64| {
+        let f = h.put(&format!("Games/Pogue/DOS/.pogue-unpacking-{n}/a"), b"x");
+        let d = f.parent().unwrap();
+        h.put(&format!(".local/share/pogue/locks/unpacking-{n}"), json!([d, d.metadata().unwrap().ino() + more]).to_string().as_bytes());
+        f
+    };
+    let (left, taken, busy) = (note("aa", 0), note("bb", 1), note("cc", 0));
+    let lock = std::fs::File::open(h.p(".local/share/pogue/locks/unpacking-cc")).unwrap();
+    lock.lock().unwrap();
+    let o = h.command(&["--test-unpack", h.p("Games/Pogue/DOS/Hills.zip").to_str().unwrap()]).output().unwrap();
+    assert!(o.status.success() && h.p("Games/Pogue/DOS/Hills/HILLS.EXE").is_file(), "{}", text(&o));
+    assert!(other.exists() && !left.exists() && taken.exists() && busy.exists());
+}
+
 #[test]
 fn a_copy_that_isnt_finished() {
     let h = Home::new("coming");

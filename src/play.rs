@@ -1441,7 +1441,7 @@ mod tests {
         std::fs::write(d.join("app/xboxservices.config"), b"{\"scid\": \"AAAA-1\"}").unwrap();
         let app = App { name: format!("Test.Kept{}", std::process::id()), prefix: d.join("prefix"), app_dir: d.join("app"), data_dir: user.join("AppData/Local/Packages/A.Game_x"), ..Default::default() };
         let (h, base, units) = store_saves(&app).unwrap();
-        h.forget();
+        h.give(&util::delete).unwrap();
         assert_eq!(base, user.canonicalize().unwrap());
         assert_eq!(units, ["AppData/Local/Packages/A.Game_x/LocalState", "AppData/Local/Packages/A.Game_x/Settings", &format!("{store}/aaaa-1")]);
         let _ = std::fs::remove_dir_all(&d);

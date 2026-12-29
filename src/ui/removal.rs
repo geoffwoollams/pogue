@@ -67,8 +67,8 @@ impl Gui {
             on.files &= can;
             let size = if alone { o.files.size() } else { o.whole.as_ref().map_or(0, |w| w.size) };
             let size = if there { util::human_size(size) } else { t!("counting…").to_string() };
-            ui.add_enabled_ui(can, |ui| super::check(ui, &mut on.files, if o.files.why.is_some() { t!("Also delete the game's files").to_string() }
-                                                                       else { t!("Also delete the game's files ({size})", size) }));
+            ui.add_enabled_ui(can, |ui| super::check(ui, &mut on.files, if o.files.why.is_some() { t!("Also move the game's files to the Trash").to_string() }
+                                                                       else { t!("Also move the game's files to the Trash ({size})", size) }));
             about(ui, &o.files, title, "files");
             if on.files && !on.saves && o.maybe_inside {
                 ui.dim(t!("Some games keep saves among their files: those go too."));
@@ -85,7 +85,7 @@ impl Gui {
             ui.label(t!("Its whole Wine prefix goes, with everything in it: {folder} ({size})", folder = w.path.display(), size = util::human_size(w.size)));
         }
         if on.files || on.saves || on.installed {
-            ui.colored_label(super::theme::warn(ui), t!("This can't be undone."));
+            ui.dim(t!("The space is free once the Trash is emptied."));
         }
     }
 
@@ -101,7 +101,7 @@ impl Gui {
         };
         let store = app.is_uwp();
         let work = move |ctx: &crate::jobs::Ctx| removal::run(ctx, &rt, &app, slot.as_deref(), &title, ticked, &shown, from_steam);
-        // (one that deletes waits for what is being installed)
+        // (one that moves files waits for what is being installed)
         if store || ticked != Ticked::default() { self.jobs.queue(name, work) } else { self.jobs.spawn(name, work) };
     }
 
