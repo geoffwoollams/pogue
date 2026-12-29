@@ -439,10 +439,10 @@ impl Plan {
     }
 }
 
-/// Wine to run it, without what only building needs (headers, man pages, import libraries, the compilers) and
-/// without the convenience links in bin/ (regedit, winecfg ...: all `wine`).
+/// Wine to run it, without what only building needs (headers, man pages, import libraries, the compilers), without what
+/// updates wine-pogue and without the convenience links in bin/ (regedit, winecfg ...: all `wine`).
 fn copy_wine(c: &mut Copier, wine: &Path, build: &Path, needs_32bit: bool, out: &Path) -> std::io::Result<()> {
-    const DEV_TOOLS: [&str; 10] = ["widl", "winebuild", "winecpp", "winedump", "wineg++", "winegcc", "winemaker", "wmc", "wrc", "function_grep.pl"];
+    const DEV_TOOLS: [&str; 11] = ["widl", "winebuild", "winecpp", "winedump", "wineg++", "winegcc", "winemaker", "wmc", "wrc", "function_grep.pl", "wine-pogue"];
     c.mkdir(out)?;
     c.mkdir(&out.join("bin"))?;
     for e in std::fs::read_dir(wine.join("bin"))?.flatten() {

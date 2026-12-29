@@ -62,7 +62,7 @@ impl Home {
     fn new(name: &str, dll: &str, beside: &[&str]) -> Home {
         let h = Home(std::env::temp_dir().join(format!("pogue-export-{name}-{}", std::process::id())));
         let _ = std::fs::remove_dir_all(&h.0);
-        for (f, t) in [("bin/wine", WINE), ("bin/wineserver", "#!/bin/sh\n"), ("bin/wineboot", "#!/bin/sh\n"), ("share/wine/uwp/uwptool.py", TOOL),
+        for (f, t) in [("bin/wine", WINE), ("bin/wineserver", "#!/bin/sh\n"), ("bin/wineboot", "#!/bin/sh\n"), ("bin/wine-pogue", "#!/bin/sh\n"), ("share/wine/uwp/uwptool.py", TOOL),
                        ("share/wine/wine.inf", ""), ("lib/wine/x86_64-windows/ntdll.dll", "")] {
             program(&h.0.join("wine").join(f), t);
         }
@@ -143,4 +143,7 @@ fn a_game_without_dotnet_has_it_off() {
     let h = Home::new("none", "kernel32.dll", &[]);
     assert!(!h.export().contains("Mono"));
     assert!(!h.mono_in_the_copy() && h.start().contains("mscoree=d"));
+    // (nor does the copy have what updates wine-pogue)
+    let wine = h.0.join("out/Kites/wine-pogue/bin");
+    assert!(wine.join("wineserver").is_file() && !wine.join("wine-pogue").exists());
 }
