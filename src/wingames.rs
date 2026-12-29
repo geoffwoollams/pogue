@@ -544,7 +544,7 @@ pub fn new_id(title: &str) -> String {
 /// umu-run, on the PATH or Lutris's copy.
 pub fn umu() -> Option<PathBuf> {
     util::which("umu-run").or_else(|| {
-        [paths::data_home().join("lutris/runtime/umu/umu-run"), paths::home().join(".var/app/net.lutris.Lutris/data/lutris/runtime/umu/umu-run")]
+        [paths::desktop_data_home().join("lutris/runtime/umu/umu-run"), paths::home().join(".var/app/net.lutris.Lutris/data/lutris/runtime/umu/umu-run")]
             .into_iter().find(|p| util::is_executable(p))
     })
 }
@@ -761,6 +761,10 @@ fn make_prefix(ctx: &Ctx, rt: &Runtime, prefix: &Path, runner: Runner, quiet: bo
     }
     if !rt.installed() {
         return Err(t!("wine-pogue isn't installed yet: it is, once Pogue has set it up").into());
+    }
+    // (games are found and added before the window has made a runner of the build here)
+    if paths::DEV {
+        rt.stage_dev(ctx)?;
     }
     if !prefix.join("system.reg").exists() {
         ctx.step(t!("Creating the Wine prefix {prefix}", prefix = prefix.display()));
@@ -1240,6 +1244,8 @@ pub fn new_prefix_for(own: bool, title: &str, exe: &Path) -> PathBuf {
 pub fn add_found(rt: &Runtime, dir: &Path, console: &str) -> Result<(Option<String>, Option<String>), String> {
     let real = |p: &Path| p.canonicalize().unwrap_or_else(|_| p.to_path_buf());
     let dir = real(dir);
+    #[cfg(feature = "dev")]
+    let dir = crate::dev::own_place(&dir, console)?;
     if let Some(g) = load_all().into_iter().find(|g| real(&g.exe).starts_with(&dir)) {
         return Ok((Some(format!("win:{}", g.id)), None));
     }
@@ -1261,6 +1267,8 @@ pub fn add(ctx: &Ctx, rt: &Runtime, g: &WinGame, launcher: bool) -> Result<Strin
     if g.os.is_some() {
         return add_os(ctx, rt, g, launcher);
     }
+    #[cfg(feature = "dev")]
+    let g = &WinGame { exe: crate::dev::own_program(&g.exe)?, ..g.clone() };
     if !g.exe.is_file() {
         return Err(t!("{file} doesn't exist", file = g.exe.display()));
     }

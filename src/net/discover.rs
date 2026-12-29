@@ -1,7 +1,7 @@
 //! Finding other Pogues: mDNS (`_pogue._tcp.local.`, with the identity's fingerprint, the computer's name and the
 //! protocol version in its TXT record), and a small UDP broadcast every few seconds for networks that drop multicast.
 //! Only local addresses are listened to; Pogues found by their broadcasts are forgotten when they stop.
-use super::{clean_name, Event, Peer, BROADCAST_PORT};
+use super::{clean_name, ways, Event, Peer};
 use serde::{Deserialize, Serialize};
 use std::net::{IpAddr, Ipv4Addr, SocketAddr, UdpSocket};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -9,7 +9,6 @@ use std::sync::mpsc::Sender;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-const SERVICE: &str = "_pogue._tcp.local.";
 /// A Pogue found only by broadcasts is forgotten this long after its last.
 const BROADCAST_TTL: Duration = Duration::from_secs(40);
 const BROADCAST_EVERY: Duration = Duration::from_secs(5);
@@ -69,7 +68,7 @@ impl Discovery {
                                  ("offers", if shown.offers { "1" } else { "0" }), ("arcade", if crate::arcade::is_on() { "1" } else { "0" })];
                     // an instance name unique on the network: the computer's name and the start of the fingerprint
                     let instance = format!("{} ({})", name, &me[..8]);
-                    match mdns_sd::ServiceInfo::new(SERVICE, &instance, &host, "", port, &props[..]) {
+                    match mdns_sd::ServiceInfo::new(ways().service, &instance, &host, "", port, &props[..]) {
                         Ok(info) => {
                             if let Err(e) = d.register(info.enable_addr_auto()) {
                                 eprintln!("pogue: mDNS: couldn't announce: {e}");
@@ -78,7 +77,7 @@ impl Discovery {
                         Err(e) => eprintln!("pogue: mDNS: {e}"),
                     }
                 }
-                match d.browse(SERVICE) {
+                match d.browse(ways().service) {
                     Ok(rx) => {
                         let (peers, me, changed, stop) = (peers.clone(), me.clone(), changed.clone(), stop.clone());
                         std::thread::Builder::new().name("mdns".into()).spawn(move || {
@@ -137,7 +136,7 @@ impl Discovery {
         }
         // the one who listens for broadcasts hears that it is over, and lets go of the port
         if let Ok(s) = UdpSocket::bind("127.0.0.1:0") {
-            let _ = s.send_to(b"", SocketAddr::from(([127, 0, 0, 1], BROADCAST_PORT)));
+            let _ = s.send_to(b"", SocketAddr::from(([127, 0, 0, 1], ways().broadcast)));
         }
     }
 }
@@ -218,7 +217,8 @@ fn broadcast_addrs() -> Vec<Ipv4Addr> {
 
 fn broadcast(me: String, name: String, port: Option<u16>, shown: Shown, peers: Arc<Mutex<Vec<Peer>>>, stop: Arc<AtomicBool>,
              changed: Arc<dyn Fn() + Send + Sync>) {
-    let sock = match UdpSocket::bind(SocketAddr::from(([0, 0, 0, 0], BROADCAST_PORT))).or_else(|_| UdpSocket::bind("0.0.0.0:0")) {
+    let to = ways().broadcast;
+    let sock = match UdpSocket::bind(SocketAddr::from(([0, 0, 0, 0], to))).or_else(|_| UdpSocket::bind("0.0.0.0:0")) {
         Ok(s) => s,
         Err(e) => {
             eprintln!("pogue: broadcast: {e}");
@@ -227,7 +227,7 @@ fn broadcast(me: String, name: String, port: Option<u16>, shown: Shown, peers: A
     };
     let _ = sock.set_broadcast(true);
     let _ = sock.set_read_timeout(Some(BROADCAST_EVERY));
-    let listening = sock.local_addr().map(|a| a.port() == BROADCAST_PORT).unwrap_or(false);
+    let listening = sock.local_addr().map(|a| a.port() == to).unwrap_or(false);
     let me2 = me.clone();
     let send = sock.try_clone().ok();
     let announce = move |ask: bool| Announce { pogue: super::proto::PROTOCOL, id: me2.clone(), name: name.clone(), port: port.unwrap_or(0),
@@ -238,7 +238,7 @@ fn broadcast(me: String, name: String, port: Option<u16>, shown: Shown, peers: A
         let msg = serde_json::to_vec(&announce(true)).unwrap_or_default();
         super::reach::start(stop.clone(), move |ip| {
             if port.is_some() && ip.is_ipv4() {
-                let _ = s.send_to(&msg, SocketAddr::from((ip, BROADCAST_PORT)));
+                let _ = s.send_to(&msg, SocketAddr::from((ip, to)));
             }
         });
     }
@@ -251,7 +251,7 @@ fn broadcast(me: String, name: String, port: Option<u16>, shown: Shown, peers: A
                 last = Instant::now();
                 if let Some(s) = &send {
                     for b in broadcast_addrs() {
-                        let _ = s.send_to(&msg, SocketAddr::from((b, BROADCAST_PORT)));
+                        let _ = s.send_to(&msg, SocketAddr::from((b, to)));
                     }
                 }
             }
@@ -268,7 +268,7 @@ fn broadcast(me: String, name: String, port: Option<u16>, shown: Shown, peers: A
                             if a.ask && port.is_some() && answered.len() < 256 && !answered.contains_key(&from.ip()) {
                                 answered.insert(from.ip(), Instant::now());
                                 if let Some(s) = &send {
-                                    let _ = s.send_to(&msg, SocketAddr::new(from.ip(), BROADCAST_PORT));
+                                    let _ = s.send_to(&msg, SocketAddr::new(from.ip(), to));
                                 }
                             }
                             if new {

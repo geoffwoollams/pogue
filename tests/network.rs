@@ -7,6 +7,9 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Output, Stdio};
 use std::time::{Duration, Instant};
 
+mod common;
+use common::ours;
+
 struct Home(PathBuf);
 
 impl Drop for Home {
@@ -66,11 +69,11 @@ impl Home {
     fn game(&self, more: Value) {
         let mut g = json!({ "id": "kye", "title": "Kye", "exe": self.0.join("games/Kye/Kye.exe"), "prefix": self.prefix(), "kind": "Windows", "runner": "WinePogue" });
         g.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
-        write(self.0.join(".local/share/pogue/windows/kye.json"), g.to_string());
+        write(self.0.join(ours(".local/share/pogue/windows/kye.json")), g.to_string());
     }
 
     fn settings(&self, s: Value) {
-        write(self.0.join(".config/pogue/settings.json"), s.to_string());
+        write(self.0.join(ours(".config/pogue/settings.json")), s.to_string());
     }
 
     /// Whether the wine-pogue there keeps games to the local network by itself.
@@ -89,7 +92,7 @@ impl Home {
     fn play(&self, id: &str) -> String {
         let o = self.run(id);
         std::fs::read_to_string(self.0.join("ran")).map(|s| s.trim().to_string()).unwrap_or_else(|_| {
-            let record = std::fs::read(self.0.join(".local/share/pogue/play").join(format!("{id}.json"))).unwrap_or_else(|e| panic!("{e}: {o:?}"));
+            let record = std::fs::read(self.0.join(ours(".local/share/pogue/play")).join(format!("{id}.json"))).unwrap_or_else(|e| panic!("{e}: {o:?}"));
             assert!(!o.status.success());
             serde_json::from_slice::<Value>(&record).unwrap()["last_error"].as_str().unwrap_or("").to_string()
         })
@@ -152,7 +155,7 @@ fn a_prefix_in_use_at_another_level() {
 #[test]
 fn a_launchers_game() {
     let h = Home::new("launcher");
-    let steam: &Path = &h.0.join(".local/share/Steam");
+    let steam: &Path = &h.0.join(ours(".local/share/Steam"));
     write(steam.join("steamapps/appmanifest_90000001.acf"),
           "\"AppState\"\n{\n\t\"appid\"\t\t\"90000001\"\n\t\"name\"\t\t\"Kites\"\n\t\"StateFlags\"\t\t\"4\"\n\t\"installdir\"\t\t\"Kites\"\n}\n");
     std::fs::create_dir_all(steam.join("steamapps/common/Kites")).unwrap();

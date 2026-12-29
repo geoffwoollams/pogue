@@ -390,11 +390,11 @@ fn lutris_db(db: &Path) -> Option<Vec<(i64, String, String, String, String)>> {
 
 fn scan_lutris() -> Vec<Game> {
     let home = paths::home();
-    let data = paths::data_home();
+    let data = paths::desktop_data_home();
     let flat = home.join(".var/app/net.lutris.Lutris");
     let mut out: Vec<Game> = Vec::new();
     // (data folder: pga.db, art; the folders of its game files; Flatpak)
-    let places = [(data.join("lutris"), vec![data.join("lutris/games"), paths::config_home().join("lutris/games")], false),
+    let places = [(data.join("lutris"), vec![data.join("lutris/games"), paths::desktop_config_home().join("lutris/games")], false),
                   (flat.join("data/lutris"), vec![flat.join("data/lutris/games"), flat.join("config/lutris/games")], true)];
     for (art_dir, game_dirs, flatpak) in places {
         if !game_dirs.iter().any(|d| d.is_dir()) {
@@ -459,7 +459,7 @@ fn scan_lutris() -> Vec<Game> {
             let hint = exe.as_ref().and_then(|e| e.parent()).and_then(|p| p.file_name()).map(|n| n.to_string_lossy().to_string());
             let native = prefix.is_none();
             let icons = [home.join(".local/share/icons/hicolor/128x128/apps"), flat.join("data/icons/hicolor/128x128/apps")];
-            let cover = first_file([art_dir.join("coverart").join(format!("{slug}.jpg")), paths::cache_home().join("lutris/coverart").join(format!("{slug}.jpg"))]);
+            let cover = first_file([art_dir.join("coverart").join(format!("{slug}.jpg")), paths::desktop_cache_home().join("lutris/coverart").join(format!("{slug}.jpg"))]);
             let uri = match db_id { Some(id) => format!("lutris:rungameid/{id}"), None => format!("lutris:rungame/{slug}") };
             out.push(Game {
                 id: format!("lutris:{key}"),
@@ -468,7 +468,7 @@ fn scan_lutris() -> Vec<Game> {
                 icon: first_file(icons.iter().map(|d| d.join(format!("lutris_{slug}.png")))).or_else(|| cover.clone())
                     .or_else(|| crate::gameicon::of_other(&format!("lutris:{key}"), exe.as_ref()?, &art_cache().join(format!("lutris-{key}.png")))),
                 cover,
-                wide: first_file([art_dir.join("banners").join(format!("{slug}.jpg")), paths::cache_home().join("lutris/banners").join(format!("{slug}.jpg"))]),
+                wide: first_file([art_dir.join("banners").join(format!("{slug}.jpg")), paths::desktop_cache_home().join("lutris/banners").join(format!("{slug}.jpg"))]),
                 dir: prefix.clone().or_else(|| exe.as_ref().and_then(|e| e.parent().map(Path::to_path_buf))),
                 prefix: prefix.clone(),
                 launch: match &lutris {
@@ -554,7 +554,7 @@ fn fetch_art(todo: Vec<(String, PathBuf)>) {
 fn scan_heroic(todo: &mut Vec<(String, PathBuf)>) -> Vec<Game> {
     let home = paths::home();
     let mut out: Vec<Game> = Vec::new();
-    for (root, flatpak) in [(paths::config_home().join("heroic"), false), (home.join(".var/app/com.heroicgameslauncher.hgl/config/heroic"), true)] {
+    for (root, flatpak) in [(paths::desktop_config_home().join("heroic"), false), (home.join(".var/app/com.heroicgameslauncher.hgl/config/heroic"), true)] {
         if !root.is_dir() {
             continue;
         }
@@ -575,7 +575,7 @@ fn scan_heroic(todo: &mut Vec<(String, PathBuf)>) -> Vec<Game> {
         }
         let s = |v: &serde_json::Value, k: &str| v.get(k).and_then(|x| x.as_str()).map(str::to_string).filter(|x| !x.is_empty());
         // Epic (legendary)
-        for file in [root.join("legendaryConfig/legendary/installed.json"), paths::config_home().join("legendary/installed.json")] {
+        for file in [root.join("legendaryConfig/legendary/installed.json"), paths::desktop_config_home().join("legendary/installed.json")] {
             if let Some(serde_json::Value::Object(m)) = json(&file) {
                 for (app, g) in m {
                     if g.get("is_dlc").and_then(|d| d.as_bool()).unwrap_or(false) {
@@ -671,7 +671,7 @@ fn scan_heroic(todo: &mut Vec<(String, PathBuf)>) -> Vec<Game> {
 fn scan_bottles() -> Vec<Game> {
     let home = paths::home();
     let mut out = Vec::new();
-    for (root, flatpak) in [(paths::data_home().join("bottles/bottles"), false), (home.join(".var/app/com.usebottles.bottles/data/bottles/bottles"), true)] {
+    for (root, flatpak) in [(paths::desktop_data_home().join("bottles/bottles"), false), (home.join(".var/app/com.usebottles.bottles/data/bottles/bottles"), true)] {
         let Some(cli) = launcher_cmd("bottles-cli", "com.usebottles.bottles", flatpak, Some("bottles-cli")) else { continue };
         let gui = launcher_cmd("bottles", "com.usebottles.bottles", flatpak, None);
         let mut bottles: Vec<PathBuf> = std::fs::read_dir(&root).into_iter().flatten().flatten().map(|e| e.path()).collect();
@@ -849,7 +849,7 @@ pub fn remove_launcher(id: &str) {
 /// Run a launcher's command (to uninstall a game in it, or show its window), detached.
 pub fn spawn_detached(argv: &[String]) -> Result<(), String> {
     let (first, rest) = argv.split_first().ok_or(t!("nothing to run"))?;
-    util::restore_env(&mut Command::new(first)).args(rest).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null())
+    util::desktop_env(&mut Command::new(first)).args(rest).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null())
         .process_group(0).spawn().map_or_else(Err, |c| util::reap(Ok(c))).map_err(|e| t!("couldn't run {program}: {e}", program = first, e))
 }
 
@@ -886,7 +886,7 @@ pub fn run(g: &Game) -> play::Outcome {
         return play::Outcome { exit: 1, seconds: 0, stopped: false, log: None, crash: None, error: Some(t!("nothing starts it").into()) };
     };
     let mut cmd = Command::new(first);
-    util::restore_env(&mut cmd).args(rest).stdin(Stdio::null()).process_group(0);
+    util::desktop_env(&mut cmd).args(rest).stdin(Stdio::null()).process_group(0);
     // Steam's client stays running when it was started for the game: its own log is its own business
     match file.filter(|_| g.source != Source::Steam).and_then(|f| Some((f.try_clone().ok()?, f))) {
         Some((a, b)) => { cmd.stdout(a).stderr(b); }

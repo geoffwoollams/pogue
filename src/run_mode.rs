@@ -284,7 +284,7 @@ pub fn show_error(title: String, text: String, log: Option<PathBuf>, crash: Opti
         .map(|(app, wine, log)| crate::crash_report::submit(app, wine, log));
     let sending = std::sync::Arc::new(std::sync::Mutex::new(auto));
     let window_sending = sending.clone();
-    let _ = eframe::run_native("Pogue", opts, Box::new(move |cc| {
+    let _ = eframe::run_native(crate::paths::NAME, opts, Box::new(move |cc| {
         crate::ui::fonts::language_changed(&cc.egui_ctx);
         Ok(Box::new(ErrorWindow { title, text, log, crash, tail, report, sending: window_sending, closes_at: Some(std::time::Instant::now() + AUTO_CLOSE) }))
     }));

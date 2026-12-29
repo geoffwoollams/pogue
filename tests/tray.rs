@@ -17,6 +17,9 @@ use x11rb::protocol::Event;
 use x11rb::rust_connection::RustConnection;
 use x11rb::wrapper::ConnectionExt as _;
 
+mod common;
+use common::ours;
+
 /// In place of Wine: it notes whose prefix is brought up to date, takes as long as "slow" is there, and plays a game until it is told to stop.
 const WINE: &str = r#"#!/bin/bash
 me=$(basename "$0")
@@ -183,7 +186,7 @@ impl World {
         let eye = Eye::new()?;
         let dir = std::env::temp_dir().join(format!("pogue-tray-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
-        for d in ["run", "real", ".config/pogue", ".local/share/pogue/bin", "srv"] {
+        for d in ["run", "real", ".config/pogue", ".local/share/pogue/bin", "srv"].map(|d| ours(d)) {
             std::fs::create_dir_all(dir.join(d)).unwrap();
         }
         std::fs::set_permissions(dir.join("run"), std::fs::Permissions::from_mode(0o700)).unwrap();
@@ -196,7 +199,7 @@ impl World {
         };
         wait("the bus", || dir.join("run/bus").exists());
         // (without what is only for debugging, as it is copied about)
-        let exe = dir.join(".local/share/pogue/bin/pogue");
+        let exe = dir.join(ours(".local/share/pogue/bin/pogue"));
         if !Command::new("strip").arg("-o").arg(&exe).arg(env!("CARGO_BIN_EXE_pogue")).status().is_ok_and(|s| s.success()) {
             std::fs::copy(env!("CARGO_BIN_EXE_pogue"), &exe).unwrap();
         }
@@ -230,12 +233,12 @@ impl World {
     }
 
     fn data(&self, f: &str) -> PathBuf {
-        self.dir.join(".local/share/pogue").join(f)
+        self.dir.join(ours(&format!(".local/share/pogue/{f}")))
     }
 
     /// Settings that a player changed.
     fn settings(&self, more: &str) {
-        std::fs::write(self.dir.join(".config/pogue/settings.json"), format!(r#"{{"gamertag":"Ana","network_visible":false{more}}}"#)).unwrap();
+        std::fs::write(self.dir.join(ours(".config/pogue/settings.json")), format!(r#"{{"gamertag":"Ana","network_visible":false{more}}}"#)).unwrap();
     }
 
     fn pogue(&self, args: &[&str]) -> Command {
@@ -257,7 +260,7 @@ impl World {
     }
 
     fn there(&self) -> bool {
-        UnixStream::connect(self.dir.join("run/pogue.sock")).is_ok()
+        UnixStream::connect(self.dir.join(ours("run/pogue.sock"))).is_ok()
     }
 
     /// This home's processes with this argument.
@@ -430,7 +433,7 @@ fn the_icon_is_there_while_the_window_is() {
     let atom = |n: &str| conn.intern_atom(false, n.as_bytes()).unwrap().reply().unwrap().atom;
     for (more, arcade, there) in [("", false, true), (r#","tray_icon":false"#, false, false), ("", true, false)] {
         w.settings(&format!(r#"{more},"auto_update_self":false,"auto_update_runtime":false"#));
-        std::fs::create_dir_all(w.dir.join(".config/pogue/arcade")).unwrap();
+        std::fs::create_dir_all(w.dir.join(ours(".config/pogue/arcade"))).unwrap();
         if arcade {
             assert_eq!(w.pogue(&["--test-arcade", "2468"]).status().unwrap().code(), Some(0));
         }
@@ -572,7 +575,7 @@ fn a_new_pogue_takes_its_place() {
     assert!(!std::fs::read_to_string(w.dir.join("tries")).unwrap().contains("91.0.0") && w.asked("/pogue/v91.0.0/pogue-x86_64") == 0);
     // a good one
     // (what runs then is this version still, and would do it again)
-    let off = r#"echo '{"network_visible":false,"auto_update_self":false}' > "$HOME/.config/pogue/settings.json""#;
+    let off = &ours(r#"echo '{"network_visible":false,"auto_update_self":false}' > "$HOME/.config/pogue/settings.json""#);
     w.new_pogue("92.0.0", &format!("{off}\nexec {} \"$@\"", w.dir.join("real/pogue").display()));
     w.settings("");
     wait("the new one", || std::fs::metadata(&exe).unwrap().len() < 1000);
@@ -594,8 +597,8 @@ fn a_new_pogue_comes_before_what_games_run_on() {
         std::fs::write(w.data("state.json"), r#"{"tutorial_done":true}"#).unwrap();
         w.new_wine("12.0-pogue2");
         // (what runs then is this version still, and would do it again)
-        let off = r#"echo '{"gamertag":"Ana","network_visible":false,"auto_update_self":false,"skipped_self_version":"v92.0.0"}' > "$HOME/.config/pogue/settings.json""#;
-        let tag = "cat \"$HOME/.local/share/pogue/runners/wine-pogue/INSTALLED_TAG\" >> \"$HOME/first\"";
+        let off = &ours(r#"echo '{"gamertag":"Ana","network_visible":false,"auto_update_self":false,"skipped_self_version":"v92.0.0"}' > "$HOME/.config/pogue/settings.json""#);
+        let tag = &ours("cat \"$HOME/.local/share/pogue/runners/wine-pogue/INSTALLED_TAG\" >> \"$HOME/first\"");
         w.new_pogue("92.0.0", &format!("{tag}\n{off}\nexec {} \"$@\"", w.dir.join("real/pogue").display()));
         w.first = Some(w.pogue(args).env("LIBGL_ALWAYS_SOFTWARE", "1").env_remove("WAYLAND_DISPLAY").spawn().unwrap());
         wait(&format!("the new Pogue, {name}"), || std::fs::read_to_string(w.dir.join("first")).is_ok_and(|t| t.ends_with('\n')));
@@ -660,7 +663,7 @@ fn wine_pogue_and_the_prefixes_are_updated() {
     w.later();
     assert_eq!(w.updates().len(), n, "done once");
     assert!(w.news().contains("wine-12.0-pogue2") && w.there());
-    assert!(!std::fs::read_dir(w.dir.join(".cache/pogue")).unwrap().flatten().any(|e| e.file_name().to_string_lossy().starts_with("runner-download")));
+    assert!(!std::fs::read_dir(w.dir.join(ours(".cache/pogue"))).unwrap().flatten().any(|e| e.file_name().to_string_lossy().starts_with("runner-download")));
     w.eye.nothing();
 }
 

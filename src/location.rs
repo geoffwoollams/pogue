@@ -76,7 +76,7 @@ fn geoclue() -> Result<(f64, f64, f64, &'static str), String> {
     let path: OwnedObjectPath = manager.call("CreateClient", &()).map_err(e)?;
     let client = Proxy::new(&conn, "org.freedesktop.GeoClue2", path.as_str().to_string(), "org.freedesktop.GeoClue2.Client")
         .map_err(e)?;
-    client.set_property("DesktopId", "pogue").map_err(fe)?;
+    client.set_property("DesktopId", crate::paths::ID).map_err(fe)?;
     client.set_property("RequestedAccuracyLevel", 8u32).map_err(fe)?; // exact
     client.call::<_, _, ()>("Start", &()).map_err(e)?;
     let end = Instant::now() + Duration::from_secs(20);

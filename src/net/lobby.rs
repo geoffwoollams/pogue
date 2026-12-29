@@ -453,7 +453,7 @@ struct HandOver {
 }
 
 fn hand_over_file() -> std::path::PathBuf {
-    crate::paths::runtime_socket().with_file_name("pogue-lobby.json")
+    crate::paths::runtime_socket().with_file_name(format!("{}-lobby.json", crate::paths::ID))
 }
 
 impl Hub {

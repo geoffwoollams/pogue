@@ -22,7 +22,6 @@ pub const NOISE: &str = "Noise_XX_25519_ChaChaPoly_BLAKE2s";
 /// The greeting: "POGUE-NET" and the wire format's version (the frames, not what's said in them: that's the
 /// protocol version in Hello, which both sides tell each other once encrypted).
 pub const MAGIC: &[u8; 10] = b"POGUE-NET\x01";
-const PROLOGUE: &[u8] = b"pogue-net/1";
 const MAX_FRAME: usize = 65535;
 const TAG: usize = 16;
 /// The most a frame can carry: a Noise message less its tag, less the kind and flags.
@@ -86,7 +85,7 @@ fn greet(s: &mut TcpStream) -> Result<(), String> {
 
 fn builder(id: &Identity) -> Result<snow::Builder<'_>, String> {
     snow::Builder::new(NOISE.parse().map_err(|e| format!("{e:?}"))?)
-        .prologue(PROLOGUE).map_err(io)?
+        .prologue(super::ways().prologue).map_err(io)?
         .local_private_key(&id.private).map_err(io)
 }
 

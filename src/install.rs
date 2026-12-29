@@ -347,7 +347,7 @@ pub fn scan_existing(known: &[PathBuf], set_up: &[String]) -> Vec<Found> {
         }
     }
     // Lutris keeps each game's prefix in ~/.config/lutris/games/*.yml ("prefix: /path")
-    for dir in [paths::config_home().join("lutris/games"), paths::data_home().join("lutris/games")] {
+    for dir in [paths::desktop_config_home().join("lutris/games"), paths::desktop_data_home().join("lutris/games")] {
         if let Ok(rd) = std::fs::read_dir(dir) {
             for e in rd.flatten() {
                 if let Ok(text) = std::fs::read_to_string(e.path()) {

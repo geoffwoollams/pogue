@@ -4,6 +4,9 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Output, Stdio};
 use std::time::{Duration, Instant};
 
+mod common;
+use common::ours;
+
 /// (the source's key, the runner, its list's name in the tests, a console)
 const ALL: [(&str, &str, &str, &str); 8] = [
     ("gamecube", "dolphin-pogue", "GAMECUBE", "wii"), ("psp", "ppsspp-pogue", "PSP", "psp"), ("dreamcast", "flycast-pogue", "DREAMCAST", "dreamcast"),
@@ -91,7 +94,7 @@ impl Home {
     }
 
     fn data(&self, p: &str) -> PathBuf {
-        self.0.join(".local/share/pogue").join(p)
+        self.0.join(ours(&format!(".local/share/pogue/{p}")))
     }
 
     /// What there is for a player of this console's: set up, with a game.
@@ -228,7 +231,7 @@ fn a_linux_game_in_a_folder_goes_along() {
     run(&mut h.pogue(&["--bundle", &bundle, "linux:id-1"]));
     run(&mut to.pogue(&["--test-linux-setup"]));
     run(&mut to.pogue(&["--test-unbundle", &bundle]));
-    let there = std::fs::read_dir(to.0.join("Games/Pogue/Linux")).unwrap().next().unwrap().unwrap().path();
+    let there = std::fs::read_dir(to.0.join(ours("Games/Pogue/Linux"))).unwrap().next().unwrap().unwrap().path();
     assert_eq!((read(there.join("game")), read(there.join("lib/libx.so"))), (text, "\x7fELF".to_string()));
     let mode = |f: &str| std::fs::metadata(there.join(f)).unwrap().permissions().mode() & 0o111;
     assert_eq!((mode("run"), mode("lib/helper")), (0, 0));
@@ -250,8 +253,8 @@ fn new_games_go_into_the_folder_chosen() {
     let bundle = h.0.join("a.pogue").display().to_string();
     run(&mut h.pogue(&["--bundle", &bundle, "nds:id-1"]));
     let choose = |s: serde_json::Value| {
-        std::fs::create_dir_all(h.0.join(".config/pogue")).unwrap();
-        std::fs::write(h.0.join(".config/pogue/settings.json"), s.to_string()).unwrap();
+        std::fs::create_dir_all(h.0.join(ours(".config/pogue"))).unwrap();
+        std::fs::write(h.0.join(ours(".config/pogue/settings.json")), s.to_string()).unwrap();
     };
     let there = |d: &str| files_below(&h.0.join(d));
     let disk = h.0.join("disk/My games");

@@ -1,5 +1,7 @@
 //! The library window.
 mod activity;
+#[cfg(feature = "dev")]
+mod dev;
 mod android;
 mod account;
 mod arcade;
@@ -82,7 +84,7 @@ pub fn run(files: Vec<PathBuf>, select: Option<String>, fresh: bool) -> eframe::
     }
     let opts = eframe::NativeOptions {
         viewport: viewport
-            .with_title("Pogue") // not translated: product name
+            .with_title(paths::NAME)
             .with_app_id(selfinstall::APP_ID)
             .with_inner_size(size)
             .with_min_inner_size([760.0, 480.0])
@@ -95,7 +97,7 @@ pub fn run(files: Vec<PathBuf>, select: Option<String>, fresh: bool) -> eframe::
             .with_icon(Arc::new(icon_data())),
         ..Default::default()
     };
-    eframe::run_native("Pogue", opts, Box::new(move |cc| Ok(Box::new(Gui::new(cc, files, select, fresh)))))
+    eframe::run_native(paths::NAME, opts, Box::new(move |cc| Ok(Box::new(Gui::new(cc, files, select, fresh)))))
 }
 
 /// Whether a window at `pos` (points) of `size` would show enough of itself on one of the X screen's monitors to be
@@ -383,6 +385,8 @@ pub struct Gui {
     checks_handled: (bool, bool),
     /// A wine-pogue checkout is to be looked at for a newer build.
     dev_due: bool,
+    #[cfg(feature = "dev")]
+    dev_page: dev::Page,
     /// Settings' Check for updates button started the checks: what they found is reported, "up to date" too.
     asked_check: Option<AskedCheck>,
     pub(super) check_result: Option<CheckResult>,
@@ -613,6 +617,8 @@ impl Gui {
             checks: Arc::default(),
             checks_handled: (false, false),
             dev_due: false,
+            #[cfg(feature = "dev")]
+            dev_page: Default::default(),
             asked_check: None,
             check_result: None,
             nearby: Default::default(),
@@ -903,7 +909,7 @@ impl Gui {
             Some(r) if self.settings.auto_update_self => parts.push(t!("Pogue {version} is being installed", version = r.tag_name)),
             Some(r) => parts.push(t!("Pogue {version} is available", version = r.tag_name)),
             None if selfinstall::can_self_update() && !a.failed.iter().any(|f| f.starts_with("Pogue")) =>
-                parts.push(t!("Pogue {version} is the newest", version = selfinstall::VERSION)),
+                parts.push(t!("Pogue {version} is the newest", version = selfinstall::version())),
             None if !selfinstall::can_self_update() => parts.push(t!("this Pogue can't update itself (a build of your own, or a folder it can't write to)").into()),
             None => {}
         }
@@ -939,6 +945,10 @@ impl Gui {
         }
         self.dev_due = true;
         self.checks_handled = (false, false);
+        #[cfg(feature = "dev")]
+        if !self.dev_checks(asked) {
+            return;
+        }
         let checks = self.checks.clone();
         let managed = runtime::custom_dir(&self.settings).is_none();
         let gui = selfinstall::can_self_update();
@@ -2605,7 +2615,10 @@ impl Gui {
         let was_focused = ctx.memory(|m| m.focused());
         // mostly the game's colour, blended a little with the theme's
         let k = if ctx.style().visuals.dark_mode { 0.55 } else { 0.42 };
+        #[cfg(not(feature = "dev"))]
         let fill = self.bar_fill(ctx, k);
+        #[cfg(feature = "dev")]
+        let fill = tint::mix(dev::bar(ctx.style().visuals.dark_mode), self.bar_fill(ctx, k), 0.15);
         let frame = egui::Frame::side_top_panel(&ctx.style()).fill(fill);
         let mut foot = None;
         let mut bar_bottom = f32::INFINITY;
@@ -2629,6 +2642,9 @@ impl Gui {
             }
             // with all of them hidden, the search gives up to 40 points (the window can be 800 wide)
             let search_w = if show[3] { 240.0 } else { (240.0 + row - self.bar_base).clamp(200.0, 240.0) };
+            // (PogueDev's sign needs room too: in a narrow window it is there instead of the name)
+            let narrow = paths::DEV && row < 960.0;
+            let search_w = if narrow { 160.0 } else { search_w };
             let mut measured = [None::<f32>; 4];
             let (mut left_end, mut right_start, mut row_rect) = (0.0, 0.0, egui::Rect::NOTHING);
             ui.horizontal(|ui| {
@@ -2638,7 +2654,11 @@ impl Gui {
                 let (slot, _) = ui.allocate_exact_size(egui::vec2(40.0, ui.spacing().interact_size.y), egui::Sense::hover());
                 egui::Image::new(egui::load::SizedTexture::new(self.logo.id(), egui::vec2(40.0, 40.0)))
                     .paint_at(ui, egui::Rect::from_center_size(slot.center(), egui::vec2(40.0, 40.0)));
-                ui.label(egui::RichText::new("Pogue").title().size(18.0)); // not translated: product name
+                if !narrow {
+                    ui.label(egui::RichText::new(paths::NAME).title().size(18.0));
+                }
+                #[cfg(feature = "dev")]
+                dev::sign(ui);
                 ui.add_space(12.0);
                 let h = ui.spacing().interact_size.y;
                 let search = ui.add(egui::TextEdit::singleline(&mut self.search).id(egui::Id::new(SEARCH_ID)).hint_text(t!("Search  (type, or Ctrl+F)"))

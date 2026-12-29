@@ -16,8 +16,15 @@ const fn asset_for(arch: Arch) -> &'static str {
 /// The binary's name in releases before 0.5 (Pogue was wine-uwp-gui): 0.5 and later releases carry it too for a while,
 /// for older copies to update from. (x86-64 only, as Pogue was.)
 const OLD_ASSET: &str = "wine-uwp-gui-x86_64";
-pub const APP_ID: &str = "pogue";
+pub const APP_ID: &str = paths::ID;
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+/// The version this one takes itself for: its own.
+pub fn version() -> &'static str {
+    #[cfg(feature = "dev")]
+    return crate::dev::rehearsal::version();
+    #[cfg(not(feature = "dev"))]
+    VERSION
+}
 
 /// The package types Pogue opens, with their file patterns. Package files are zip archives.
 pub const MIME_TYPES: [(&str, &str, &str); 9] = [
@@ -52,6 +59,9 @@ pub fn wine_desktop_file() -> PathBuf {
 
 /// Make wine-pogue the desktop's app for Windows programs (`pogue --wine <file>`, in its own prefix), or stop being it.
 pub fn set_wine_default(on: bool) {
+    if paths::DEV {
+        return;
+    }
     let file = wine_desktop_file();
     if on {
         let entry = format!(
@@ -75,10 +85,10 @@ pub fn set_wine_default(on: bool) {
 }
 
 pub fn desktop_file() -> PathBuf {
-    paths::applications().join(format!("{APP_ID}.desktop"))
+    paths::desktop_data_home().join("applications").join(format!("{APP_ID}.desktop"))
 }
 pub fn icon_file() -> PathBuf {
-    paths::data_home().join("icons/hicolor/256x256/apps").join(format!("{APP_ID}.png"))
+    paths::desktop_data_home().join("icons/hicolor/256x256/apps").join(format!("{APP_ID}.png"))
 }
 pub fn mime_file() -> PathBuf {
     paths::data_home().join("mime/packages").join(format!("{APP_ID}.xml"))
@@ -104,7 +114,7 @@ pub fn running_installed_copy() -> bool {
 }
 
 fn quiet(cmd: &mut Command) {
-    let _ = cmd.stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status();
+    let _ = util::desktop_env(cmd).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status();
 }
 
 fn copy_exe(to: &Path) -> Result<(), String> {
@@ -115,7 +125,7 @@ fn copy_exe(to: &Path) -> Result<(), String> {
     }
     let dir = to.parent().ok_or(t!("bad path"))?;
     std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
-    let tmp = dir.join(".pogue.new");
+    let tmp = dir.join(format!(".{APP_ID}.new"));
     std::fs::copy(&cur, &tmp).map_err(|e| t!("couldn't copy Pogue to {folder}: {e}", folder = dir.display(), e))?;
     std::fs::set_permissions(&tmp, std::fs::Permissions::from_mode(0o755)).map_err(|e| e.to_string())?;
     std::fs::rename(&tmp, to).map_err(|e| e.to_string())
@@ -134,7 +144,7 @@ pub enum Installed {
 fn installed_version(exe: &Path) -> Option<String> {
     let out = Command::new(exe).arg("--version").stdin(Stdio::null()).stderr(Stdio::null()).output().ok()?;
     let s = String::from_utf8_lossy(&out.stdout);
-    s.trim().strip_prefix("pogue ").map(str::to_string)
+    s.trim().strip_prefix(paths::PROGRAM)?.split_whitespace().next().map(str::to_string)
 }
 
 fn same_file(a: &Path, b: &Path) -> bool {
@@ -150,6 +160,15 @@ fn same_file(a: &Path, b: &Path) -> bool {
 /// the installed copy with the same arguments in its place. Returns only when this process is to carry on: it's the
 /// installed copy, or the hand-off couldn't be made. `POGUE_FIRST_START` tells the installed copy it was just installed.
 pub fn handoff() -> Installed {
+    // (a build runs as itself beside the installed one, and the first start is the one that finds nothing)
+    #[cfg(feature = "dev")]
+    return if crate::dev::is_first_start() { Installed::Fresh } else { Installed::Already };
+    #[cfg(not(feature = "dev"))]
+    handed_off()
+}
+
+#[cfg(not(feature = "dev"))]
+fn handed_off() -> Installed {
     if std::env::var_os("POGUE_FIRST_START").is_some() {
         std::env::remove_var("POGUE_FIRST_START");
         return Installed::Fresh;
@@ -192,6 +211,9 @@ pub fn handoff() -> Installed {
 /// another copy of it (a download, a build, one from before 0.5) start the installed one instead: run by the installed
 /// copy at every start, so a copy that's gone never leaves a launcher broken.
 pub fn repoint_launchers() {
+    if paths::DEV {
+        return;
+    }
     let exe = paths::installed_exe();
     let mut changed = false;
     for dir in [paths::applications(), crate::uwp::desktop_dir()] {
@@ -260,6 +282,14 @@ pub fn install() -> Result<(), String> {
 
 /// The menu entry, icon and file associations (also refreshed by every start of the installed copy).
 pub fn write_menu_entry(exe: &Path) -> Result<(), String> {
+    #[cfg(feature = "dev")]
+    return crate::dev::write_menu_entry(exe);
+    #[cfg(not(feature = "dev"))]
+    write_entry(exe)
+}
+
+#[cfg(not(feature = "dev"))]
+fn write_entry(exe: &Path) -> Result<(), String> {
     let mut changed = util::write_if_changed(&icon_file(), &icon::png()).map_err(|e| e.to_string())?;
     let mimes: Vec<&str> = MIME_TYPES.iter().map(|m| m.0).collect();
     let entry = format!(
@@ -296,6 +326,9 @@ pub fn write_menu_entry(exe: &Path) -> Result<(), String> {
 /// edited directly). Other entries are kept, except lines naming a desktop entry that starts with `drop_prefix`.
 /// The file is only written when it changes.
 pub fn set_default_entries(entries: &[(String, String)], drop_prefix: Option<&str>) {
+    if paths::DEV {
+        return;
+    }
     // (one at a time: read, changed and written)
     static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
     let _lock = LOCK.lock().unwrap_or_else(|e| e.into_inner());
@@ -352,14 +385,18 @@ impl AddNewline for String {
 }
 
 pub fn refresh_caches() {
+    // (PogueDev has no kinds of files, and its entry names its picture's file: these lists stay as they are)
+    if paths::DEV {
+        return;
+    }
     if util::have("update-mime-database") {
         quiet(Command::new("update-mime-database").arg(paths::data_home().join("mime")));
     }
     if util::have("update-desktop-database") {
-        quiet(Command::new("update-desktop-database").arg(paths::applications()));
+        quiet(Command::new("update-desktop-database").arg(paths::desktop_data_home().join("applications")));
     }
     if util::have("gtk-update-icon-cache") {
-        quiet(Command::new("gtk-update-icon-cache").args(["-f", "-t"]).arg(paths::data_home().join("icons/hicolor")));
+        quiet(Command::new("gtk-update-icon-cache").args(["-f", "-t"]).arg(paths::desktop_data_home().join("icons/hicolor")));
     }
     if util::have("kbuildsycoca6") {
         quiet(&mut Command::new("kbuildsycoca6"));
@@ -395,6 +432,14 @@ fn is_update(r: &github::Release, version: &str, arch: Arch) -> bool {
 
 /// A newer Pogue on GitHub, if there is one.
 pub fn check_update() -> Result<Option<github::Release>, String> {
+    #[cfg(feature = "dev")]
+    return crate::dev::rehearsal::look();
+    #[cfg(not(feature = "dev"))]
+    newer_release()
+}
+
+#[cfg(not(feature = "dev"))]
+fn newer_release() -> Result<Option<github::Release>, String> {
     let r = github::newest_release(REPO)?;
     if is_update(&r, VERSION, Arch::HERE) {
         Ok(Some(r))
@@ -413,6 +458,10 @@ pub fn exe_path() -> Option<PathBuf> {
 
 /// Can this binary replace itself?
 pub fn can_self_update() -> bool {
+    #[cfg(feature = "dev")]
+    if !crate::dev::rehearsal::is_on() {
+        return false;
+    }
     if dev_build() {
         return false;
     }
@@ -428,12 +477,18 @@ pub fn apply_update(r: &github::Release, progress: impl FnMut(Option<f32>)) -> R
     let tmp = cur.parent().ok_or(t!("bad path"))?.join(".pogue.download");
     fetch_update(r, &tmp, &|| false, progress)?;
     std::fs::rename(&tmp, &cur).map_err(|e| e.to_string())?;
+    #[cfg(feature = "dev")]
+    crate::dev::rehearsal::done();
     Ok(cur)
 }
 
 /// Download the release's binary to this file, and check it.
 pub fn fetch_update(r: &github::Release, tmp: &Path, stop: &dyn Fn() -> bool, mut progress: impl FnMut(Option<f32>)) -> Result<(), String> {
     use std::os::unix::fs::PermissionsExt;
+    #[cfg(feature = "dev")]
+    if let Some(done) = crate::dev::rehearsal::is_on().then(|| crate::dev::rehearsal::fetch(r, tmp)) {
+        return done;
+    }
     let name = release_asset(r, Arch::HERE).ok_or(t!("the release has no binary"))?;
     let asset = r.asset(name).ok_or(t!("the release has no binary"))?;
     let sum = r.asset(&format!("{name}.sha256")).ok_or(t!("the release has no checksum"))?;
@@ -472,7 +527,7 @@ pub fn says(program: &Path, version: &str) -> Result<(), String> {
     }
     let out = child.wait_with_output().map_err(|e| e.to_string())?;
     let said = String::from_utf8_lossy(&out.stdout).trim().to_string();
-    if said == format!("pogue {version}") { Ok(()) } else { Err(format!("it says it is {said:?}")) } // not translated: for the log
+    if said == format!("pogue {version}") || paths::DEV && said.starts_with(&format!("{} {version} ", paths::PROGRAM)) { Ok(()) } else { Err(format!("it says it is {said:?}")) } // not translated: for the log
 }
 
 

@@ -224,7 +224,7 @@ fn to_send(body: &Value, last: &Path) -> (Value, String) {
 
 /// Send analytics, in the background, when the player turned them on. Failures are ignored.
 pub fn send_if_on() {
-    if !crate::settings::Settings::load().analytics || std::env::var_os("POGUE_TEST_SCREENSHOT").is_some() {
+    if crate::paths::DEV || !crate::settings::Settings::load().analytics || std::env::var_os("POGUE_TEST_SCREENSHOT").is_some() {
         return;
     }
     std::thread::spawn(|| {

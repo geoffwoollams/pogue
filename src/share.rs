@@ -399,7 +399,7 @@ impl Share {
         c.create_window(x11rb::COPY_DEPTH_FROM_PARENT, window, self.root, r.x as i16, r.y as i16, r.w as u16, r.h as u16, 0,
             WindowClass::INPUT_OUTPUT, x11rb::COPY_FROM_PARENT,
             &CreateWindowAux::new().background_pixel(c.setup().roots[0].black_pixel).cursor(self.no_cursor).event_mask(events))?;
-        c.change_property8(PropMode::REPLACE, window, AtomEnum::WM_CLASS, AtomEnum::STRING, b"pogue\0pogue\0")?;
+        c.change_property8(PropMode::REPLACE, window, AtomEnum::WM_CLASS, AtomEnum::STRING, format!("{0}\0{0}\0", crate::paths::ID).as_bytes())?;
         c.change_property8(PropMode::REPLACE, window, AtomEnum::WM_NAME, a.UTF8_STRING, self.spec.title.as_bytes())?;
         c.change_property8(PropMode::REPLACE, window, a._NET_WM_NAME, a.UTF8_STRING, self.spec.title.as_bytes())?;
         c.change_property32(PropMode::REPLACE, window, a.WM_PROTOCOLS, AtomEnum::ATOM, &[a.WM_DELETE_WINDOW])?;

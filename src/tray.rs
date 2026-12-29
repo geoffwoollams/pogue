@@ -68,9 +68,9 @@ impl Item {
     #[zbus(property)]
     fn category(&self) -> &str { "Communications" }
     #[zbus(property)]
-    fn id(&self) -> &str { "pogue" }
+    fn id(&self) -> &str { crate::paths::ID }
     #[zbus(property)]
-    fn title(&self) -> &str { "Pogue" } // not translated: product name
+    fn title(&self) -> &str { crate::paths::NAME }
     #[zbus(property)]
     fn status(&self) -> &str {
         if self.1.lock().unwrap().shown.invites > 0 { "NeedsAttention" } else { "Active" }
@@ -89,7 +89,7 @@ impl Item {
     fn overlay_icon_name(&self) -> &str { "" }
     #[zbus(property)]
     fn tool_tip(&self) -> (String, Vec<(i32, i32, Vec<u8>)>, String, String) {
-        (String::new(), Vec::new(), "Pogue".into(), String::new()) // not translated: product name
+        (String::new(), Vec::new(), crate::paths::NAME.into(), String::new())
     }
     #[zbus(property)]
     fn item_is_menu(&self) -> bool { false }

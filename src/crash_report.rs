@@ -173,7 +173,7 @@ pub fn submit(app: &App, wine: &str, log: &Path) -> std::thread::JoinHandle<()> 
 pub fn submit_with(app: &App, wine: &str, log: &Path, kind: Kind, note: &str) -> std::thread::JoinHandle<()> {
     let (app, wine, log, note) = (app.clone(), wine.to_string(), log.to_path_buf(), note.to_string());
     std::thread::spawn(move || {
-        if crate::arcade::is_on() {
+        if crate::paths::DEV || crate::arcade::is_on() {
             return;
         }
         let report = text(&app, &wine, &log);

@@ -206,8 +206,8 @@ impl Gui {
         }
         self.ready.tried = true;
         self.first_setup();
-        // the owner's desk sends what is missing
-        if crate::arcade::updates::from_desk() {
+        // the owner's desk sends what is missing (and PogueDev has the builds of this computer, or is told to download)
+        if crate::arcade::updates::from_desk() || crate::paths::DEV {
             return;
         }
         for c in Console::ALL.into_iter().filter(|c| !c.installed()) {

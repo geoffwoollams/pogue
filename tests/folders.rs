@@ -8,6 +8,9 @@ use std::process::{Child, Command, Output, Stdio};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
+mod common;
+use common::ours;
+
 const PS1: &[u8] = include_bytes!("../src/testdata/psx.chd");
 const PS2: &[u8] = include_bytes!("../src/testdata/ps2.chd");
 
@@ -115,7 +118,7 @@ impl Home {
         h
     }
     fn p(&self, p: &str) -> PathBuf {
-        self.0.join(p)
+        self.0.join(ours(p))
     }
     fn put(&self, p: &str, what: &[u8]) -> PathBuf {
         let p = self.p(p);
@@ -151,7 +154,7 @@ impl Home {
         let mut all: Vec<_> = all.filter(|p| p.extension().is_some_and(|e| e == "json")).map(|p| {
             let v: Value = serde_json::from_slice(&std::fs::read(p).unwrap()).unwrap();
             let s = |k: &str| v[k].as_str().unwrap_or_default().to_string();
-            (s("title"), s("exe").trim_start_matches(self.0.to_str().unwrap()).trim_start_matches("/Games/Pogue/").to_string(), s("winver"))
+            (s("title"), s("exe").trim_start_matches(self.0.to_str().unwrap()).trim_start_matches(ours("/Games/Pogue/").as_str()).to_string(), s("winver"))
         }).collect();
         all.sort();
         all

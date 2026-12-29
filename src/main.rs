@@ -15,6 +15,8 @@ mod appx;
 mod bundle;
 mod consoles;
 mod instances;
+#[cfg(feature = "dev")]
+mod dev;
 mod deps;
 mod diag;
 mod downloads;
@@ -154,6 +156,13 @@ Usage:
 ";
 
 fn main() {
+    #[cfg(feature = "dev")]
+    {
+        dev::enter();
+        if std::env::args().nth(1).as_deref() == Some("--dev") {
+            std::process::exit(dev::main(std::env::args().skip(2).collect()));
+        }
+    }
     let mut first = std::env::args().skip(1);
     if first.next().as_deref() == Some("--share-screens") {
         // several console games at once, started by the library: its windows and nothing else of Pogue's
@@ -166,6 +175,8 @@ fn main() {
         _ => arcade::updates::at_start(),
     }
     if !std::env::args().skip(1).any(|a| a == "--version" || a == "-V" || a == "--help" || a == "-h") {
+        #[cfg(feature = "dev")]
+        dev::make_folders();
         migrate::run();
     }
     i18n::set(arcade::language_or(settings::Settings::load().language.as_deref()).as_deref());
@@ -230,6 +241,9 @@ fn main() {
                 return;
             }
             "--version" | "-V" => {
+                #[cfg(feature = "dev")]
+                println!("{} {} ({})", paths::PROGRAM, selfinstall::VERSION, dev::build());
+                #[cfg(not(feature = "dev"))]
                 println!("pogue {}", selfinstall::VERSION);
                 return;
             }

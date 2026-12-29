@@ -445,7 +445,7 @@ impl Console {
     }
 
     fn read_list(self, text: &str) -> Vec<Entry> {
-        parse(text, crate::selfinstall::VERSION, self.test_list().is_some())
+        parse(text, crate::selfinstall::version(), self.test_list().is_some())
     }
 
     /// The list as it is online now; None when there is none, or it has no program in it for this Pogue.
@@ -458,9 +458,16 @@ impl Console {
             },
             // (the owner's desk leaves it, in arcade mode)
             None if crate::arcade::files::from() => std::fs::read_to_string(self.cache().join(self.list_file())).ok(),
-            _ => github::fetch_text_if_there(at.as_deref().unwrap_or(self.runner().list_url()))?,
+            _ => match github::fetch_text_if_there(at.as_deref().unwrap_or(self.runner().list_url())) {
+                // (a build from this computer needs no list)
+                Err(_) if crate::paths::DEV => std::fs::read_to_string(self.cache().join(self.list_file())).ok(),
+                r => r?,
+            },
         };
-        let list = text.as_ref().map(|t| self.read_list(t)).filter(|l| entry(l, RUNTIME).is_ok());
+        let list = text.as_ref().map(|t| self.read_list(t));
+        #[cfg(feature = "dev")]
+        let list = Some(crate::dev::builds::with_local(self.source().key(), list.unwrap_or_default()));
+        let list = list.filter(|l| entry(l, RUNTIME).is_ok());
         // (for when there is no internet)
         if let (Some(t), Some(_), false) = (&text, &list, crate::arcade::files::from()) {
             let _ = std::fs::create_dir_all(self.cache()).and_then(|()| crate::util::write_atomic(&self.cache().join(self.list_file()), t.as_bytes()));
@@ -935,6 +942,12 @@ impl Console {
         Some(if k.discs.is_empty() { of(&k.path) } else { k.discs.iter().map(of).sum() }).filter(|s| *s > 0)
     }
 
+    /// Where a game is played from: Linux's write beside themselves, the others' files are only read.
+    #[cfg(feature = "dev")]
+    fn own_place(self, place: &Path) -> Result<PathBuf, String> {
+        if self == Console::Linux { crate::dev::own_place(place, crate::gamesdir::LINUX) } else { Ok(place.to_path_buf()) }
+    }
+
     /// Add the games at these places (each a file, or a folder with some in it) to the library.
     pub fn add(self, ctx: &Ctx, places: &[PathBuf], launcher: bool) -> Result<String, String> {
         let (mut added, mut failed, mut taken): (Vec<Game>, Vec<String>, Vec<String>) = Default::default();
@@ -943,6 +956,14 @@ impl Console {
             ctx.step(t!("Looking at {name}", name));
             ctx.progress((places.len() > 1).then(|| i as f32 / places.len() as f32));
             let place = p.canonicalize().unwrap_or_else(|_| p.clone());
+            #[cfg(feature = "dev")]
+            let place = match self.own_place(&place) {
+                Ok(p) => p,
+                Err(e) => {
+                    failed.push(format!("{name}: {e}")); // not translated: PogueDev's
+                    continue;
+                }
+            };
             match self.runner().take(ctx, self, &place) {
                 Some(Ok(what)) => {
                     taken.push(what);
@@ -1055,6 +1076,14 @@ impl Console {
         for p in places {
             let place = p.canonicalize().unwrap_or_else(|_| p.clone());
             let (mut ids, mut new, mut failed) = (Vec::new(), Vec::new(), None);
+            #[cfg(feature = "dev")]
+            let place = match self.own_place(&place) {
+                Ok(p) => p,
+                Err(e) => {
+                    each(crate::folders::Took { place: p.clone(), ids, failed: Some(e) }, new);
+                    continue;
+                }
+            };
             let found = self.info(&place);
             if found.as_ref().is_ok_and(|f| f.is_empty()) {
                 failed = Some(t!("no {console} game was found in it", console = self.name()).to_string());

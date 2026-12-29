@@ -6,6 +6,9 @@ use std::path::{Path, PathBuf};
 use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
 use std::time::{Duration, Instant};
 
+mod common;
+use common::ours;
+
 /// A runner whose game counts in its save as long as it runs, starting from what it finds there, and which does what a game may
 /// do to harm: it writes into every folder it was given and through every link.
 const FAKE: &str = r#"#!/bin/bash
@@ -138,7 +141,7 @@ impl Home {
     }
 
     fn data(&self, p: &str) -> PathBuf {
-        self.0.join(".local/share/pogue").join(p)
+        self.0.join(ours(&format!(".local/share/pogue/{p}")))
     }
 
     /// The one session there is.
@@ -222,7 +225,7 @@ fn a_visitor_leaves_nothing_and_the_owner_loses_nothing() {
 fn a_report_waits_for_the_desk() {
     let h = Home::new("reports");
     let kept = || -> Vec<PathBuf> {
-        let mut l: Vec<PathBuf> = std::fs::read_dir(h.0.join(".config/pogue/arcade/station/reports")).into_iter().flatten().flatten().map(|e| e.path()).collect();
+        let mut l: Vec<PathBuf> = std::fs::read_dir(h.0.join(ours(".config/pogue/arcade/station/reports"))).into_iter().flatten().flatten().map(|e| e.path()).collect();
         l.sort();
         l
     };
@@ -340,13 +343,13 @@ fn who(s: &mut Station) -> serde_json::Value {
 fn a_name_for_one_session() {
     use serde_json::json;
     let h = Home::new("name");
-    let settings = h.0.join(".config/pogue/settings.json");
+    let settings = h.0.join(ours(".config/pogue/settings.json"));
     let mut own: serde_json::Value = std::fs::read(&settings).ok().and_then(|s| serde_json::from_slice(&s).ok()).unwrap_or(json!({}));
     own["gamertag"] = "Hinemoa".into();
     std::fs::create_dir_all(settings.parent().unwrap()).unwrap();
     std::fs::write(&settings, own.to_string()).unwrap();
-    std::fs::create_dir_all(h.0.join(".config/pogue/arcade")).unwrap();
-    std::fs::write(h.0.join(".config/pogue/arcade/pogue.json"), r#"{"name":"4"}"#).unwrap();
+    std::fs::create_dir_all(h.0.join(ours(".config/pogue/arcade"))).unwrap();
+    std::fs::write(h.0.join(ours(".config/pogue/arcade/pogue.json")), r#"{"name":"4"}"#).unwrap();
     let begin = |s: &mut Station| {
         s.order("new 600");
         wait("a session", || s.order("status").contains(r#""locked":false"#));
@@ -404,7 +407,7 @@ fn a_name_for_one_session() {
     assert_eq!(who(&mut s), json!({"name": "Station 4", "in_games": "Station 4", "asks": true, "fixed": false}));
     let _ = std::fs::remove_file(h.0.join("args"));
     let _ = std::fs::remove_file(h.0.join("told"));
-    let found = Command::new("grep").args(["-rlE", "Kiri|Moana|Tama"]).args([h.0.join(".local"), h.0.join(".config")]).output().unwrap();
+    let found = Command::new("grep").args(["-rlE", "Kiri|Moana|Tama"]).args([h.0.join(".local"), h.0.join(ours(".config"))]).output().unwrap();
     assert_eq!(String::from_utf8_lossy(&found.stdout), "");
     let set: serde_json::Value = serde_json::from_slice(&std::fs::read(&settings).unwrap()).unwrap();
     assert_eq!(set["gamertag"], "Hinemoa");
@@ -429,8 +432,8 @@ fn a_visitor_is_asked_for_a_name() {
     BufReader::new(xvfb.stdout.take().unwrap()).read_line(&mut n).unwrap();
     let display = format!(":{}", n.trim());
     let h = Home::new("asked");
-    std::fs::create_dir_all(h.0.join(".config/pogue/arcade")).unwrap();
-    std::fs::write(h.0.join(".config/pogue/arcade/pogue.json"), r#"{"name":"Table 5"}"#).unwrap();
+    std::fs::create_dir_all(h.0.join(ours(".config/pogue/arcade"))).unwrap();
+    std::fs::write(h.0.join(ours(".config/pogue/arcade/pogue.json")), r#"{"name":"Table 5"}"#).unwrap();
     let (x, screen) = x11rb::connect(Some(&display)).unwrap();
     let root = x.setup().roots[screen].root;
     let named = || std::fs::read(h.data("arcade/visitor.json")).ok().and_then(|v| serde_json::from_slice::<serde_json::Value>(&v).ok()).filter(|v| v["asks"] == false)
@@ -562,7 +565,7 @@ fn a_desk_sends_games() {
     assert_eq!(got, r#"Games(["nds:id-1"])"#);
     let g = games(&mut s);
     assert_eq!((g[0][0].as_str(), g[0][1].as_str(), g[0][2].as_str(), g[0][4].as_bool()), (Some("nds:id-1"), Some("A game"), Some("nds"), Some(true)), "{g}");
-    let folder = other.0.join("Games/Pogue/Nintendo DS");
+    let folder = other.0.join(ours("Games/Pogue/Nintendo DS"));
     let there = || std::fs::read_dir(&folder).unwrap().flatten().map(|e| e.file_name().to_string_lossy().to_string()).collect::<Vec<_>>();
     assert_eq!(there().len(), 1, "{:?}", there());
     // the same one again changes nothing
@@ -578,8 +581,8 @@ fn a_desk_sends_games() {
     assert_eq!(games(&mut s)[0][4], false);
     // and goes with its files, also when new games go elsewhere by now; only what came from a desk does
     std::fs::create_dir_all(other.0.join("elsewhere/Nintendo DS/mine")).unwrap();
-    let to = |s: serde_json::Value| std::fs::write(other.0.join(".config/pogue/settings.json"), s.to_string()).unwrap();
-    std::fs::create_dir_all(other.0.join(".config/pogue")).unwrap();
+    let to = |s: serde_json::Value| std::fs::write(other.0.join(ours(".config/pogue/settings.json")), s.to_string()).unwrap();
+    std::fs::create_dir_all(other.0.join(ours(".config/pogue"))).unwrap();
     to(serde_json::json!({ "games_folder": other.0.join("elsewhere") }));
     assert_eq!(s.order("remove nds:id-1"), "Ok(())");
     assert!(there().is_empty() && games(&mut s) == serde_json::json!([]), "{:?}", there());
@@ -637,11 +640,11 @@ fn a_new_station_sets_itself_up() {
     for bad in [&[] as &[&str], &["no.json"], &["/nonexistent"], &[&file, "--desk", &other.check()], &[&file, "--name"]] {
         assert_eq!(setup(bad).0, 2, "{bad:?}");
     }
-    let config = h.0.join(".config/pogue/arcade");
+    let config = h.0.join(ours(".config/pogue/arcade"));
     assert!(!config.join("pogue.json").exists() && !h.data("bin/pogue").exists());
     let (status, said) = setup(&[&file, "--name", "Table 4", "--desk", &desk.check()]);
     assert_eq!((status, said.lines().count(), said.contains(&desk.check())), (0, 1, true), "{said}");
-    let login = std::fs::read_to_string(h.0.join(".config/autostart/pogue-arcade.desktop")).unwrap();
+    let login = std::fs::read_to_string(h.0.join(ours(".config/autostart/pogue-arcade.desktop"))).unwrap();
     assert!(login.contains(h.data("bin/pogue").to_str().unwrap()) && h.data("bin/pogue").is_file(), "{login}");
     // it is locked at once, and the script can run again
     assert!(h.refused().contains("locked"));
@@ -693,7 +696,7 @@ fn a_new_station_sets_itself_up() {
     wait("it is hidden", || view().games.is_some_and(|g| !g[0].shown));
     assert!(desk.change(&key, Change::Remove { games: vec!["nds:id-1".into()] }));
     wait("it is gone", || view().games.is_some_and(|g| g.is_empty()));
-    assert!(std::fs::read_dir(h.0.join("Games/Pogue/Nintendo DS")).unwrap().next().is_none());
+    assert!(std::fs::read_dir(h.0.join(ours("Games/Pogue/Nintendo DS"))).unwrap().next().is_none());
     // another desk doesn't get it, until its owner says so there
     drop(s);
     assert_eq!((setup(&[&file]).0, setup(&[&others]).0), (0, 3));
@@ -791,7 +794,7 @@ fn every_game_starts_clean() {
     let games = h.windows();
     let mut s = h.station();
     wait("they are made ready", || s.order("ready").contains(r#""done":2,"failed":[],"of":2,"working":false"#));
-    let own = |h: &Home| all_in(&h.0, &[h.data("arcade"), h.0.join(".config/pogue/arcade"), h.data("logs"), h.0.join("told"), h.0.join(".cache")]);
+    let own = |h: &Home| all_in(&h.0, &[h.data("arcade"), h.0.join(ours(".config/pogue/arcade")), h.data("logs"), h.0.join("told"), h.0.join(ours(".cache"))]);
     let before = own(&h);
     let number = |f: &Path| std::fs::read_to_string(f).ok().and_then(|n| n.trim().parse::<u64>().ok()).unwrap_or(0);
     for visitor in 0..2 {
@@ -981,7 +984,7 @@ fn a_customer_goes_on_at_another_computer() {
         let i = turn % 2;
         let own = |shop: &Shop| {
             let h = &shop.homes[i];
-            all_in(&h.0, &[h.data("arcade"), h.0.join(".config/pogue/arcade"), h.data("logs"), h.0.join("told"), h.0.join("args"), h.0.join(".cache"), h.0.join("desk"), h.0.join("updates"), h.0.join("wine-log")])
+            all_in(&h.0, &[h.data("arcade"), h.0.join(ours(".config/pogue/arcade")), h.data("logs"), h.0.join("told"), h.0.join("args"), h.0.join(ours(".cache")), h.0.join("desk"), h.0.join("updates"), h.0.join("wine-log")])
         };
         let before = own(&shop);
         shop.give(i, &mia, 600);
@@ -1211,7 +1214,7 @@ fn a_session_closes_by_itself() {
     let h = Home::new("closes");
     let mut s = h.station();
     assert!(s.order("settings").contains(r#"name: "session.close_after", value: Number(3)"#));
-    std::fs::write(h.0.join(".config/pogue/arcade/pogue.json"), r#"{"on":true,"close_after":1}"#).unwrap();
+    std::fs::write(h.0.join(ours(".config/pogue/arcade/pogue.json")), r#"{"on":true,"close_after":1}"#).unwrap();
     s.order("new 4");
     wait("a session", || h.session().is_some() && s.order("status").contains(r#""locked":false"#));
     let session = h.session().unwrap();
@@ -1647,7 +1650,7 @@ fn the_owner_forgot_the_code() {
     wait("the owner plays", || h.count(&data) > n);
     unsafe { libc::kill(game.id() as i32, libc::SIGTERM) };
     game.wait().unwrap();
-    assert!(!h.0.join(".config/autostart/pogue-arcade.desktop").exists());
+    assert!(!h.0.join(ours(".config/autostart/pogue-arcade.desktop")).exists());
 }
 
 // ------------------------------------------------------------------------------------------------ updates from the desk
@@ -1773,7 +1776,7 @@ const TOOL: &str = "import sys, os\nif sys.argv[1] == 'unpack-electron':\n    os
 #[test]
 fn a_desk_updates_what_games_run_on() {
     let mut b = Bench::new("parts");
-    let at = |p: &str| b.h.0.join(".local/share/wine-pogue").join(p);
+    let at = |p: &str| b.h.0.join(ours(".local/share/wine-pogue")).join(p);
     assert_eq!((b.version("nds/runtime").as_deref(), b.version("wine-pogue").as_deref(), b.version("dosbox-x").as_deref()), (Some("v1"), Some(""), Some("")));
     // what comes from the console's maker only, and what visitors can't play, isn't the desk's
     assert!(b.view().parts.unwrap().iter().all(|p| p.name != "ps3/firmware" && !p.name.starts_with("android")));
@@ -1826,6 +1829,7 @@ fn a_desk_updates_what_games_run_on() {
 }
 
 #[test]
+#[cfg_attr(feature = "dev", ignore = "PogueDev is only replaced by a PogueDev")]
 fn a_new_pogue_that_does_not_start_goes_back() {
     let mut b = Bench::new("pogue");
     let (exe, before, trial) = (b.h.data("bin/pogue"), b.h.data("bin/.pogue.before"), b.h.data("arcade/trial.json"));
@@ -1870,6 +1874,7 @@ fn new_pogue_and_runner(b: &Bench, version: &str, first: &str) -> Vec<Package> {
 }
 
 #[test]
+#[cfg_attr(feature = "dev", ignore = "PogueDev is only replaced by a PogueDev")]
 fn a_new_pogue_comes_before_the_runners() {
     let mut b = Bench::new("first");
     let (before, trial, tries) = (b.h.data("bin/.pogue.before"), b.h.data("arcade/trial.json"), b.h.0.join("tries"));
@@ -1898,6 +1903,7 @@ fn a_new_pogue_comes_before_the_runners() {
 }
 
 #[test]
+#[cfg_attr(feature = "dev", ignore = "PogueDev is only replaced by a PogueDev")]
 fn the_power_goes_between_a_new_pogue_and_the_runners() {
     let mut b = Bench::new("cut");
     let (trial, tries, again) = (b.h.data("arcade/trial.json"), b.h.0.join("tries"), b.h.installed());
@@ -1961,7 +1967,7 @@ def parse_downloads(text):
     return [dict(zip(("name", "version", "sha256", "min_pogue"), l.split()[:4]), sources=[(u, None) for u in l.split()[4:]]) for l in text.splitlines()]
 def load_downloads():
     try:
-        with open(os.path.expanduser("~/.cache/wine-pogue/downloads.txt")) as f:
+        with open(os.environ.get("XDG_CACHE_HOME", os.path.expanduser("~/.cache")) + "/wine-pogue/downloads.txt") as f:
             return parse_downloads(f.read())
     except OSError:
         return []
@@ -2000,7 +2006,7 @@ def fetch_runtime(name, store):
     os.makedirs(os.path.dirname(to), exist_ok=True)
     if not os.path.exists(to): fetch(name, to, runtime_offers(name))
 if __name__ == "__main__":
-    fetch_runtime(sys.argv[1], os.path.expanduser("~/.local/share/wine-pogue/frameworks"))
+    fetch_runtime(sys.argv[1], os.environ.get("XDG_DATA_HOME", os.path.expanduser("~/.local/share")) + "/wine-pogue/frameworks")
 "#;
 
 impl Bench {
@@ -2024,7 +2030,7 @@ impl Bench {
 #[test]
 fn what_games_run_on_comes_from_the_desk() {
     let mut b = Bench::new("files");
-    let store = b.h.0.join(".local/share/wine-pogue/frameworks");
+    let store = b.h.0.join(ours(".local/share/wine-pogue/frameworks"));
     let runner = b.h.data("runners/wine-pogue");
     program(&runner.join("bin/wine"), "#!/bin/sh\n");
     program(&runner.join("share/wine/uwp/uwptool.py"), DOWNLOADER);
@@ -2049,11 +2055,11 @@ fn what_games_run_on_comes_from_the_desk() {
     let read = |p: PathBuf| std::fs::read(p).unwrap_or_default();
     assert_eq!(read(store.join("vcredist/vcredist-2010-x86-10.0.exe")), b"a runtime");
     assert_eq!(read(store.join("Some.Thing_x64")), b"1.2");
-    assert_eq!(read(b.h.0.join(".cache/wine/win16/vb9run.exe")), b"for old games");
+    assert_eq!(read(b.h.0.join(ours(".cache/wine/win16/vb9run.exe"))), b"for old games");
     assert_eq!(read(b.h.0.join("firmware")), b"made up for this test");
     assert!(std::fs::read_to_string(b.h.data("ps3/installed.json")).unwrap().contains("4.93"));
     // (the console's file isn't kept twice)
-    assert!(!b.h.0.join(".cache/pogue/ps3").join(&firmware.file.sha256).exists());
+    assert!(!b.h.0.join(ours(".cache/pogue/ps3")).join(&firmware.file.sha256).exists());
     assert_eq!(std::fs::read_dir(b.h.data("arcade/files")).unwrap().count(), 0);
     let everywhere = |what: &[u8]| all_in(&b.h.0, &[b.h.0.join("srv"), b.h.0.join("desk")]).values().any(|f| f.0 == what);
     assert!(!everywhere(b"nobody listed it"));
@@ -2372,7 +2378,7 @@ impl Home {
     /// Lay a file as it was published where Pogue keeps such files, or in the cache of `key`.
     fn keep(&self, key: Option<&str>, name: &str, version: &str, file: &Path) -> String {
         let sum = pogue_arcade_protocol::update::sha256(file).unwrap().0;
-        let dir = self.0.join(".cache/pogue").join(key.unwrap_or("given"));
+        let dir = self.0.join(ours(".cache/pogue")).join(key.unwrap_or("given"));
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::copy(file, dir.join(&sum)).unwrap();
         if key.is_none() {
@@ -2413,15 +2419,15 @@ fn a_new_pogue_at_the_desk_gets_everything_from_a_station() {
     let sum = |f: &Path| pogue_arcade_protocol::update::sha256(f).unwrap().0;
     let (framework, runtime, old) = (made("fw", b"a framework"), made("rt", b"a runtime"), made("old", b"for old games"));
     h.keep(None, "framework/Some.Thing/x64", "1.2", &framework);
-    let store = h.0.join(".local/share/wine-pogue/frameworks");
+    let store = h.0.join(ours(".local/share/wine-pogue/frameworks"));
     std::fs::create_dir_all(store.join("vcredist")).unwrap();
     std::fs::write(store.join("Some.Thing_x64"), "1.2").unwrap();
     std::fs::copy(&runtime, store.join("vcredist/vcredist-2010-x86-10.0.exe")).unwrap();
-    std::fs::create_dir_all(h.0.join(".cache/wine/win16")).unwrap();
-    std::fs::copy(&old, h.0.join(".cache/wine/win16/vb9run.exe")).unwrap();
-    std::fs::create_dir_all(h.0.join(".cache/wine-pogue")).unwrap();
+    std::fs::create_dir_all(h.0.join(ours(".cache/wine/win16"))).unwrap();
+    std::fs::copy(&old, h.0.join(ours(".cache/wine/win16/vb9run.exe"))).unwrap();
+    std::fs::create_dir_all(h.0.join(ours(".cache/wine-pogue"))).unwrap();
     let line = |name: &str, v: &str, f: &Path| format!("{name} {v} {} 0 https://localhost/{name}\n", sum(f));
-    std::fs::write(h.0.join(".cache/wine-pogue/downloads.txt"), line("framework/Some.Thing/x64", "1.2", &framework) + &line("vcredist/2010/x86", "10.0", &runtime) + &line("vb9run.exe", "1", &old)).unwrap();
+    std::fs::write(h.0.join(ours(".cache/wine-pogue/downloads.txt")), line("framework/Some.Thing/x64", "1.2", &framework) + &line("vcredist/2010/x86", "10.0", &runtime) + &line("vb9run.exe", "1", &old)).unwrap();
     // Android as the offline installer leaves it; a console's own software that is ready for the first game; a BIOS brought along
     let mut list = String::new();
     for n in ["runtime", "system", "vendor", "addon/ndk", "addon/houdini"] {
@@ -2429,21 +2435,21 @@ fn a_new_pogue_at_the_desk_gets_everything_from_a_station() {
         h.keep(Some("android"), n, "1", &f);
         list += &line(n, "1", &f);
     }
-    std::fs::write(h.0.join(".cache/pogue/android/downloads_waydroid.txt"), &list).unwrap();
+    std::fs::write(h.0.join(ours(".cache/pogue/android/downloads_waydroid.txt")), &list).unwrap();
     let ps3 = h.archive("ps3-made-up", &[("ps3-pogue", "#!/bin/sh\n[ \"$1\" = firmware ] && [ -n \"$2\" ] && { cp \"$2\" \"$HOME/firmware\"; echo '{}'; exit; }\necho '[]'\n")]);
     let software = made("pup", b"made-up software");
     h.keep(Some("ps3"), "runtime", "v1", &ps3);
     h.keep(Some("ps3"), "firmware", "4.93", &software);
-    std::fs::write(h.0.join(".cache/pogue/ps3/downloads_ps3.txt"), line("runtime", "v1", &ps3) + &line("firmware", "4.93", &software)).unwrap();
+    std::fs::write(h.0.join(ours(".cache/pogue/ps3/downloads_ps3.txt")), line("runtime", "v1", &ps3) + &line("firmware", "4.93", &software)).unwrap();
     let mut bios = vec![0u8; 4 << 20];
     for (i, name) in ["RESET", "ROMDIR", "EXTINFO", "ROMVER"].iter().enumerate() {
         bios[0x2700 + i * 16..][..name.len()].copy_from_slice(name.as_bytes());
     }
-    std::fs::create_dir_all(h.0.join(".cache/pogue/ps2/own")).unwrap();
-    std::fs::write(h.0.join(".cache/pogue/ps2/own/made up.bin"), &bios).unwrap();
+    std::fs::create_dir_all(h.0.join(ours(".cache/pogue/ps2/own"))).unwrap();
+    std::fs::write(h.0.join(ours(".cache/pogue/ps2/own/made up.bin")), &bios).unwrap();
     // the console that was set up while its own list was at hand is kept too
-    std::fs::create_dir_all(h.0.join(".cache/pogue/nds")).unwrap();
-    std::fs::copy(h.0.join("srv/nds.list"), h.0.join(".cache/pogue/nds/downloads_nds.txt")).unwrap();
+    std::fs::create_dir_all(h.0.join(ours(".cache/pogue/nds"))).unwrap();
+    std::fs::copy(h.0.join("srv/nds.list"), h.0.join(ours(".cache/pogue/nds/downloads_nds.txt"))).unwrap();
 
     let got = std::sync::Arc::new(Fetched { dir: h.0.join("got"), ..Fetched::default() });
     std::fs::create_dir_all(&got.dir).unwrap();
@@ -2494,7 +2500,7 @@ fn a_new_pogue_at_the_desk_gets_everything_from_a_station() {
         let want = if n == "pogue" { "here" } else if n == "ps2/made_up.bin" { "later" } else { "done" };
         assert!(h.starts_with(want), "{n}: {h}");
     }
-    let read = |p: &str| std::fs::read(new.0.join(p)).unwrap_or_default();
+    let read = |p: &str| std::fs::read(new.0.join(ours(p))).unwrap_or_default();
     assert_eq!(read(".local/share/wine-pogue/frameworks/vcredist/vcredist-2010-x86-10.0.exe"), b"a runtime");
     assert_eq!(read(".cache/wine/win16/vb9run.exe"), b"for old games");
     assert!(new.data("nds/runtime/melonds-pogue").is_file());
@@ -2516,7 +2522,7 @@ fn a_new_pogue_at_the_desk_gets_everything_from_a_station() {
     assert!(!h.0.join("online").exists() && !new.0.join("online").exists());
 
     // a computer that is a station takes nothing this way
-    assert!(Command::new("cp").arg("-r").arg(h.0.join(".config/pogue/arcade")).arg(new.0.join(".config/pogue/")).status().unwrap().success());
+    assert!(Command::new("cp").arg("-r").arg(h.0.join(ours(".config/pogue/arcade"))).arg(new.0.join(ours(".config/pogue/"))).status().unwrap().success());
     assert_eq!(new.json(&["--desk-state"])["station"], true);
     assert_eq!(new.json(&["--take-game", game.to_str().unwrap()])["how"], "failed");
     let refused = |a: &[&str]| !new.pogue(a).status().unwrap().success();
@@ -2572,7 +2578,7 @@ fn a_failed_take_leaves_what_the_owner_adds() {
     wait("the second game", || h.0.join("waits").exists());
     let games = || std::fs::read_to_string(h.data("nds/games.json")).unwrap_or_default();
     assert!(games().contains("first"), "{}", games());
-    let mine = h.0.join("Games/Pogue/Nintendo DS/mine");
+    let mine = h.0.join(ours("Games/Pogue/Nintendo DS/mine"));
     std::fs::create_dir_all(&mine).unwrap();
     std::fs::write(mine.join("game"), "the owner's").unwrap();
     h.says(&["--test-nds-add", mine.to_str().unwrap()]);
@@ -2580,7 +2586,7 @@ fn a_failed_take_leaves_what_the_owner_adds() {
     let o = take.wait_with_output().unwrap();
     assert!(String::from_utf8_lossy(&o.stdout).contains("\"failed\""), "{o:?}");
     assert!(mine.join("game").is_file() && games().contains("mine") && !games().contains("first"), "{}", games());
-    let left: Vec<_> = std::fs::read_dir(h.0.join("Games/Pogue/Nintendo DS")).unwrap().flatten().map(|e| e.file_name()).collect();
+    let left: Vec<_> = std::fs::read_dir(h.0.join(ours("Games/Pogue/Nintendo DS"))).unwrap().flatten().map(|e| e.file_name()).collect();
     assert_eq!(left, ["mine"]);
 }
 
@@ -2627,7 +2633,7 @@ fn several_at_once() {
         let said = String::from_utf8_lossy(&o.stdout).to_string();
         assert!(said.lines().filter(|l| l.starts_with('{')).all(|l| l.contains("\"done\"") || l.contains("\"here\"")) && said.matches("sha256").count() == 2, "{o:?}");
     }
-    let electrons: Vec<_> = std::fs::read_dir(h.0.join(".local/share/wine-pogue/electron")).unwrap().flatten().map(|e| e.file_name()).collect();
+    let electrons: Vec<_> = std::fs::read_dir(h.0.join(ours(".local/share/wine-pogue/electron"))).unwrap().flatten().map(|e| e.file_name()).collect();
     assert_eq!(electrons, ["45.9.0-x64"]);
     assert_eq!(h.json(&["--desk-state"])["runner"], true);
 }

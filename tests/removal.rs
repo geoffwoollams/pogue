@@ -6,6 +6,9 @@ use std::os::unix::fs::{symlink, PermissionsExt};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output, Stdio};
 
+mod common;
+use common::ours;
+
 /// The library's Store apps, as the runner's helper describes them.
 const TOOL: &str = r#"import json, os, sys
 if sys.argv[1] == "family": print(os.path.basename(sys.argv[2]) + "_x")
@@ -48,7 +51,7 @@ impl Home {
         h
     }
     fn p(&self, p: &str) -> PathBuf {
-        self.0.join(p)
+        self.0.join(ours(p))
     }
     fn file(&self, p: &str) -> PathBuf {
         file(self.p(p))

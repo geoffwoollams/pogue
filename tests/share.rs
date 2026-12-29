@@ -18,6 +18,9 @@ use x11rb::protocol::Event;
 use x11rb::rust_connection::RustConnection;
 use x11rb::wrapper::ConnectionExt as _;
 
+mod common;
+use common::ours;
+
 type Part = (i32, i32, u32, u32);
 
 /// Not a test: the stand-in, this same program started with POGUE_WINDOW_PARENT. It makes its window as a runner does,

@@ -102,7 +102,7 @@ fn held(fd: &OwnedFd) -> String {
 }
 
 /// This process, which has one thread only, gets a view of its own, where it may mount things. Its programs may not.
-fn own_view() -> io::Result<()> {
+pub(crate) fn own_view() -> io::Result<()> {
     let (uid, gid) = unsafe { (libc::geteuid(), libc::getegid()) };
     ok(unsafe { libc::unshare(libc::CLONE_NEWUSER | libc::CLONE_NEWNS) })?;
     std::fs::write("/proc/self/setgroups", "deny")?;

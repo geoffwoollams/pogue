@@ -713,7 +713,8 @@ pub mod tests {
         "map_err(|e| format!(", "ok_or_else(||", "progress(", "set_text(", "set_title("];
 
     /// Files whose text is never shown, or is sent to the developer in English (crash reports, analytics, diagnostics).
-    const NOT_SHOWN: &[&str] = &["src/i18n.rs", "src/crash_report.rs", "src/diag.rs", "src/analytics.rs", "src/knownapps_schema.rs"];
+    const NOT_SHOWN: &[&str] = &["src/i18n.rs", "src/crash_report.rs", "src/diag.rs", "src/analytics.rs", "src/knownapps_schema.rs",
+                                "src/dev.rs", "src/dev/builds.rs", "src/dev/copy.rs", "src/dev/rehearsal.rs", "src/dev/state.rs", "src/ui/dev.rs"];
 
     /// Text shown without t!: "file:line: the line".
     pub fn untranslated(src: &Path) -> Vec<String> {

@@ -7,6 +7,9 @@ use std::process::{Command, Output, Stdio};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
+mod common;
+use common::ours;
+
 const FAKE: &str = r#"#!/bin/bash
 # what waydroid-pogue does, without Android: its games are lines in games/, `launch` runs until `stop`
 H=$WAYDROID_POGUE_HOME; mkdir -p "$H/games"; echo "$*" >> "$H/calls"
@@ -137,7 +140,7 @@ impl Home {
     }
 
     fn data(&self, p: &str) -> PathBuf {
-        self.0.join(".local/share").join(p)
+        self.0.join(ours(&format!(".local/share/{p}")))
     }
 
     fn games(&self) -> String {
@@ -204,10 +207,10 @@ fn set_up_play_and_uninstall() {
     assert_eq!(std::fs::read(h.data("waydroid-pogue/images/system.img")).unwrap(), "system 1 ".repeat(200_000).as_bytes());
     assert!(h.data("waydroid-pogue/addons/ndk").is_dir());
     // the list stays, and what was downloaded is kept as it came, for other computers
-    assert_eq!(std::fs::read_dir(h.0.join(".cache/pogue/android")).unwrap().count(), 1);
-    let kept: serde_json::Value = serde_json::from_slice(&std::fs::read(h.0.join(".cache/pogue/given/kept.json")).unwrap()).unwrap();
+    assert_eq!(std::fs::read_dir(h.0.join(ours(".cache/pogue/android"))).unwrap().count(), 1);
+    let kept: serde_json::Value = serde_json::from_slice(&std::fs::read(h.0.join(ours(".cache/pogue/given/kept.json"))).unwrap()).unwrap();
     let sha = kept["android/system"]["sha256"].as_str().unwrap();
-    assert_eq!(pogue_arcade_protocol::update::sha256(&h.0.join(".cache/pogue/given").join(sha)).unwrap().0, sha);
+    assert_eq!(pogue_arcade_protocol::update::sha256(&h.0.join(ours(".cache/pogue/given")).join(sha)).unwrap().0, sha);
 
     // two games in one go, the second one not for this processor
     let (kye, bad) = (h.game_file("Kye.apk"), h.game_file("bad.xapk"));
@@ -223,8 +226,8 @@ fn set_up_play_and_uninstall() {
     let me = h.data("pogue/profile/me.png");
     std::fs::create_dir_all(me.parent().unwrap()).unwrap();
     std::fs::write(&me, "a picture").unwrap();
-    std::fs::create_dir_all(h.0.join(".config/pogue")).unwrap();
-    std::fs::write(h.0.join(".config/pogue/settings.json"), serde_json::json!({ "language": "de", "gamertag": "Ana", "gamerpic": me }).to_string()).unwrap();
+    std::fs::create_dir_all(h.0.join(ours(".config/pogue"))).unwrap();
+    std::fs::write(h.0.join(ours(".config/pogue/settings.json")), serde_json::json!({ "language": "de", "gamertag": "Ana", "gamerpic": me }).to_string()).unwrap();
     let options = h.data("pogue/android/options.json");
     std::fs::write(&options, r#"{"com.test.Kye":{"block_net":true,"windowed":true}}"#).unwrap();
     let mut game = h.pogue(&["--run", "android:com.test.Kye", "--from-gui"]).spawn().unwrap();
@@ -233,7 +236,7 @@ fn set_up_play_and_uninstall() {
     assert!(h.calls().contains("launch com.test.Kye --no-network --windowed"));
     let menu = std::fs::read_to_string(h.data("waydroid-pogue/menu")).unwrap();
     assert_eq!(menu, format!("POGUE_OVERLAY_GAMERPIC={}\nPOGUE_OVERLAY_GAMERTAG=Ana\nPOGUE_OVERLAY_LANGUAGE=de\n", me.display()));
-    std::fs::remove_file(h.0.join(".config/pogue/settings.json")).unwrap();
+    std::fs::remove_file(h.0.join(ours(".config/pogue/settings.json"))).unwrap();
     // another one can't start beside it, and says why
     let two = h.game_file("Two.apk");
     std::fs::write(h.data("waydroid-pogue/games/com.test.Two"), "Two").unwrap();
@@ -484,7 +487,7 @@ fn a_wrong_file_is_never_used() {
 #[test]
 fn the_offline_installers_files_need_no_internet() {
     let h = Home::new("offline", "");
-    let cache = h.0.join(".cache/pogue/android");
+    let cache = h.0.join(ours(".cache/pogue/android"));
     std::fs::create_dir_all(&cache).unwrap();
     let list = std::fs::read_to_string(h.srv().join("list")).unwrap().replace(&h.srv().display().to_string(), "/nowhere");
     std::fs::write(cache.join("downloads_waydroid.txt"), &list).unwrap();
@@ -510,8 +513,8 @@ fn what_a_game_reaches() {
     let h = Home::new("network", "");
     assert!(h.setup().status.success());
     run(&mut h.pogue(&["--test-android-install", &h.game_file("crash.apk")]));
-    std::fs::create_dir_all(h.0.join(".config/pogue")).unwrap();
-    let settings = |net: &str| std::fs::write(h.0.join(".config/pogue/settings.json"), format!(r#"{{"games_net":"{net}"}}"#)).unwrap();
+    std::fs::create_dir_all(h.0.join(ours(".config/pogue"))).unwrap();
+    let settings = |net: &str| std::fs::write(h.0.join(ours(".config/pogue/settings.json")), format!(r#"{{"games_net":"{net}"}}"#)).unwrap();
     let own = |text: &str| std::fs::write(h.data("pogue/android/options.json"), format!(r#"{{"com.test.crash":{text}}}"#)).unwrap();
     std::fs::write(h.data("waydroid-pogue/crash-after"), "0").unwrap();
     // how it was started, or nothing

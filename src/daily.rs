@@ -125,6 +125,10 @@ impl Found {
 }
 
 pub fn find(settings: &crate::settings::Settings) -> Result<Found, String> {
+    // (PogueDev only looks when it is told to)
+    if crate::paths::DEV {
+        return Ok(Found::default());
+    }
     let mut found = Found::default();
     if crate::selfinstall::can_self_update() {
         found.pogue = crate::selfinstall::check_update()?.filter(|r| settings.skipped_self_version.as_deref() != Some(r.tag_name.as_str()));

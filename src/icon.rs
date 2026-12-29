@@ -90,11 +90,32 @@ pub fn rgba() -> Vec<u8> {
             px.0 = mix(px.0, dark, candy * shade * 0.22);
             px.0 = mix(px.0, light, candy * cov(ellipse(x, y, cx - 26.0, cy - 30.0, 22.0, 12.0)) * 0.45);
 
+            #[cfg(feature = "dev")]
+            dev_sign(&mut px, i as f32 + 0.5, j as f32 + 0.5);
             let (c, alpha) = px;
             out.extend_from_slice(&[(c[0] * 255.0) as u8, (c[1] * 255.0) as u8, (c[2] * 255.0) as u8, (alpha * 255.0) as u8]);
         }
     }
     out
+}
+
+/// PogueDev's has an orange plate with DEV across it.
+#[cfg(feature = "dev")]
+fn dev_sign(px: &mut (Rgb, f32), x: f32, y: f32) {
+    let dark = hex(0x161C2B);
+    let plate = rounded_rect(x, y, 14.0, 150.0, 242.0, 246.0, 16.0);
+    over(px, dark, cover(plate - 6.0));
+    over(px, hex(0xFFA01E), cover(plate));
+    // the letters' strokes, as lines with a width
+    let line = |x0: f32, y0: f32, x1: f32, y1: f32| {
+        let (dx, dy) = (x1 - x0, y1 - y0);
+        let t = (((x - x0) * dx + (y - y0) * dy) / (dx * dx + dy * dy)).clamp(0.0, 1.0);
+        ((x - x0 - t * dx).powi(2) + (y - y0 - t * dy).powi(2)).sqrt() - 7.0
+    };
+    let strokes = [(38., 168., 38., 228.), (38., 168., 58., 168.), (38., 228., 58., 228.), (58., 168., 78., 184.), (78., 184., 78., 212.), (78., 212., 58., 228.),
+        (106., 168., 106., 228.), (106., 168., 146., 168.), (106., 198., 138., 198.), (106., 228., 146., 228.), (172., 168., 195., 228.), (195., 228., 218., 168.)];
+    let d = strokes.iter().map(|s| line(s.0, s.1, s.2, s.3)).fold(f32::MAX, f32::min);
+    over(px, dark, cover(d));
 }
 
 pub fn png() -> Vec<u8> {

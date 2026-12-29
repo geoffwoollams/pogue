@@ -386,9 +386,12 @@ impl Default for Settings {
 impl Settings {
     /// The folder new games go into.
     pub fn games_dir(&self) -> PathBuf {
-        self.games_folder.clone().filter(|d| d.is_absolute()).unwrap_or_else(paths::default_games_dir)
+        let chosen = self.games_folder.clone().filter(|d| d.is_absolute());
+        #[cfg(feature = "dev")]
+        let chosen = chosen.filter(|d| crate::dev::may_have_games(d));
+        chosen.unwrap_or_else(paths::default_games_dir)
     }
-    fn path() -> PathBuf {
+    pub fn path() -> PathBuf {
         paths::gui_config().join("settings.json")
     }
     pub fn load() -> Self {

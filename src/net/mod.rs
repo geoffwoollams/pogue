@@ -32,6 +32,26 @@ pub const PORT: u16 = 47624;
 /// The UDP port of the broadcast announcements.
 pub const BROADCAST_PORT: u16 = 47625;
 
+/// Those, and what tells Pogues from others. PogueDev has ones of its own, so that no Pogue finds or understands it, unless that
+/// is switched on (dev.rs).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Ways {
+    pub port: u16,
+    pub broadcast: u16,
+    pub service: &'static str,
+    pub prologue: &'static [u8],
+}
+
+const POGUES: Ways = Ways { port: PORT, broadcast: BROADCAST_PORT, service: "_pogue._tcp.local.", prologue: b"pogue-net/1" };
+
+pub fn ways() -> Ways {
+    #[cfg(feature = "dev")]
+    if !crate::dev::on_network() {
+        return Ways { port: PORT + 10, broadcast: BROADCAST_PORT + 10, service: "_poguedev._tcp.local.", prologue: b"poguedev-net/1" };
+    }
+    POGUES
+}
+
 /// Another Pogue on the network.
 #[derive(Clone, Debug)]
 pub struct Peer {
@@ -187,6 +207,17 @@ pub fn now() -> u64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_pogue_dev_is_on_its_own() {
+        let w = ways();
+        assert_eq!(w == POGUES, !crate::paths::DEV);
+        assert_eq!((POGUES.port, POGUES.broadcast, POGUES.service, POGUES.prologue), (PORT, BROADCAST_PORT, "_pogue._tcp.local.", &b"pogue-net/1"[..]));
+        if crate::paths::DEV {
+            let all = [POGUES.port, POGUES.broadcast];
+            assert!(!all.contains(&w.port) && !all.contains(&w.broadcast) && w.service != POGUES.service && w.prologue != POGUES.prologue);
+        }
+    }
 
     #[test]
     fn only_local_networks() {

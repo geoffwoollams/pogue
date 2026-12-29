@@ -391,6 +391,12 @@ impl Runtime {
         if !self.dev_stale() {
             return Ok(());
         }
+        #[cfg(feature = "dev")]
+        let _one = util::alone("dev-runner");
+        #[cfg(feature = "dev")]
+        if !self.dev_stale() {
+            return Ok(());
+        }
         let stamp = build_stamp(d);
         let parent = self.root.parent().ok_or_else(|| t!("bad runner folder").to_string())?;
         let name = self.root.file_name().ok_or_else(|| t!("bad runner folder").to_string())?.to_string_lossy().to_string();
@@ -440,7 +446,15 @@ impl Runtime {
 
 /// The user's own wine-pogue folder: WINE_UWP_DIR, or `custom_runtime` in settings.json.
 pub fn custom_dir(settings: &Settings) -> Option<PathBuf> {
-    std::env::var_os("WINE_UWP_DIR").filter(|v| !v.is_empty()).map(PathBuf::from).or_else(|| settings.custom_runtime.clone())
+    std::env::var_os("WINE_UWP_DIR").filter(|v| !v.is_empty()).map(PathBuf::from).or_else(|| settings.custom_runtime.clone()).or_else(local_build)
+}
+
+/// The build on this computer that PogueDev follows.
+fn local_build() -> Option<PathBuf> {
+    #[cfg(feature = "dev")]
+    return crate::dev::builds::wine();
+    #[cfg(not(feature = "dev"))]
+    None
 }
 
 /// A wine-pogue git checkout: scripts and a place for a build.

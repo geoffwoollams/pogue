@@ -306,6 +306,8 @@ pub fn setup(ctx: &Ctx, rt: &Runtime, d: &Data, req: &Setup) -> Result<SetUp, St
     rt.stage_dev(ctx)?;
     let store = paths::uwp_data().join("frameworks");
     let path = std::fs::canonicalize(&req.path).map_err(|e| format!("{}: {e}", req.path.display()))?;
+    #[cfg(feature = "dev")]
+    let path = if path.is_dir() { crate::dev::own_place(&path, crate::gamesdir::STORE)? } else { path };
     // a framework package (the VC++ runtime from a game's redist folder, say) isn't an app: into the store, where every
     // app that depends on it finds it
     if rt.python().args([std::ffi::OsStr::new("is-framework"), path.as_os_str()]).stdin(Stdio::null()).stdout(Stdio::null())

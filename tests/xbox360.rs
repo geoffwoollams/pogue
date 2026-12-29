@@ -4,6 +4,9 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Output, Stdio};
 use std::time::{Duration, Instant};
 
+mod common;
+use common::ours;
+
 const FAKE: &str = r#"#!/bin/bash
 # what xenia-pogue does, without a console: a game is any .iso, named as its file, and `launch` runs until it is stopped
 D=$XENIA_POGUE_DATA; mkdir -p "$D"; echo "$*" >> "$D/calls"
@@ -74,7 +77,7 @@ impl Home {
     }
 
     fn data(&self, p: &str) -> PathBuf {
-        self.0.join(".local/share/pogue").join(p)
+        self.0.join(ours(&format!(".local/share/pogue/{p}")))
     }
 
     fn games(&self) -> String {
@@ -111,7 +114,7 @@ fn set_up_add_play_and_remove() {
     // of the patches' repository, only the patches
     assert!(h.data("xbox360/data/patches/1 - A.patch.toml").is_file());
     assert_eq!(std::fs::read_dir(h.data("xbox360/data/patches")).unwrap().count(), 1);
-    assert_eq!(std::fs::read_dir(h.0.join(".cache/pogue/xbox360")).unwrap().count(), 1);
+    assert_eq!(std::fs::read_dir(h.0.join(ours(".cache/pogue/xbox360"))).unwrap().count(), 1);
 
     // a folder of games, and what isn't one
     h.iso("Wet", "425307DB");
@@ -121,7 +124,7 @@ fn set_up_add_play_and_remove() {
     assert!(h.games().contains("xbox360:425307db\tWet") && h.games().contains("xbox360:000000b0\tBroken"), "{}", h.games());
     let o = h.pogue(&["--test-xbox360-add", "/etc"]).output().unwrap();
     assert!(!o.status.success() && text(&o).contains("no Xbox 360 game was found"), "{}", text(&o));
-    let launcher = h.0.join(".local/share/applications/pogue-xbox360-425307db.desktop");
+    let launcher = h.0.join(ours(".local/share/applications/pogue-xbox360-425307db.desktop"));
     assert!(std::fs::read_to_string(&launcher).unwrap().contains("xbox360:425307db"));
 
     // played with its patches, by the players chosen, then stopped as the library does
@@ -191,7 +194,7 @@ fn updates_and_wrong_files() {
 #[test]
 fn the_offline_installers_files_need_no_internet() {
     let h = Home::new("offline");
-    let cache = h.0.join(".cache/pogue/xbox360");
+    let cache = h.0.join(ours(".cache/pogue/xbox360"));
     std::fs::create_dir_all(&cache).unwrap();
     let srv = h.0.join("srv");
     let list = std::fs::read_to_string(srv.join("list")).unwrap().replace(&srv.display().to_string(), "/nowhere");

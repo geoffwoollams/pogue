@@ -21,10 +21,13 @@ fn counts(text: &str) -> bool {
 }
 
 pub fn is_on(name: &str) -> bool {
-    std::fs::read_to_string(file(name)).is_ok_and(|t| counts(&t))
+    !paths::DEV && std::fs::read_to_string(file(name)).is_ok_and(|t| counts(&t))
 }
 
 pub fn set(name: &str, on: bool) -> Result<(), String> {
+    if paths::DEV {
+        return Ok(());
+    }
     let f = file(name);
     let done = if on {
         let exe = Some(paths::installed_exe()).filter(|e| e.is_file()).or_else(selfinstall::exe_path).unwrap_or_else(paths::installed_exe);

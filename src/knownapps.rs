@@ -258,7 +258,7 @@ fn read_list() -> Db {
 /// Whether this Pogue is `min` or newer.
 fn version_ok(min: &str) -> bool {
     let parse = |v: &str| -> Vec<u64> { v.trim().trim_start_matches('v').split('.').map(|p| p.parse().unwrap_or(0)).collect() };
-    parse(crate::selfinstall::VERSION) >= parse(min)
+    parse(crate::selfinstall::version()) >= parse(min)
 }
 
 impl Db {

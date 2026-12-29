@@ -199,7 +199,7 @@ fn test_list() -> Option<String> {
 }
 
 fn read_list(text: &str) -> Vec<Entry> {
-    parse(text, crate::selfinstall::VERSION, test_list().is_some()).into_iter().filter(|e| is_plain(&e.version)).collect()
+    parse(text, crate::selfinstall::version(), test_list().is_some()).into_iter().filter(|e| is_plain(&e.version)).collect()
 }
 
 /// Whether a text is such a list.
@@ -527,7 +527,7 @@ mod tests {
     #[test]
     fn the_built_in_list_has_every_part() {
         assert!(reads(BUILT_IN));
-        let list = parse(BUILT_IN, crate::selfinstall::VERSION, false);
+        let list = parse(BUILT_IN, crate::selfinstall::version(), false);
         for p in PARTS {
             let e = entry(&list, p.name).unwrap();
             assert!(!e.sources.is_empty() && is_plain(&e.version), "{}", p.name);

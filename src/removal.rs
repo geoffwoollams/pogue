@@ -217,12 +217,17 @@ impl World {
     fn places(settings: &Settings) -> World {
         let mut w = World::default();
         let home = paths::home();
-        let named = std::fs::read_to_string(paths::config_home().join("user-dirs.dirs")).unwrap_or_default();
+        let read = |config: PathBuf| std::fs::read_to_string(config.join("user-dirs.dirs")).unwrap_or_default();
+        let named = read(paths::desktop_config_home()) + "\n" + &if paths::DEV { read(paths::config_home()) } else { String::new() };
         let named = named.lines().filter_map(|l| Some(l.trim().strip_prefix("XDG_")?.split_once("_DIR=")?.1.trim_matches('"').replace("$HOME", &home.to_string_lossy())));
         for p in named.map(PathBuf::from).chain(["Desktop", "Downloads", "Documents", "Music", "Pictures", "Videos", "Public", "Templates"].map(|d| home.join(d)))
             .chain([home.clone(), paths::downloads(), paths::games_root(), paths::data_home(), paths::config_home(), paths::cache_home(),
                     paths::default_prefix(), paths::retro_prefix(), paths::uwp_prefix(), paths::app_prefixes(), crate::guestsetup::systems_dir(), paths::runners()])
             .chain(crate::gamesdir::shared_of(settings)).chain(settings.library_folders.iter().cloned()).chain(settings.custom_runtime.iter().cloned()) {
+            w.never(p);
+        }
+        #[cfg(feature = "dev")]
+        for p in crate::dev::never_deleted() {
             w.never(p);
         }
         for d in ["bin", "src", "code", "Code", "dev", "work", "projects", "Projects", "Nextcloud", "Dropbox", "OneDrive", "Sync", "snap"] {
@@ -360,6 +365,10 @@ impl World {
     fn keeps(&self, at: &Path, prefix: bool) -> Option<Why> {
         if self.unsure {
             return Some(Why::Unsure);
+        }
+        #[cfg(feature = "dev")]
+        if crate::dev::only_read(at) {
+            return Some(Why::General);
         }
         if self.never.iter().any(|n| is_in(n, at)) || !prefix && is_general(at) || at.components().count() < 3 {
             return Some(Why::General);

@@ -102,6 +102,10 @@ fn entry(exe: &Path) -> String {
 
 /// A shell script that the system asks for the password for.
 pub fn as_administrator(script: &str, args: &[&str]) -> Result<(), String> {
+    // (what is changed for the whole computer has one place, which is the regular one's)
+    if paths::DEV {
+        return Err("PogueDev changes nothing of the system: the regular Pogue can".into()); // not translated: PogueDev's
+    }
     let root = unsafe { libc::geteuid() } == 0;
     let mut c = Command::new(if root { "sh" } else { "pkexec" });
     if !root {

@@ -35,7 +35,7 @@ pub fn before_run(settings: &Settings, rt: &Runtime, title: &str) -> bool {
         if !rest && settings.auto_update_self && selfinstall::can_self_update() {
             self_rel = selfinstall::check_update().ok().flatten();
         }
-        if runtime::custom_dir(settings).is_none() && (settings.auto_update_runtime || !rt.installed()) {
+        if !crate::paths::DEV && runtime::custom_dir(settings).is_none() && (settings.auto_update_runtime || !rt.installed()) {
             if let Ok(r) = github::newest_release(runtime::REPO) {
                 if runtime::outdated(&r) {
                     rt_rel = Some(r);
@@ -58,7 +58,7 @@ pub fn before_run(settings: &Settings, rt: &Runtime, title: &str) -> bool {
             .with_icon(Arc::new(crate::ui::icon_data())),
         ..Default::default()
     };
-    let _ = eframe::run_native("Pogue", opts, Box::new(move |cc| {
+    let _ = eframe::run_native(crate::paths::NAME, opts, Box::new(move |cc| {
         crate::ui::fonts::language_changed(&cc.egui_ctx);
         let c = cc.egui_ctx.clone();
         let mut jobs = Jobs::new(Arc::new(move || c.request_repaint()));

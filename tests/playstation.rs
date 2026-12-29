@@ -4,6 +4,9 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Output, Stdio};
 use std::time::{Duration, Instant};
 
+mod common;
+use common::ours;
+
 const FAKE: &str = r#"#!/bin/bash
 # what the runners do, without a console: a file says what it is in its last lines, and `launch` runs until it is stopped
 ME=$(basename "$0"); V=${ME^^}; V=${V//-/_}_DATA; D=${!V}; mkdir -p "$D"; echo "$*" >> "$D/calls"
@@ -114,7 +117,7 @@ impl Home {
     }
 
     fn data(&self, p: &str) -> PathBuf {
-        self.0.join(".local/share/pogue").join(p)
+        self.0.join(ours(&format!(".local/share/pogue/{p}")))
     }
 
     /// A disc image of a console's with this said about it.
@@ -137,7 +140,7 @@ impl Home {
     }
 
     fn file(&self, name: &str, what: &[u8]) -> String {
-        let f = self.0.join(name);
+        let f = self.0.join(ours(name));
         std::fs::create_dir_all(f.parent().unwrap()).unwrap();
         std::fs::write(&f, what).unwrap();
         f.display().to_string()
@@ -238,7 +241,7 @@ fn the_playstation_3() {
     run(&mut h.pogue(&["--test-ps3-setup"]));
     assert!(h.data("ps3/data/firmware").is_file() && h.data("ps3/recommended/settings.json").is_file());
     assert_eq!(read(h.data("ps3/data/patches/patch.yml")), "Version: 1.2\n");
-    assert_eq!(std::fs::read_dir(h.0.join(".cache/pogue/ps3")).unwrap().count(), 1, "only the list stays there");
+    assert_eq!(std::fs::read_dir(h.0.join(ours(".cache/pogue/ps3"))).unwrap().count(), 1, "only the list stays there");
 
     // a disc's folder, with a first start that takes long
     let dir = h.0.join("games/LBP3");
@@ -428,7 +431,7 @@ fn packs_of_our_own() {
 #[test]
 fn the_offline_installers_files_need_no_internet() {
     let h = Home::new("offline");
-    let (cache, srv) = (h.0.join(".cache/pogue/ps3"), h.0.join("srv"));
+    let (cache, srv) = (h.0.join(ours(".cache/pogue/ps3")), h.0.join("srv"));
     std::fs::create_dir_all(&cache).unwrap();
     std::fs::write(cache.join("downloads_ps3.txt"), read(srv.join("ps3.list")).replace(&srv.display().to_string(), "/nowhere")).unwrap();
     for f in ["ps3.tar", "PS3UPDAT.PUP"] {

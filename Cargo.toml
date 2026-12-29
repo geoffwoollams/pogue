@@ -8,6 +8,10 @@ license = "GPL-3.0-or-later"
 description = "Pogue: a game library for Windows games and apps run with wine-pogue"
 repository = "https://github.com/geoffwoollams/pogue"
 
+[features]
+# PogueDev: a program of its own beside an installed Pogue (src/dev.rs)
+dev = []
+
 [dependencies]
 eframe = "0.31"
 qrcodegen = "1.8"

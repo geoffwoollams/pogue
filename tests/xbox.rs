@@ -4,6 +4,9 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Output, Stdio};
 use std::time::{Duration, Instant};
 
+mod common;
+use common::ours;
+
 const FAKE: &str = r#"#!/bin/bash
 # what xbox-pogue does, without a console: a game is any .iso, named as its file, and `launch` runs until it is stopped
 D=$XBOX_POGUE_DATA; mkdir -p "$D"; echo "$*" >> "$D/calls"
@@ -93,7 +96,7 @@ impl Home {
     }
 
     fn data(&self, p: &str) -> PathBuf {
-        self.0.join(".local/share/pogue").join(p)
+        self.0.join(ours(&format!(".local/share/pogue/{p}")))
     }
 
     fn games(&self) -> String {
@@ -137,7 +140,7 @@ fn set_up_add_play_and_remove() {
     let h = Home::new("all");
     run(&mut h.pogue(&["--test-xbox-setup"]));
     assert!(h.data("xbox/runtime/mods/a").is_file());
-    assert_eq!(std::fs::read_dir(h.0.join(".cache/pogue/xbox")).unwrap().count(), 1);
+    assert_eq!(std::fs::read_dir(h.0.join(ours(".cache/pogue/xbox"))).unwrap().count(), 1);
 
     // a folder of games, and what isn't one
     for (name, id) in [("Racing", "4D530003"), ("Broken", "000000B0"), ("Crash", "000000C0"), ("Killed", "000000D0")] {
@@ -148,7 +151,7 @@ fn set_up_add_play_and_remove() {
     assert!(h.games().contains("xbox:4d530003\tRacing") && h.games().contains("xbox:000000b0\tBroken"), "{}", h.games());
     let o = h.pogue(&["--test-xbox-add", "/etc", &h.iso("Cut", "00000001")]).output().unwrap();
     assert!(!o.status.success() && text(&o).contains("no Xbox game was found") && text(&o).contains("Cut.iso: its files are damaged"), "{}", text(&o));
-    let launcher = h.0.join(".local/share/applications/pogue-xbox-4d530003.desktop");
+    let launcher = h.0.join(ours(".local/share/applications/pogue-xbox-4d530003.desktop"));
     assert!(std::fs::read_to_string(&launcher).unwrap().contains("xbox:4d530003"));
 
     // played with its options and by the players chosen, without a patch that isn't there any more, then stopped as the
@@ -306,7 +309,7 @@ fn nothing_to_download_and_updates() {
 #[test]
 fn the_offline_installers_files_need_no_internet() {
     let h = Home::new("offline");
-    let cache = h.0.join(".cache/pogue/xbox");
+    let cache = h.0.join(ours(".cache/pogue/xbox"));
     std::fs::create_dir_all(&cache).unwrap();
     let srv = h.0.join("srv");
     let list = std::fs::read_to_string(srv.join("list")).unwrap().replace(&srv.display().to_string(), "/nowhere");

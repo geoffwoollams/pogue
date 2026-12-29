@@ -111,7 +111,7 @@ pub(super) enum Outcome {
 }
 
 /// The settings window's sections: icon and name.
-pub const SECTIONS: [(&str, &str); 9] = [
+pub const SECTIONS: &[(&str, &str)] = &[
     ("⚙", n!("General")),
     ("📚", n!("Library")),
     ("👤", n!("Player profile")),
@@ -121,6 +121,8 @@ pub const SECTIONS: [(&str, &str); 9] = [
     ("🎮", n!("Consoles")),
     ("🔧", n!("Advanced")),
     ("ℹ", n!("About")),
+    #[cfg(feature = "dev")]
+    ("🛠", "Development"),
 ];
 
 fn modal(ctx: &egui::Context, id: &str, width: f32, add: impl FnOnce(&mut egui::Ui) -> Outcome) -> bool {
@@ -414,7 +416,7 @@ impl Gui {
                 let rel = rel.clone();
                 modal(ctx, "selfupdate", 480.0, |ui| {
                     ui.heading(t!("Pogue {version} is available", version = rel.tag_name.trim_start_matches('v')));
-                    ui.label(t!("You have {version}.", version = selfinstall::VERSION));
+                    ui.label(t!("You have {version}.", version = selfinstall::version()));
                     if let Some(body) = rel.body.as_ref().filter(|b| !b.trim().is_empty()) {
                         egui::ScrollArea::vertical().drag_to_scroll(false).max_height(220.0).show(ui, |ui| super::in_view(ui, |ui| {
                             ui.add(egui::Label::new(body.as_str()).wrap());
@@ -958,6 +960,8 @@ impl Gui {
                     5 => self.network_settings(ui),
                     6 => self.playstation_settings(ui),
                     7 => self.advanced_settings(ui),
+                    #[cfg(feature = "dev")]
+                    9 => self.dev_settings(ui),
                     _ => self.about_settings(ui),
                 }
             }));
@@ -1246,7 +1250,7 @@ impl Gui {
             self.settings.save();
         }
         ui.add_space(6.0);
-        ui.label(t!("Pogue {version} · {wine}", version = selfinstall::VERSION,
+        ui.label(t!("Pogue {version} · {wine}", version = selfinstall::version(),
                     wine = self.rt_version.as_ref().map(|v| format!("wine-{v}")).unwrap_or_else(|| t!("wine-pogue not installed").into())));
         ui.horizontal(|ui| {
             let checking = self.checking_for_updates();
@@ -1297,8 +1301,8 @@ impl Gui {
             ui.add_space(8.0);
             ui.vertical(|ui| {
                 ui.add_space(10.0);
-                ui.label(RichText::new("Pogue").title().size(24.0)); // not translated: product name
-                ui.label(t!("Version {v}", v = selfinstall::VERSION));
+                ui.label(RichText::new(paths::NAME).title().size(24.0));
+                ui.label(t!("Version {v}", v = selfinstall::version()));
                 ui.dim(t!("by {author}", author = "Geoff Woollams"));
             });
         });

@@ -189,6 +189,8 @@ pub fn unpack(ctx: &Ctx, p: &Path) -> Result<PathBuf, String> {
         return Err(t!("there are too many files in {file}", file));
     }
     let home = p.parent().ok_or_else(|| p.display().to_string())?;
+    #[cfg(feature = "dev")]
+    let home = &crate::dev::own_folder(home)?;
     let total: u64 = all.iter().fold(0, |n, e| n.saturating_add(e.size));
     if let Some(free) = bundle::free_space(home).filter(|f| *f < total.saturating_add(256 << 20)) {
         return Err(t!("There isn't room: unpacked, it takes about {size}, and {free} are free.", size = util::human_size(total), free = util::human_size(free)));

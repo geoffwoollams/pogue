@@ -103,6 +103,9 @@ pub fn shortcut_id(exe: &str, name: &str) -> u32 {
 /// Steam's user config folders (userdata/<id>/config) on this PC, native installs only: the Flatpak Steam can't run
 /// programs from the host.
 pub fn user_configs() -> Vec<PathBuf> {
+    if paths::DEV {
+        return Vec::new();
+    }
     let home = paths::home();
     let mut roots: Vec<PathBuf> = Vec::new();
     for r in [home.join(".steam/steam"), home.join(".local/share/Steam"), home.join(".steam/root")] {

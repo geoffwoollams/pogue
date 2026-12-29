@@ -142,6 +142,19 @@ pub fn restore_env(cmd: &mut std::process::Command) -> &mut std::process::Comman
     cmd
 }
 
+/// The same for one of the desktop's own programs, or another launcher: it has the player's folders, whatever this Pogue has.
+pub fn desktop_env(cmd: &mut std::process::Command) -> &mut std::process::Command {
+    #[cfg(feature = "dev")]
+    crate::dev::desktop_env(cmd);
+    restore_env(cmd)
+}
+
+/// A path as /proc/self/mountinfo has it.
+#[cfg(feature = "dev")]
+pub fn unescaped(p: &str) -> String {
+    p.replace("\\040", " ").replace("\\011", "\t").replace("\\012", "\n").replace("\\134", "\\")
+}
+
 /// A program started and left to run: waited for on a thread of its own, so it doesn't stay behind as a zombie in a
 /// long-running Pogue.
 pub fn reap(child: std::io::Result<std::process::Child>) -> std::io::Result<()> {
@@ -152,7 +165,7 @@ pub fn reap(child: std::io::Result<std::process::Child>) -> std::io::Result<()> 
 
 /// Open a file or folder with the desktop's default application.
 pub fn open_path(p: &Path) {
-    let _ = reap(restore_env(&mut std::process::Command::new("xdg-open"))
+    let _ = reap(desktop_env(&mut std::process::Command::new("xdg-open"))
         .arg(p)
         .stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::null())

@@ -3,6 +3,9 @@
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output, Stdio};
 
+mod common;
+use common::ours;
+
 /// Notes what it was started with, and installs Wine Mono as Wine's own installer would.
 const WINE: &str = r#"#!/bin/bash
 case "$*" in
@@ -76,7 +79,7 @@ impl Home {
         }
         std::fs::create_dir_all(kites.parent().unwrap()).unwrap();
         std::fs::write(&kites, exe(dll)).unwrap();
-        let list = h.0.join(".local/share/pogue/windows");
+        let list = h.0.join(ours(".local/share/pogue/windows"));
         std::fs::create_dir_all(&list).unwrap();
         let game = serde_json::json!({ "id": "kites", "title": "Kites", "exe": kites, "prefix": prefix, "kind": "Windows", "runner": "WinePogue" });
         std::fs::write(list.join("kites.json"), game.to_string()).unwrap();

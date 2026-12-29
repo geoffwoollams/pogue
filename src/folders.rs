@@ -218,8 +218,10 @@ pub fn clear_program(dir: &Path, console: &str) -> Option<PathBuf> {
 /// every place, and the names of the new games.
 pub fn add(rt: &crate::runtime::Runtime, key: &str, places: &[PathBuf], each: &mut dyn FnMut(Took, Vec<String>)) {
     if let Some(console) = key.strip_prefix(WIN) {
+        // (on the first start they are found before the window has made a runner of the build here)
+        let runner = if crate::paths::DEV { rt.stage_dev_quietly() } else { Ok(()) };
         for p in places {
-            let (ids, new, failed) = match wingames::add_found(rt, p, console) {
+            let (ids, new, failed) = match runner.clone().and_then(|()| wingames::add_found(rt, p, console)) {
                 Ok((id, new)) => (id.into_iter().collect(), new.into_iter().collect(), None),
                 Err(e) => (Vec::new(), Vec::new(), Some(e)),
             };
@@ -266,6 +268,10 @@ pub fn console_of(p: &Path) -> Option<&'static str> {
     let p = p.canonicalize().ok()?;
     if let Ok(r) = p.strip_prefix(&games) {
         return Some(r.components().next().and_then(|c| gamesdir::named(c.as_os_str())).unwrap_or(""));
+    }
+    #[cfg(feature = "dev")]
+    if let Some(c) = crate::dev::console_in_test_games(&p) {
+        return Some(c);
     }
     // (one that is a link)
     gamesdir::shared_of(&s).into_iter().filter(|d| d.parent() == Some(&s.games_dir())).find(|d| d.canonicalize().is_ok_and(|d| p.starts_with(d))).and_then(|d| gamesdir::named(d.file_name()?))
@@ -851,10 +857,13 @@ fn scope(root: &Path) -> Scope {
     let mut skip: HashSet<PathBuf> = s.library_folders.iter().filter_map(|p| real(p)).filter(|p| Some(p) != me.as_ref()).collect();
     // (a game's own folder has thousands of files)
     skip.extend(used().into_iter().filter_map(|p| if p.is_dir() { Some(p) } else { p.parent().map(Path::to_path_buf) }));
-    for d in gamesdir::shared_of(&s).iter().filter_map(|p| real(p)).chain(me) {
+    for d in gamesdir::shared_of(&s).iter().filter_map(|p| real(p)).chain(me.clone()) {
         skip.remove(&d);
     }
-    Scope { games: real(&s.games_dir()), skip }
+    let games = real(&s.games_dir());
+    #[cfg(feature = "dev")]
+    let games = if crate::dev::is_test_games(root) { me } else { games };
+    Scope { games, skip }
 }
 
 fn is_playing() -> bool {

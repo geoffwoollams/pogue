@@ -9,7 +9,7 @@ use crate::arch::Arch;
 use super::parts::{self, Sifted, Stages};
 use super::proto::{self, Decision, FileEntry, Hello, Msg, Offer, Want};
 use super::wire::{Channel, Frame};
-use super::{clean_name, clean_title, Event, PORT};
+use super::{clean_name, clean_title, ways, Event};
 use crate::bundle::SavesPolicy;
 use crate::jobs::{Ctx, UiEvent};
 use crate::consoles::Console;
@@ -169,8 +169,8 @@ fn too_many(id: &str, ip: &str) -> bool {
 
 /// Listen for other Pogues: on PORT if it's free, else any port. Returns the port.
 pub fn listen(id: Identity, hub: Arc<super::lobby::Hub>, stop: Arc<AtomicBool>, events: Sender<Event>, wake: Arc<dyn Fn() + Send + Sync>) -> Result<u16, String> {
-    let l = TcpListener::bind(SocketAddr::from(([0u16; 8], PORT)))
-        .or_else(|_| TcpListener::bind(SocketAddr::from(([0, 0, 0, 0], PORT))))
+    let l = TcpListener::bind(SocketAddr::from(([0u16; 8], ways().port)))
+        .or_else(|_| TcpListener::bind(SocketAddr::from(([0, 0, 0, 0], ways().port))))
         .or_else(|_| TcpListener::bind(SocketAddr::from(([0u16; 8], 0))))
         .or_else(|_| TcpListener::bind(SocketAddr::from(([0, 0, 0, 0], 0))))
         .map_err(|e| t!("Couldn't listen for other Pogues: {error}", error = e))?;

@@ -61,7 +61,7 @@ fn binary() -> PathBuf {
     dir().join("runtime").join("waydroid-pogue")
 }
 /// The runtime's own files: images, add-ons, the games and their saves.
-fn home() -> PathBuf {
+pub fn home() -> PathBuf {
     std::env::var_os(HOME_VAR).filter(|v| !v.is_empty()).map(PathBuf::from).unwrap_or_else(|| paths::data_home().join("waydroid-pogue"))
 }
 fn cache() -> PathBuf {
@@ -72,7 +72,20 @@ fn cache() -> PathBuf {
 
 /// The runtime is there, and for this kind of computer (not one in a home folder copied from another).
 fn program_here() -> bool {
+    // (one that shares its run folder could take or stop the regular Pogue's Android)
+    #[cfg(feature = "dev")]
+    if !keeps_apart(&binary()) {
+        return false;
+    }
     binary().is_file() && Arch::of_program(&binary()).is_none_or(|a| a == Arch::HERE)
+}
+
+/// Whether a waydroid-pogue has a run folder for each home, by what it says when there is another.
+#[cfg(feature = "dev")]
+fn keeps_apart(program: &Path) -> bool {
+    const SAYS: &[u8] = b"another Android is open";
+    // (a test's is a script)
+    std::fs::read(program).is_ok_and(|p| p.starts_with(b"#!") || p.windows(SAYS.len()).any(|w| w == SAYS))
 }
 
 /// Android games can be installed and played (what they need was downloaded and put in place).
@@ -97,7 +110,7 @@ fn test_list() -> Option<String> {
 }
 
 fn read_list(text: &str) -> Vec<Entry> {
-    parse(text, crate::selfinstall::VERSION, test_list().is_some())
+    parse(text, crate::selfinstall::version(), test_list().is_some())
 }
 
 /// The list as it is online now.
@@ -111,6 +124,8 @@ fn online_text() -> Result<(String, Vec<Entry>), String> {
         _ => github::fetch_text(at.as_deref().unwrap_or(LIST_URL))?,
     };
     let list = read_list(&text);
+    #[cfg(feature = "dev")]
+    let list = crate::dev::builds::with_local(crate::dev::builds::ANDROID, list);
     if Arch::HERE != Arch::X86_64 {
         let none = needed(translator_guess()).iter().any(|n| entry(&list, n).is_err());
         NONE_FOR_HERE.store(none, Ordering::Relaxed);
@@ -445,6 +460,10 @@ fn put_runtime(archive: &Path) -> Result<(), String> {
         if !out.status.success() || !util::is_executable(&new.join("waydroid-pogue")) {
             return Err(t!("couldn't unpack {file}: {e}", file = archive.display(), e = String::from_utf8_lossy(&out.stderr).trim()));
         }
+        #[cfg(feature = "dev")]
+        if !keeps_apart(&new.join("waydroid-pogue")) {
+            return Err("this waydroid-pogue can't be used beside the regular Pogue's: a newer one is needed".into()); // not translated: PogueDev's
+        }
         let to = dir().join("runtime");
         let old = dir().join(".runtime.old");
         let _ = std::fs::remove_dir_all(&old);
@@ -457,6 +476,14 @@ fn put_runtime(archive: &Path) -> Result<(), String> {
     })();
     let _ = std::fs::remove_dir_all(&new);
     r
+}
+
+/// Put a build from this computer in place. The images stay.
+#[cfg(feature = "dev")]
+pub fn put_local(ctx: &Ctx, e: &Entry, archive: &Path) -> Result<(), String> {
+    let _lock = lock_waiting(ctx)?;
+    put_runtime(archive)?;
+    Installed::load(dir()).set(e)
 }
 
 /// Unpack an image (with the system's xz: they are packed with its x86 filter) into this file.
@@ -564,6 +591,11 @@ pub fn need_about(need: &str) -> String {
 
 /// Make the one-time system changes: the desktop asks for the player's password.
 pub fn allow(ctx: &Ctx) -> Result<String, String> {
+    // (the system has one rule for this, which names the programs it is for: the regular one's would lose it)
+    let rule = std::fs::read_to_string("/etc/apparmor.d/waydroid-pogue");
+    if paths::DEV && rule.is_ok_and(|r| !r.contains(&*binary().to_string_lossy())) {
+        return Err(format!("/etc/apparmor.d/waydroid-pogue is the regular Pogue's: allow {} there by hand", binary().display())); // not translated: PogueDev's
+    }
     ctx.step(t!("Waiting for your password"));
     let mut cmd = Command::new("pkexec");
     util::restore_env(&mut cmd).arg(binary()).arg("setup");
@@ -678,6 +710,39 @@ fn call(ctx: &Ctx, args: &[&std::ffi::OsStr], android: bool) -> Result<String, S
 fn stop_android() {
     if binary().is_file() {
         let _ = command().arg("stop").stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status();
+    }
+}
+
+/// Delete all of Android's games and its unpacked system, whose files are its own users'. For starting PogueDev over.
+#[cfg(feature = "dev")]
+pub fn purge() -> Result<(), String> {
+    let at = home();
+    if !own_home() {
+        // (a link: it is deleted itself)
+        return Ok(());
+    }
+    for e in std::fs::read_dir(&at).into_iter().flatten().flatten().filter(|e| e.file_type().is_ok_and(|t| t.is_symlink())) {
+        std::fs::remove_file(e.path()).map_err(|err| format!("{}: {err}", e.path().display()))?;
+    }
+    if !at.join("data").exists() && !at.join("rootfs").exists() {
+        return Ok(());
+    }
+    let out = command().arg("purge").stdin(Stdio::null()).output().map_err(|e| format!("Android's games can't be deleted without its program: {e}"))?; // not translated: PogueDev's
+    if out.status.success() { Ok(()) } else { Err(last_message(&String::from_utf8_lossy(&out.stderr))) }
+}
+
+/// Whether Android's files are really in PogueDev's folder, and not in one a link leads to.
+#[cfg(feature = "dev")]
+fn own_home() -> bool {
+    let (at, data) = (home(), paths::data_home());
+    let inside = data.canonicalize().ok().zip(at.canonicalize().ok()).is_some_and(|(d, a)| a.starts_with(d));
+    inside && at.symlink_metadata().is_ok_and(|m| m.is_dir())
+}
+
+#[cfg(feature = "dev")]
+pub fn stop_quietly() {
+    if own_home() {
+        stop_android();
     }
 }
 

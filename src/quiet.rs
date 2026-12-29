@@ -204,7 +204,7 @@ pub fn change_places(new: &Path, name: &str) -> Result<(), String> {
 
 fn try_places(new: &Path) -> Result<(), String> {
     let exe = selfinstall::exe_path().ok_or("no path")?;
-    let sign = paths::runtime_socket().with_file_name(format!("pogue-new.{}", std::process::id()));
+    let sign = paths::runtime_socket().with_file_name(format!("{}-new.{}", paths::ID, std::process::id()));
     let _ = std::fs::remove_file(&sign);
     let mut child = util::restore_env(&mut Command::new(new)).arg("--background").env(TRIAL, &sign).stdin(Stdio::null()).spawn().map_err(|e| e.to_string())?;
     let most = if cfg!(debug_assertions) { std::env::var("POGUE_TEST_TRIAL_SECS").ok().and_then(|s| s.parse().ok()).map_or(MOST, Duration::from_secs) } else { MOST };

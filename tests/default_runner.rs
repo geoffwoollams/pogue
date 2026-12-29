@@ -5,6 +5,9 @@ use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output, Stdio};
 
+mod common;
+use common::ours;
+
 struct Home(PathBuf);
 
 impl Drop for Home {
@@ -41,7 +44,7 @@ impl Home {
     fn new(name: &str) -> Home {
         let h = Home(std::env::temp_dir().join(format!("pogue-default-{name}-{}", std::process::id())));
         let _ = std::fs::remove_dir_all(&h.0);
-        for d in ["run", ".config/pogue", ".local/share/pogue/windows"] {
+        for d in ["run", ".config/pogue", ".local/share/pogue/windows"].map(|d| ours(d)) {
             std::fs::create_dir_all(h.0.join(d)).unwrap();
         }
         let ours = h.0.join("ours");
@@ -67,7 +70,7 @@ impl Home {
     }
 
     fn data(&self, p: &str) -> PathBuf {
-        self.0.join(".local/share/pogue").join(p)
+        self.0.join(ours(&format!(".local/share/pogue/{p}")))
     }
 
     /// `list`: what can be downloaded, by its name in srv/ ("none": there is nothing to be had).
@@ -78,7 +81,7 @@ impl Home {
     }
 
     fn ticked(&self, on: bool) {
-        std::fs::write(self.0.join(".config/pogue/settings.json"), format!(r#"{{"ge_proton_by_default":{on}}}"#)).unwrap();
+        std::fs::write(self.0.join(ours(".config/pogue/settings.json")), format!(r#"{{"ge_proton_by_default":{on}}}"#)).unwrap();
     }
 
     /// A game in a folder of its own, with this more in its file.
