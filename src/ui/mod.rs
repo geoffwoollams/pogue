@@ -3365,7 +3365,11 @@ pub fn in_view<R>(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui) -> R) -> R 
 /// click, so a swipe never changes what it started on. A tap during a flick stops it.
 fn touch_scroll(ui: &mut egui::Ui) {
     let id = ui.id().with("touch-scroll");
-    let resp = ui.interact(ui.clip_rect(), id, egui::Sense::DRAG);
+    // (no further left than the content: egui clips only the ways an area scrolls, and what is beside it, as the sections of
+    // Settings are, would lie under this and take no clicks)
+    let mut area = ui.clip_rect();
+    area.min.x = area.min.x.max(ui.max_rect().min.x);
+    let resp = ui.interact(area, id, egui::Sense::DRAG);
     let ctx = ui.ctx().clone();
     let vel_id = id.with("velocity");
     let none = egui::style::ScrollAnimation::none();
@@ -3805,6 +3809,48 @@ mod tests {
         };
         assert_eq!(resized(egui::pos2(398.0, 150.0), egui::pos2(420.0, 150.0)), 1);
         assert_eq!(resized(egui::pos2(200.0, 150.0), egui::pos2(398.0, 150.0)), 0);
+    }
+
+    /// What lies to the left of a scroll area takes clicks, though a swipe over the area scrolls it: long content, and short.
+    #[test]
+    fn a_list_beside_a_scroll_area() {
+        use eframe::egui::{self, Event};
+        for rows in [2, 100] {
+            let ctx = egui::Context::default();
+            let (mut beside, mut inside, mut swiped) = (0, 0, 0.0);
+            let mut time = 0.0;
+            let mut frame = |events: Vec<Event>| {
+                time += 0.1;
+                let screen_rect = Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(400.0, 300.0)));
+                let _ = ctx.run(egui::RawInput { events, screen_rect, time: Some(time), ..Default::default() }, |ctx| {
+                    egui::CentralPanel::default().show(ctx, |ui| {
+                        let at = |x: f32, w: f32| egui::Rect::from_min_size(egui::pos2(x, 20.0), egui::vec2(w, 200.0));
+                        beside += ui.put(at(10.0, 100.0), egui::Button::new("beside")).clicked() as i32;
+                        let mut body = ui.new_child(egui::UiBuilder::new().max_rect(at(150.0, 200.0)));
+                        swiped = egui::ScrollArea::vertical().drag_to_scroll(false).auto_shrink([false, false]).show(&mut body, |ui| super::in_view(ui, |ui| {
+                            for i in 0..rows {
+                                inside += ui.add_sized([150.0, 30.0], egui::Button::new(i.to_string())).clicked() as i32;
+                            }
+                        })).state.offset.y;
+                    });
+                });
+            };
+            let button = |x: f32, y: f32, pressed| Event::PointerButton { pos: egui::pos2(x, y), button: egui::PointerButton::Primary, pressed, modifiers: Default::default() };
+            let moved = |x: f32, y: f32| Event::PointerMoved(egui::pos2(x, y));
+            frame(vec![]);
+            for (x, y) in [(60.0, 120.0), (220.0, 35.0)] {
+                frame(vec![moved(x, y)]);
+                frame(vec![button(x, y, true)]);
+                frame(vec![button(x, y, false)]);
+            }
+            frame(vec![moved(220.0, 150.0)]);
+            frame(vec![button(220.0, 150.0, true)]);
+            frame(vec![moved(220.0, 100.0)]);
+            frame(vec![moved(220.0, 60.0)]);
+            frame(vec![button(220.0, 60.0, false)]);
+            frame(vec![]);
+            assert_eq!((beside, inside, swiped > 0.0), (1, 1, rows == 100), "{rows} rows");
+        }
     }
 
     #[test]
