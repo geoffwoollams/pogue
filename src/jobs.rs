@@ -89,6 +89,13 @@ pub struct Job {
     pub cancel: Option<Arc<AtomicBool>>,
 }
 
+impl Job {
+    /// Whether the player asked for it to stop.
+    pub fn stopped(&self) -> bool {
+        self.cancel.as_ref().is_some_and(|c| c.load(std::sync::atomic::Ordering::SeqCst))
+    }
+}
+
 /// What a job's closure gets: a way to report, and to run commands with their output reported.
 #[derive(Clone)]
 pub struct Ctx {

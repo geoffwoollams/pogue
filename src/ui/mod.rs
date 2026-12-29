@@ -1433,8 +1433,11 @@ impl Gui {
                 // with the job's output (the newest of that name that failed)
                 let id = self.jobs.list.iter().rev().find(|j| j.title == title && matches!(j.state, JobState::Failed(_))).map(|j| j.id);
                 // (what Pogue gets ready with is told by its card)
-                if !id.is_some_and(|id| self.ready_jobs().contains(&id)) {
-                    let mut b = Banner::new(Level::Error, t!("{title} failed: {e}", title = crate::i18n::tr(&title), e), Vec::new());
+                // (nor one that is about to be tried again by itself)
+                let wine = id.is_some() && self.runtime_job.as_ref().map(|(id, _)| *id) == id && !self.rt.installed() && self.rt.managed();
+                if !id.is_some_and(|id| self.ready_jobs().contains(&id)) && !(wine && self.wine_failed()) {
+                    let more = if wine { vec![(t!("Try again").into(), BannerAction::RetryChecks)] } else { Vec::new() };
+                    let mut b = Banner::new(Level::Error, t!("{title} failed: {e}", title = crate::i18n::tr(&title), e), more);
                     b.output = id;
                     self.banners.push(b);
                 }

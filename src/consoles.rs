@@ -497,6 +497,11 @@ impl Console {
         !self.may_not_be_out() || self.offline_list().is_some() || matches!(self.online_list(), Ok(Some(_)))
     }
 
+    /// The same, or it couldn't be looked up: trying to download it says why, and it is tried again.
+    pub fn may_be_out(self) -> bool {
+        !self.may_not_be_out() || self.offline_list().is_some() || !matches!(self.online_list(), Ok(None))
+    }
+
     /// About how much is downloaded for its games (nothing, when the offline installer left it here).
     pub fn download_size(self) -> u64 {
         if self.offline_list().is_some() { 0 } else { self.runner().parts().iter().map(|p| p.size).sum() }

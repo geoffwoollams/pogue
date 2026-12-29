@@ -13,6 +13,8 @@ use eframe::egui::{self, Color32, Pos2, Rect, RichText, Stroke, Vec2};
 
 /// How long the card stays once everything is there.
 const STAY: f64 = 6.0;
+/// From the last download's end to another try of what failed, in seconds.
+const PAUSE: f64 = 5.0;
 const TILE: f32 = 116.0;
 const LOW_WIDTH: f32 = 140.0;
 /// The card at its widest, with room for a tile more when there is another kind of game.
@@ -100,6 +102,8 @@ enum Now {
     /// All is here but a file only the player can bring, and which.
     Needs(String),
     Failed(String),
+    /// It failed, and why: it is tried once more by itself when the rest is through.
+    Again(String),
     /// This computer can't run them, and why.
     Never(String),
 }
@@ -118,6 +122,13 @@ pub(super) struct Ready {
     /// Something was missing: the card shows.
     showing: bool,
     small: bool,
+    /// What failed was tried once more by itself: from then on the card says so, and offers Try again.
+    again: bool,
+    /// When that is to begin.
+    again_at: Option<f64>,
+    /// The same for the wine-pogue everything else waits for.
+    pub(super) wine_again: bool,
+    wine_again_at: Option<f64>,
     /// The furthest the whole got: it never goes back (a step whose progress isn't known counts as nothing).
     furthest: f32,
     /// How far the newer Windows games' downloads were last said to be: each file's start says nothing.
@@ -149,6 +160,7 @@ impl Ready {
     fn update_card(&mut self) {
         (self.updating, self.showing, self.small, self.furthest, self.done_at) = (true, true, false, 0.0, None);
         (self.setup, self.android, self.wine, self.consoles) = (None, None, None, Default::default());
+        (self.again, self.again_at) = (false, None);
     }
 
     pub(super) fn was_tried(&self) -> bool {
@@ -176,6 +188,7 @@ impl Gui {
         if self.pogue_comes_first() {
             return;
         }
+        self.again_by_itself();
         self.ready.showing |= self.runtime_job.is_some() && !self.rt.installed();
         let out = std::mem::take(&mut *self.ready.out.lock().unwrap());
         for c in out {
@@ -204,7 +217,7 @@ impl Gui {
             }
             // (nothing is shown for one that can't be downloaded yet)
             let (out, wake) = (self.ready.out.clone(), self.wake());
-            std::thread::spawn(move || if c.is_out() {
+            std::thread::spawn(move || if c.may_be_out() {
                 out.lock().unwrap().push(c);
                 wake();
             });
@@ -218,6 +231,64 @@ impl Gui {
                 wake();
             });
         }
+    }
+
+    /// What didn't download is tried once more, a moment after everything else is through: mostly it was the connection.
+    fn again_by_itself(&mut self) {
+        let now = self.ctx.input(|i| i.time);
+        // (wine-pogue comes first: the rest hasn't begun without it)
+        if let Some(at) = self.ready.wine_again_at {
+            if now >= at {
+                self.ready.wine_again_at = None;
+                if !self.rt.installed() && self.runtime_job.is_none() {
+                    self.start_checks(true);
+                }
+            } else {
+                self.ctx.request_repaint_after(std::time::Duration::from_secs_f64(at - now));
+            }
+        }
+        if !self.ready.showing || self.ready.again {
+            return;
+        }
+        // (one the player stopped isn't begun again)
+        let stopped = self.ready_jobs().into_iter().filter_map(|id| self.job(Some(id))).any(|j| matches!(j.state, JobState::Failed(_)) && j.stopped());
+        if stopped {
+            self.ready.again = true;
+            return;
+        }
+        let all = if self.ready.updating { self.updates() } else { self.how_far() };
+        let Some(failed) = to_try_again(&all) else {
+            self.ready.again_at = None;
+            return;
+        };
+        let at = *self.ready.again_at.get_or_insert(now + PAUSE);
+        if now < at {
+            self.ctx.request_repaint_after(std::time::Duration::from_secs_f64(at - now));
+            return;
+        }
+        if self.ready.updating {
+            self.update_again(&failed);
+        } else {
+            self.first_again();
+        }
+        // (last: an update that begins may start the card again)
+        self.ready.again = true;
+    }
+
+    /// Try what isn't here yet once more (what is here already isn't downloaded again).
+    fn first_again(&mut self) {
+        let r = std::mem::take(&mut self.ready);
+        self.ready = Ready { no_android: r.no_android, showing: true, small: r.small, furthest: r.furthest, wine_again: r.wine_again, again: true, ..Default::default() };
+    }
+
+    /// wine-pogue's own first download failed. Whether it is tried once more by itself.
+    pub(super) fn wine_failed(&mut self) -> bool {
+        if self.ready.wine_again {
+            return false;
+        }
+        self.ready.wine_again = true;
+        self.ready.wine_again_at = Some(self.ctx.input(|i| i.time) + PAUSE);
+        true
     }
 
     fn android_begin(&mut self) {
@@ -389,6 +460,7 @@ impl Gui {
     pub(super) fn updates_inline(&mut self, ui: &mut egui::Ui) {
         let first = self.ready.showing && !self.ready.updating;
         let all = if first { self.how_far() } else { self.updates() };
+        let all = self.not_final(all);
         let text = ui.visuals().text_color();
         ui.scope(|ui| self.ready_tiles(ui, &all, text));
     }
@@ -401,6 +473,7 @@ impl Gui {
             let [windows, xbox, playstation, android, rest] = match show.as_str() {
                 "done" => [Now::Done, Now::Done, Now::Done, Now::Never(String::new()), Now::Done],
                 "bios" => [Now::Done, Now::Done, Now::Needs(needs_bios()), Now::Done, Now::Done],
+                "again" => [busy(0.63), Now::Done, Now::Failed("no connection".into()), busy(0.42), Now::Done],
                 "failed" => [Now::Failed(String::new()), Now::Done, Now::Needs(needs_bios()), Now::Failed(String::new()), Now::Done],
                 _ => [busy(0.63), Now::Done, Now::Waiting, busy(0.42), busy(0.2)],
             };
@@ -464,6 +537,18 @@ impl Gui {
         all
     }
 
+    /// What failed is shown as waiting while it is still to be tried again.
+    fn not_final(&self, all: Vec<(Kind, Now)>) -> Vec<(Kind, Now)> {
+        let test = std::env::var("POGUE_TEST_READY").is_ok_and(|v| v != "again");
+        if !self.ready.showing || self.ready.again || test {
+            return all;
+        }
+        all.into_iter().map(|(k, n)| (k, match n {
+            Now::Failed(why) => Now::Again(why),
+            n => n,
+        })).collect()
+    }
+
     pub(super) fn ready_shows(&self) -> bool {
         self.ready.showing
     }
@@ -475,8 +560,9 @@ impl Gui {
         }
         let updating = self.ready.updating;
         let all = if updating { self.updates() } else { self.how_far() };
+        let all = self.not_final(all);
         let now = ui.input(|i| i.time);
-        let busy = all.iter().any(|(_, n)| matches!(n, Now::Waiting | Now::Busy(..)));
+        let busy = all.iter().any(|(_, n)| matches!(n, Now::Waiting | Now::Busy(..) | Now::Again(_)));
         let failed = all.iter().any(|(_, n)| matches!(n, Now::Failed(_)));
         // (what is missing is said once: the card then stays until it is closed)
         let needs = all.iter().any(|(_, n)| matches!(n, Now::Needs(_)));
@@ -491,7 +577,7 @@ impl Gui {
         // (nothing runs any more, and something is missing: seen even if the card was folded)
         let small = self.ready.small && busy;
         // (of the updates only those there are)
-        let counted: Vec<_> = all.iter().filter(|(k, n)| !updating || self.has_update(*k) || matches!(n, Now::Waiting | Now::Busy(..))).cloned().collect();
+        let counted: Vec<_> = all.iter().filter(|(k, n)| !updating || self.has_update(*k) || matches!(n, Now::Waiting | Now::Busy(..) | Now::Again(_))).cloned().collect();
         self.ready.furthest = self.ready.furthest.max(whole(&counted));
         let whole = self.ready.furthest;
         let (fill, edge, text) = theme::banner(ui, if failed && !busy { super::Level::Warning } else { super::Level::Info });
@@ -544,9 +630,10 @@ impl Gui {
             let failed: Vec<Kind> = all.iter().filter(|(_, n)| matches!(n, Now::Failed(_))).map(|(k, _)| *k).collect();
             // (all of them are asked for first: the first to begin starts the card again)
             self.update_again(&failed);
+            self.ready.again = true;
         } else if again {
-            // (what is here already isn't downloaded again)
-            self.ready = Ready { no_android: self.ready.no_android.clone(), showing: true, ..Default::default() };
+            self.first_again();
+            (self.ready.small, self.ready.furthest) = (false, 0.0);
         } else if close && busy {
             self.ready.small = true;
         } else if close {
@@ -561,6 +648,7 @@ impl Gui {
             return;
         }
         let all = self.how_far();
+        let all = self.not_final(all);
         ui.add_space(6.0);
         let text = ui.visuals().text_color();
         self.ready_tiles(ui, &all, text);
@@ -631,6 +719,15 @@ impl Gui {
     }
 }
 
+/// The kinds that failed, once nothing is under way any more.
+fn to_try_again(all: &[(Kind, Now)]) -> Option<Vec<Kind>> {
+    if all.iter().any(|(_, n)| matches!(n, Now::Waiting | Now::Busy(..))) {
+        return None;
+    }
+    let failed: Vec<Kind> = all.iter().filter(|(_, n)| matches!(n, Now::Failed(_))).map(|(k, _)| *k).collect();
+    (!failed.is_empty()).then_some(failed)
+}
+
 /// How many tiles go in a row where `room` fit: as many in each row as can be, not one left over by itself.
 fn columns(room: usize, all: usize) -> usize {
     // (nothing here yet: no tiles)
@@ -684,7 +781,7 @@ fn whole(all: &[(Kind, Now)]) -> f32 {
 fn tile(ui: &mut egui::Ui, kind: Kind, now: &Now, word: &str, width: f32, low: bool, text: Color32) -> egui::Response {
     let (rect, r) = ui.allocate_exact_size(egui::vec2(width, if low { LOW_TILE } else { TILE }), egui::Sense::click());
     let p = ui.painter_at(rect);
-    let strength = if matches!(now, Now::Waiting | Now::Never(_) | Now::Looking) { 0.5 } else { 1.0 };
+    let strength = if matches!(now, Now::Waiting | Now::Again(_) | Now::Never(_) | Now::Looking) { 0.5 } else { 1.0 };
     p.rect_filled(rect, 10.0, text.gamma_multiply(if r.hovered() { 0.14 } else { 0.07 }));
     let size = if low { LOW_RING } else { RING };
     let c = if low { egui::pos2(rect.left() + 6.0 + size, rect.center().y) } else { egui::pos2(rect.center().x, rect.top() + 12.0 + size) };
@@ -719,7 +816,7 @@ fn tile(ui: &mut egui::Ui, kind: Kind, now: &Now, word: &str, width: f32, low: b
         p.galley(egui::pos2(if low { rect.left() + left } else { rect.center().x - g.size().x / 2.0 }, rect.top() + y), g, color);
     };
     let status = match now {
-        Now::Waiting => t!("Waiting").to_string(),
+        Now::Waiting | Now::Again(_) => t!("Waiting").to_string(),
         Now::Busy(Some(f), _) => format!("{}%", (f * 100.0) as u32),
         Now::Busy(None, _) => t!("Working…").to_string(),
         Now::Looking => t!("Checking…").to_string(),
@@ -733,7 +830,7 @@ fn tile(ui: &mut egui::Ui, kind: Kind, now: &Now, word: &str, width: f32, low: b
     let hover = match now {
         Now::Busy(_, step) => step.as_str(),
         Now::Available => t!("Click to update"),
-        Now::Failed(why) | Now::Never(why) | Now::Needs(why) => why.as_str(),
+        Now::Failed(why) | Now::Again(why) | Now::Never(why) | Now::Needs(why) => why.as_str(),
         _ => "",
     };
     if hover.is_empty() { r } else { r.on_hover_text(hover) }
@@ -870,6 +967,17 @@ mod tests {
         assert!(far > 0.26 && far < 0.28);
         assert_eq!(windows(Now::Done, Now::Done, Now::Failed("why".into())), Now::Failed("why".into()));
         assert_eq!(windows(Now::Done, Now::Done, Now::Done), Now::Done);
+    }
+
+    #[test]
+    fn what_failed_waits_for_the_rest() {
+        let of = |n: [Now; 3]| to_try_again(&[Kind::Windows, Kind::Xbox, Kind::Android].into_iter().zip(n).collect::<Vec<_>>());
+        let no = || Now::Failed("no connection".into());
+        assert_eq!(of([Now::Busy(Some(0.9), String::new()), no(), Now::Done]), None);
+        assert_eq!(of([Now::Done, no(), Now::Waiting]), None);
+        assert_eq!(of([Now::Done, no(), no()]), Some(vec![Kind::Xbox, Kind::Android]));
+        assert_eq!(of([Now::Done, no(), Now::Never(String::new())]), Some(vec![Kind::Xbox]));
+        assert_eq!(of([Now::Done, Now::Needs(String::new()), Now::Done]), None);
     }
 
     #[test]
