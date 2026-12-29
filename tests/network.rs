@@ -8,7 +8,7 @@ use std::process::{Command, Output, Stdio};
 use std::time::{Duration, Instant};
 
 mod common;
-use common::ours;
+use common::{ours, playable};
 
 struct Home(PathBuf);
 
@@ -57,17 +57,17 @@ impl Home {
         b[0x3c] = 0x40;
         b[0x40..0x46].copy_from_slice(b"PE\0\0\x64\x86");
         b[0x58..0x5a].copy_from_slice(&[0x0b, 0x02]);
-        write(h.0.join("games/Kye/Kye.exe"), b);
+        write(h.0.join(playable("games/Kye/Kye.exe")), b);
         h.game(json!({}));
         h
     }
 
     fn prefix(&self) -> PathBuf {
-        self.0.join("prefix")
+        self.0.join(playable("prefix"))
     }
 
     fn game(&self, more: Value) {
-        let mut g = json!({ "id": "kye", "title": "Kye", "exe": self.0.join("games/Kye/Kye.exe"), "prefix": self.prefix(), "kind": "Windows", "runner": "WinePogue" });
+        let mut g = json!({ "id": "kye", "title": "Kye", "exe": self.0.join(playable("games/Kye/Kye.exe")), "prefix": self.prefix(), "kind": "Windows", "runner": "WinePogue" });
         g.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
         write(self.0.join(ours(".local/share/pogue/windows/kye.json")), g.to_string());
     }

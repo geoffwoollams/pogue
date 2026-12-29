@@ -2,6 +2,7 @@
 //! first: it is the one PogueDev has by its name, PogueDev made it (`MARK`), it is the player's, no link, nothing is mounted
 //! in it, and nothing of the regular Pogue's is in it or around it. Links in it are deleted, never what they lead to.
 use super::{regulars, MARK};
+use crate::gamesdir::PASSED_OVER;
 use crate::{android, paths, util};
 use std::io::ErrorKind;
 use std::os::unix::fs::{MetadataExt, PermissionsExt};
@@ -25,13 +26,13 @@ struct Own {
 fn saved() -> [Own; 3] {
     [Own { name: "data", at: paths::data_home(), stays: &[MARK, "states", "waydroid-pogue", "pogue/bin", "pogue/android"] },
      Own { name: "config", at: paths::config_home(), stays: &[MARK, "dev.json"] },
-     Own { name: "games", at: paths::default_games_dir(), stays: &[MARK] }]
+     Own { name: "games", at: paths::default_games_dir(), stays: &[MARK, PASSED_OVER] }]
 }
 fn all_own() -> [Own; 4] {
     [Own { name: "data", at: paths::data_home(), stays: &[MARK, "states", "pogue/bin"] },
      Own { name: "config", at: paths::config_home(), stays: &[MARK, "dev.json"] },
      Own { name: "cache", at: paths::cache_home(), stays: &[MARK] },
-     Own { name: "games", at: paths::default_games_dir(), stays: &[MARK] }]
+     Own { name: "games", at: paths::default_games_dir(), stays: &[MARK, PASSED_OVER] }]
 }
 
 impl Own {
@@ -134,6 +135,9 @@ fn open_folders(p: &Path) {
 
 /// Nothing else of PogueDev's may run: its window, a game, a Wine server.
 fn nothing_runs() -> Result<(), String> {
+    if std::os::unix::net::UnixStream::connect(paths::runtime_socket()).is_ok() {
+        return Err("PogueDev is open: close its window first".into());
+    }
     let _ = android::stop_quietly();
     let own = [b"XDG_DATA_HOME=".to_vec(), std::os::unix::ffi::OsStrExt::as_bytes(paths::data_home().as_os_str()).to_vec()].concat();
     let me = std::process::id();

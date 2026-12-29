@@ -242,7 +242,7 @@ fn files(dir: &Path) -> Vec<PathBuf> {
     let mut out = Vec::new();
     for e in std::fs::read_dir(dir).into_iter().flatten().flatten() {
         // (what says that the folder is PogueDev's is no game)
-        if e.path().is_dir() { out.extend(files(&e.path())) } else if e.file_name() != ".pogue-dev" { out.push(e.path()) }
+        if e.path().is_dir() { out.extend(files(&e.path())) } else if ![".pogue-dev", ".pogue-ignore"].iter().any(|n| e.file_name() == *n) { out.push(e.path()) }
     }
     out
 }

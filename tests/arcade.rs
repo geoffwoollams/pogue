@@ -7,7 +7,7 @@ use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
 use std::time::{Duration, Instant};
 
 mod common;
-use common::ours;
+use common::{chosen, ours, playable};
 
 /// A runner whose game counts in its save as long as it runs, starting from what it finds there, and which does what a game may
 /// do to harm: it writes into every folder it was given and through every link.
@@ -580,6 +580,7 @@ fn a_desk_sends_games() {
     assert_eq!(s.order("hide nds:id-1"), "Ok(())");
     assert_eq!(games(&mut s)[0][4], false);
     // and goes with its files, also when new games go elsewhere by now; only what came from a desk does
+    chosen(&other.0.join("elsewhere"));
     std::fs::create_dir_all(other.0.join("elsewhere/Nintendo DS/mine")).unwrap();
     let to = |s: serde_json::Value| std::fs::write(other.0.join(ours(".config/pogue/settings.json")), s.to_string()).unwrap();
     std::fs::create_dir_all(other.0.join(ours(".config/pogue"))).unwrap();
@@ -766,7 +767,7 @@ impl Home {
         }
         std::fs::write(runner.join("INSTALLED_TAG"), "12.0-pogue1\n").unwrap();
         let (own, shared) = (self.data("prefixes/apps/kites"), self.data("prefixes/default"));
-        for (id, exe, prefix) in [("kites", own.join("drive_c/Kites/kites.bat"), &own), ("boats", self.0.join("games/boats, big: one/boats.bat"), &shared)] {
+        for (id, exe, prefix) in [("kites", own.join("drive_c/Kites/kites.bat"), &own), ("boats", self.0.join(playable("games/boats, big: one/boats.bat")), &shared)] {
             std::fs::create_dir_all(exe.parent().unwrap()).unwrap();
             std::fs::create_dir_all(prefix.join("drive_c/windows")).unwrap();
             std::fs::write(prefix.join("system.reg"), "").unwrap();

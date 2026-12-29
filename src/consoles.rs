@@ -945,7 +945,11 @@ impl Console {
     /// Where a game is played from: Linux's write beside themselves, the others' files are only read.
     #[cfg(feature = "dev")]
     fn own_place(self, place: &Path) -> Result<PathBuf, String> {
-        if self == Console::Linux { crate::dev::own_place(place, crate::gamesdir::LINUX) } else { Ok(place.to_path_buf()) }
+        match self {
+            Console::Linux if place.is_file() => crate::dev::own_program(place),
+            Console::Linux => crate::dev::own_place(place, crate::gamesdir::LINUX),
+            _ => Ok(place.to_path_buf()),
+        }
     }
 
     /// Add the games at these places (each a file, or a folder with some in it) to the library.
@@ -1744,6 +1748,10 @@ pub fn run(c: Console, g: &Game) -> play::Outcome {
     }
     if !k.path.exists() {
         return session.failed(1, t!("its files aren't where they were: {path}", path = k.path.display()), None);
+    }
+    #[cfg(feature = "dev")]
+    if let Err(e) = crate::dev::check((c == Console::Linux).then_some(k.path.as_path())) {
+        return session.failed(1, e, None);
     }
     if let Err(e) = Options::check(c, g.native_id()) {
         return session.failed(1, e, None);

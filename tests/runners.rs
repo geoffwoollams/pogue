@@ -5,7 +5,7 @@ use std::process::{Command, Output, Stdio};
 use std::time::{Duration, Instant};
 
 mod common;
-use common::ours;
+use common::{ours, playable};
 
 /// (the source's key, the runner, its list's name in the tests, a console)
 const ALL: [(&str, &str, &str, &str); 8] = [
@@ -100,7 +100,7 @@ impl Home {
     /// What there is for a player of this console's: set up, with a game.
     fn game(&self, key: &str, system: &str, what: &str) -> PathBuf {
         run(&mut self.pogue(&[&format!("--test-{key}-setup")]));
-        let place = self.0.join(format!("games/{key} game"));
+        let place = self.0.join(playable(&format!("games/{key} game")));
         std::fs::create_dir_all(&place).unwrap();
         std::fs::write(place.join("game"), format!(r#""name":"A game for {key}","id":"ID-1","system":"{system}"{what}"#)).unwrap();
         run(&mut self.pogue(&[&format!("--test-{key}-add"), &place.display().to_string()]));
@@ -235,7 +235,7 @@ fn a_game_that_is_damaged() {
 fn a_linux_game_in_a_folder_goes_along() {
     use std::os::unix::fs::{symlink, PermissionsExt};
     let (h, to) = (Home::new("folder-from"), Home::new("folder-to"));
-    let place = h.0.join("games/linux game");
+    let place = h.0.join(playable("games/linux game"));
     std::fs::create_dir_all(place.join("game-data")).unwrap();
     std::fs::create_dir_all(place.join("lib")).unwrap();
     for (f, what) in [("run", "#!/bin/sh"), ("lib/libx.so.1", "\x7fELF"), ("lib/helper", "\x7fELF"), ("lib/readme", "words")] {
@@ -259,7 +259,7 @@ fn a_linux_game_in_a_folder_goes_along() {
     let again = h.0.join("b.pogue").display().to_string();
     run(&mut to.pogue(&["--bundle", &again, "linux:id-1"]));
     // a program whose folder isn't known, or is everybody's, doesn't take along what is beside it
-    std::fs::write(h.0.join("games/letter"), "private").unwrap();
+    std::fs::write(h.0.join(playable("games/letter")), "private").unwrap();
     run(&mut h.pogue(&["--test-linux-add", &place.join("run").display().to_string()]));
     let said: serde_json::Value = serde_json::from_str(&run(&mut h.pogue(&["--games-for-stations"]))).unwrap();
     assert!(said[0]["why"].as_str().unwrap().contains("whole folder"), "{said}");
@@ -278,7 +278,7 @@ fn new_games_go_into_the_folder_chosen() {
     };
     let there = |d: &str| files_below(&h.0.join(d));
     // (PogueDev says of its own folder there that it is its own)
-    let no_games = || there("Games").iter().all(|f| f.ends_with(".pogue-dev")) && (cfg!(feature = "dev") || !h.0.join("Games").exists());
+    let no_games = || there("Games").iter().all(|f| f.ends_with(".pogue-dev") || f.ends_with(".pogue-ignore")) && (cfg!(feature = "dev") || !h.0.join("Games").exists());
     let disk = h.0.join("disk/My games");
     choose(serde_json::json!({ "games_folder": disk }));
     let said = fails(&mut h.pogue(&["--test-unbundle", &bundle]));

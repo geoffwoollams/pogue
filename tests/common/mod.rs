@@ -18,3 +18,18 @@ pub fn ours(text: &str) -> String {
     }
     t
 }
+
+/// Where a game that is played may be, given a place in the home folder: PogueDev plays those in its own folders.
+#[allow(dead_code)]
+pub fn playable(place: &str) -> String {
+    if cfg!(feature = "dev") { format!(".local/share/pogue-dev/{place}") } else { place.into() }
+}
+
+/// A folder that was empty when it was chosen for games, which PogueDev notes in it.
+#[allow(dead_code)]
+pub fn chosen(dir: &std::path::Path) {
+    if cfg!(feature = "dev") {
+        std::fs::create_dir_all(dir).unwrap();
+        std::fs::write(dir.join(".pogue-dev"), "pogue-dev").unwrap();
+    }
+}

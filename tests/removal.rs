@@ -137,6 +137,7 @@ fn a_prefix_of_its_own_with_each_choice() {
 }
 
 #[test]
+#[cfg_attr(feature = "dev", ignore = "PogueDev only deletes in its own folders")]
 fn a_prefix_that_pogue_didnt_make_is_never_deleted() {
     let h = Home::new("lutris");
     kites(&h, "Games/kites", false);
@@ -167,6 +168,7 @@ fn what_another_game_uses_stays() {
 
 /// The other game gets to its files by a link that is in the folder, or is it.
 #[test]
+#[cfg_attr(feature = "dev", ignore = "PogueDev only deletes in its own folders")]
 fn links_are_looked_through() {
     let h = Home::new("through");
     h.prefix("p");
@@ -182,6 +184,7 @@ fn links_are_looked_through() {
 }
 
 #[test]
+#[cfg_attr(feature = "dev", ignore = "PogueDev only deletes in its own folders")]
 fn a_link_goes_itself_and_nothing_is_followed_out() {
     let h = Home::new("links");
     h.prefix("p");
@@ -200,6 +203,7 @@ fn a_link_goes_itself_and_nothing_is_followed_out() {
 }
 
 #[test]
+#[cfg_attr(feature = "dev", ignore = "PogueDev only deletes in its own folders")]
 fn general_folders_stay() {
     let h = Home::new("general");
     h.prefix("p");
@@ -230,6 +234,7 @@ fn general_folders_stay() {
 
 /// On another drive: a game's folder there goes, the drive's top never.
 #[test]
+#[cfg_attr(feature = "dev", ignore = "PogueDev only deletes in its own folders")]
 fn another_drive() {
     let h = Home::new("drive");
     h.prefix("p");
@@ -249,6 +254,7 @@ fn another_drive() {
 
 /// The same folder under another name: mounted in a second place, where the other game is.
 #[test]
+#[cfg_attr(feature = "dev", ignore = "PogueDev only deletes in its own folders")]
 fn one_folder_in_two_places() {
     let h = Home::new("twice");
     h.prefix("p");
@@ -282,6 +288,7 @@ fn settings_cut_short() {
 
 /// A game that is in another launcher's folder, which the library shows.
 #[test]
+#[cfg_attr(feature = "dev", ignore = "PogueDev only deletes in its own folders")]
 fn another_launchers_game() {
     let h = Home::new("steam");
     h.prefix("p");
@@ -315,6 +322,7 @@ fn not_while_it_runs() {
 
 /// Folders for saves in the game's own.
 #[test]
+#[cfg_attr(feature = "dev", ignore = "PogueDev only deletes in its own folders")]
 fn saves_among_the_files() {
     for (ticked, files, saves) in [(&["files"][..], false, true), (&["saves"], true, false), (&["files", "saves"], false, false)] {
         let h = Home::new(&format!("among{}", ticked.concat()));
@@ -329,6 +337,7 @@ fn saves_among_the_files() {
 
 /// Saves in the game's own folder stay when only the files go, and so does a prefix in it.
 #[test]
+#[cfg_attr(feature = "dev", ignore = "PogueDev only deletes in its own folders")]
 fn what_stays_in_a_folder_that_goes() {
     let h = Home::new("within");
     h.prefix("Games/Kites/pfx");
@@ -371,6 +380,7 @@ fn a_dos_game_has_its_saves_in_its_folder() {
 }
 
 #[test]
+#[cfg_attr(feature = "dev", ignore = "PogueDev only deletes in its own folders")]
 fn a_whole_windows() {
     let h = Home::new("os");
     h.prefix("p");
@@ -392,6 +402,7 @@ fn a_whole_windows() {
 }
 
 #[test]
+#[cfg_attr(feature = "dev", ignore = "PogueDev only deletes in its own folders")]
 fn every_disc_and_track_of_a_consoles_game() {
     let h = Home::new("discs");
     let cue = |name: &str, tracks: &[&str]| {
@@ -426,6 +437,7 @@ fn every_disc_and_track_of_a_consoles_game() {
 
 /// The folder a disc was in goes once it is empty, if it was the game's.
 #[test]
+#[cfg_attr(feature = "dev", ignore = "PogueDev only deletes in its own folders")]
 fn an_empty_folder_left_behind() {
     let h = Home::new("empty");
     for (dir, goes) in [("disk/PSP/Kites", true), ("disk/PSP", false), ("Downloads", false), ("disk/Kites 2", false)] {
@@ -441,6 +453,7 @@ fn an_empty_folder_left_behind() {
 }
 
 #[test]
+#[cfg_attr(feature = "dev", ignore = "PogueDev only deletes in its own folders")]
 fn a_linux_game_and_the_saves_beside_it() {
     for ticked in [&[][..], &["files"], &["saves"], &["files", "saves"]] {
         let h = Home::new(&format!("linux{}", ticked.concat()));
@@ -490,6 +503,7 @@ fn it_is_looked_at_again_before_anything_goes() {
 }
 
 #[test]
+#[cfg_attr(feature = "dev", ignore = "PogueDev only deletes in its own folders")]
 fn a_store_app() {
     let shared = ".local/share/pogue/prefixes/uwp";
     let data = |p: &str| format!("{p}/drive_c/users/kim/AppData/Local/Packages/Kites_x");
@@ -535,6 +549,7 @@ fn a_store_app() {
 
 /// Saves by their name: only a folder that is called just as the game goes, and only from the game's own prefix.
 #[test]
+#[cfg_attr(feature = "dev", ignore = "PogueDev only deletes in its own folders")]
 fn only_saves_that_are_surely_the_games() {
     let h = Home::new("exact");
     h.prefix("p");
@@ -566,6 +581,7 @@ fn only_saves_that_are_surely_the_games() {
 
 /// A folder with more in it than the game: nothing of it is offered.
 #[test]
+#[cfg_attr(feature = "dev", ignore = "PogueDev only deletes in its own folders")]
 fn a_folder_with_more_than_the_game() {
     let h = Home::new("mixed");
     h.prefix("p");
@@ -619,6 +635,7 @@ fn a_folder_with_more_than_the_game() {
 
 /// A company's folder with its games in it, and something loose.
 #[test]
+#[cfg_attr(feature = "dev", ignore = "PogueDev only deletes in its own folders")]
 fn a_companys_folder_is_no_game() {
     let h = Home::new("company");
     h.prefix("p");
@@ -657,6 +674,7 @@ fn a_prefix_that_cant_be_placed() {
 
 /// Another game's entry that can't be understood may be about this folder.
 #[test]
+#[cfg_attr(feature = "dev", ignore = "PogueDev only deletes in its own folders")]
 fn entries_that_say_nothing() {
     let h = Home::new("unread");
     h.prefix("p");
@@ -680,6 +698,7 @@ fn entries_that_say_nothing() {
 
 /// Another game is told to take its files from this one's folder.
 #[test]
+#[cfg_attr(feature = "dev", ignore = "PogueDev only deletes in its own folders")]
 fn files_another_game_is_started_with() {
     let h = Home::new("named");
     h.prefix("p");
@@ -748,6 +767,7 @@ fn a_start_during_a_removal() {
 
 /// A console's save that can't be deleted: the rest goes all the same, and what is left is said.
 #[test]
+#[cfg_attr(feature = "dev", ignore = "PogueDev only deletes in its own folders")]
 fn a_save_that_cant_be_deleted() {
     let h = Home::new("stuck");
     let iso = h.file("disk/Kites/kites.iso");
@@ -763,6 +783,7 @@ fn a_save_that_cant_be_deleted() {
 
 /// A folder that can't be deleted from: the game is out of the library, and what is left is said.
 #[test]
+#[cfg_attr(feature = "dev", ignore = "PogueDev only deletes in its own folders")]
 fn a_deletion_that_fails_halfway() {
     let h = Home::new("halfway");
     h.prefix("p");
@@ -778,6 +799,7 @@ fn a_deletion_that_fails_halfway() {
 
 /// One version of a Store app that isn't the one in use.
 #[test]
+#[cfg_attr(feature = "dev", ignore = "PogueDev only deletes in its own folders")]
 fn one_version_of_a_store_app() {
     let h = Home::new("version");
     let shared = ".local/share/pogue/prefixes/uwp";
@@ -826,6 +848,7 @@ fn games_behind_a_link() {
 
 /// Another game's list of discs names this one's file.
 #[test]
+#[cfg_attr(feature = "dev", ignore = "PogueDev only deletes in its own folders")]
 fn a_playlist_of_another_game() {
     let h = Home::new("playlist");
     let track = h.file("isos/kites.bin");

@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Output, Stdio};
 
 mod common;
-use common::ours;
+use common::{ours, playable};
 
 struct Home(PathBuf);
 
@@ -86,7 +86,7 @@ impl Home {
 
     /// A game in a folder of its own, with this more in its file.
     fn game(&self, id: &str, more: serde_json::Value) {
-        self.game_at(id, &self.0.join(format!("games/{id}/{id}.exe")), more);
+        self.game_at(id, &self.0.join(playable(&format!("games/{id}/{id}.exe"))), more);
     }
     fn game_at(&self, id: &str, exe: &Path, more: serde_json::Value) {
         std::fs::create_dir_all(exe.parent().unwrap()).unwrap();

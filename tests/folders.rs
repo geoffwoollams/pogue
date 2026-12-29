@@ -9,7 +9,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 mod common;
-use common::ours;
+use common::{chosen, ours};
 
 const PS1: &[u8] = include_bytes!("../src/testdata/psx.chd");
 const PS2: &[u8] = include_bytes!("../src/testdata/ps2.chd");
@@ -322,6 +322,7 @@ fn another_folder_and_one_that_is_away() {
     drop(open);
     // changed: its games stay, and only the new one is looked through
     std::fs::create_dir_all(h.p("disk/New")).unwrap();
+    chosen(&h.p("disk/New"));
     h.settings(json!({ "games_folder": h.p("disk/New"), "games_folders_before": [h.p("Games/Pogue")] }));
     h.put("Games/Pogue/DOS/Late/LATE.EXE", &exe(""));
     h.put("disk/New/DOS/Birds/BIRDS.EXE", &exe(""));

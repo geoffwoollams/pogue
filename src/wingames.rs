@@ -344,7 +344,36 @@ impl WinGame {
         let os = self.os.as_ref()?;
         Some((os.version?, os))
     }
+    /// The same with its files where they may be written to: a test game's are copied.
+    #[cfg(feature = "dev")]
+    fn in_own(&self) -> Result<WinGame, String> {
+        let mut g = self.clone();
+        match &mut g.os {
+            None => g.exe = crate::dev::own_program(&g.exe)?,
+            // (one whose Windows is still to be installed has a new disk)
+            Some(os) if os.install.is_some() => {}
+            Some(os) => {
+                let to = crate::dev::own_program(&os.disk)?;
+                if g.exe == os.disk {
+                    g.exe = to.clone();
+                }
+                os.disk = to;
+            }
+        }
+        if let Some(d) = g.workdir.as_mut().filter(|d| d.is_absolute()) {
+            *d = crate::dev::own_program(d)?;
+        }
+        Ok(g)
+    }
+    /// Whether all that it writes to is PogueDev's.
+    #[cfg(feature = "dev")]
+    fn only_in_own(&self) -> Result<(), String> {
+        let os = self.os.iter().flat_map(|o| std::iter::once(o.disk.as_path()).chain(o.dos.as_ref().map(|d| d.disk.as_path())));
+        crate::dev::check([self.exe.as_path(), &self.prefix].into_iter().chain(self.workdir.as_deref()).chain(os))
+    }
     pub fn save(&self) -> Result<(), String> {
+        #[cfg(feature = "dev")]
+        self.only_in_own()?;
         let mut g = self.clone();
         g.kind = Some(self.kind());
         // (noted as it started, maybe since this one was read)
@@ -757,6 +786,8 @@ pub fn wine_command(rt: &Runtime, prefix: &Path) -> Command {
 }
 
 fn make_prefix(ctx: &Ctx, rt: &Runtime, prefix: &Path, runner: Runner, quiet: bool) -> Result<(), String> {
+    #[cfg(feature = "dev")]
+    crate::dev::check([prefix])?;
     if runner == Runner::Umu {
         return std::fs::create_dir_all(prefix).map_err(|e| e.to_string());
     }
@@ -1265,11 +1296,11 @@ pub fn add_found(rt: &Runtime, dir: &Path, console: &str) -> Result<(Option<Stri
 
 /// Set a game up: its prefix (with DXVK), its icon, its file. The library shows it once this is done.
 pub fn add(ctx: &Ctx, rt: &Runtime, g: &WinGame, launcher: bool) -> Result<String, String> {
+    #[cfg(feature = "dev")]
+    let g = &g.in_own()?;
     if g.os.is_some() {
         return add_os(ctx, rt, g, launcher);
     }
-    #[cfg(feature = "dev")]
-    let g = &WinGame { exe: crate::dev::own_program(&g.exe)?, ..g.clone() };
     if !g.exe.is_file() {
         return Err(t!("{file} doesn't exist", file = g.exe.display()));
     }
@@ -1640,6 +1671,10 @@ pub fn run(rt: &Runtime, g: &WinGame, key: &str) -> play::Outcome {
         Ok(s) => s,
         Err(o) => return o,
     };
+    #[cfg(feature = "dev")]
+    if let Err(e) = g.only_in_own() {
+        return session.failed(127, e, None);
+    }
     if g.os.is_some() {
         return run_os(rt, g, key, session);
     }

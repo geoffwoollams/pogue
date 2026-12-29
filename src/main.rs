@@ -351,6 +351,8 @@ fn main() {
                     std::process::exit(1);
                 }
                 println!("Pogue is removed from the menu");
+                #[cfg(feature = "dev")]
+                println!("{}", dev::what_stays());
                 return;
             }
             "--unpack-disc" => {

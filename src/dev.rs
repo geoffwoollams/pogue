@@ -65,9 +65,10 @@ pub fn enter() {
 
 /// Make the folders, for all but the commands that only say something.
 pub fn make_folders() {
-    for dir in [paths::data_home(), paths::config_home(), paths::cache_home(), paths::default_games_dir()] {
+    for dir in [paths::data_home(), paths::config_home(), paths::cache_home()] {
         mark(&dir);
     }
+    mark_games(&paths::default_games_dir());
     // Wine and wine-pogue take the player's Documents, Desktop and so on from this list
     let data = paths::data_home();
     let mut dirs = String::new();
@@ -85,6 +86,18 @@ pub fn mark(dir: &Path) {
     if empty && std::fs::create_dir_all(dir).is_ok() {
         let _ = std::fs::write(dir.join(MARK), paths::ID);
     }
+}
+
+/// The folder of games, which a Pogue that looks through a folder around it passes over.
+fn mark_games(dir: &Path) {
+    mark(dir);
+    if is_marked(dir) && !dir.join(crate::gamesdir::PASSED_OVER).exists() {
+        let _ = std::fs::write(dir.join(crate::gamesdir::PASSED_OVER), "");
+    }
+}
+
+fn is_marked(dir: &Path) -> bool {
+    std::fs::read_to_string(dir.join(MARK)).is_ok_and(|t| t == paths::ID)
 }
 
 /// Android's own files, whose path may have neither a comma nor a colon in it.
@@ -190,20 +203,48 @@ fn is_in(p: &Path, dirs: &[PathBuf]) -> bool {
     dirs.iter().any(|d| p.starts_with(real(d)))
 }
 
-/// Whether this is a place that PogueDev only reads: the regular one's (its library folders too), or a folder with test games.
-pub fn only_read(p: &Path) -> bool {
-    if is_in(p, &regulars()) || is_in(p, &Choices::load().test_games) {
-        return true;
-    }
-    let own = [paths::data_home(), paths::config_home(), paths::cache_home(), paths::games_dir()];
-    !is_in(p, &own) && is_in(p, &folders_in(&regular_settings()["library_folders"]))
+/// PogueDev's own folders, the only ones it writes to and deletes in: a link that leads to others isn't one.
+fn own() -> Vec<PathBuf> {
+    let theirs = regulars();
+    let apart = |d: &Path| !is_in(d, &theirs) && !theirs.iter().any(|r| real(r).starts_with(real(d)));
+    let mut own = vec![paths::data_home(), paths::config_home(), paths::cache_home(), paths::default_games_dir()];
+    own.retain(|d| apart(d) && (!d.is_symlink() || is_marked(d)));
+    own.extend(crate::gamesdir::all().into_iter().filter(|d| *d != paths::default_games_dir() && may_have_games(d)));
+    own
 }
 
-/// Whether new games may go into this folder: neither one that is only read, nor one that has such a folder in it.
+/// Whether this is a place that PogueDev only reads, which is every one but its own, whoever's it is.
+pub fn only_read(p: &Path) -> bool {
+    !is_in(p, &own())
+}
+
+/// Nothing is played, or set up, that would write to a place that is only read.
+pub fn check<'a>(places: impl IntoIterator<Item = &'a Path>) -> Result<(), String> {
+    match places.into_iter().find(|p| p.is_absolute() && only_read(p)) {
+        Some(p) => Err(not_own(p)),
+        None => Ok(()),
+    }
+}
+
+fn not_own(p: &Path) -> String {
+    format!("{} isn't in PogueDev's own folders, the only ones it writes to. Copy a game of the regular Pogue's from it (Settings, Development); put others into {}, or into a folder with test games.",
+        p.display(), paths::games_dir().display())
+}
+
+/// Whether new games may go into this folder: an empty one, or one that was when it was chosen (`mark`), and neither one of
+/// the regular one's or with test games, nor around such a folder.
 pub fn may_have_games(dir: &Path) -> bool {
     let kept = [regulars(), Choices::load().test_games, folders_in(&regular_settings()["library_folders"])].concat();
+    let empty = std::fs::read_dir(dir).map(|mut d| d.next().is_none()).unwrap_or(true);
     let dir = real(dir);
-    !is_in(&dir, &regulars()) && !is_in(&dir, &Choices::load().test_games) && !kept.iter().any(|k| real(k).starts_with(&dir))
+    (empty || is_marked(&dir)) && !is_in(&dir, &regulars()) && !is_in(&dir, &Choices::load().test_games) && !kept.iter().any(|k| real(k).starts_with(&dir))
+}
+
+/// Make a folder that was chosen for games PogueDev's, if it may have some.
+pub fn take_for_games(dir: &Path) {
+    if dir.is_dir() && may_have_games(dir) {
+        mark_games(dir);
+    }
 }
 
 /// Where an archive in this folder is unpacked: beside it, or in the folder of games.
@@ -213,7 +254,7 @@ pub fn own_folder(dir: &Path) -> Result<PathBuf, String> {
     }
     let console = console_in_test_games(&real(dir)).unwrap_or("");
     let to = paths::games_dir().join(console);
-    mark(&paths::games_dir());
+    mark_games(&paths::games_dir());
     std::fs::create_dir_all(&to).map_err(|e| format!("{}: {e}", to.display()))?;
     Ok(to)
 }
@@ -235,8 +276,11 @@ pub fn never_deleted() -> Vec<PathBuf> {
 
 /// The same for a program: with the folder its game is in, which is the first one below its console's.
 pub fn own_program(exe: &Path) -> Result<PathBuf, String> {
+    if !only_read(exe) {
+        return Ok(exe.to_path_buf());
+    }
     let test = Choices::load().test_games;
-    let Some(root) = test.iter().find(|d| is_in(exe, std::slice::from_ref(*d))) else { return own_place(exe, "") };
+    let Some(root) = test.iter().find(|d| is_in(exe, std::slice::from_ref(*d))) else { return Err(not_own(exe)) };
     let exe = real(exe);
     let rel: PathBuf = exe.strip_prefix(real(root)).map_err(|e| e.to_string())?.into();
     let parts: Vec<_> = rel.iter().collect();
@@ -247,23 +291,40 @@ pub fn own_program(exe: &Path) -> Result<PathBuf, String> {
     Ok(own_place(&real(root).join(&top), console)?.join(rel.strip_prefix(&top).unwrap_or(Path::new(""))).components().collect())
 }
 
-/// The place a game that writes beside itself is played from: a copy in the folder of games, if it is somewhere that is only
-/// read. The same one again, if there is one. `console`: the folder it goes into.
+/// What was copied, by where the copy is.
+fn copies_file() -> PathBuf {
+    paths::gui_data().join("copies.json")
+}
+
+/// The place a game that writes beside itself is played from: a copy in the folder of games, if it is a test game. The same
+/// one again, if there is one, but never another game that has its name. `console`: the folder it goes into.
 pub fn own_place(p: &Path, console: &str) -> Result<PathBuf, String> {
     if !only_read(p) {
         return Ok(p.to_path_buf());
     }
     if !is_in(p, &Choices::load().test_games) {
-        return Err(format!("{} is the regular Pogue's: copy the game from it (Settings, Development)", p.display()));
+        return Err(not_own(p));
     }
     let name = p.file_name().ok_or("it has no name")?;
     let games = paths::games_dir();
-    let to = if console.is_empty() { games.join(name) } else { games.join(console).join(name) };
-    if to.symlink_metadata().is_ok() {
-        return Ok(to);
+    let _one = util::alone("copies");
+    let from = real(p);
+    let mut copies: std::collections::BTreeMap<PathBuf, PathBuf> = crate::consoles::read_json(&copies_file());
+    copies.retain(|to, _| to.symlink_metadata().is_ok());
+    if let Some((to, _)) = copies.iter().find(|(to, f)| **f == from && !only_read(to)) {
+        return Ok(to.clone());
+    }
+    let into = if console.is_empty() { games.clone() } else { games.join(console) };
+    let (stem, ext) = match (p.is_file(), p.file_stem(), p.extension()) {
+        (true, Some(s), Some(e)) => (s.to_string_lossy(), format!(".{}", e.to_string_lossy())),
+        _ => (name.to_string_lossy(), String::new()),
+    };
+    let to = std::iter::once(into.join(name)).chain((2u32..).map(|n| into.join(format!("{stem} ({n}){ext}")))).find(|t| t.symlink_metadata().is_err()).ok_or("")?;
+    if only_read(&to) {
+        return Err(not_own(&to));
     }
     let _putting = crate::gamesdir::putting();
-    mark(&games);
+    mark_games(&games);
     let beside = to.with_file_name(format!(".{}.{}", name.to_string_lossy(), std::process::id()));
     std::fs::create_dir_all(to.parent().unwrap_or(&games)).map_err(|e| format!("{}: {e}", to.display()))?;
     // (what a link leads to is copied: a game would write through the link)
@@ -274,10 +335,19 @@ pub fn own_place(p: &Path, console: &str) -> Result<PathBuf, String> {
         let _ = std::fs::remove_dir_all(&beside);
         return Err(format!("{} couldn't be copied to {}", p.display(), to.display()));
     }
+    copies.insert(to.clone(), from);
+    crate::consoles::write_json(&copies_file(), &copies)?;
     Ok(to)
 }
 
 // ------------------------------------------------------------------------------------------------------------- the desktop
+
+/// What is still there once it was removed from the menu.
+pub fn what_stays() -> String {
+    let all = [paths::data_home(), paths::config_home(), paths::cache_home(), paths::default_games_dir()];
+    let there: Vec<String> = all.iter().filter(|d| d.is_dir()).map(|d| format!("  {}", d.display())).collect();
+    format!("PogueDev's games, saves and settings stay, in\n{}", there.join("\n"))
+}
 
 /// Its menu entry: no kinds of files and no links, which stay the regular one's.
 pub fn write_menu_entry(exe: &Path) -> Result<(), String> {

@@ -551,6 +551,9 @@ pub fn switch(ctx: &Ctx, rt: &Runtime, d: &Data, name: &str, slot: &str, shortcu
 
 /// The desktop folder (xdg-user-dir DESKTOP), or ~/Desktop.
 pub fn desktop_dir() -> PathBuf {
+    if paths::DEV {
+        return paths::data_home().join("home/Desktop");
+    }
     Command::new("xdg-user-dir").arg("DESKTOP").stdin(Stdio::null()).stderr(Stdio::null()).output().ok()
         .map(|o| PathBuf::from(String::from_utf8_lossy(&o.stdout).trim()))
         .filter(|p| p.is_absolute())

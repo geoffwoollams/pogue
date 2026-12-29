@@ -223,8 +223,10 @@ fn nothing_of_the_regular_ones_changes() {
         h.same(&before, "the second start");
     }
     for args in [&["--list-games"][..], &["--known-games"], &["--uninstall-self"]] {
-        h.command(args).env("WINE_UWP_DIR", h.p("wine")).output().unwrap();
+        let o = h.command(args).env("WINE_UWP_DIR", h.p("wine")).output().unwrap();
         h.same(&before, args[0]);
+        // (it says what is still there)
+        assert_eq!(text(&o).contains(h.p("Games/PogueDev").to_str().unwrap()), args[0] == "--uninstall-self", "{}", text(&o));
     }
     assert!(!h.p(".local/share/applications/pogue-dev.desktop").exists() && h.p(".local/share/applications/pogue.desktop").exists());
 }
@@ -263,6 +265,33 @@ fn test_games_are_only_read() {
 }
 
 #[test]
+fn its_own_games_among_test_games() {
+    let h = Home::new("around");
+    h.dev(&["test-games", h.p("Games").to_str().unwrap()]).unwrap();
+    h.put(".config/pogue-dev/pogue/settings.json", json!({ "library_folders": [h.p("Games")] }).to_string().as_bytes());
+    h.put(".local/share/pogue-dev/pogue/prefixes/default/system.reg", b"WINE REGISTRY Version 2\n");
+    h.put(".local/share/pogue-dev/pogue/prefixes/default/drive_c/windows/system32/a.dll", b"");
+    // one of the regular one's, one beside it, and one that is PogueDev's already
+    h.put("Games/Windows/Boats/boats.exe", &exe());
+    h.put("Games/PogueDev/Windows/Stars/stars.exe", &exe());
+    let before = h.seen();
+    let mut open = h.command(&["--test-folders"]).env("WINE_UWP_DIR", h.p("wine")).stdin(Stdio::piped()).stdout(Stdio::null()).spawn().unwrap();
+    for _ in 0..400 {
+        if h.games("windows").len() >= 2 {
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(100));
+    }
+    std::thread::sleep(Duration::from_secs(5));
+    drop(open.stdin.take());
+    let _ = open.wait();
+    let all: Vec<_> = h.games("windows").iter().map(|g| PathBuf::from(g["exe"].as_str().unwrap())).collect();
+    assert!(all.contains(&h.p("Games/PogueDev/Windows/Boats/boats.exe")) && all.contains(&h.p("Games/PogueDev/Windows/Stars/stars.exe")), "{all:?}");
+    assert!(all.iter().all(|p| p.starts_with(h.p("Games/PogueDev"))) && !h.p("Games/PogueDev/PogueDev").exists() && !h.p("Games/PogueDev/Windows/Stars (2)").exists(), "{all:?}");
+    h.same(&before, "a folder around its own");
+}
+
+#[test]
 fn starting_over_deletes_only_its_own() {
     let h = Home::new("reset");
     h.dev(&["build"]).unwrap();
@@ -292,7 +321,7 @@ fn starting_over_deletes_only_its_own() {
     assert_eq!(left(".local/share/pogue-dev"), [".pogue-dev", "home", "pogue"]);
     assert_eq!(left(".local/share/pogue-dev/pogue"), ["bin"]);
     assert_eq!(left(".config/pogue-dev"), [".pogue-dev", "dev.json", "user-dirs.dirs"]);
-    assert_eq!((left(".cache/pogue-dev"), left("Games/PogueDev")), (vec![".pogue-dev".to_string()], vec![".pogue-dev".to_string()]));
+    assert_eq!((left(".cache/pogue-dev"), left("Games/PogueDev")), (vec![".pogue-dev".to_string()], vec![".pogue-dev".to_string(), ".pogue-ignore".to_string()]));
 
     // folders that aren't surely its own are left alone, and so is everything else then
     let refused = |why: &str| {
@@ -483,4 +512,157 @@ fn an_update_is_tried_out() {
         assert_eq!(std::fs::read(&installed).unwrap(), std::fs::read(new).unwrap());
     }
     h.same(&before, "an update");
+}
+
+// ------------------------------------------------------------------------------------- what the regular one has elsewhere
+
+/// A wine-pogue that can make a prefix.
+fn makes_prefixes(h: &Home) {
+    h.program("wine/bin/wineboot", "#!/bin/sh\nmkdir -p \"$WINEPREFIX/drive_c/windows/system32\"\necho 'WINE REGISTRY Version 2' > \"$WINEPREFIX/system.reg\"\n");
+}
+
+/// A game of the regular Pogue's that is in none of its folders, as most are: it only says where, in its library.
+fn elsewhere(h: &Home) -> (PathBuf, PathBuf) {
+    let exe = h.put("Games/boats/game/boats.exe", &exe());
+    h.put("Games/boats/game/boats.ini", b"theirs");
+    h.put("Games/boats/prefix/system.reg", b"WINE REGISTRY Version 2\n");
+    h.put("Games/boats/prefix/drive_c/windows/system32/a.dll", b"");
+    let prefix = h.p("Games/boats/prefix");
+    let g = json!({ "id": "boats", "title": "Boats", "exe": exe, "prefix": prefix, "created_prefix": true });
+    h.put(".local/share/pogue/windows/boats.json", g.to_string().as_bytes());
+    (exe, prefix)
+}
+
+#[test]
+fn a_regular_ones_game_elsewhere_isnt_played_where_it_is() {
+    let h = Home::new("elsewhere");
+    let (exe, _) = elsewhere(&h);
+    makes_prefixes(&h);
+    h.dev(&["build"]).unwrap();
+    let before = h.seen();
+    let own = h.own("pogue/prefixes/apps/boats");
+    let o = h.command(&["--test-win-add", exe.to_str().unwrap(), own.to_str().unwrap(), "Boats"]).env("WINE_UWP_DIR", h.p("wine")).output().unwrap();
+    h.same(&before, &text(&o));
+    let g = h.games("windows");
+    assert!(g.iter().all(|g| g["exe"] != json!(exe)), "PogueDev plays the regular one's own files: {g:?}");
+    assert!(!g.is_empty() || text(&o).contains("the regular Pogue's"), "{}", text(&o));
+}
+
+#[test]
+fn a_regular_ones_game_elsewhere_isnt_deleted() {
+    let h = Home::new("elsewhere-gone");
+    let (exe, _) = elsewhere(&h);
+    h.dev(&["build"]).unwrap();
+    // it came into PogueDev's library, as it can today, or before the regular one had it
+    let g = json!({ "id": "boats", "title": "Boats", "exe": exe, "prefix": h.own("pogue/prefixes/apps/boats"), "created_prefix": true });
+    h.put(".local/share/pogue-dev/pogue/windows/boats.json", g.to_string().as_bytes());
+    let before = h.seen();
+    let o = h.command(&["--test-remove-game", "win:boats", "--go", "files"]).env("WINE_UWP_DIR", h.p("wine")).output().unwrap();
+    h.same(&before, &text(&o));
+    // nor when it can't be known what the regular one has
+    for broken in [".local/share/pogue/windows/boats.json", ".config/pogue/settings.json"] {
+        h.put(broken, b"{");
+    }
+    let before = h.seen();
+    let remove = h.command(&["--test-remove-game", "win:boats", "--go", "files", "saves", "installed"]).env("WINE_UWP_DIR", h.p("wine")).output().unwrap();
+    h.same(&before, &text(&remove));
+    makes_prefixes(&h);
+    let before = h.seen();
+    let own = h.own("pogue/prefixes/apps/again");
+    let add = h.command(&["--test-win-add", exe.to_str().unwrap(), own.to_str().unwrap(), "Again"]).env("WINE_UWP_DIR", h.p("wine")).output().unwrap();
+    h.same(&before, &text(&add));
+    assert!(!add.status.success() && text(&add).contains("the only ones it writes to"), "{}", text(&add));
+}
+
+#[test]
+fn two_test_games_of_one_name_stay_apart() {
+    let h = Home::new("names");
+    makes_prefixes(&h);
+    let first = h.p("tests/Windows/Boats/boats.exe");
+    let second = h.put("more/Windows/Boats/boats.exe", &exe());
+    h.put("more/Windows/Boats/boats.ini", b"another");
+    h.dev(&["test-games", h.p("tests").to_str().unwrap(), h.p("more").to_str().unwrap()]).unwrap();
+    // (and one that the player put there)
+    h.put("Games/PogueDev/Windows/Boats/mine", b"x");
+    let before = h.seen();
+    let add = |exe: &Path, name: &str| {
+        let prefix = h.own("pogue/prefixes/apps").join(name);
+        let o = h.command(&["--test-win-add", exe.to_str().unwrap(), prefix.to_str().unwrap(), name]).env("WINE_UWP_DIR", h.p("wine")).output().unwrap();
+        assert!(o.status.success(), "{}", text(&o));
+        h.same(&before, &text(&o));
+        PathBuf::from(h.games("windows").iter().find(|g| g["title"] == json!(name)).unwrap()["exe"].as_str().unwrap())
+    };
+    let (a, b, again) = (add(&first, "a"), add(&second, "b"), add(&first, "c"));
+    assert_eq!((&a, &b, &again), (&h.p("Games/PogueDev/Windows/Boats (2)/boats.exe"), &h.p("Games/PogueDev/Windows/Boats (3)/boats.exe"), &a));
+    assert_eq!((std::fs::read(a.with_file_name("boats.ini")).unwrap(), std::fs::read(b.with_file_name("boats.ini")).unwrap()), (b"new".to_vec(), b"another".to_vec()));
+}
+
+#[test]
+fn a_prefix_of_the_regular_ones_isnt_used() {
+    let h = Home::new("prefix");
+    let (_, theirs) = elsewhere(&h);
+    h.dev(&["build"]).unwrap();
+    let mine = h.put("Games/PogueDev/Windows/Kites/kites.exe", &exe());
+    for prefix in [h.p(".local/share/pogue/prefixes/apps/kites"), theirs] {
+        let before = h.seen();
+        let o = h.command(&["--test-win-add", mine.to_str().unwrap(), prefix.to_str().unwrap(), "Kites"]).env("WINE_UWP_DIR", h.p("wine")).output().unwrap();
+        h.same(&before, &text(&o));
+        assert!(h.games("windows").iter().all(|g| g["prefix"] != json!(prefix)), "{}", text(&o));
+    }
+}
+
+#[test]
+fn a_windows_among_the_test_games_isnt_booted_where_it_is() {
+    let h = Home::new("system");
+    for f in ["WINDOWS/WIN.COM", "WINDOWS/SYSTEM/KRNL386.EXE", "WINDOWS/SYSTEM/SHELL.DLL", "AUTOEXEC.BAT"] {
+        h.put(&format!("tests/Windows 3.x/Three/{f}"), b"x");
+    }
+    h.program("wine/lib/wine/i386-windows/winevdm.exe", "WINEDOSBOX_BOOT WINEDOSBOX_BOOT_SETUP");
+    makes_prefixes(&h);
+    h.dev(&["test-games", h.p("tests").to_str().unwrap()]).unwrap();
+    let o = h.command(&["--test-os-add", h.p("tests/Windows 3.x/Three").to_str().unwrap()]).env("WINE_UWP_DIR", h.p("wine")).output().unwrap();
+    let g = h.games("windows");
+    let disk = h.p("tests/Windows 3.x/Three");
+    assert!(g.iter().all(|g| !Path::new(g["os"]["disk"].as_str().unwrap_or("")).starts_with(&disk)), "its C: drive, which it writes to, is the test game's: {g:?}\n{}", text(&o));
+    assert!(!g.is_empty(), "{}", text(&o));
+}
+
+#[test]
+fn a_store_app_of_the_regular_ones_isnt_used_where_it_is() {
+    let h = Home::new("store");
+    let dir = "Games/UWP/Stars";
+    h.put(&format!("{dir}/AppxManifest.xml"), b"<Package/>");
+    h.put(".local/share/wine-pogue/apps/Stars.source", format!("{}\n", h.p(dir).display()).as_bytes());
+    h.dev(&["build"]).unwrap();
+    h.program("wine/share/wine/uwp/uwptool.py", "import os,sys\nopen(os.environ['HOME']+'/run/asked','a').write(' '.join(sys.argv[1:])+'\\n')\nsys.exit(1)\n");
+    h.program(".local/share/pogue-dev/pogue/runners/dev/share/wine/uwp/uwptool.py", "");
+    let _ = h.command(&["--test-app-add", h.p(dir).to_str().unwrap()]).env("WINE_UWP_DIR", h.p("wine")).output().unwrap();
+    let asked = std::fs::read_to_string(h.p("run/asked")).unwrap_or_default();
+    assert!(!asked.contains(h.p(dir).to_str().unwrap()), "it is set up from the regular one's folder: {asked}");
+}
+
+#[test]
+fn starting_over_waits_for_the_window() {
+    let h = Home::new("open");
+    h.dev(&["build"]).unwrap();
+    h.put(".local/share/pogue-dev/pogue/x", b"x");
+    use std::io::BufRead;
+    let mut x = Command::new("Xvfb").args(["-displayfd", "1", "-screen", "0", "1280x800x24", "-nolisten", "tcp"]).stdout(Stdio::piped()).stderr(Stdio::null()).spawn().unwrap();
+    let mut n = String::new();
+    std::io::BufReader::new(x.stdout.take().unwrap()).read_line(&mut n).unwrap();
+    let mut p = h.command(&[]).env("DISPLAY", format!(":{}", n.trim())).env("WINE_UWP_DIR", h.p("wine")).env("LIBGL_ALWAYS_SOFTWARE", "1")
+        .env("DBUS_SESSION_BUS_ADDRESS", "unix:path=/nonexistent").env("https_proxy", "http://127.0.0.1:9").env("http_proxy", "http://127.0.0.1:9")
+        .stdout(Stdio::null()).stderr(Stdio::null()).spawn().unwrap();
+    let there = (0..300).any(|_| {
+        std::thread::sleep(Duration::from_millis(100));
+        h.p("run/pogue-dev.sock").exists()
+    });
+    std::thread::sleep(Duration::from_secs(12)); // (what it starts at first has ended)
+    let r = h.dev(&["reset"]);
+    let _ = p.kill();
+    let _ = p.wait();
+    let _ = x.kill();
+    let _ = x.wait();
+    assert!(there);
+    assert!(r.is_err() && h.own("pogue/x").exists(), "everything was deleted under the open window: {r:?}");
 }

@@ -140,6 +140,8 @@ pub fn make(games: &Path) {
     if ready(games).is_err() {
         return;
     }
+    #[cfg(feature = "dev")]
+    crate::dev::take_for_games(games);
     let file = paths::gui_data().join("folders/made.json");
     let _one = crate::util::alone("console-folders");
     let mut made: BTreeMap<PathBuf, BTreeSet<String>> = read_json(&file);
@@ -180,6 +182,10 @@ pub fn choose(s: &mut Settings, dir: Option<PathBuf>) {
     if let Some(was) = s.games_folder.take().filter(|w| Some(w) != dir.as_ref()) {
         s.games_folders_before.retain(|b| *b != was);
         s.games_folders_before.push(was);
+    }
+    #[cfg(feature = "dev")]
+    if let Some(d) = &dir {
+        crate::dev::take_for_games(d);
     }
     s.games_folder_disk = dir.as_deref().and_then(mount_of);
     s.games_folder = dir;

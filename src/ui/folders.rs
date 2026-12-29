@@ -311,6 +311,11 @@ impl Gui {
 
     /// The folder for new games (None: the default one).
     pub(super) fn games_folder_chosen(&mut self, p: Option<PathBuf>) {
+        #[cfg(feature = "dev")]
+        if let Some(d) = p.as_ref().filter(|d| !crate::dev::may_have_games(d)) {
+            // not translated: PogueDev's
+            return self.banner(Level::Error, format!("{} isn't empty, or the regular Pogue has games in it: PogueDev needs a folder of its own", d.display()));
+        }
         crate::gamesdir::choose(&mut self.settings, p);
         self.settings.save();
         self.games_folder_at_start();
