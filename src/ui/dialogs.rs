@@ -1022,7 +1022,7 @@ impl Gui {
             theme::choose(ui.ctx(), self.settings.theme);
             self.settings.save();
         }
-        super::check(ui, &mut self.settings.backdrop_art, t!("Show the selected game's artwork behind the library"));
+        super::check(ui, &mut self.settings.backdrop_art, t!("Give the sidebar the selected game's colours"));
         super::check(ui, &mut self.settings.live_tiles, t!("Live tiles"))
             .on_hover_text(t!("Cards show what UWP apps put on their tiles, as the Start menu would: their news, weather, \
                             messages and badges, turning over every few seconds. Off: the app's logo."));

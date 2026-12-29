@@ -426,7 +426,7 @@ pub struct Gui {
     /// The gradient buttons are shaded with (shade.rs).
     /// Each app's colour, from its logo, and the one the window is shaded with now (eased toward the selected app's).
     tints: tint::Tints,
-    /// The selected game's blurred artwork behind the library.
+    /// The selected game's blurred artwork behind the sidebar.
     art: backdrop::Art,
     /// The game menu window was just opened: its first entry takes the keyboard focus.
     menu_focus_first: bool,

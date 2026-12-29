@@ -119,11 +119,11 @@ impl Gui {
         self.set_zoom(next);
     }
 
-    /// The colour the window is shaded with eases toward the selected app's.
+    /// The sidebar's colour eases toward the selected app's (or the window's own, as Settings says).
     pub(super) fn ease_shade(&mut self, ctx: &egui::Context) {
         let style = ctx.style();
         let (dark, base) = (style.visuals.dark_mode, style.visuals.panel_fill);
-        let target = self.selected_app().and_then(|a| self.tints.of(a, dark)).map(|c| tint::tame(c, dark)).unwrap_or(base);
+        let target = self.selected_app().filter(|_| self.settings.backdrop_art).and_then(|a| self.tints.of(a, dark)).map(|c| tint::tame(c, dark)).unwrap_or(base);
         let dt = ctx.input(|i| i.stable_dt).min(0.1);
         if tint::ease(&mut self.shade, target, dt) {
             ctx.request_repaint();
