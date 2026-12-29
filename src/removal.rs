@@ -361,6 +361,12 @@ fn may_go_inside(at: &Path) -> bool {
         || [paths::default_prefix(), paths::retro_prefix(), paths::uwp_prefix()].into_iter().any(|p| within(p.join("drive_c")))
 }
 
+/// Whether a folder has more than one game's things in it, as far as its name and place say.
+pub fn is_shared_folder(d: &Path) -> bool {
+    let at = trail(d).1;
+    is_general(&at) || World::places(&Settings::load()).never.iter().any(|n| is_in(n, &at))
+}
+
 fn prefix_around(p: &Path) -> Option<PathBuf> {
     p.ancestors().find(|a| a.file_name().is_some_and(|n| n == "drive_c")).and_then(Path::parent).map(Path::to_path_buf)
 }

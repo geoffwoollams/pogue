@@ -349,7 +349,8 @@ impl WinGame {
         g.kind = Some(self.kind());
         // (noted as it started, maybe since this one was read)
         if g.began_on.is_none() {
-            g.began_on = load(&self.id).and_then(|g| g.began_on);
+            // (read as it is: one without a kind would be saved again on its way)
+            g.began_on = std::fs::read(self.file()).ok().and_then(|d| serde_json::from_slice::<WinGame>(&d).ok()).and_then(|g| g.began_on);
         }
         let data = serde_json::to_vec_pretty(&g).map_err(|e| e.to_string())?;
         util::write_atomic(&self.file(), &data).map_err(|e| t!("couldn't save {file}: {e}", file = self.file().display(), e))
@@ -491,9 +492,11 @@ pub fn program_icon(g: &WinGame) {
         if !crate::guestos::save_icon(&found, &g.icon()) {
             let _ = std::fs::remove_file(g.icon());
         }
+    } else if let Some(png) = crate::gameicon::find(&g.exe) {
+        let _ = util::write_atomic(&g.icon(), &png);
     } else if g.kind() == GameKind::Dos {
         let _ = util::write_atomic(&g.icon(), crate::icon::dos_png());
-    } else if !crate::peicon::save_icon(&g.exe, &g.icon()) {
+    } else {
         let _ = std::fs::remove_file(g.icon());
     }
 }
@@ -1194,7 +1197,7 @@ pub enum IconFrom {
 /// Save a program's icon as a PNG: its own, or for a DOS one the DOS games' icon, or for a Windows 3.x one without
 /// one, Wine's. None when there's none.
 pub fn save_icon(rt: &Runtime, exe: &Path, dest: &Path) -> Option<IconFrom> {
-    if crate::peicon::save_icon(exe, dest) {
+    if crate::gameicon::find(exe).is_some_and(|png| util::write_atomic(dest, &png).is_ok()) {
         return Some(IconFrom::Own);
     }
     match crate::peicon::kind(exe) {

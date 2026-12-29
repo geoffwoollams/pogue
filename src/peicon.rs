@@ -1,5 +1,5 @@
 //! The icon of a Windows program: the largest image of the first icon group in its resources (RT_GROUP_ICON and
-//! RT_ICON), saved as a PNG. Icons stored as PNG are copied as they are; the older bitmap ones go through an .ico.
+//! RT_ICON), saved as a PNG. Icons stored as PNG are copied as they are.
 use std::path::Path;
 
 const RT_ICON: u32 = 3;
@@ -34,46 +34,44 @@ impl Rsrc {
         out
     }
 
-    /// The bytes of the first leaf under a directory entry (the first language).
-    fn leaf(&self, mut off: usize, mut is_dir: bool) -> Option<&[u8]> {
-        for _ in 0..4 {
-            if !is_dir {
-                let e = self.root + off;
-                let rva = u32_at(&self.data, e)? as usize;
-                let size = u32_at(&self.data, e + 4)? as usize;
-                let start = rva.checked_sub(self.va)?;
-                return self.data.get(start..start + size);
-            }
-            let (_, o, d) = *self.entries(off).first()?;
-            off = o;
-            is_dir = d;
+    /// The bytes of every leaf under a directory entry (one for each language).
+    fn leaves(&self, off: usize, is_dir: bool, depth: u32) -> Vec<&[u8]> {
+        if is_dir {
+            let all = if depth < 4 { self.entries(off) } else { Vec::new() };
+            return all.into_iter().take(64).flat_map(|(_, o, d)| self.leaves(o, d, depth + 1)).collect();
         }
-        None
+        let one = || {
+            let e = self.root.checked_add(off)?;
+            let start = (u32_at(&self.data, e)? as usize).checked_sub(self.va)?;
+            self.data.get(start..start + u32_at(&self.data, e + 4)? as usize)
+        };
+        one().into_iter().collect()
+    }
+
+    /// The resources of a type with this id (or all of them), in the program's order.
+    fn all(&self, kind: u32, id: Option<u32>) -> Vec<&[u8]> {
+        let types = self.entries(0).into_iter().filter(|(i, _, d)| *i == Some(kind) && *d);
+        types.flat_map(|(_, off, _)| self.entries(off)).filter(|(i, ..)| id.is_none() || *i == id).flat_map(|(_, o, d)| self.leaves(o, d, 0)).collect()
     }
 
     /// A resource by type and id (or the first of the type).
     fn find(&self, kind: u32, id: Option<u32>) -> Option<&[u8]> {
-        let (_, off, _) = self.entries(0).into_iter().find(|(i, _, d)| *i == Some(kind) && *d)?;
-        let list = self.entries(off);
-        let (_, o, d) = match id {
-            Some(id) => list.into_iter().find(|(i, _, _)| *i == Some(id))?,
-            None => list.into_iter().next()?,
-        };
-        self.leaf(o, d)
+        self.all(kind, id).into_iter().next()
     }
 }
 
 /// Read the resource section of a program: only its headers and that section, as games' programs can be large.
 fn rsrc(f: &mut (impl std::io::Read + std::io::Seek)) -> Option<Rsrc> {
     use std::io::{Read, SeekFrom};
-    let mut head = vec![0u8; 4096];
-    let n = f.read(&mut head).ok()?;
-    head.truncate(n);
+    // (the new header may come after a large program for DOS)
+    let mut first = [0u8; 0x40];
+    f.read_exact(&mut first).ok()?;
+    let at = u32_at(&first, 0x3c).filter(|_| first.starts_with(b"MZ"))? as u64;
+    let mut head = Vec::new();
+    f.seek(SeekFrom::Start(at)).ok()?;
+    f.by_ref().take(8192).read_to_end(&mut head).ok()?;
     let data = &head;
-    if data.get(0..2)? != b"MZ" {
-        return None;
-    }
-    let pe = u32_at(data, 0x3c)? as usize;
+    let pe = 0;
     if data.get(pe..pe + 4)? != b"PE\0\0" {
         return None;
     }
@@ -170,6 +168,16 @@ impl<'a> Ne<'a> {
     }
 
     fn find(&self, kind: u32, id: Option<u32>) -> Option<&'a [u8]> {
+        self.all(kind, id).into_iter().next()
+    }
+
+    fn all(&self, kind: u32, id: Option<u32>) -> Vec<&'a [u8]> {
+        let mut out = Vec::new();
+        let _ = self.each(kind, id, &mut out);
+        out
+    }
+
+    fn each(&self, kind: u32, id: Option<u32>, out: &mut Vec<&'a [u8]>) -> Option<()> {
         let d = self.data;
         let table = self.at + u16_at(d, self.at + 0x24)? as usize;
         let shift = u16_at(d, table)? as u32;
@@ -184,17 +192,14 @@ impl<'a> Ne<'a> {
             }
             let n = u16_at(d, p + 2)? as usize;
             p += 8;
-            if t == (kind | 0x8000) {
-                for k in 0..n.min(4096) {
-                    let e = p + k * 12;
-                    let rid = u16_at(d, e + 6)? as u32;
-                    if id.map(|id| rid == (id | 0x8000)).unwrap_or(true) {
-                        let off = (u16_at(d, e)? as usize) << shift;
-                        let len = (u16_at(d, e + 2)? as usize) << shift;
-                        return d.get(off..off + len).or_else(|| d.get(off..));
-                    }
+            for k in 0..if t == (kind | 0x8000) { n.min(4096) } else { 0 } {
+                let e = p + k * 12;
+                let rid = u16_at(d, e + 6)? as u32;
+                if id.is_none_or(|id| rid == (id | 0x8000)) {
+                    let off = (u16_at(d, e)? as usize) << shift;
+                    let len = (u16_at(d, e + 2)? as usize) << shift;
+                    out.extend(d.get(off..off + len).or_else(|| d.get(off..)));
                 }
-                return None;
             }
             p += n * 12;
         }
@@ -379,49 +384,93 @@ pub fn name_from(s: &str) -> Option<String> {
         .then_some(s)
 }
 
-/// The largest image of an icon group (GRPICONDIR: the same in PE and NE programs) as PNG bytes, given a lookup for
-/// its images by id.
-fn group_png<'a>(group: &[u8], image_by_id: impl Fn(u32) -> Option<&'a [u8]>) -> Option<Vec<u8>> {
+/// The best image of an icon group (GRPICONDIR: the same in PE and NE programs) that can be read, as PNG bytes, given a
+/// lookup for its images by id.
+fn group_png<'a>(group: &[u8], images_by_id: impl Fn(u32) -> Vec<&'a [u8]>) -> Option<Vec<u8>> {
     let count = u16_at(group, 4)? as usize;
     // GRPICONDIRENTRY: width, height, colours, reserved, planes, bit count, bytes, id (14 bytes each)
-    let mut best: Option<(u32, u16, u16, [u8; 12])> = None;
-    for k in 0..count.min(64) {
-        let e = 6 + k * 14;
-        let entry = group.get(e..e + 14)?;
-        let w = if entry[0] == 0 { 256 } else { entry[0] as u32 };
-        let bits = u16_at(entry, 6)?;
-        let id = u16_at(entry, 12)?;
-        let mut dir = [0u8; 12];
-        dir.copy_from_slice(&entry[..12]);
-        if best.as_ref().map(|(bw, bb, _, _)| (w, bits) > (*bw, *bb)).unwrap_or(true) {
-            best = Some((w, bits, id, dir));
-        }
-    }
-    let (_, _, id, mut dir) = best?;
-    let img = image_by_id(id as u32)?;
+    let mut all: Vec<(u32, u16, u32)> = (0..count.min(64)).filter_map(|k| {
+        let entry = group.get(6 + k * 14..6 + k * 14 + 14)?;
+        Some((if entry[0] == 0 { 256 } else { entry[0] as u32 }, u16_at(entry, 6)?, u16_at(entry, 12)? as u32))
+    }).collect();
+    all.sort_by_key(|(w, bits, _)| std::cmp::Reverse((*w, *bits)));
+    all.into_iter().flat_map(|(_, _, id)| images_by_id(id)).find_map(image_png)
+}
+
+/// One image of an icon: a PNG, or a bitmap without its file header, twice as high as it is for the mask under it.
+fn image_png(img: &[u8]) -> Option<Vec<u8>> {
     if img.starts_with(b"\x89PNG") {
-        return Some(img.to_vec());
+        return image::load_from_memory_with_format(img, image::ImageFormat::Png).is_ok().then(|| img.to_vec());
     }
-    // a bitmap icon: wrap it in a one-image .ico and let the image crate read that (with the image's real size: an NE
-    // table's sizes are rounded up to its alignment)
-    let len = u32_at(img, 0).filter(|&h| h == 40).and_then(|_| {
-        let (w, h2) = (u32_at(img, 4)? as usize, u32_at(img, 8)? as usize);
-        let bits = u16_at(img, 14)? as usize;
-        let colours = match u32_at(img, 32)? as usize { 0 if bits <= 8 => 1 << bits, n => n };
-        let row = |b: usize| (w * b).div_ceil(32) * 4;
-        Some(40 + colours * 4 + (row(bits) + row(1)) * (h2 / 2))
-    }).unwrap_or(img.len()).min(img.len());
-    let img = &img[..len];
-    dir[8..12].copy_from_slice(&(len as u32).to_le_bytes());
-    let mut ico = vec![0, 0, 1, 0, 1, 0];
-    ico.extend_from_slice(&dir[..8]);
-    ico.extend_from_slice(&(len as u32).to_le_bytes());
-    ico.extend_from_slice(&22u32.to_le_bytes());
-    ico.extend_from_slice(img);
-    let decoded = image::load_from_memory_with_format(&ico, image::ImageFormat::Ico).ok()?;
-    let mut out = std::io::Cursor::new(Vec::new());
-    decoded.write_to(&mut out, image::ImageFormat::Png).ok()?;
-    Some(out.into_inner())
+    let size = u32_at(img, 0)? as usize;
+    // (an OS/2 one's header is shorter, and so are its colours)
+    let (w, h, bits, used, each) = match size {
+        12 => (u16_at(img, 4)? as usize, u16_at(img, 6)? as usize, u16_at(img, 10)? as usize, 0, 3),
+        40..=124 => (u32_at(img, 4)? as usize, (u32_at(img, 8)? as i32).unsigned_abs() as usize, u16_at(img, 14)? as usize, u32_at(img, 32)? as usize, 4),
+        _ => return None,
+    };
+    let h = h / 2;
+    if !(1..=1024).contains(&w) || !(1..=1024).contains(&h) || ![1, 4, 8, 16, 24, 32].contains(&bits) {
+        return None;
+    }
+    // (compressed ones aren't in icons; 3: only says which bits are which colour)
+    let compression = if size == 12 { 0 } else { u32_at(img, 16)? };
+    if ![0, 3].contains(&compression) {
+        return None;
+    }
+    let colours = if bits > 8 { used.min(256) } else if used == 0 || used > 1 << bits { 1 << bits } else { used };
+    let palette = img.get(size + if compression == 3 && size == 40 { 12 } else { 0 }..)?;
+    let pixels = palette.get(colours * each..)?;
+    let row = |b: usize| (w * b).div_ceil(32) * 4;
+    let mask = pixels.get(row(bits) * h..);
+    let pixels = pixels.get(..row(bits) * h)?;
+    // (32 bits have their own transparency, which old programs left empty)
+    let clear = bits != 32 || pixels.chunks_exact(4).all(|p| p[3] == 0);
+    let mut out = image::RgbaImage::new(w as u32, h as u32);
+    for (x, y, p) in out.enumerate_pixels_mut() {
+        let (x, y) = (x as usize, h - 1 - y as usize);
+        let line = &pixels[y * row(bits)..];
+        let (b, g, r, a) = match bits {
+            32 | 24 => (line[x * bits / 8], line[x * bits / 8 + 1], line[x * bits / 8 + 2], if clear { 255 } else { line[x * 4 + 3] }),
+            16 => {
+                let v = u16_at(line, x * 2)? as u32;
+                let c = |s: u32| ((v >> s & 31) * 255 / 31) as u8;
+                (c(0), c(5), c(10), 255)
+            }
+            _ => {
+                let i = line[x * bits / 8] as usize >> (8 - bits - x * bits % 8) & ((1 << bits) - 1);
+                let c = palette.get(i * each..i * each + 3).filter(|_| i < colours).unwrap_or(&[0, 0, 0]);
+                (c[0], c[1], c[2], 255)
+            }
+        };
+        let hidden = clear && mask.and_then(|m| m.get(y * row(1) + x / 8)).is_some_and(|m| m >> (7 - x % 8) & 1 == 1);
+        *p = image::Rgba([r, g, b, if hidden { 0 } else { a }]);
+    }
+    // (nothing to see isn't an icon)
+    if out.pixels().all(|p| p[3] == 0) {
+        return None;
+    }
+    let mut png = std::io::Cursor::new(Vec::new());
+    out.write_to(&mut png, image::ImageFormat::Png).ok()?;
+    Some(png.into_inner())
+}
+
+/// The best image of an .ico file that can be read, as PNG bytes.
+pub fn ico_png(d: &[u8]) -> Option<Vec<u8>> {
+    if d.get(..4)? != [0, 0, 1, 0] {
+        // (some are pictures of another kind with this name)
+        let png = image::load_from_memory(d).ok()?;
+        let mut out = std::io::Cursor::new(Vec::new());
+        png.write_to(&mut out, image::ImageFormat::Png).ok()?;
+        return Some(out.into_inner());
+    }
+    let mut all: Vec<(u32, u16, &[u8])> = (0..u16_at(d, 4)?.min(64) as usize).filter_map(|k| {
+        let e = d.get(6 + k * 16..6 + k * 16 + 16)?;
+        let (len, at) = (u32_at(e, 8)? as usize, u32_at(e, 12)? as usize);
+        Some((if e[0] == 0 { 256 } else { e[0] as u32 }, u16_at(e, 6)?, d.get(at..at.checked_add(len)?).or_else(|| d.get(at..))?))
+    }).collect();
+    all.sort_by_key(|(w, bits, _)| std::cmp::Reverse((*w, *bits)));
+    all.into_iter().find_map(|(_, _, img)| image_png(img))
 }
 
 /// A Windows 1.x or 2.x icon (before icons came in groups) as PNG bytes: a header (its format, hot spot, width, height,
@@ -467,16 +516,17 @@ pub fn group_icon_png(f: &mut (impl std::io::Read + std::io::Seek), id: Option<u
             let mut data = Vec::new();
             f.take(32 << 20).read_to_end(&mut data).ok()?;
             let ne = Ne::new(&data)?;
-            let Some(group) = ne.find(RT_GROUP_ICON, id) else {
+            let groups = ne.all(RT_GROUP_ICON, id);
+            if groups.is_empty() {
                 // a Windows 1.x or 2.x program's: icons came in groups with 3.0
-                return ne.find(RT_ICON, id).and_then(old_icon_png);
-            };
-            return group_png(group, |i| ne.find(RT_ICON, Some(i)));
+                return ne.all(RT_ICON, id).into_iter().find_map(old_icon_png);
+            }
+            return groups.into_iter().find_map(|g| group_png(g, |i| ne.all(RT_ICON, Some(i))));
         }
     }
     let r = rsrc(f)?;
-    let group = r.find(RT_GROUP_ICON, id)?;
-    group_png(group, |i| r.find(RT_ICON, Some(i)))
+    // the first group is the one Windows shows; the next ones, if nothing of it can be read
+    r.all(RT_GROUP_ICON, id).into_iter().find_map(|g| group_png(g, |i| r.all(RT_ICON, Some(i))))
 }
 
 /// The largest image of the program's main icon, as PNG bytes.
@@ -493,16 +543,9 @@ pub fn save_wine_icon(user32: &Path, dest: &Path) -> bool {
     crate::util::write_atomic(dest, &png).is_ok()
 }
 
-/// Save the program's icon as a PNG file. False when it has none (or isn't a Windows program).
-pub fn save_icon(exe: &Path, dest: &Path) -> bool {
-    let Ok(mut f) = std::fs::File::open(exe) else { return false };
-    let Some(png) = icon_png(&mut f) else { return false };
-    crate::util::write_atomic(dest, &sharp(png)).is_ok()
-}
-
 /// A small icon (a Windows 3.x one is 32 pixels) made bigger, its pixels kept square and sharp rather than blurred
 /// when the library shows it large.
-fn sharp(png: Vec<u8>) -> Vec<u8> {
+pub fn sharp(png: Vec<u8>) -> Vec<u8> {
     let Ok(img) = image::load_from_memory_with_format(&png, image::ImageFormat::Png) else { return png };
     let k = 256 / img.width().max(img.height()).max(1);
     if k < 2 {
@@ -529,8 +572,9 @@ mod tests {
         assert_eq!(name_in_strings(b"Game One\0Game One\0", "GAME"), Some("Game One".into()));
     }
 
-    /// A minimal PE32+ with one resource section holding an icon group and one PNG icon.
-    fn exe_with_icon(png: &[u8]) -> Vec<u8> {
+    /// A minimal PE32+ with one resource section: its icon groups (each the ids of its images) and the images (id, its
+    /// bytes in each language).
+    fn program(groups: &[(u32, &[(u16, u8, u16)])], images: &[(u32, &[&[u8]])]) -> Vec<u8> {
         let mut d = vec![0u8; 0x400];
         d[0..2].copy_from_slice(b"MZ");
         d[0x3c..0x40].copy_from_slice(&0x80u32.to_le_bytes());
@@ -539,46 +583,135 @@ mod tests {
         d[0x94..0x96].copy_from_slice(&240u16.to_le_bytes()); // optional header size
         let opt = 0x98;
         d[opt..opt + 2].copy_from_slice(&0x20bu16.to_le_bytes());
-        let res_rva = 0x1000u32;
-        d[opt + 112 + 16..opt + 112 + 20].copy_from_slice(&res_rva.to_le_bytes());
+        let rva = 0x1000u32;
+        d[opt + 112 + 16..opt + 112 + 20].copy_from_slice(&rva.to_le_bytes());
+        // the resources: a folder of types, each with one of ids, each with one of languages, whose entries say where the data is
+        let sub = 0x8000_0000u32;
+        let groups: Vec<(u32, Vec<u8>)> = groups.iter().map(|(id, of)| {
+            let mut g = vec![0, 0, 1, 0, of.len() as u8, 0];
+            of.iter().for_each(|(id, w, bits)| {
+                g.extend([*w, *w, 0, 0, 1, 0]);
+                g.extend(bits.to_le_bytes());
+                g.extend([0; 4]);
+                g.extend(id.to_le_bytes());
+            });
+            (*id, g)
+        }).collect();
+        let types: [(u32, Vec<(u32, Vec<&[u8]>)>); 2] = [(RT_ICON, images.iter().map(|(i, l)| (*i, l.to_vec())).collect()),
+                                                       (RT_GROUP_ICON, groups.iter().map(|(i, g)| (*i, vec![g.as_slice()])).collect())];
+        let mut s = vec![0u8; 32];
+        s[14] = 2;
+        let entry = |s: &mut Vec<u8>, at: usize, id: u32, to: u32| {
+            s[at..at + 4].copy_from_slice(&id.to_le_bytes());
+            s[at + 4..at + 8].copy_from_slice(&to.to_le_bytes());
+        };
+        for (t, (kind, ids)) in types.iter().enumerate() {
+            let at = s.len();
+            entry(&mut s, 16 + t * 8, *kind, sub | at as u32);
+            s.resize(at + 16 + ids.len() * 8, 0);
+            // (ids from 0x80000000 on are names)
+            s[at + 14] = ids.len() as u8;
+            for (i, (id, langs)) in ids.iter().enumerate() {
+                let l = s.len();
+                entry(&mut s, at + 16 + i * 8, *id, sub | l as u32);
+                s.resize(l + 16 + langs.len() * 8, 0);
+                s[l + 14] = langs.len() as u8;
+                for (k, data) in langs.iter().enumerate() {
+                    let e = s.len();
+                    entry(&mut s, l + 16 + k * 8, 0x407 + k as u32, e as u32);
+                    s.extend((rva + e as u32 + 16).to_le_bytes());
+                    s.extend((data.len() as u32).to_le_bytes());
+                    s.extend([0; 8]);
+                    s.extend_from_slice(data);
+                    s.resize(s.len().next_multiple_of(8), 0);
+                }
+            }
+        }
         let sec = opt + 240;
         d[sec..sec + 5].copy_from_slice(b".rsrc");
-        d[sec + 8..sec + 12].copy_from_slice(&0x1000u32.to_le_bytes());
-        d[sec + 12..sec + 16].copy_from_slice(&res_rva.to_le_bytes());
-        d[sec + 16..sec + 20].copy_from_slice(&0x1000u32.to_le_bytes());
-        d[sec + 20..sec + 24].copy_from_slice(&0x400u32.to_le_bytes());
-        // the section: root dir with two types, each a dir of one id, each a dir of one language, each a data entry
-        let mut s = vec![0u8; 0x200];
-        let dir = |s: &mut Vec<u8>, at: usize, entries: &[(u32, u32)]| {
-            s[at + 14..at + 16].copy_from_slice(&(entries.len() as u16).to_le_bytes());
-            for (k, (id, target)) in entries.iter().enumerate() {
-                let e = at + 16 + k * 8;
-                s[e..e + 4].copy_from_slice(&id.to_le_bytes());
-                s[e + 4..e + 8].copy_from_slice(&target.to_le_bytes());
-            }
-        };
-        let sub = 0x8000_0000u32;
-        dir(&mut s, 0x00, &[(RT_ICON, sub | 0x20), (RT_GROUP_ICON, sub | 0x40)]);
-        dir(&mut s, 0x20, &[(1, sub | 0x60)]);
-        dir(&mut s, 0x40, &[(1, sub | 0x80)]);
-        dir(&mut s, 0x60, &[(0x409, 0xA0)]);
-        dir(&mut s, 0x80, &[(0x409, 0xB0)]);
-        let group_at = 0xC0usize;
-        let icon_at = 0x100usize;
-        let mut group = vec![0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 32, 0];
-        group.extend_from_slice(&(png.len() as u32).to_le_bytes());
-        group.extend_from_slice(&1u16.to_le_bytes());
-        s[group_at..group_at + group.len()].copy_from_slice(&group);
-        let data_entry = |s: &mut Vec<u8>, at: usize, off: usize, len: usize| {
-            s[at..at + 4].copy_from_slice(&(res_rva + off as u32).to_le_bytes());
-            s[at + 4..at + 8].copy_from_slice(&(len as u32).to_le_bytes());
-        };
-        data_entry(&mut s, 0xA0, icon_at, png.len());
-        data_entry(&mut s, 0xB0, group_at, group.len());
-        s.resize(icon_at, 0);
-        s.extend_from_slice(png);
+        for (at, v) in [(8, s.len() as u32), (12, rva), (16, s.len() as u32), (20, 0x400)] {
+            d[sec + at..sec + at + 4].copy_from_slice(&v.to_le_bytes());
+        }
         d.extend(s);
         d
+    }
+
+    fn exe_with_icon(png: &[u8]) -> Vec<u8> {
+        program(&[(1, &[(1, 0, 32)])], &[(1, &[png])])
+    }
+
+    fn a_png(colour: [u8; 4]) -> Vec<u8> {
+        let mut png = std::io::Cursor::new(Vec::new());
+        image::RgbaImage::from_pixel(8, 8, image::Rgba(colour)).write_to(&mut png, image::ImageFormat::Png).unwrap();
+        png.into_inner()
+    }
+
+    /// An 8 by 8 bitmap icon, red, with its top left pixel clear.
+    fn bitmap(bits: usize) -> Vec<u8> {
+        let mut b = Vec::new();
+        for v in [40u32, 8, 16] {
+            b.extend(v.to_le_bytes());
+        }
+        b.extend([1, 0, bits as u8, 0]);
+        b.resize(40, 0);
+        if bits <= 8 {
+            // (colour 1 is red)
+            b.extend([0, 0, 0, 0, 0, 0, 255, 0]);
+            b.resize(40 + (4 << bits), 0);
+        }
+        let row: Vec<u8> = match bits {
+            1 => vec![0xff, 0, 0, 0],
+            4 => vec![0x11; 4],
+            8 => vec![1; 8],
+            16 => [0u8, 0x7c].repeat(8),
+            24 => [0, 0, 255].repeat(8),
+            _ => [0, 0, 255, 0].repeat(8),
+        };
+        (0..8).for_each(|_| b.extend(&row));
+        (0..8).for_each(|y| b.extend([if y == 7 { 0x80 } else { 0 }, 0, 0, 0]));
+        b
+    }
+
+    fn colours(png: &[u8]) -> [[u8; 4]; 2] {
+        let i = image::load_from_memory(png).unwrap().to_rgba8();
+        [i.get_pixel(0, 0).0, i.get_pixel(5, 5).0]
+    }
+
+    /// Every way an icon was ever stored, and what is left of a damaged one.
+    #[test]
+    fn old_and_odd_icons() {
+        const RED: [u8; 4] = [255, 0, 0, 255];
+        let of = |d: Vec<u8>| icon_png(&mut std::io::Cursor::new(d));
+        for bits in [1, 4, 8, 16, 24, 32] {
+            let b = bitmap(bits);
+            let got = of(program(&[(1, &[(1, 8, bits as u16)])], &[(1, &[&b])])).unwrap_or_else(|| panic!("{bits} bits"));
+            assert_eq!((colours(&got)[0][3], colours(&got)[1]), (0, RED), "{bits} bits");
+            // the same in a file of its own
+            let mut ico = vec![0, 0, 1, 0, 1, 0, 8, 8, 0, 0, 1, 0, bits as u8, 0];
+            ico.extend((b.len() as u32).to_le_bytes());
+            ico.extend(22u32.to_le_bytes());
+            ico.extend(&b);
+            assert_eq!(colours(&ico_png(&ico).unwrap())[1], RED, "{bits} bits");
+            // cut short at any place: no more than none
+            (0..b.len()).for_each(|n| drop(of(program(&[(1, &[(1, 8, bits as u16)])], &[(1, &[&b[..n]])]))));
+        }
+        let (red, blue, broken) = (a_png(RED), a_png([0, 0, 255, 255]), &b"\x89PNG\r\n\x1a\nnothing"[..]);
+        // the first group is the program's; the next one only if that can't be read
+        assert_eq!(of(program(&[(1, &[(1, 8, 32)]), (2, &[(2, 8, 32)])], &[(1, &[&red]), (2, &[&blue])])), Some(red.clone()));
+        assert_eq!(of(program(&[(1, &[(1, 8, 32)]), (2, &[(2, 8, 32)])], &[(1, &[broken]), (2, &[&blue])])), Some(blue.clone()));
+        // a smaller image where the largest is damaged or isn't there, and another language's
+        assert_eq!(of(program(&[(1, &[(1, 0, 32), (9, 64, 32), (2, 8, 32)])], &[(1, &[broken]), (2, &[&blue])])), Some(blue.clone()));
+        assert_eq!(of(program(&[(1, &[(1, 8, 32)])], &[(1, &[broken, &red])])), Some(red.clone()));
+        // a group with a name instead of a number
+        let mut named = program(&[(0x8000_0100, &[(1, 8, 32)])], &[(1, &[&red])]);
+        assert_eq!(of(named.clone()), Some(red.clone()));
+        // its new header far behind a program for DOS
+        named.splice(0x40..0x40, vec![0; 0x3000]);
+        named[0x3c..0x40].copy_from_slice(&0x3080u32.to_le_bytes());
+        let raw = 0x3000 + 0x98 + 240 + 20;
+        named[raw..raw + 4].copy_from_slice(&0x3400u32.to_le_bytes());
+        assert_eq!(of(named), Some(red));
+        assert_eq!(of(program(&[], &[])), None);
     }
 
     #[test]

@@ -189,6 +189,7 @@ pub fn load(rt: &Runtime) -> Result<Vec<App>, String> {
             apps.extend(more.into_iter().map(|mut a| { a.home = Some(home.clone()); a }));
         }
     }
+    crate::gameicon::fill_apps(&mut apps);
     apps.sort_by_key(|a| (a.title().to_lowercase(), a.version.clone().unwrap_or_default()));
     Ok(apps)
 }

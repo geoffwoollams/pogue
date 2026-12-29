@@ -465,7 +465,8 @@ fn scan_lutris() -> Vec<Game> {
                 id: format!("lutris:{key}"),
                 source: Source::Lutris,
                 title: name,
-                icon: first_file(icons.iter().map(|d| d.join(format!("lutris_{slug}.png")))).or_else(|| cover.clone()),
+                icon: first_file(icons.iter().map(|d| d.join(format!("lutris_{slug}.png")))).or_else(|| cover.clone())
+                    .or_else(|| crate::gameicon::of_other(&format!("lutris:{key}"), exe.as_ref()?, &art_cache().join(format!("lutris-{key}.png")))),
                 cover,
                 wide: first_file([art_dir.join("banners").join(format!("{slug}.jpg")), paths::cache_home().join("lutris/banners").join(format!("{slug}.jpg"))]),
                 dir: prefix.clone().or_else(|| exe.as_ref().and_then(|e| e.parent().map(Path::to_path_buf))),
@@ -691,7 +692,7 @@ fn scan_bottles() -> Vec<Game> {
                 let id = format!("bottles:{}:{}", util::slug(&bottle), util::slug(key));
                 let icon = path.as_ref().filter(|p| p.is_file()).and_then(|exe| {
                     let dest = art_cache().join(format!("{}.png", util::slug(&id)));
-                    (dest.is_file() || crate::peicon::save_icon(exe, &dest)).then_some(dest)
+                    crate::gameicon::of_other(&id, exe, &dest)
                 });
                 let hint = path.as_ref().and_then(|e| e.parent()).and_then(|p| p.file_name()).map(|n| n.to_string_lossy().to_string());
                 out.push(Game {
@@ -752,6 +753,7 @@ pub fn scan(shown: &[String]) -> Vec<Game> {
     out.extend(crate::consoles::Console::ALL.into_iter().flat_map(|c| c.scan()));
     out.extend(launchers_games(shown, &mut todo));
     fetch_art(todo);
+    crate::gameicon::fill_others(&mut out);
     out
 }
 
@@ -829,6 +831,15 @@ pub fn write_launcher(id: &str, title: &str, icon: Option<&Path>) -> Result<(), 
     util::write_atomic(&launcher_file(id), entry.as_bytes()).map_err(|e| e.to_string())?;
     let _ = util::reap(Command::new("update-desktop-database").arg(paths::applications()).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).spawn());
     Ok(())
+}
+
+/// A game's entry in the menu shows this picture from now on, if it has one.
+pub fn launcher_icon(id: &str, icon: &Path) {
+    let file = launcher_file(id);
+    let Ok(text) = std::fs::read_to_string(&file) else { return };
+    let line = format!("Icon={}", icon.display());
+    let new: Vec<&str> = text.lines().map(|l| if l.starts_with("Icon=") { line.as_str() } else { l }).collect();
+    let _ = util::write_if_changed(&file, (new.join("\n") + "\n").as_bytes());
 }
 
 pub fn remove_launcher(id: &str) {

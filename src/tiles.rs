@@ -214,7 +214,7 @@ fn hash(s: &str) -> String {
 }
 
 /// A file name in `dir`, whatever its case (packages come from Windows, where it doesn't matter).
-fn find_ci(dir: &Path, name: &str) -> Option<PathBuf> {
+pub fn find_ci(dir: &Path, name: &str) -> Option<PathBuf> {
     let p = dir.join(name);
     if p.exists() {
         return Some(p);

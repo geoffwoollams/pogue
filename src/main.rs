@@ -30,6 +30,7 @@ mod netlimit;
 mod focus;
 mod folders;
 mod gamepad;
+mod gameicon;
 mod gamesdir;
 mod github;
 mod given;
@@ -516,6 +517,14 @@ fn main() {
                         }
                     }
                 }
+                return;
+            }
+            #[cfg(debug_assertions)]
+            "--test-icons" => {
+                // for testing: games without an icon get their program's, as when the library is read. Says which did.
+                let mut others = others::scan(&settings::Settings::load().sources_on);
+                others.retain(|g| g.source != others::Source::Windows);
+                println!("{}", serde_json::json!({ "filled": gameicon::fill(), "others": others.iter().map(|g| (&g.id, &g.icon)).collect::<Vec<_>>() }));
                 return;
             }
             #[cfg(debug_assertions)]

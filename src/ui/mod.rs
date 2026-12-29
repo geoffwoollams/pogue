@@ -1261,11 +1261,18 @@ impl Gui {
         let on = self.settings.sources_on.clone();
         let tx = self.others_tx.clone();
         let wake = self.wake();
+        let known = self.known_tx.clone();
         std::thread::spawn(move || {
             let mut list: Vec<App> = crate::others::scan(&on).iter().map(crate::others::to_app).collect();
             crate::knownapps::decorate(&crate::knownapps::load(), &mut list);
             let _ = tx.send(list);
             wake();
+            // (those that have none yet, after the library is on the screen)
+            let icons = crate::gameicon::fill();
+            if !icons.is_empty() {
+                let _ = known.send(icons);
+                wake();
+            }
         });
     }
 

@@ -321,3 +321,99 @@ fn another_folder_and_one_that_is_away() {
     drop(open);
     assert_eq!(h.windows().len(), 2);
 }
+
+/// A program with a red icon: its resources are the last section, as in a real one.
+fn with_icon(colour: [u8; 4]) -> Vec<u8> {
+    let mut png = std::io::Cursor::new(Vec::new());
+    image::RgbaImage::from_pixel(256, 256, image::Rgba(colour)).write_to(&mut png, image::ImageFormat::Png).unwrap();
+    let png = png.into_inner();
+    let mut b = exe("PE");
+    b[0x86] = 1;
+    b[0x98 + 112 + 16..0x98 + 112 + 20].copy_from_slice(&0x1000u32.to_le_bytes());
+    let mut s = vec![0u8; 0x100];
+    let mut put = |at: usize, v: &[u32]| v.iter().enumerate().for_each(|(i, v)| s[at + i * 4..at + i * 4 + 4].copy_from_slice(&v.to_le_bytes()));
+    let sub = 0x8000_0000u32;
+    put(0x0c, &[2 << 16, 3, sub | 0x20, 14, sub | 0x38]);
+    put(0x2c, &[1 << 16, 1, sub | 0x50]);
+    put(0x44, &[1 << 16, 1, sub | 0x68]);
+    put(0x5c, &[1 << 16, 0x409, 0x80]);
+    put(0x74, &[1 << 16, 0x409, 0x90]);
+    put(0x80, &[0x1100, png.len() as u32, 0, 0, 0x10a0, 20]);
+    put(0xa0, &[1 << 16, 1, 0x0001_0000, 0x20, 0x0001_0000]);
+    s.extend(png);
+    let sec = 0x98 + 240;
+    for (at, v) in [(8, s.len()), (12, 0x1000), (16, s.len()), (20, 0x400)] {
+        b[sec + at..sec + at + 4].copy_from_slice(&(v as u32).to_le_bytes());
+    }
+    b.extend(s);
+    b
+}
+
+#[test]
+fn every_program_shows_its_icon() {
+    const RED: [u8; 4] = [255, 0, 0, 255];
+    const BLUE: [u8; 4] = [0, 0, 255, 255];
+    let h = Home::new("icons");
+    let game = |id: &str, exe: &str, more: Value| {
+        let mut g = json!({ "id": id, "title": id, "exe": h.p(exe), "prefix": h.p(".wine") });
+        g.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+        h.put(&format!(".local/share/pogue/windows/{id}.json"), g.to_string().as_bytes());
+    };
+    let fill = || {
+        let o = h.command(&["--test-icons"]).output().unwrap();
+        assert!(o.status.success(), "{}", text(&o));
+        let v: Value = serde_json::from_slice(&o.stdout).unwrap();
+        let mut all: Vec<String> = v["filled"].as_array().unwrap().iter().map(|v| v.as_str().unwrap().to_string()).collect();
+        all.sort();
+        all
+    };
+    let shows = |id: &str| image::open(h.p(&format!(".local/share/pogue/windows/{id}.png"))).ok().map(|i| i.to_rgba8().get_pixel(9, 9).0);
+    let ico = |colour| {
+        let mut b = std::io::Cursor::new(Vec::new());
+        image::RgbaImage::from_pixel(32, 32, image::Rgba(colour)).write_to(&mut b, image::ImageFormat::Ico).unwrap();
+        b.into_inner()
+    };
+    // however they came: with a menu entry, one the player gave a picture, one that is away, one with none, a DOS game
+    h.put("g/Kites/kites.exe", &with_icon(RED));
+    game("kites", "g/Kites/kites.exe", json!({}));
+    h.put(".local/share/applications/pogue-win-kites.desktop", b"");
+    h.put("g/Mine/mine.exe", &with_icon(RED));
+    game("mine", "g/Mine/mine.exe", json!({ "icon_from": "user" }));
+    h.put(".local/share/pogue/windows/mine.png", b"the player's");
+    game("away", "disk/Away/away.exe", json!({}));
+    h.put("g/None/none.exe", &exe("PE"));
+    game("none", "g/None/none.exe", json!({}));
+    h.put("g/Snake/SNAKE.EXE", &exe(""));
+    h.put("g/Snake/AUTORUN.INF", b"[autorun]\r\nopen=x.exe\r\nICON=art\\s.ico,0\r\n");
+    h.put("g/Snake/ART/S.ICO", &ico(BLUE));
+    game("snake", "g/Snake/SNAKE.EXE", json!({}));
+    h.put("g/Birds/BIRDS.EXE", &exe(""));
+    game("birds", "g/Birds/BIRDS.EXE", json!({}));
+    assert_eq!(fill(), ["kites", "snake"]);
+    assert_eq!((shows("kites"), shows("snake"), shows("none")), (Some(RED), Some(BLUE), None));
+    assert_eq!(std::fs::read(h.p(".local/share/pogue/windows/mine.png")).unwrap(), b"the player's");
+    assert!(h.p(".local/share/pogue/windows/birds.png").is_file());
+    assert!(fill().is_empty());
+
+    // deleted, patched, and back again
+    std::fs::remove_file(h.p(".local/share/pogue/windows/kites.png")).unwrap();
+    let mut patched = with_icon(BLUE);
+    patched.push(0);
+    h.put("g/None/none.exe", &patched);
+    h.put("disk/Away/away.exe", &with_icon(RED));
+    assert_eq!(fill(), ["away", "kites", "none"]);
+    assert_eq!((shows("kites"), shows("away"), shows("none")), (Some(RED), Some(RED), Some(BLUE)));
+    assert!(fill().is_empty());
+
+    // a Linux game with a picture in its folder
+    h.put("g/Stars/stars", b"\x7fELF");
+    h.put("g/Stars/icon.png", &{
+        let mut b = std::io::Cursor::new(Vec::new());
+        image::RgbaImage::from_pixel(32, 32, image::Rgba(RED)).write_to(&mut b, image::ImageFormat::Png).unwrap();
+        b.into_inner()
+    });
+    h.put(".local/share/pogue/linux/games.json", json!({ "stars": { "title_id": "stars", "name": "Stars", "path": h.p("g/Stars") } }).to_string().as_bytes());
+    let o = h.command(&["--test-icons"]).output().unwrap();
+    let v: Value = serde_json::from_slice(&o.stdout).unwrap();
+    assert!(v["others"].to_string().contains("art/linux"), "{v}");
+}
