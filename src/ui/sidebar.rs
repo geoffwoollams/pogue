@@ -12,6 +12,26 @@ pub(super) fn veil(dark: bool) -> Color32 {
     if dark { Color32::from_black_alpha(70) } else { Color32::from_white_alpha(110) }
 }
 
+/// What is `of` something, with a scroll bar when it is too high for its place. Beside the bar it is narrower, and may be lower
+/// for that (its picture is) and fit: the bar would go, come back with the room it left, and so on without end. Once it was too
+/// high, the bar's room stays free, until something else is shown or the place has another size.
+fn scrolled(ui: &mut egui::Ui, of: &str, add: impl FnOnce(&mut egui::Ui)) {
+    let (id, place) = (ui.id().with("bar"), (of.to_string(), ui.available_size().round().to_string()));
+    // (its own size: the scroll area is smaller while a bar goes)
+    let high = ui.available_height();
+    let beside = ui.available_width() - ui.spacing().scroll.allocated_width();
+    let narrow = ui.data(|d| d.get_temp::<(String, String)>(id)).is_some_and(|p| p == place);
+    let shown = egui::ScrollArea::vertical().drag_to_scroll(false).auto_shrink([false; 2]).show(ui, |ui| {
+        if narrow {
+            ui.set_max_width(beside);
+        }
+        add(ui);
+    });
+    if shown.content_size.y > high {
+        ui.data_mut(|d| d.insert_temp(id, place));
+    }
+}
+
 impl Gui {
     /// Fold the sidebar away, or bring it back (remembered): the top bar's button, or Ctrl+B.
     pub(super) fn toggle_sidebar(&mut self) {
@@ -59,7 +79,7 @@ impl Gui {
             // are laid out in a child that doesn't tell the panel its size; the panel is given its full size instead.
             let full = ui.max_rect();
             let mut body = ui.new_child(egui::UiBuilder::new().max_rect(full).layout(*ui.layout()));
-            egui::ScrollArea::vertical().drag_to_scroll(false).auto_shrink([false; 2]).show(&mut body, |ui| super::in_view(ui, |ui| {
+            scrolled(&mut body, &app.id(), |ui| super::in_view(ui, |ui| {
                 ui.add_space(6.0 * (1.0 - t));
                 self.sidebar_body(ui, &app);
             }));
@@ -748,6 +768,38 @@ fn shape(rect: egui::Rect, aspect: f32, fill: bool) -> (egui::Rect, egui::Rect) 
 #[cfg(test)]
 mod tests {
     use eframe::egui;
+
+    /// How many of the last 100 of 200 frames ask for another at once, and how wide the content is in the end, in a place this
+    /// high, for content that is lower where it has less room, as a picture is.
+    fn redraws(ctx: &egui::Context, high: f32, of: &str) -> (usize, f32) {
+        let (mut asked, mut wide) = (0, 0.0);
+        for n in 0..200 {
+            let raw = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(350.0, high))), time: Some(n as f64 / 60.0), ..Default::default() };
+            let out = ctx.run(raw, |ctx| {
+                egui::CentralPanel::default().frame(egui::Frame::NONE).show(ctx, |ui| super::scrolled(ui, of, |ui| {
+                    wide = ui.available_width();
+                    ui.allocate_space(egui::vec2(wide, wide * 215.0 / 460.0 + 300.0));
+                }));
+            });
+            asked += (n >= 100 && out.viewport_output.values().any(|v| v.repaint_delay.is_zero())) as usize;
+        }
+        (asked, wide)
+    }
+
+    #[test]
+    fn a_still_sidebar_isnt_drawn_again() {
+        let ctx = egui::Context::default();
+        ctx.style_mut(|s| s.spacing.scroll = egui::style::ScrollStyle { bar_width: 10.0, ..egui::style::ScrollStyle::solid() });
+        let bar = ctx.style().spacing.scroll.allocated_width();
+        // (463.6 high with all the room, and 457.0 beside a bar)
+        for (high, wide) in [(440.0, 350.0 - bar), (456.0, 350.0 - bar), (458.0, 350.0 - bar), (460.0, 350.0 - bar), (463.0, 350.0 - bar), (465.0, 350.0), (500.0, 350.0)] {
+            assert_eq!(redraws(&ctx, high, "a"), (0, wide), "{high} high");
+        }
+        // another game has all the room again
+        assert_eq!(redraws(&ctx, 460.0, "a"), (0, 350.0 - bar));
+        ctx.style_mut(|s| s.spacing.item_spacing.y = 0.0);
+        assert_eq!(redraws(&ctx, 500.0, "b"), (0, 350.0));
+    }
 
     #[test]
     fn pictures_keep_their_shape() {

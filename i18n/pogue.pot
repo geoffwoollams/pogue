@@ -19,7 +19,7 @@ msgstr ""
 msgid "(no icon found in it)"
 msgstr ""
 
-#: src/ui/sidebar.rs:529
+#: src/ui/sidebar.rs:549
 msgid "(restricted)"
 msgstr ""
 
@@ -399,12 +399,12 @@ msgstr ""
 msgid "Add a version"
 msgstr ""
 
-#: src/ui/sidebar.rs:232
+#: src/ui/sidebar.rs:252
 msgid "Add a version (from a package file or folder)"
 msgstr ""
 
 #: src/ui/game_menu.rs:149
-#: src/ui/sidebar.rs:556
+#: src/ui/sidebar.rs:576
 msgid "Add a version…"
 msgstr ""
 
@@ -455,7 +455,7 @@ msgid "Add the games in {name}"
 msgstr ""
 
 #: src/ui/game_menu.rs:265
-#: src/ui/sidebar.rs:502
+#: src/ui/sidebar.rs:522
 msgid "Add to Steam"
 msgstr ""
 
@@ -492,11 +492,11 @@ msgstr ""
 msgid "Add {version}"
 msgstr ""
 
-#: src/ui/sidebar.rs:479
+#: src/ui/sidebar.rs:499
 msgid "Add-ons (DLC)"
 msgstr ""
 
-#: src/ui/sidebar.rs:479
+#: src/ui/sidebar.rs:499
 msgid "Add-ons (DLC) for version {version}"
 msgstr ""
 
@@ -616,7 +616,7 @@ msgstr ""
 msgid "Also games with \"Start in a window\" ticked. Menu launchers and Steam still use the game's own setting."
 msgstr ""
 
-#: src/ui/sidebar.rs:704
+#: src/ui/sidebar.rs:724
 msgid "Also on, from wine-pogue's settings for this game: {addons}"
 msgstr ""
 
@@ -963,7 +963,7 @@ msgstr ""
 msgid "Booting Windows needs wine-pogue's 32-bit side, which this wine-pogue ({version}) lacks (the 64-bit only runner?). It needs wine-pogue: check for updates in Settings."
 msgstr ""
 
-#: src/ui/sidebar.rs:198
+#: src/ui/sidebar.rs:218
 msgid "Bring the game's window to the front"
 msgstr ""
 
@@ -1249,7 +1249,7 @@ msgid "Choose icon…"
 msgstr ""
 
 #: src/ui/consoles.rs:474
-#: src/ui/sidebar.rs:144
+#: src/ui/sidebar.rs:164
 msgid "Choose its folder…"
 msgstr ""
 
@@ -1397,7 +1397,7 @@ msgstr ""
 #: src/ui/android.rs:227
 #: src/ui/dialogs.rs:770
 #: src/ui/history.rs:138
-#: src/ui/sidebar.rs:561
+#: src/ui/sidebar.rs:581
 msgid "Close the game first"
 msgstr ""
 
@@ -1426,7 +1426,7 @@ msgid "Closing a game"
 msgstr ""
 
 #: src/ui/game_menu.rs:115
-#: src/ui/sidebar.rs:170
+#: src/ui/sidebar.rs:190
 msgid "Closing…"
 msgstr ""
 
@@ -1550,7 +1550,7 @@ msgstr ""
 msgid "Control other apps' media playback"
 msgstr ""
 
-#: src/ui/sidebar.rs:468
+#: src/ui/sidebar.rs:488
 msgid "Controller"
 msgstr ""
 
@@ -1567,11 +1567,11 @@ msgstr ""
 msgid "Controller vibration"
 msgstr ""
 
-#: src/ui/sidebar.rs:326
+#: src/ui/sidebar.rs:346
 msgid "Copied {link}"
 msgstr ""
 
-#: src/ui/sidebar.rs:695
+#: src/ui/sidebar.rs:715
 msgid "Copied {title}'s add-on code: {entry}"
 msgstr ""
 
@@ -1603,7 +1603,7 @@ msgstr ""
 msgid "Copy the screen to another device"
 msgstr ""
 
-#: src/ui/sidebar.rs:560
+#: src/ui/sidebar.rs:580
 msgid "Copy this game, its saves and settings, and Wine into a folder of their own that runs without Pogue: for moving it to another computer"
 msgstr ""
 
@@ -1721,7 +1721,7 @@ msgstr ""
 msgid "DOS games find it as drive D:, with its CD music."
 msgstr ""
 
-#: src/ui/sidebar.rs:456
+#: src/ui/sidebar.rs:476
 msgid "DOS settings"
 msgstr ""
 
@@ -1741,11 +1741,11 @@ msgstr ""
 msgid "Decline"
 msgstr ""
 
-#: src/ui/sidebar.rs:590
+#: src/ui/sidebar.rs:610
 msgid "Default (the manifest's)"
 msgstr ""
 
-#: src/ui/sidebar.rs:589
+#: src/ui/sidebar.rs:609
 msgid "Default ({program})"
 msgstr ""
 
@@ -1952,7 +1952,7 @@ msgstr ""
 msgid "Each is added as a game of its own, its files left where they are. Its options (the runner and the rest) can be changed once it's added."
 msgstr ""
 
-#: src/ui/sidebar.rs:236
+#: src/ui/sidebar.rs:256
 msgid "Each version keeps its own saves, settings and logs."
 msgstr ""
 
@@ -2026,7 +2026,7 @@ msgstr ""
 msgid "Everybody has the game, and you all see each other."
 msgstr ""
 
-#: src/ui/sidebar.rs:210
+#: src/ui/sidebar.rs:230
 msgid "Everyone at this computer, each with a console and a part of the screen of their own"
 msgstr ""
 
@@ -2046,7 +2046,7 @@ msgstr ""
 msgid "Everyone gets a console and a part of the screen of their own. You then meet in the game's own menu for playing with others, so the game needs to have one."
 msgstr ""
 
-#: src/ui/sidebar.rs:575
+#: src/ui/sidebar.rs:595
 msgid "Everything for this game in one menu (Space, or X on a controller)"
 msgstr ""
 
@@ -2077,12 +2077,12 @@ msgid "Export as a .pogue bundle…"
 msgstr ""
 
 #: src/ui/game_menu.rs:286
-#: src/ui/sidebar.rs:559
+#: src/ui/sidebar.rs:579
 msgid "Export as standalone…"
 msgstr ""
 
 #: src/ui/game_menu.rs:307
-#: src/ui/sidebar.rs:566
+#: src/ui/sidebar.rs:586
 msgid "Export to .appx…"
 msgstr ""
 
@@ -2137,11 +2137,11 @@ msgstr ""
 msgid "Fastest"
 msgstr ""
 
-#: src/ui/sidebar.rs:647
+#: src/ui/sidebar.rs:667
 msgid "Fetch this game's add-ons from the Microsoft Store again"
 msgstr ""
 
-#: src/ui/sidebar.rs:646
+#: src/ui/sidebar.rs:666
 msgid "Fetch this game's add-ons from the Microsoft Store again (it didn't list them: {error})"
 msgstr ""
 
@@ -2149,7 +2149,7 @@ msgstr ""
 msgid "Fetch tile updates from the web"
 msgstr ""
 
-#: src/ui/sidebar.rs:657
+#: src/ui/sidebar.rs:677
 msgid "Fetching the add-ons from the Microsoft Store…"
 msgstr ""
 
@@ -2210,7 +2210,7 @@ msgstr ""
 msgid "Floppy images"
 msgstr ""
 
-#: src/ui/sidebar.rs:302
+#: src/ui/sidebar.rs:322
 msgid "Folder"
 msgstr ""
 
@@ -2331,11 +2331,11 @@ msgstr ""
 msgid "Free, and locked"
 msgstr ""
 
-#: src/ui/sidebar.rs:281
+#: src/ui/sidebar.rs:301
 msgid "From"
 msgstr ""
 
-#: src/ui/sidebar.rs:661
+#: src/ui/sidebar.rs:681
 msgid "From Pogue's list of games (the Microsoft Store didn't list them)."
 msgstr ""
 
@@ -2664,7 +2664,7 @@ msgstr ""
 msgid "GloriousEggroll's Proton, with fixes for many games and Direct3D on Vulkan. The Steam Linux Runtime it needs comes with it; Steam isn't needed."
 msgstr ""
 
-#: src/ui/sidebar.rs:384
+#: src/ui/sidebar.rs:404
 msgid "Go back to the saves of another day"
 msgstr ""
 
@@ -2767,7 +2767,7 @@ msgstr ""
 msgid "Host a game"
 msgstr ""
 
-#: src/ui/sidebar.rs:458
+#: src/ui/sidebar.rs:478
 msgid "How DOSBox runs this game: its speed, picture, window and network play"
 msgstr ""
 
@@ -2863,7 +2863,7 @@ msgstr ""
 msgid "I'm ready"
 msgstr ""
 
-#: src/ui/sidebar.rs:271
+#: src/ui/sidebar.rs:291
 msgid "ID"
 msgstr ""
 
@@ -2875,11 +2875,11 @@ msgstr ""
 msgid "Ignore"
 msgstr ""
 
-#: src/ui/sidebar.rs:363
+#: src/ui/sidebar.rs:383
 msgid "Import a file…"
 msgstr ""
 
-#: src/ui/sidebar.rs:366
+#: src/ui/sidebar.rs:386
 msgid "Import a folder…"
 msgstr ""
 
@@ -2944,11 +2944,11 @@ msgstr ""
 msgid "In place now: {what}"
 msgstr ""
 
-#: src/ui/sidebar.rs:494
+#: src/ui/sidebar.rs:514
 msgid "In the applications menu"
 msgstr ""
 
-#: src/ui/sidebar.rs:494
+#: src/ui/sidebar.rs:514
 msgid "In the applications menu and on the desktop"
 msgstr ""
 
@@ -3026,9 +3026,9 @@ msgstr ""
 msgid "Install services that run as the system"
 msgstr ""
 
-#: src/ui/sidebar.rs:289
-#: src/ui/sidebar.rs:297
-#: src/ui/sidebar.rs:313
+#: src/ui/sidebar.rs:309
+#: src/ui/sidebar.rs:317
+#: src/ui/sidebar.rs:333
 msgid "Install size"
 msgstr ""
 
@@ -3052,7 +3052,7 @@ msgstr ""
 msgid "Install {version}"
 msgstr ""
 
-#: src/ui/sidebar.rs:294
+#: src/ui/sidebar.rs:314
 msgid "Installed data"
 msgstr ""
 
@@ -3294,11 +3294,11 @@ msgstr ""
 msgid "Its folder isn't only this game's, so it stays."
 msgstr ""
 
-#: src/ui/sidebar.rs:522
+#: src/ui/sidebar.rs:542
 msgid "Its manifest asks for nothing special."
 msgstr ""
 
-#: src/ui/sidebar.rs:321
+#: src/ui/sidebar.rs:341
 msgid "Its own install prefix"
 msgstr ""
 
@@ -3357,7 +3357,7 @@ msgstr ""
 msgid "Keep a folder that can be modded"
 msgstr ""
 
-#: src/ui/sidebar.rs:556
+#: src/ui/sidebar.rs:576
 msgid "Keep another version of this game ready beside this one"
 msgstr ""
 
@@ -3496,8 +3496,8 @@ msgstr ""
 #: src/ui/arcade.rs:524
 #: src/ui/mod.rs:2809
 #: src/ui/mod.rs:2812
-#: src/ui/sidebar.rs:299
-#: src/ui/sidebar.rs:315
+#: src/ui/sidebar.rs:319
+#: src/ui/sidebar.rs:335
 msgid "Last opened"
 msgstr ""
 
@@ -3506,7 +3506,7 @@ msgid "Later"
 msgstr ""
 
 #: src/ui/game_menu.rs:249
-#: src/ui/sidebar.rs:491
+#: src/ui/sidebar.rs:511
 msgid "Launchers"
 msgstr ""
 
@@ -4010,13 +4010,13 @@ msgstr ""
 msgid "Needs a file from you"
 msgstr ""
 
-#: src/ui/sidebar.rs:351
+#: src/ui/sidebar.rs:371
 msgid "Needs {names} from a Windows PC: there's no public download. Copy mrt100.dll from {system32} (and framework packages from {windowsapps}) and import it."
 msgid_plural "Needs {names} from a Windows PC: there's no public download. Copy mrt100.dll from {system32} (and framework packages from {windowsapps}) and import them."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/ui/sidebar.rs:357
+#: src/ui/sidebar.rs:377
 msgid "Needs {names} from a Windows PC: there's no public download. Copy the x64 folders from {windowsapps} and import it."
 msgid_plural "Needs {names} from a Windows PC: there's no public download. Copy the x64 folders from {windowsapps} and import them."
 msgstr[0] ""
@@ -4121,7 +4121,7 @@ msgstr ""
 msgid "No Welcome window at each start"
 msgstr ""
 
-#: src/ui/sidebar.rs:655
+#: src/ui/sidebar.rs:675
 msgid "No add-ons are listed for this game."
 msgstr ""
 
@@ -4528,7 +4528,7 @@ msgstr ""
 msgid "Only over full screen games"
 msgstr ""
 
-#: src/ui/sidebar.rs:496
+#: src/ui/sidebar.rs:516
 msgid "Only the first version of a game has a launcher: add the others to Steam, or start them here"
 msgstr ""
 
@@ -4566,7 +4566,7 @@ msgid "Open folder"
 msgstr ""
 
 #: src/ui/game_menu.rs:279
-#: src/ui/sidebar.rs:550
+#: src/ui/sidebar.rs:570
 msgid "Open in {launcher}"
 msgstr ""
 
@@ -4638,15 +4638,15 @@ msgstr ""
 #: src/ui/game_menu.rs:181
 #: src/ui/game_menu.rs:183
 #: src/ui/game_menu.rs:189
-#: src/ui/sidebar.rs:416
-#: src/ui/sidebar.rs:425
-#: src/ui/sidebar.rs:433
-#: src/ui/sidebar.rs:441
+#: src/ui/sidebar.rs:436
+#: src/ui/sidebar.rs:445
+#: src/ui/sidebar.rs:453
+#: src/ui/sidebar.rs:461
 msgid "Options"
 msgstr ""
 
 #: src/ui/game_menu.rs:189
-#: src/ui/sidebar.rs:416
+#: src/ui/sidebar.rs:436
 msgid "Options for version {version}"
 msgstr ""
 
@@ -4678,11 +4678,11 @@ msgstr ""
 msgid "Other Pogues on your network and VPNs see your gamertag, your picture and the game you're playing, and can invite you."
 msgstr ""
 
-#: src/ui/sidebar.rs:684
+#: src/ui/sidebar.rs:704
 msgid "Other add-ons"
 msgstr ""
 
-#: src/ui/sidebar.rs:707
+#: src/ui/sidebar.rs:727
 msgid "Other add-ons (StoreId:OfferToken:Durable, one per line):"
 msgstr ""
 
@@ -4694,7 +4694,7 @@ msgstr ""
 msgid "Other computers on this network"
 msgstr ""
 
-#: src/ui/sidebar.rs:611
+#: src/ui/sidebar.rs:631
 msgid "Other environment variables (NAME=value, one per line):"
 msgstr ""
 
@@ -4733,12 +4733,12 @@ msgstr ""
 msgid "PSP game"
 msgstr ""
 
-#: src/ui/sidebar.rs:567
+#: src/ui/sidebar.rs:587
 msgid "Pack the game into one package file again, with the frameworks it uses, to keep or install elsewhere"
 msgstr ""
 
-#: src/ui/sidebar.rs:287
-#: src/ui/sidebar.rs:317
+#: src/ui/sidebar.rs:307
+#: src/ui/sidebar.rs:337
 msgid "Package"
 msgstr ""
 
@@ -4819,7 +4819,7 @@ msgstr ""
 msgid "Pentium, 100 MHz"
 msgstr ""
 
-#: src/ui/sidebar.rs:520
+#: src/ui/sidebar.rs:540
 msgid "Permissions"
 msgstr ""
 
@@ -4915,8 +4915,8 @@ msgstr ""
 
 #: src/ui/mod.rs:2810
 #: src/ui/mod.rs:2813
-#: src/ui/sidebar.rs:300
-#: src/ui/sidebar.rs:316
+#: src/ui/sidebar.rs:320
+#: src/ui/sidebar.rs:336
 msgid "Play time"
 msgstr ""
 
@@ -4995,7 +4995,7 @@ msgid "Player {n}: the memory card all games share"
 msgstr ""
 
 #: src/ui/consoles.rs:614
-#: src/ui/sidebar.rs:446
+#: src/ui/sidebar.rs:466
 msgid "Players"
 msgstr ""
 
@@ -5207,8 +5207,8 @@ msgstr ""
 msgid "Pre-releases"
 msgstr ""
 
-#: src/ui/sidebar.rs:305
-#: src/ui/sidebar.rs:318
+#: src/ui/sidebar.rs:325
+#: src/ui/sidebar.rs:338
 msgid "Prefix"
 msgstr ""
 
@@ -5242,7 +5242,7 @@ msgstr ""
 msgid "Program"
 msgstr ""
 
-#: src/ui/sidebar.rs:596
+#: src/ui/sidebar.rs:616
 #: src/ui/windows.rs:1434
 msgid "Program to start:"
 msgstr ""
@@ -5401,7 +5401,7 @@ msgstr ""
 msgid "Receive things shared from other apps"
 msgstr ""
 
-#: src/ui/sidebar.rs:283
+#: src/ui/sidebar.rs:303
 msgid "Received from"
 msgstr ""
 
@@ -5471,7 +5471,7 @@ msgid "Remove Pogue from this computer…"
 msgstr ""
 
 #: src/ui/game_menu.rs:265
-#: src/ui/sidebar.rs:502
+#: src/ui/sidebar.rs:522
 msgid "Remove from Steam"
 msgstr ""
 
@@ -5495,7 +5495,7 @@ msgstr ""
 msgid "Remove version {slot}?"
 msgstr ""
 
-#: src/ui/sidebar.rs:242
+#: src/ui/sidebar.rs:262
 msgid "Remove version {version}"
 msgstr ""
 
@@ -5521,7 +5521,7 @@ msgstr ""
 msgid "Remove {title}?"
 msgstr ""
 
-#: src/ui/sidebar.rs:240
+#: src/ui/sidebar.rs:260
 msgid "Remove:"
 msgstr ""
 
@@ -5538,8 +5538,8 @@ msgid "Removes what wine-pogue set up for it: its links in the prefix, its regis
 msgstr ""
 
 #: src/ui/game_menu.rs:317
-#: src/ui/sidebar.rs:147
-#: src/ui/sidebar.rs:571
+#: src/ui/sidebar.rs:167
+#: src/ui/sidebar.rs:591
 msgid "Remove…"
 msgstr ""
 
@@ -5596,7 +5596,7 @@ msgid "Rename"
 msgstr ""
 
 #: src/ui/game_menu.rs:274
-#: src/ui/sidebar.rs:546
+#: src/ui/sidebar.rs:566
 msgid "Rename…"
 msgstr ""
 
@@ -5766,7 +5766,7 @@ msgstr ""
 msgid "Save the package as"
 msgstr ""
 
-#: src/ui/sidebar.rs:614
+#: src/ui/sidebar.rs:634
 msgid "Saved as you change them; used from the next start, by launchers too."
 msgstr ""
 
@@ -5792,7 +5792,7 @@ msgstr ""
 msgid "Saves already here"
 msgstr ""
 
-#: src/ui/sidebar.rs:314
+#: src/ui/sidebar.rs:334
 msgid "Saves and settings"
 msgstr ""
 
@@ -5937,7 +5937,7 @@ msgstr ""
 msgid "Send the last log of {title}?"
 msgstr ""
 
-#: src/ui/sidebar.rs:401
+#: src/ui/sidebar.rs:421
 msgid "Send the last log to Pogue's developer, for a game that went wrong without an error"
 msgstr ""
 
@@ -6000,7 +6000,7 @@ msgstr ""
 msgid "Set it up and install"
 msgstr ""
 
-#: src/ui/sidebar.rs:281
+#: src/ui/sidebar.rs:301
 msgid "Set up here ({kind})"
 msgstr ""
 
@@ -6090,7 +6090,7 @@ msgid "Several players at this computer"
 msgstr ""
 
 #: src/ui/game_menu.rs:126
-#: src/ui/sidebar.rs:209
+#: src/ui/sidebar.rs:229
 msgid "Several players…"
 msgstr ""
 
@@ -6285,7 +6285,7 @@ msgid "Shut it down first."
 msgstr ""
 
 #: src/ui/game_menu.rs:114
-#: src/ui/sidebar.rs:169
+#: src/ui/sidebar.rs:189
 msgid "Shutting down…"
 msgstr ""
 
@@ -6493,7 +6493,7 @@ msgstr ""
 msgid "Start an ordinary desktop program beside it"
 msgstr ""
 
-#: src/ui/sidebar.rs:606
+#: src/ui/sidebar.rs:626
 msgid "Start another program in the game's package instead of the one its manifest names: a launcher, a tool or a second game beside it"
 msgstr ""
 
@@ -6560,7 +6560,7 @@ msgid "Starting"
 msgstr ""
 
 #: src/ui/library.rs:308
-#: src/ui/sidebar.rs:172
+#: src/ui/sidebar.rs:192
 msgid "Starting…"
 msgstr ""
 
@@ -6777,7 +6777,7 @@ msgstr ""
 msgid "The D-pad"
 msgstr ""
 
-#: src/ui/sidebar.rs:664
+#: src/ui/sidebar.rs:684
 msgid "The Microsoft Store lists no add-ons for this game."
 msgstr ""
 
@@ -6956,7 +6956,7 @@ msgstr ""
 msgid "The game starts by itself once {name} starts it for everyone."
 msgstr ""
 
-#: src/ui/sidebar.rs:186
+#: src/ui/sidebar.rs:206
 msgid "The game was asked to close, so that it can save. Click to end it now."
 msgstr ""
 
@@ -7145,11 +7145,11 @@ msgstr ""
 msgid "The owner's code"
 msgstr ""
 
-#: src/ui/sidebar.rs:138
+#: src/ui/sidebar.rs:158
 msgid "The package folder it was set up from is gone ({folder}). Set it up again from where it is now, or remove it."
 msgstr ""
 
-#: src/ui/sidebar.rs:140
+#: src/ui/sidebar.rs:160
 msgid "The package folder it was set up from is gone. Set it up again from where it is now, or remove it."
 msgstr ""
 
@@ -7162,7 +7162,7 @@ msgid "The picture fills the screen, whatever its shape."
 msgstr ""
 
 #: src/ui/game_menu.rs:228
-#: src/ui/sidebar.rs:399
+#: src/ui/sidebar.rs:419
 msgid "The problem report is on the clipboard."
 msgstr ""
 
@@ -7631,7 +7631,7 @@ msgstr ""
 msgid "Turn radios (Wi-Fi, Bluetooth) on and off"
 msgstr ""
 
-#: src/ui/sidebar.rs:710
+#: src/ui/sidebar.rs:730
 msgid "Turned on and off from the game's next start."
 msgstr ""
 
@@ -7639,7 +7639,7 @@ msgstr ""
 msgid "Two things worth knowing"
 msgstr ""
 
-#: src/ui/sidebar.rs:311
+#: src/ui/sidebar.rs:331
 msgid "Type"
 msgstr ""
 
@@ -7692,7 +7692,7 @@ msgid "Uninstall {title}?"
 msgstr ""
 
 #: src/ui/game_menu.rs:317
-#: src/ui/sidebar.rs:571
+#: src/ui/sidebar.rs:591
 msgid "Uninstall…"
 msgstr ""
 
@@ -7998,15 +7998,15 @@ msgstr ""
 msgid "VESA (the VBEMP driver)"
 msgstr ""
 
-#: src/ui/sidebar.rs:220
-#: src/ui/sidebar.rs:286
-#: src/ui/sidebar.rs:309
+#: src/ui/sidebar.rs:240
+#: src/ui/sidebar.rs:306
+#: src/ui/sidebar.rs:329
 msgid "Version"
 msgstr ""
 
 #: src/ui/dialogs.rs:284
 #: src/ui/dialogs.rs:1301
-#: src/ui/sidebar.rs:128
+#: src/ui/sidebar.rs:148
 msgid "Version {v}"
 msgstr ""
 
@@ -8018,7 +8018,7 @@ msgstr ""
 msgid "Versions"
 msgstr ""
 
-#: src/ui/sidebar.rs:397
+#: src/ui/sidebar.rs:417
 msgid "Versions, the end of the last log and the backtrace, for a bug report"
 msgstr ""
 
@@ -8203,7 +8203,7 @@ msgstr ""
 msgid "What each app's manifest says it opens. The app starts with the file or link, as it does on Windows."
 msgstr ""
 
-#: src/ui/sidebar.rs:470
+#: src/ui/sidebar.rs:490
 msgid "What each of the controller's buttons and sticks does in this game"
 msgstr ""
 
@@ -8239,7 +8239,7 @@ msgstr ""
 msgid "What it runs on is downloaded too: {size}."
 msgstr ""
 
-#: src/ui/sidebar.rs:536
+#: src/ui/sidebar.rs:556
 msgid "What its manifest says it may do. Under Wine it can reach whatever your account can."
 msgstr ""
 
@@ -8338,7 +8338,7 @@ msgstr ""
 msgid "Which of these is the game?"
 msgstr ""
 
-#: src/ui/sidebar.rs:447
+#: src/ui/sidebar.rs:467
 msgid "Which player each controller and the keyboard are"
 msgstr ""
 
@@ -8488,7 +8488,7 @@ msgstr ""
 msgid "Windows games, Store apps and some Linux games can't be shown on this computer: its system doesn't let Pogue keep apart what each visitor saves in them ({error})."
 msgstr ""
 
-#: src/ui/sidebar.rs:184
+#: src/ui/sidebar.rs:204
 msgid "Windows hasn't shut down: end it now. What it hasn't saved is lost, and its disk may need checking the next time it starts."
 msgstr ""
 
@@ -8496,7 +8496,7 @@ msgstr ""
 msgid "Windows installers"
 msgstr ""
 
-#: src/ui/sidebar.rs:185
+#: src/ui/sidebar.rs:205
 msgid "Windows is shutting down. Click to ask again (Windows 3.x closes the program in front first)."
 msgstr ""
 
@@ -9276,10 +9276,10 @@ msgid "couldn't write {file}: {e}"
 msgstr ""
 
 #: src/ui/removal.rs:69
-#: src/ui/sidebar.rs:290
-#: src/ui/sidebar.rs:297
-#: src/ui/sidebar.rs:313
-#: src/ui/sidebar.rs:314
+#: src/ui/sidebar.rs:310
+#: src/ui/sidebar.rs:317
+#: src/ui/sidebar.rs:333
+#: src/ui/sidebar.rs:334
 msgid "counting…"
 msgstr ""
 
@@ -9329,7 +9329,7 @@ msgstr ""
 msgid "games draw with Vulkan (through DXVK and vkd3d-proton)"
 msgstr ""
 
-#: src/ui/sidebar.rs:506
+#: src/ui/sidebar.rs:526
 msgid "in your Steam library"
 msgstr ""
 
@@ -9579,12 +9579,12 @@ msgstr ""
 msgid "neither its metadata file nor that file's mirror can be read"
 msgstr ""
 
-#: src/ui/sidebar.rs:315
+#: src/ui/sidebar.rs:335
 #: src/util.rs:67
 msgid "never"
 msgstr ""
 
-#: src/ui/sidebar.rs:299
+#: src/ui/sidebar.rs:319
 msgid "never here"
 msgstr ""
 
@@ -9633,7 +9633,7 @@ msgstr ""
 msgid "none of the games could be added"
 msgstr ""
 
-#: src/ui/sidebar.rs:314
+#: src/ui/sidebar.rs:334
 msgid "none yet"
 msgstr ""
 
@@ -9709,7 +9709,7 @@ msgstr ""
 msgid "several players with {console} games are turned off in the settings, under Advanced"
 msgstr ""
 
-#: src/ui/sidebar.rs:318
+#: src/ui/sidebar.rs:338
 msgid "shared"
 msgstr ""
 
@@ -10350,7 +10350,7 @@ msgstr ""
 msgid "{archive} has no {file}: {error}"
 msgstr ""
 
-#: src/ui/sidebar.rs:532
+#: src/ui/sidebar.rs:552
 msgid "{capability}: a restricted capability, which Windows only grants apps the Store allows"
 msgstr ""
 
@@ -10370,7 +10370,7 @@ msgstr ""
 msgid "{description} (another app opens this already)"
 msgstr ""
 
-#: src/ui/sidebar.rs:691
+#: src/ui/sidebar.rs:711
 msgid "{entry} (click to copy)"
 msgstr ""
 
@@ -10663,7 +10663,7 @@ msgstr ""
 msgid "{launcher} starts this game itself, so Pogue can't limit what it reaches. Without this it doesn't start from Pogue while games are limited in Settings."
 msgstr ""
 
-#: src/ui/sidebar.rs:273
+#: src/ui/sidebar.rs:293
 msgid "{link}: plays it from a link, a shortcut or a terminal. Click to copy the link."
 msgstr ""
 
@@ -11077,7 +11077,7 @@ msgid_plural "{n} players"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/ui/sidebar.rs:639
+#: src/ui/sidebar.rs:659
 msgid "{on} of {n} free add-on on"
 msgid_plural "{on} of {n} free add-ons on"
 msgstr[0] ""
@@ -11162,7 +11162,7 @@ msgid_plural "{titles} are installed."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/ui/sidebar.rs:687
+#: src/ui/sidebar.rs:707
 msgid "{title} (a bundle of {n})"
 msgid_plural "{title} (a bundle of {n})"
 msgstr[0] ""
@@ -11460,7 +11460,7 @@ msgstr ""
 msgid "{url}: not the right file (its SHA-256 doesn't match)"
 msgstr ""
 
-#: src/ui/sidebar.rs:225
+#: src/ui/sidebar.rs:245
 msgid "{version} (folder missing)"
 msgstr ""
 
@@ -11509,26 +11509,26 @@ msgid "“{address}”: the port after the colon is a number from 1 to 65535"
 msgstr ""
 
 #: src/ui/game_menu.rs:102
-#: src/ui/sidebar.rs:168
+#: src/ui/sidebar.rs:188
 msgid "■  Force quit"
 msgstr ""
 
 #: src/ui/game_menu.rs:116
-#: src/ui/sidebar.rs:171
+#: src/ui/sidebar.rs:191
 msgid "■  Stop"
 msgstr ""
 
 #: src/ui/consoles.rs:675
 #: src/ui/game_menu.rs:123
-#: src/ui/sidebar.rs:173
+#: src/ui/sidebar.rs:193
 msgid "▶  Play"
 msgstr ""
 
-#: src/ui/sidebar.rs:575
+#: src/ui/sidebar.rs:595
 msgid "☰ All actions"
 msgstr ""
 
-#: src/ui/sidebar.rs:393
+#: src/ui/sidebar.rs:413
 msgid "⚠ Crash backtrace"
 msgstr ""
 
@@ -11539,35 +11539,35 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/ui/game_menu.rs:93
-#: src/ui/sidebar.rs:196
+#: src/ui/sidebar.rs:216
 msgid "⬈  Focus"
 msgstr ""
 
-#: src/ui/sidebar.rs:380
+#: src/ui/sidebar.rs:400
 msgid "💾 Saves"
 msgstr ""
 
-#: src/ui/sidebar.rs:376
+#: src/ui/sidebar.rs:396
 msgid "📂 Game files"
 msgstr ""
 
-#: src/ui/sidebar.rs:389
+#: src/ui/sidebar.rs:409
 msgid "📄 Last log"
 msgstr ""
 
-#: src/ui/sidebar.rs:406
+#: src/ui/sidebar.rs:426
 msgid "📄 No log yet"
 msgstr ""
 
-#: src/ui/sidebar.rs:397
+#: src/ui/sidebar.rs:417
 msgid "📋 Copy problem report"
 msgstr ""
 
-#: src/ui/sidebar.rs:401
+#: src/ui/sidebar.rs:421
 msgid "📨 Submit last log"
 msgstr ""
 
-#: src/ui/sidebar.rs:384
+#: src/ui/sidebar.rs:404
 msgid "🕘 Earlier saves…"
 msgstr ""
 
