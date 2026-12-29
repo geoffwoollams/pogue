@@ -1272,7 +1272,7 @@ pub(super) fn plan(a: &App) -> Result<crate::bundle::Plan, String> {
 }
 
 fn call_as(me: &Identity, peer: &Peer, name: &str) -> Result<Channel, String> {
-    let (ch, theirs) = super::send::connect(me, peer, name)?;
+    let (mut ch, theirs) = super::send::connect(me, peer, name)?;
     if theirs.can(proto::ARCADE) != crate::arcade::is_on() {
         return Err("only one of the two is in arcade mode".into()); // not translated: for the log
     }

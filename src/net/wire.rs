@@ -14,9 +14,9 @@
 use super::identity::Identity;
 use serde::de::DeserializeOwned;
 use serde::Serialize;
-use std::io::{Read, Write};
+use std::io::{ErrorKind, Read, Write};
 use std::net::TcpStream;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 pub const NOISE: &str = "Noise_XX_25519_ChaChaPoly_BLAKE2s";
 /// The greeting: "POGUE-NET" and the wire format's version (the frames, not what's said in them: that's the
@@ -47,6 +47,9 @@ pub struct Channel {
     out: Vec<u8>,
     inb: Vec<u8>,
     plain: Vec<u8>,
+    patience: Duration,
+    /// The next messages have to be there by then.
+    until: Option<Instant>,
 }
 
 fn io(e: impl std::fmt::Display) -> String {
@@ -61,19 +64,54 @@ fn write_frame(s: &mut TcpStream, b: &[u8]) -> Result<(), String> {
     s.write_all(&buf).map_err(io)
 }
 
-fn read_frame(s: &mut TcpStream, buf: &mut Vec<u8>) -> Result<(), String> {
-    let mut len = [0u8; 2];
-    s.read_exact(&mut len).map_err(io)?;
-    let n = u16::from_be_bytes(len) as usize;
-    buf.resize(n, 0);
-    s.read_exact(buf).map_err(io)
+/// How long the other side is waited for.
+struct Wait<'a> {
+    /// Until something comes.
+    each: Duration,
+    /// For all of what is read, however slowly it trickles in.
+    until: Option<Instant>,
+    stop: Option<&'a dyn Fn() -> bool>,
+}
+
+impl Wait<'_> {
+    fn read(&self, s: &mut TcpStream, mut buf: &mut [u8]) -> Result<(), String> {
+        let slice = if self.stop.is_some() { Duration::from_millis(250) } else { self.each };
+        let mut heard = Instant::now();
+        while !buf.is_empty() {
+            let left = self.until.map(|u| u.saturating_duration_since(Instant::now()));
+            if left.is_some_and(|l| l.is_zero()) || heard.elapsed() >= self.each {
+                return Err("it took too long".into());
+            }
+            if self.stop.is_some_and(|stop| stop()) {
+                return Err("stopped".into());
+            }
+            s.set_read_timeout(Some(left.map_or(slice, |l| l.min(slice)).max(Duration::from_millis(1)))).map_err(io)?;
+            match s.read(buf) {
+                Ok(0) => return Err("the connection ended".into()),
+                Ok(n) => {
+                    buf = &mut buf[n..];
+                    heard = Instant::now();
+                }
+                Err(e) if matches!(e.kind(), ErrorKind::WouldBlock | ErrorKind::TimedOut | ErrorKind::Interrupted) => {}
+                Err(e) => return Err(io(e)),
+            }
+        }
+        Ok(())
+    }
+
+    fn frame(&self, s: &mut TcpStream, buf: &mut Vec<u8>) -> Result<(), String> {
+        let mut len = [0u8; 2];
+        self.read(s, &mut len)?;
+        buf.resize(u16::from_be_bytes(len) as usize, 0);
+        self.read(s, buf)
+    }
 }
 
 /// Each side's greeting, before anything else: a stranger that isn't a Pogue gets nothing more.
-fn greet(s: &mut TcpStream) -> Result<(), String> {
+fn greet(s: &mut TcpStream, wait: &Wait) -> Result<(), String> {
     s.write_all(MAGIC).map_err(io)?;
     let mut theirs = [0u8; 10];
-    s.read_exact(&mut theirs).map_err(io)?;
+    wait.read(s, &mut theirs)?;
     if &theirs[..9] != &MAGIC[..9] {
         return Err("not a Pogue".into());
     }
@@ -93,10 +131,10 @@ impl Channel {
     /// Connect as the one sending (Noise's initiator).
     pub fn connect(addr: std::net::SocketAddr, id: &Identity, timeout: Duration) -> Result<Channel, String> {
         let mut s = TcpStream::connect_timeout(&addr, timeout).map_err(io)?;
-        s.set_read_timeout(Some(timeout)).map_err(io)?;
+        let wait = Wait { each: timeout, until: Some(Instant::now() + timeout), stop: None };
         s.set_write_timeout(Some(timeout)).map_err(io)?;
         let _ = s.set_nodelay(true);
-        greet(&mut s)?;
+        greet(&mut s, &wait)?;
         let mut hs = builder(id)?.build_initiator().map_err(io)?;
         let mut buf = vec![0u8; MAX_FRAME];
         let mut msg = Vec::new();
@@ -104,33 +142,33 @@ impl Channel {
         let n = hs.write_message(&[], &mut buf).map_err(io)?;
         write_frame(&mut s, &buf[..n])?;
         // <- e, ee, s, es
-        read_frame(&mut s, &mut msg)?;
+        wait.frame(&mut s, &mut msg)?;
         hs.read_message(&msg, &mut buf).map_err(io)?;
         // -> s, se
         let n = hs.write_message(&[], &mut buf).map_err(io)?;
         write_frame(&mut s, &buf[..n])?;
-        Self::finish(s, hs)
+        Self::finish(s, hs, timeout)
     }
 
     /// Answer a connection (Noise's responder).
     pub fn accept(mut s: TcpStream, id: &Identity, timeout: Duration) -> Result<Channel, String> {
-        s.set_read_timeout(Some(timeout)).map_err(io)?;
+        let wait = Wait { each: timeout, until: Some(Instant::now() + timeout), stop: None };
         s.set_write_timeout(Some(timeout)).map_err(io)?;
         let _ = s.set_nodelay(true);
-        greet(&mut s)?;
+        greet(&mut s, &wait)?;
         let mut hs = builder(id)?.build_responder().map_err(io)?;
         let mut buf = vec![0u8; MAX_FRAME];
         let mut msg = Vec::new();
-        read_frame(&mut s, &mut msg)?;
+        wait.frame(&mut s, &mut msg)?;
         hs.read_message(&msg, &mut buf).map_err(io)?;
         let n = hs.write_message(&[], &mut buf).map_err(io)?;
         write_frame(&mut s, &buf[..n])?;
-        read_frame(&mut s, &mut msg)?;
+        wait.frame(&mut s, &mut msg)?;
         hs.read_message(&msg, &mut buf).map_err(io)?;
-        Self::finish(s, hs)
+        Self::finish(s, hs, timeout)
     }
 
-    fn finish(stream: TcpStream, hs: snow::HandshakeState) -> Result<Channel, String> {
+    fn finish(stream: TcpStream, hs: snow::HandshakeState, patience: Duration) -> Result<Channel, String> {
         let hash = hs.get_handshake_hash().to_vec();
         let mut remote = [0u8; 32];
         let r = hs.get_remote_static().ok_or("no key from the other side")?;
@@ -139,12 +177,17 @@ impl Channel {
         }
         remote.copy_from_slice(r);
         let noise = hs.into_transport_mode().map_err(io)?;
-        Ok(Channel { stream, noise, remote, hash, out: vec![0u8; MAX_FRAME], inb: Vec::new(), plain: vec![0u8; MAX_FRAME] })
+        Ok(Channel { stream, noise, remote, hash, out: vec![0u8; MAX_FRAME], inb: Vec::new(), plain: vec![0u8; MAX_FRAME], patience, until: None })
     }
 
-    pub fn set_timeout(&self, t: Duration) {
-        let _ = self.stream.set_read_timeout(Some(t));
+    pub fn set_timeout(&mut self, t: Duration) {
+        self.patience = t;
         let _ = self.stream.set_write_timeout(Some(t));
+    }
+
+    /// What is read from now on has to be there within this time, all of it (None: each piece within the timeout).
+    pub fn all_within(&mut self, t: Option<Duration>) {
+        self.until = t.map(|t| Instant::now() + t);
     }
 
     pub fn peer_addr(&self) -> Option<std::net::SocketAddr> {
@@ -182,8 +225,8 @@ impl Channel {
     }
 
     /// One frame, decrypted: its kind, flags and payload (in self.plain).
-    fn recv_frame(&mut self) -> Result<(u8, u8, usize), String> {
-        read_frame(&mut self.stream, &mut self.inb)?;
+    fn recv_frame(&mut self, stop: Option<&dyn Fn() -> bool>) -> Result<(u8, u8, usize), String> {
+        Wait { each: self.patience, until: self.until, stop }.frame(&mut self.stream, &mut self.inb)?;
         let n = self.noise.read_message(&self.inb, &mut self.plain).map_err(|_| "a frame that doesn't decrypt".to_string())?;
         if n < 2 {
             return Err("an empty frame".into());
@@ -193,12 +236,18 @@ impl Channel {
 
     /// The next message: a whole JSON message no bigger than `limit`, or a piece of a file.
     pub fn recv(&mut self, limit: usize) -> Result<Frame, String> {
+        self.recv_unless(limit, None)
+    }
+
+    /// The same, given up once `stop` says so.
+    pub fn recv_unless(&mut self, limit: usize, stop: Option<&dyn Fn() -> bool>) -> Result<Frame, String> {
         let mut json: Vec<u8> = Vec::new();
         loop {
-            let (kind, flags, n) = self.recv_frame()?;
+            let (kind, flags, n) = self.recv_frame(stop)?;
             match kind {
                 KIND_JSON => {
-                    if json.len() + n - 2 > limit {
+                    // (a part with nothing in it leads nowhere)
+                    if json.len() + n - 2 > limit || n == 2 && flags & 1 != 0 {
                         return Err(t!("The other computer sent something it shouldn't have").into());
                     }
                     json.extend_from_slice(&self.plain[2..n]);
