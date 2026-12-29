@@ -1170,13 +1170,15 @@ impl Gui {
 
     /// Once everything is ready on a new computer: what else others here have for it.
     fn ask_for_the_rest(&mut self) {
+        self.show_rest();
         if !self.state.ask_for_the_rest || !self.setup_done() || self.updating() || self.jobs.list.iter().any(|j| matches!(j.state, JobState::Queued | JobState::Running)) {
             return;
         }
         self.state.ask_for_the_rest = false;
         self.state.save();
         if crate::net::source::is_on() {
-            self.jobs.spawn_cancellable(t!("Getting more from other computers here"), crate::net::source::together::the_rest);
+            let id = self.jobs.spawn_cancellable(t!("Getting more from other computers here"), crate::net::source::together::the_rest);
+            self.ready_rest(id);
         }
     }
 
@@ -1523,7 +1525,9 @@ impl Gui {
                     if wine && self.asked_others {
                         more.push((t!("Get it from another computer…").into(), BannerAction::Family));
                     }
-                    let mut b = Banner::new(About::Job(title.clone()), Level::Error, t!("{title} failed: {e}", title = crate::i18n::tr(&title), e), more);
+                    // (whatever it was tried with, it is about the same)
+                    let about = if wine { About::update("wine-pogue") } else { About::Job(title.clone()) };
+                    let mut b = Banner::new(about, Level::Error, t!("{title} failed: {e}", title = crate::i18n::tr(&title), e), more);
                     b.output = id;
                     notes::put(&mut self.banners, b);
                 }

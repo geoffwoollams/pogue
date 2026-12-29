@@ -181,17 +181,19 @@ pub(super) struct Ready {
     pub(super) release: Option<crate::github::Release>,
     /// Updates that wait for the player to start them.
     pub(super) available: Available,
+    /// What else comes from other computers here once a new one is ready to play.
+    rest: Option<usize>,
     /// Whether a BIOS is here for the PlayStation 2, and when that was looked at.
     bios: Option<(bool, f64)>,
 }
 
 impl Ready {
-    /// The jobs its card shows, while it is there.
+    /// The jobs its card shows, while it is there. (What else comes from others here never has a notice.)
     fn jobs(&self) -> Vec<usize> {
         if !self.showing {
-            return Vec::new();
+            return self.rest.into_iter().collect();
         }
-        [self.setup, self.wine, self.android].into_iter().chain(self.consoles).chain(self.runners).flatten().collect()
+        [self.setup, self.wine, self.android, self.rest].into_iter().chain(self.consoles).chain(self.runners).flatten().collect()
     }
 
     /// Its card is there, about updates.
@@ -323,7 +325,7 @@ impl Gui {
     /// Try what isn't here yet once more (what is here already isn't downloaded again).
     fn first_again(&mut self) {
         let r = std::mem::take(&mut self.ready);
-        self.ready = Ready { no_android: r.no_android, showing: true, small: r.small, furthest: r.furthest, wine_again: r.wine_again, again: true, ..Default::default() };
+        self.ready = Ready { no_android: r.no_android, showing: true, small: r.small, furthest: r.furthest, wine_again: r.wine_again, again: true, rest: r.rest, ..Default::default() };
     }
 
     /// wine-pogue's own first download failed. Whether it is tried once more by itself.
@@ -422,6 +424,26 @@ impl Gui {
     /// The jobs the card shows: they have no notice of their own.
     pub(super) fn ready_jobs(&self) -> Vec<usize> {
         self.ready.jobs()
+    }
+
+    /// The first downloads are through, and others here are asked for what else there is: the card says how far that is.
+    pub(super) fn ready_rest(&mut self, job: usize) {
+        self.ready.rest = Some(job);
+    }
+
+    /// What it does and how far it is while it goes on, and whether it was asked to stop.
+    fn rest(&self) -> Option<(String, Option<f32>, bool)> {
+        if std::env::var("POGUE_TEST_READY").is_ok_and(|v| v == "rest") {
+            return Some((t!("Getting from another computer: {what}", what = "DOSBox-X"), Some(0.42), false));
+        }
+        self.job(self.ready.rest).filter(|j| j.state == JobState::Running).map(|j| (j.step.clone(), j.progress, j.stopped()))
+    }
+
+    /// The card is gone already when somebody here turns out to have something: it comes again.
+    pub(super) fn show_rest(&mut self) {
+        if !self.ready.showing && self.rest().is_some_and(|(_, far, _)| far.is_some()) {
+            (self.ready.showing, self.ready.updating, self.ready.stay) = (true, false, Stay::default());
+        }
     }
 
     fn no_android(&mut self) -> Option<String> {
@@ -540,7 +562,7 @@ impl Gui {
             let busy = |p: f32| Now::Busy(Some(p), String::new());
             let more = |n: Now| std::iter::repeat_n(n, 4);
             let [windows, xbox, playstation, android, rest] = match show.as_str() {
-                "done" => [Now::Done, Now::Done, Now::Done, Now::Never(String::new()), Now::Done],
+                "done" | "rest" => [Now::Done, Now::Done, Now::Done, Now::Never(String::new()), Now::Done],
                 "bios" => [Now::Done, Now::Done, Now::Needs(needs_bios()), Now::Done, Now::Done],
                 "again" => [busy(0.63), Now::Done, Now::Failed("no connection".into()), busy(0.42), Now::Done],
                 "failed" => [Now::Failed(String::new()), Now::Done, Now::Needs(needs_bios()), Now::Failed(String::new()), Now::Done],
@@ -647,12 +669,18 @@ impl Gui {
         // (what is missing is said once: the card then stays until it is closed)
         let needs = all.iter().any(|(_, n)| matches!(n, Now::Needs(_)));
         // (nothing runs any more, and something is missing: seen even if the card was folded)
-        let small = self.ready.small && busy;
+        let rest = self.rest();
+        let going = busy || rest.is_some();
+        let small = self.ready.small && going;
         // (of the updates only those there are)
         let counted: Vec<_> = all.iter().filter(|(k, n)| !updating || self.has_update(*k) || matches!(n, Now::Waiting | Now::Busy(..) | Now::Again(_))).cloned().collect();
         self.ready.furthest = self.ready.furthest.max(whole(&counted));
         // (never at the end before all of it is)
-        let whole = if busy { self.ready.furthest.min(0.99) } else { self.ready.furthest };
+        let whole = match &rest {
+            _ if busy => self.ready.furthest.min(0.99),
+            Some((_, far, _)) => far.unwrap_or(0.0).min(0.99),
+            None => self.ready.furthest,
+        };
         let (fill, edge, text) = theme::banner(ui, if failed && !busy { super::Level::Warning } else { super::Level::Info });
         let fold = |ui: &mut egui::Ui, label: &str, hover: &str| ui.add(egui::Button::new(label).min_size(theme::BAR_ICON)).on_hover_text(hover).clicked();
         if small {
@@ -671,14 +699,17 @@ impl Gui {
             });
             return;
         }
-        let (mut close, mut again, mut elsewhere) = (false, false, false);
+        let (mut close, mut again, mut elsewhere, mut stop) = (false, false, false, false);
         let card = egui::Frame::default().fill(fill).stroke(Stroke::new(1.0, edge)).corner_radius(12.0).inner_margin(egui::Margin::symmetric(16, 12)).show(ui, |ui| {
             ui.set_width(ui.available_width());
             ui.horizontal(|ui| {
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if busy {
+                    if going {
                         close = fold(ui, "–", t!("Make this smaller: it goes on in the background"));
-                        ui.label(RichText::new(format!("{}%", (whole * 100.0) as u32)).title().size(super::theme::TITLE).color(text));
+                        // (what comes besides says so itself)
+                        if busy {
+                            ui.label(RichText::new(format!("{}%", (whole * 100.0) as u32)).title().size(super::theme::TITLE).color(text));
+                        }
                     } else {
                         close = super::close_button(ui, t!("Dismiss")).clicked();
                         again = failed && ui.button(t!("Try again")).clicked();
@@ -696,11 +727,18 @@ impl Gui {
             }
             ui.add_space(8.0);
             self.ready_tiles(ui, &all, text);
+            if let Some((step, far, stopped)) = &rest {
+                ui.add_space(8.0);
+                stop = going_on(ui, step, *far, *stopped);
+            }
         }).response.rect;
         let reading = self.output_job.is_some_and(|id| self.ready_jobs().contains(&id));
-        let left = self.ready.stay.left(ui.input(|i| i.time), over(&all), reading || used(ui, card));
+        let left = self.ready.stay.left(ui.input(|i| i.time), over(&all) && rest.is_none(), reading || used(ui, card));
         if let Some(left) = left {
             ui.ctx().request_repaint_after(std::time::Duration::from_secs_f64(left));
+        }
+        if stop {
+            self.ready.rest.iter().for_each(|id| self.jobs.cancel(*id));
         }
         if elsewhere {
             self.open_family();
@@ -712,7 +750,7 @@ impl Gui {
         } else if again {
             self.first_again();
             (self.ready.small, self.ready.furthest) = (false, 0.0);
-        } else if close && busy {
+        } else if close && going {
             self.ready.small = true;
         } else if close || left == Some(0.0) {
             self.ready.showing = false;
@@ -799,6 +837,18 @@ impl Gui {
     pub(super) fn setup_done(&self) -> bool {
         self.state.first_setup_done && self.state.first_setup_for.is_some() && self.state.first_setup_for == self.rt.wine_version()
     }
+}
+
+/// What comes from another computer: which, how far it is, and Stop. Whether that was pressed.
+pub(super) fn going_on(ui: &mut egui::Ui, step: &str, far: Option<f32>, stopped: bool) -> bool {
+    ui.horizontal(|ui| ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+        let stop = ui.add_enabled(!stopped, egui::Button::new(t!("Stop"))).clicked();
+        if let Some(f) = far {
+            ui.label(format!("{}%", (f * 100.0) as u32));
+        }
+        ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| ui.add(egui::Label::new(step).truncate().selectable(false)));
+        stop
+    }).inner).inner
 }
 
 /// Whether the player does something in the card at `rect`: the pointer moves, turns or presses there, or the keyboard or a
@@ -1123,6 +1173,12 @@ mod tests {
         // the card of the first downloads doesn't have the updates that wait
         ready.updating = false;
         assert!(!ready.has_updates() && ready.jobs() == [4]);
+
+        // what else comes from other computers is on the card only, also while that isn't there
+        ready.rest = Some(6);
+        assert_eq!(ready.jobs(), [4, 6]);
+        ready.showing = false;
+        assert_eq!(notes::hold_back(&mut Vec::new(), &ready.jobs(), vec![(6, "Getting more".into())]), []);
     }
 
     #[test]
