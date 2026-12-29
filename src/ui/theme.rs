@@ -131,6 +131,15 @@ pub fn tile(ui: &Ui) -> Color32 {
 pub fn card(ui: &Ui) -> Color32 {
     of(ui).card
 }
+/// The edge of a card on the light window: its shadow, and the line around it. `rest`: 1 for one that isn't selected, 0 for
+/// one that is.
+pub fn card_edge(ui: &Ui, rest: f32) -> Option<(egui::Shadow, Stroke)> {
+    const SLATE: Color32 = Color32::from_rgb(0x2a, 0x3c, 0x5e);
+    (!ui.visuals().dark_mode && rest > 0.0).then(|| (
+        egui::Shadow { offset: [0, 2], blur: 10, spread: 0, color: SLATE.gamma_multiply(0.30 * rest) },
+        Stroke::new(1.0_f32, SLATE.gamma_multiply(0.18 * rest)),
+    ))
+}
 pub fn selected(ui: &Ui) -> Color32 {
     of(ui).selected
 }

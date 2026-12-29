@@ -382,7 +382,14 @@ impl Gui {
             Some(t) => tint::mix(base, t, 0.14 + 0.10 * hover.max(sel) + 0.10 * sel),
             None => tint::mix(tint::mix(base, v.widgets.hovered.weak_bg_fill, hover), v.selection.bg_fill, sel),
         };
+        let edge = theme::card_edge(ui, 1.0 - sel);
+        if let Some((shadow, _)) = edge {
+            ui.painter().add(shadow.as_shape(rect, 0.0));
+        }
         ui.painter().rect_filled(rect, 0.0, theme::behind(fill, v.strong_text_color()));
+        if let Some((_, line)) = edge {
+            ui.painter().rect_stroke(rect, 0.0, line, egui::StrokeKind::Outside);
+        }
         // the icon in a frame of the card's colour, growing with the card
         let tile = Rect::from_min_size(rect.min + egui::vec2(PAD * z, PAD * z), Vec2::splat(rect.width() - 2.0 * PAD * z));
         if !self.paint_live_tile(ui, a, tile) {
