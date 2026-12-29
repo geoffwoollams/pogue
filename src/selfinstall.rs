@@ -141,7 +141,7 @@ pub enum Installed {
 }
 
 /// The version the installed copy says it is.
-fn installed_version(exe: &Path) -> Option<String> {
+pub fn installed_version(exe: &Path) -> Option<String> {
     let out = Command::new(exe).arg("--version").stdin(Stdio::null()).stderr(Stdio::null()).output().ok()?;
     let s = String::from_utf8_lossy(&out.stdout);
     s.trim().strip_prefix(paths::PROGRAM)?.split_whitespace().next().map(str::to_string)
@@ -537,7 +537,17 @@ pub fn restart(exe: &Path) -> ! {
     use std::os::unix::process::CommandExt;
     let args: Vec<String> = std::env::args().skip(1).collect();
     let args: Vec<String> = if args.first().map(|a| a == "--run").unwrap_or(false) { args } else { Vec::new() };
-    let err = util::restore_env(&mut Command::new(exe)).args(args).exec();
+    let mut cmd = Command::new(exe);
+    // (the library's: what came for it meanwhile)
+    match crate::ipc::before_restart() {
+        Some(Err(())) => {
+            crate::ipc::end();
+            std::process::exit(0)
+        }
+        late => cmd.args(args).args(late.and_then(Result::ok).unwrap_or_default()),
+    };
+    crate::ipc::goes_along(&mut cmd, exe);
+    let err = util::restore_env(&mut cmd).exec();
     eprintln!("couldn't restart: {err}");
     std::process::exit(1)
 }

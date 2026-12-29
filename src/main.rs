@@ -151,7 +151,8 @@ Usage:
   pogue --take-files FOLDER    put in place what games run on, from a folder that Pogue Manager made; what is here
                                already stays
   pogue --take-game FILE.pogue add a bundle's games without anybody's saves; one that is here already stays
-  pogue --quit                 close Pogue, also when it waits for invites without its window (games go on)
+  pogue --quit                 close Pogue, also when it waits for invites without its window (games go on), and wait
+                               until it is gone: exit status 1 if it is still there after 20 seconds
   pogue --arcade-setup FILE [--name NAME] [--desk CHECK]
                                set this computer up for arcade mode with a setup file of Pogue Manager: Pogue is
                                installed, starts at the next login, and gets everything from there by itself.
@@ -171,6 +172,7 @@ fn main() {
             std::process::exit(dev::main(std::env::args().skip(2).collect()));
         }
     }
+    ipc::take_over();
     let mut first = std::env::args().skip(1);
     if first.next().as_deref() == Some("--share-screens") {
         // several console games at once, started by the library: its windows and nothing else of Pogue's
@@ -823,7 +825,10 @@ fn main() {
                 std::process::exit(job_in_terminal(jobs));
             }
             "--quit" => {
-                ipc::quit();
+                if !ipc::quit() {
+                    eprintln!("Pogue is still running");
+                    std::process::exit(1);
+                }
                 return;
             }
             "--background" => std::process::exit(background::run()),
@@ -1004,20 +1009,21 @@ fn main() {
         }
     }
     let files: Vec<PathBuf> = files.into_iter().map(|f| std::fs::canonicalize(&f).unwrap_or(f)).collect();
-    if ipc::forward(&files, select.as_deref()) {
+    if !ipc::took_over() && ipc::forward(&files, select.as_deref()) {
         return;
     }
     if let Err(e) = ui::run(files, select, fresh) {
         eprintln!("Pogue couldn't open its window: {e}");
         std::process::exit(1);
     }
-    match ipc::late() {
+    let stays = ui::STAY.load(std::sync::atomic::Ordering::SeqCst);
+    match ipc::late(stays) {
         // (started again while the window was closing)
         Some(Ok(args)) => background::become_(&args),
         Some(Err(())) => return,
         None => {}
     }
-    if ui::STAY.load(std::sync::atomic::Ordering::SeqCst) {
+    if stays {
         background::become_(&["--background".into()]);
     }
 }

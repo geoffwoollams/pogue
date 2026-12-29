@@ -122,6 +122,12 @@ impl Eye {
         self.came.store(typed, Ordering::SeqCst);
     }
 
+    /// Nobody types from now on: libXi can crash over an input event in the moment a window of Pogue's starts. (Once there is
+    /// another connection: the display begins anew when its last one goes.)
+    fn rest(&self) {
+        self.stop.store(true, Ordering::SeqCst);
+    }
+
     /// Nothing was seen until now, though it would have been.
     fn nothing(&self) {
         std::thread::sleep(Duration::from_millis(100));
@@ -261,6 +267,36 @@ impl World {
         wait("it is there", || self.there());
     }
 
+    /// The first one ends by itself: whether all was well.
+    fn ended(&mut self) -> bool {
+        let (mut first, mut how) = (self.first.take().unwrap(), None);
+        let until = Instant::now() + Duration::from_secs(40);
+        while how.is_none() && Instant::now() < until {
+            std::thread::sleep(Duration::from_millis(20));
+            how = first.try_wait().unwrap();
+        }
+        if how.is_none() {
+            self.first = Some(first);
+        }
+        how.expect("it doesn't end").success()
+    }
+
+    /// Its window on the display, once it is there.
+    fn window(&mut self, conn: &impl x11rb::connection::Connection, root: u32) -> u32 {
+        let until = Instant::now() + Duration::from_secs(40);
+        loop {
+            let window = conn.query_tree(root).unwrap().reply().unwrap().children.into_iter().find(|c| {
+                conn.get_property(false, *c, AtomEnum::WM_CLASS, AtomEnum::STRING, 0, 64).unwrap().reply().is_ok_and(|p| p.value.windows(5).any(|v| v == b"pogue"))
+                    && conn.get_window_attributes(*c).unwrap().reply().is_ok_and(|a| a.map_state == MapState::VIEWABLE)
+            });
+            if let Some(w) = window {
+                return w;
+            }
+            assert!(Instant::now() < until, "no window: {:?}, it listens: {}, it ended: {:?}", self.running(), self.there(), self.first.as_mut().map(|c| c.try_wait()));
+            std::thread::sleep(Duration::from_millis(20));
+        }
+    }
+
     fn there(&self) -> bool {
         UnixStream::connect(self.dir.join(ours("run/pogue.sock"))).is_ok()
     }
@@ -271,6 +307,12 @@ impl World {
             std::fs::read_link(format!("/proc/{p}/exe")).is_ok_and(|e| e.starts_with(&self.dir))
                 && std::fs::read(format!("/proc/{p}/cmdline")).is_ok_and(|c| c.split(|b| *b == 0).any(|a| a == arg.as_bytes()))
         }).collect()
+    }
+
+    /// Every process of this home, as it was started.
+    fn running(&self) -> Vec<String> {
+        std::fs::read_dir("/proc").unwrap().flatten().filter(|e| std::fs::read_link(e.path().join("exe")).is_ok_and(|p| p.starts_with(&self.dir)))
+            .map(|e| format!("{} {}", e.file_name().display(), String::from_utf8_lossy(&std::fs::read(e.path().join("cmdline")).unwrap_or_default()).replace('\0', " "))).collect()
     }
 
     fn put(&self, path: &str, what: &[u8]) {
@@ -415,7 +457,7 @@ fn nobody_hears_of_a_player_who_is_not_shown() {
     assert_eq!(ports(pid), 0);
     assert!(w.pogue(&["--quit"]).status().unwrap().success());
     wait("it is gone", || !w.there());
-    w.first.take().unwrap().wait().unwrap();
+    w.ended();
     // (and one who is)
     w.settings(r#","player_visible":true,"auto_update_self":false,"auto_update_runtime":false"#);
     w.start();
@@ -423,7 +465,7 @@ fn nobody_hears_of_a_player_who_is_not_shown() {
     wait("it listens", || ports(pid) > 0);
     // a player who wants it to end with its window
     assert!(w.pogue(&["--quit"]).status().unwrap().success());
-    w.first.take().unwrap().wait().unwrap();
+    w.ended();
     w.settings(r#","keep_running":false"#);
     assert!(w.pogue(&["--background"]).status().unwrap().success());
     assert!(!w.there());
@@ -436,6 +478,7 @@ fn the_icon_is_there_while_the_window_is() {
     let Some(mut w) = World::new("icon") else { return };
     let bus = zbus::blocking::connection::Builder::address(format!("unix:path={}", w.dir.join("run/bus").display()).as_str()).unwrap().build().unwrap();
     let (conn, s) = x11rb::connect(Some(&w.eye.display)).unwrap();
+    w.eye.rest();
     let root = conn.setup().roots[s].root;
     let atom = |n: &str| conn.intern_atom(false, n.as_bytes()).unwrap().reply().unwrap().atom;
     for (more, arcade, there) in [("", false, true), (r#","tray_icon":false"#, false, false), ("", true, false)] {
@@ -449,14 +492,7 @@ fn the_icon_is_there_while_the_window_is() {
         w.first = Some(child);
         let name = format!("org.kde.StatusNotifierItem-{pid}-1");
         let icon = || zbus::blocking::fdo::DBusProxy::new(&bus).unwrap().name_has_owner(name.as_str().try_into().unwrap()).unwrap();
-        let mut window = None;
-        wait("its window", || {
-            window = conn.query_tree(root).unwrap().reply().unwrap().children.into_iter().find(|c| {
-                conn.get_property(false, *c, AtomEnum::WM_CLASS, AtomEnum::STRING, 0, 64).unwrap().reply().is_ok_and(|p| p.value.windows(5).any(|v| v == b"pogue"))
-                    && conn.get_window_attributes(*c).unwrap().reply().is_ok_and(|a| a.map_state == MapState::VIEWABLE)
-            });
-            window.is_some()
-        });
+        let window = w.window(&conn, root);
         if there {
             wait("the icon", icon);
         }
@@ -473,11 +509,11 @@ fn the_icon_is_there_while_the_window_is() {
             let item = zbus::blocking::Proxy::new(&bus, name.as_str(), "/StatusNotifierItem", "org.kde.StatusNotifierItem").unwrap();
             item.call_method("Activate", &(0i32, 0i32)).unwrap();
             std::thread::sleep(Duration::from_secs(1));
-            assert!(conn.get_window_attributes(window.unwrap()).unwrap().reply().is_ok_and(|a| a.map_state == MapState::VIEWABLE));
+            assert!(conn.get_window_attributes(window).unwrap().reply().is_ok_and(|a| a.map_state == MapState::VIEWABLE));
         }
         // closed, Pogue goes on without its window, and with or without the icon as before
-        let e = ClientMessageEvent::new(32, window.unwrap(), atom("WM_PROTOCOLS"), [atom("WM_DELETE_WINDOW"), x11rb::CURRENT_TIME, 0, 0, 0]);
-        conn.send_event(false, window.unwrap(), EventMask::NO_EVENT, e).unwrap();
+        let e = ClientMessageEvent::new(32, window, atom("WM_PROTOCOLS"), [atom("WM_DELETE_WINDOW"), x11rb::CURRENT_TIME, 0, 0, 0]);
+        conn.send_event(false, window, EventMask::NO_EVENT, e).unwrap();
         conn.sync_all();
         wait("the window is gone", || w.processes("--background") == [pid as i32] && w.there());
         std::thread::sleep(Duration::from_secs(1));
@@ -492,7 +528,7 @@ fn the_icon_is_there_while_the_window_is() {
         } else {
             assert!(w.pogue(&["--quit"]).status().unwrap().success());
         }
-        assert!(w.first.take().unwrap().wait().unwrap().success());
+        assert!(w.ended());
         assert!(!w.there());
     }
 }
@@ -503,6 +539,7 @@ fn a_window_that_goes_leaves_the_icon() {
     let Some(mut w) = World::new("window") else { return };
     w.settings(r#","auto_update_self":false,"auto_update_runtime":false"#);
     let (conn, s) = x11rb::connect(Some(&w.eye.display)).unwrap();
+    w.eye.rest();
     let root = conn.setup().roots[s].root;
     let atom = |n: &str| conn.intern_atom(false, n.as_bytes()).unwrap().reply().unwrap().atom;
     for (minimised, stays) in [(false, true), (true, true), (false, false)] {
@@ -516,18 +553,10 @@ fn a_window_that_goes_leaves_the_icon() {
         let child = c.spawn().unwrap();
         let pid = child.id() as i32;
         w.first = Some(child);
-        let mut window = None;
-        wait("its window", || {
-            window = conn.query_tree(root).unwrap().reply().unwrap().children.into_iter().find(|c| {
-                conn.get_property(false, *c, AtomEnum::WM_CLASS, AtomEnum::STRING, 0, 64).unwrap().reply().is_ok_and(|p| p.value.windows(5).any(|v| v == b"pogue"))
-                    && conn.get_window_attributes(*c).unwrap().reply().is_ok_and(|a| a.map_state == MapState::VIEWABLE)
-            });
-            window.is_some()
-        });
+        let window = w.window(&conn, root);
         // (what the window manager does while it opens isn't the player's)
         std::thread::sleep(Duration::from_secs(4));
         assert_eq!(w.processes("--background"), Vec::<i32>::new());
-        let window = window.unwrap();
         if minimised {
             conn.change_property32(PropMode::REPLACE, window, atom("_NET_WM_STATE"), AtomEnum::ATOM, &[atom("_NET_WM_STATE_HIDDEN")]).unwrap();
             conn.sync_all();
@@ -540,15 +569,74 @@ fn a_window_that_goes_leaves_the_icon() {
         }
         conn.sync_all();
         if !stays {
-            assert!(w.first.take().unwrap().wait().unwrap().success());
+            assert!(w.ended());
             assert!(!w.there() && w.processes("--background").is_empty());
             continue;
         }
         wait("only the icon is left", || w.processes("--background") == [pid] && w.there());
         assert!(conn.get_window_attributes(window).unwrap().reply().is_err());
         assert!(w.pogue(&["--quit"]).status().unwrap().success());
-        w.first.take().unwrap().wait().unwrap();
+        w.ended();
     }
+}
+
+/// Whatever comes while the window becomes the small process, or that one the window, is heard: there is always one Pogue, and
+/// `--quit` ends it.
+#[test]
+fn nothing_is_lost_between_two_of_them() {
+    let Some(mut w) = World::new("between") else { return };
+    w.settings(r#","auto_update_self":false,"auto_update_runtime":false"#);
+    let (conn, s) = x11rb::connect(Some(&w.eye.display)).unwrap();
+    w.eye.rest();
+    let root = conn.setup().roots[s].root;
+    let atom = |n: &str| conn.intern_atom(false, n.as_bytes()).unwrap().reply().unwrap().atom;
+    let pogue = |w: &World, args: &[&str]| {
+        let mut c = w.pogue(args);
+        c.env("POGUE_TEST_FASTER", "1").env("LIBGL_ALWAYS_SOFTWARE", "1").env("ALL_PROXY", "http://127.0.0.1:9");
+        c
+    };
+    let close = |window: u32| {
+        let e = ClientMessageEvent::new(32, window, atom("WM_PROTOCOLS"), [atom("WM_DELETE_WINDOW"), x11rb::CURRENT_TIME, 0, 0, 0]);
+        conn.send_event(false, window, EventMask::NO_EVENT, e).unwrap();
+        conn.sync_all();
+    };
+    // (from the moment the display has lost the window, which is a little before the one program becomes the other)
+    let gone = |window: u32| wait("the window goes", || conn.get_window_attributes(window).unwrap().reply().is_err());
+    for after in [0, 5, 15, 40, 100, 250] {
+        let child = pogue(&w, &[]).spawn().unwrap();
+        let pid = child.id() as i32;
+        w.first = Some(child);
+        let window = w.window(&conn, root);
+        std::thread::sleep(Duration::from_secs(1));
+        close(window);
+        gone(window);
+        std::thread::sleep(Duration::from_millis(after));
+        // another start brings the window back, and is no second Pogue
+        let mut second = pogue(&w, &["pogue://show/win:kites"]).spawn().unwrap();
+        let mut over = None;
+        wait("the second start is over", || { over = second.try_wait().unwrap(); over.is_some() });
+        assert!(over.unwrap().success());
+        eprintln!("the second start, after {after} ms");
+        let window = w.window(&conn, root);
+        assert!(w.first.as_mut().unwrap().try_wait().unwrap().is_none() && std::fs::read(format!("/proc/{pid}/cmdline")).is_ok_and(|c| !c.ends_with(b"--background\0")), "{after}");
+        std::thread::sleep(Duration::from_secs(1));
+        close(window);
+        gone(window);
+        std::thread::sleep(Duration::from_millis(after));
+        assert!(w.pogue(&["--quit"]).status().unwrap().success(), "{after}");
+        // (it has waited for that)
+        assert!(w.first.as_mut().unwrap().try_wait().unwrap().is_some(), "{after}");
+        assert!(w.ended() && !w.there(), "{after}");
+    }
+    // nobody there is as good; one that doesn't answer isn't
+    assert!(w.pogue(&["--quit"]).status().unwrap().success());
+    w.start();
+    let pid = w.first.as_ref().unwrap().id() as i32;
+    unsafe { libc::kill(pid, libc::SIGSTOP) };
+    assert_eq!(w.pogue(&["--quit"]).env("POGUE_TEST_QUIT_SECS", "2").status().unwrap().code(), Some(1));
+    unsafe { libc::kill(pid, libc::SIGCONT) };
+    // (it hears it now)
+    assert!(w.ended());
 }
 
 #[test]
@@ -602,6 +690,8 @@ fn a_new_pogue_takes_its_place() {
 fn a_new_pogue_comes_before_what_games_run_on() {
     for (name, args) in [("quiet", ["--background"].as_slice()), ("window", &[]), ("steam", &["--run", "win:kites"])] {
         let Some(mut w) = World::new(&format!("order-{name}")) else { return };
+        let _display = x11rb::connect(Some(&w.eye.display)).unwrap();
+        w.eye.rest();
         w.wine(&["kites"]);
         std::fs::write(w.data("state.json"), r#"{"tutorial_done":true}"#).unwrap();
         w.new_wine("12.0-pogue2");
@@ -811,7 +901,7 @@ fn with_a_real_wine() {
     // Pogue itself killed in the middle of one, then started again; and a game that starts in the middle of the next
     std::thread::sleep(Duration::from_secs(2));
     assert!(w.pogue(&["--quit"]).status().unwrap().success());
-    w.first.take().unwrap().wait().unwrap();
+    w.ended();
     old();
     std::fs::remove_file(w.data("prefixes-updated")).unwrap();
     w.first = Some(w.pogue(&["--background"]).spawn().unwrap());
@@ -822,7 +912,7 @@ fn with_a_real_wine() {
     for p in w.processes("--background").into_iter().chain(w.processes("--quiet-updates")) {
         unsafe { libc::kill(p, libc::SIGKILL) };
     }
-    w.first.take().unwrap().wait().unwrap();
+    w.ended();
     w.first = Some(w.pogue(&["--background"]).spawn().unwrap());
     long("the next is begun", &|| at().is_some_and(|n| n != first));
     assert!(done(first));

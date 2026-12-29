@@ -44,7 +44,9 @@ fn has_desktop() -> bool {
 /// Become this program with other arguments: as Pogue's file is now, should it have been replaced.
 pub fn become_(args: &[std::ffi::OsString]) -> ! {
     let exe = crate::selfinstall::exe_path().unwrap_or_else(|| "pogue".into());
-    let e = util::restore_env(&mut std::process::Command::new(&exe)).args(args).exec();
+    let mut cmd = std::process::Command::new(&exe);
+    ipc::goes_along(&mut cmd, &exe);
+    let e = util::restore_env(&mut cmd).args(args).exec();
     eprintln!("pogue: couldn't start {}: {e}", exe.display());
     std::process::exit(1)
 }
@@ -96,7 +98,8 @@ pub fn run() -> i32 {
         return 0;
     }
     let (tx, rx) = channel::<Told>();
-    ipc::listen(forward(&tx, Told::Ipc), || {});
+    let heard = std::sync::Mutex::new(tx.clone());
+    ipc::hear(move |m| heard.lock().unwrap().send(Told::Ipc(m)).is_ok());
     let hub = Hub::new();
     let did = forward(&tx, Told::Did);
     let shown = |s: &Settings, hub: &Hub, u: &Updates| Shown { visible: s.player_visible, do_not_disturb: s.do_not_disturb, invites: hub.invites().len(),
@@ -129,9 +132,23 @@ pub fn run() -> i32 {
     };
     let mut service = start(&settings);
     quiet::works();
-    let open = |args: Vec<std::ffi::OsString>, service: Option<crate::net::Service>, mut next: daily::Daily, u: Updates| -> ! {
+    let open = |mut args: Vec<std::ffi::OsString>, service: Option<crate::net::Service>, mut next: daily::Daily, u: Updates| -> ! {
+        // (what came meanwhile is for the window)
+        ipc::hold();
         if let Ok(n) = &notifier {
             n.end();
+        }
+        for m in rx.try_iter() {
+            match m {
+                Told::Ipc(ipc::Message::Quit) | Told::Did(Did::Quit) => {
+                    ipc::end();
+                    hub.end();
+                    std::process::exit(0)
+                }
+                Told::Ipc(m) => args.extend(m.args()),
+                Told::Did(Did::Invites) => std::env::set_var(INVITES, "1"),
+                _ => {}
+            }
         }
         hub.hand_over();
         if u.work.is_some() && u.found.is_empty() {
@@ -161,6 +178,7 @@ pub fn run() -> i32 {
         }
         match rx.recv_timeout(wait) {
             Ok(Told::Ipc(ipc::Message::Quit)) | Ok(Told::Did(Did::Quit)) => {
+                ipc::end();
                 hub.end();
                 if let Ok(n) = &notifier {
                     n.end();
@@ -172,7 +190,14 @@ pub fn run() -> i32 {
                 let mut args = Vec::new();
                 while let Ok(m) = rx.recv_timeout(std::time::Duration::from_millis(200)) {
                     match m {
-                        Told::Ipc(ipc::Message::Quit) => return 0,
+                        Told::Ipc(ipc::Message::Quit) => {
+                            ipc::end();
+                            hub.end();
+                            if let Ok(n) = &notifier {
+                                n.end();
+                            }
+                            return 0;
+                        }
                         Told::Ipc(m) => args.extend(m.args()),
                         _ => {}
                     }
@@ -307,6 +332,7 @@ pub fn run() -> i32 {
             drop(std::mem::replace(&mut tray, Err(String::new())));
             if quiet::change_places(&file, &name).is_ok() {
                 // (what came meanwhile is for that one)
+                ipc::hold();
                 for m in rx.try_iter() {
                     pass_on(m);
                 }
@@ -314,7 +340,29 @@ pub fn run() -> i32 {
             }
             // as if nothing had been
             daily::hand_over(&next_look, &updates.found);
-            become_(&["--background".into()]);
+            ipc::hold();
+            let (mut args, mut wanted) = (Vec::new(), false);
+            for m in rx.try_iter() {
+                match m {
+                    Told::Ipc(ipc::Message::Quit) | Told::Did(Did::Quit) => {
+                        ipc::end();
+                        if let Ok(n) = &notifier {
+                            n.end();
+                        }
+                        return 0;
+                    }
+                    Told::Ipc(ipc::Message::Changed) => {}
+                    Told::Ipc(m) => {
+                        wanted = true;
+                        args.extend(m.args());
+                    }
+                    _ => {}
+                }
+            }
+            if !wanted {
+                args = vec!["--background".into()];
+            }
+            become_(&args);
         }
         if let Ok(t) = &tray {
             t.show(shown(&settings, &hub, &updates));
@@ -348,7 +396,7 @@ fn give_back() {
 
 fn pass_on(m: Told) {
     match m {
-        Told::Ipc(ipc::Message::Quit) | Told::Did(Did::Quit) => { ipc::quit(); }
+        Told::Ipc(ipc::Message::Quit) | Told::Did(Did::Quit) => { ipc::ask_to_quit(); }
         Told::Ipc(ipc::Message::Open(files)) => { ipc::forward(&files, None); }
         Told::Ipc(ipc::Message::Select(id)) => { ipc::forward(&[], Some(&id)); }
         Told::Ipc(ipc::Message::Show) | Told::Did(Did::Open | Did::Invites) => { ipc::forward(&[], None); }
