@@ -1249,12 +1249,14 @@ impl Console {
     }
 
     /// Take a game out of the library. Its files stay; its saves, and what it installed, go if the player wants them to.
-    pub fn remove(self, id: &str, saves: bool, installed: bool) -> Result<(), String> {
+    /// An error means that it is still there. What couldn't be deleted of it is returned, once it is out.
+    pub fn remove(self, id: &str, saves: bool, installed: bool) -> Result<Vec<String>, String> {
         let one = lock_games();
         let mut all = self.games_to_change()?;
-        let Some(k) = all.remove(id) else { return Ok(()) };
+        let Some(k) = all.remove(id) else { return Ok(Vec::new()) };
         write_json(&self.games_file(), &all)?;
         drop(one);
+        let mut left = Vec::new();
         // (a library folder that has it doesn't bring it back)
         let settings = crate::settings::Settings::load();
         if settings.watch_games_folder || !settings.library_folders.is_empty() {
@@ -1270,7 +1272,7 @@ impl Console {
         let _ = std::fs::remove_file(paths::play_dir().join(format!("{game}.json")));
         let mut options = Options::all(self);
         if options.remove(id).is_some() {
-            Options::save_all(self, &options)?;
+            left.extend(Options::save_all(self, &options).err());
         }
         crate::instances::Seats::forget(self, id);
         if saves {
@@ -1287,11 +1289,13 @@ impl Console {
                 go.extend(if saves { r.saves(&data, &k) } else { Vec::new() });
                 go.extend(if installed { r.installed(&data, &k) } else { Vec::new() });
                 for f in go.iter().filter(|f| f.exists()) {
-                    if f.is_dir() { std::fs::remove_dir_all(f) } else { std::fs::remove_file(f) }.map_err(|e| format!("{}: {e}", f.display()))?;
+                    if let Err(e) = if f.is_dir() { std::fs::remove_dir_all(f) } else { std::fs::remove_file(f) } {
+                        left.push(t!("couldn't delete {folder}: {e}", folder = f.display(), e));
+                    }
                 }
             }
         }
-        Ok(())
+        Ok(left)
     }
 }
 

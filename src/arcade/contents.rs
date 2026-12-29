@@ -460,7 +460,13 @@ pub fn remove(id: &str) -> Result<(), String> {
                 crate::uwp::remove(&Ctx::quiet(), &rt, &crate::uwp::Data::main(), &a.name, true, false)?;
             }
             Some(o) => match Console::of(o.source) {
-                Some(c) => c.remove(o.native_id(), true, true)?,
+                Some(c) => {
+                    // (asked again, it goes on with the rest)
+                    let left = c.remove(o.native_id(), true, true)?;
+                    if !left.is_empty() {
+                        return Err(left.join("; "));
+                    }
+                }
                 None => {
                     if let Some(g) = wingames::load(o.native_id()) {
                         g.remove();

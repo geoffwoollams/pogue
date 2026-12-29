@@ -742,3 +742,54 @@ fn a_start_during_a_removal() {
     assert!(removing.wait().unwrap().success());
     assert!(!h.there("started") && !o.status.success(), "{}", text(&o));
 }
+
+/// A console's save that can't be deleted: the rest goes all the same, and what is left is said.
+#[test]
+fn a_save_that_cant_be_deleted() {
+    let h = Home::new("stuck");
+    let iso = h.file("disk/Kites/kites.iso");
+    h.console("psp", &[("kites", json!({ "path": iso, "name": "Kites", "title_id": "KITES00001" }))]);
+    let save = h.file(".local/share/pogue/psp/data/states/KITES00001/x");
+    let closed = |p: &Path, mode| std::fs::set_permissions(p, std::fs::Permissions::from_mode(mode)).unwrap();
+    closed(save.parent().unwrap(), 0o555);
+    let said = h.cant("psp:kites", &["files", "saves"]);
+    closed(save.parent().unwrap(), 0o755);
+    assert!(said.contains("is removed, but not all of its files") && said.contains("KITES00001"), "{said}");
+    assert!(!iso.exists() && h.games_of("psp").as_object().unwrap().is_empty() && save.exists());
+}
+
+/// A folder that can't be deleted from: the game is out of the library, and what is left is said.
+#[test]
+fn a_deletion_that_fails_halfway() {
+    let h = Home::new("halfway");
+    h.prefix("p");
+    h.file("disk/Kites/kites.exe");
+    h.file("disk/Kites/data/a");
+    h.win("kites", "Kites", "Windows", "disk/Kites/kites.exe", "p", json!({}));
+    std::fs::set_permissions(h.p("disk"), std::fs::Permissions::from_mode(0o555)).unwrap();
+    let said = h.cant("win:kites", &["files"]);
+    std::fs::set_permissions(h.p("disk"), std::fs::Permissions::from_mode(0o755)).unwrap();
+    assert!(said.contains("Kites is removed, but not all of its files") && said.contains("disk/Kites"), "{said}");
+    assert!(!h.is_in_library("kites") && h.there("disk") && h.there("p/system.reg"));
+}
+
+/// One version of a Store app that isn't the one in use.
+#[test]
+fn one_version_of_a_store_app() {
+    let h = Home::new("version");
+    let shared = ".local/share/pogue/prefixes/uwp";
+    h.prefix(shared);
+    for v in ["1.0", "2.0"] {
+        h.file(&format!("disk/Kites {v}/AppxManifest.xml"));
+        std::fs::write(h.file(&format!(".local/share/wine-pogue/versions/Kites/{v}/source")), format!("{}\n", h.p(&format!("disk/Kites {v}")).display())).unwrap();
+        h.file(&format!(".local/share/wine-pogue/versions/Kites/{v}/data/LocalState/save"));
+    }
+    h.file("disk/Kites 3.0/AppxManifest.xml");
+    h.file(&format!("{shared}/drive_c/UWP/Kites/AppxManifest.xml"));
+    std::fs::write(h.file(".local/share/wine-pogue/apps/Kites.source"), format!("{}\n\n\n3.0\n", h.p("disk/Kites 3.0").display())).unwrap();
+    let said = h.offer("Kites@1.0");
+    assert!(said.contains("Kites 1.0") && !said.contains("Kites 2.0") && !said.contains("Kites 3.0"), "{said}");
+    h.remove("Kites@1.0", &["files"]);
+    assert!(!h.there("disk/Kites 1.0") && h.there("disk/Kites 2.0/AppxManifest.xml") && h.there("disk/Kites 3.0/AppxManifest.xml"));
+    assert!(!h.there(".local/share/wine-pogue/versions/Kites/1.0/source") && h.there(".local/share/wine-pogue/versions/Kites/2.0/source") && h.there(".local/share/wine-pogue/apps/Kites.source"));
+}

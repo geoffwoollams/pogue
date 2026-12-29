@@ -955,13 +955,14 @@ fn remove(ctx: &Ctx, rt: &Runtime, app: &App, slot: Option<&str>, title: &str, t
     // out of the library
     let id = app.id();
     let mut program = None;
+    let mut left = Vec::new();
     let emptied: BTreeSet<PathBuf> = go.iter().filter(|t| t.link || !t.path.is_dir()).filter_map(|t| t.path.parent().map(Path::to_path_buf)).collect();
     if let Some(c) = console {
         ctx.step(t!("Removing {title}", title));
         let native = app.other.as_ref().map(|g| g.native_id().to_string()).unwrap_or_default();
         let r = c.remove(&native, ticked.saves, ticked.installed);
+        left = r.map_err(|e| t!("Couldn't remove {title}: {e}", title, e))?;
         ctx.ui(UiEvent::Removed { id: id.clone(), name: app.name.clone() });
-        r.map_err(|e| t!("Couldn't remove {title}: {e}", title, e))?;
     } else if app.is_uwp() {
         store_out(ctx, rt, app, slot, title, ticked.saves)?;
     } else {
@@ -987,7 +988,6 @@ fn remove(ctx: &Ctx, rt: &Runtime, app: &App, slot: Option<&str>, title: &str, t
     };
 
     // and what was ticked
-    let mut left = Vec::new();
     for t in &go {
         ctx.step(t!("Deleting {folder}", folder = t.path.display()));
         if t.path.join("drive_c").is_dir() && !t.link {

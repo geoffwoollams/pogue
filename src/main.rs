@@ -479,7 +479,10 @@ fn main() {
             a if test_console(a, "remove").is_some() => {
                 // for testing: remove a console's game (its title id) with its saves and what it installed, as the library's Remove does
                 let r = test_console(a, "remove").unwrap().remove(&args.next().unwrap_or_default(), true, true);
-                std::process::exit(r.map_or_else(|e| { eprintln!("{e}"); 1 }, |_| 0));
+                std::process::exit(match r.map(|left| left.join("; ")) {
+                    Ok(left) if left.is_empty() => 0,
+                    Ok(e) | Err(e) => { eprintln!("{e}"); 1 }
+                });
             }
             "--test-consoles" => {
                 // for testing: which consoles' games are at each of these places
@@ -812,7 +815,7 @@ fn main() {
                 let rt = runtime::Runtime::current(&settings::Settings::load());
                 // (a version of a Store app: its name@the version)
                 let (id, slot) = id.split_once('@').map_or((id.clone(), None), |(i, s)| (i.to_string(), Some(s.to_string())));
-                let app = wingames::as_written(|| others::find(&id)).map(|g| others::to_app(&g)).or_else(|| apps::load(&rt).ok()?.into_iter().find(|a| a.id() == id));
+                let app = wingames::as_written(|| others::find(&id)).map(|g| others::to_app(&g)).or_else(|| apps::load(&rt).ok()?.into_iter().find(|a| a.id() == id || slot.is_some() && a.name == id));
                 let Some(app) = app else { std::process::exit(3) };
                 let offer = removal::offer(&app, slot.as_deref());
                 println!("{offer:?}"); // not translated: a testing command's output
