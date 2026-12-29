@@ -1,7 +1,7 @@
 //! Pogue's icon beside the clock, with a menu, and notifications with buttons: both over D-Bus
 //! (StatusNotifierItem with its com.canonical.dbusmenu, and org.freedesktop.Notifications). Desktops without a place for
 //! such icons (GNOME without its extension) have the notifications only.
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::mpsc::Sender;
 use std::sync::{Arc, Mutex};
 use zbus::blocking::connection::Builder;
@@ -262,14 +262,24 @@ pub fn has_place() -> bool {
 
 /// Notifications with buttons.
 pub struct Notifier {
-    conn: Connection,
-    /// Those shown, by the desktop's number.
-    sent: Arc<Mutex<HashMap<u32, String>>>,
+    todo: Sender<Todo>,
+    /// Those asked for that nobody took back yet.
+    said: Mutex<HashSet<String>>,
+}
+
+enum Todo {
+    Say { which: String, title: String, text: String, actions: Vec<String> },
+    TakeBack(String),
+    /// All that was asked for before is done.
+    Told(Sender<()>),
 }
 
 impl Notifier {
     pub fn new(did: Sender<Did>) -> Result<Notifier, String> {
-        let conn = Connection::session().map_err(|e| e.to_string())?;
+        Notifier::on(Connection::session().map_err(|e| e.to_string())?, did)
+    }
+
+    fn on(conn: Connection, did: Sender<Did>) -> Result<Notifier, String> {
         let sent: Arc<Mutex<HashMap<u32, String>>> = Default::default();
         let rule = zbus::MatchRule::builder().msg_type(zbus::message::Type::Signal).interface(NOTIFICATIONS).map_err(|e| e.to_string())?.build();
         let all = MessageIterator::for_match_rule(rule, &conn, None).map_err(|e| e.to_string())?;
@@ -293,26 +303,140 @@ impl Notifier {
                 }
             }
         }).map_err(|e| e.to_string())?;
-        Ok(Notifier { conn, sent })
+        let (todo, all) = std::sync::mpsc::channel();
+        // (on a thread of its own: a desktop that doesn't answer holds nothing up)
+        std::thread::Builder::new().name("notify".into()).spawn(move || for t in all {
+            tell(&conn, &sent, t);
+        }).map_err(|e| e.to_string())?;
+        Ok(Notifier { todo, said: Default::default() })
     }
 
-    /// Say something, as `which`, with buttons (what comes back, and its text). Clicking it anywhere else is "default". On
-    /// a thread of its own: a desktop that doesn't answer holds nothing up.
+    /// Say something, as `which`, with buttons (what comes back, and its text). Clicking it anywhere else is "default". It
+    /// takes the place of what was said as `which` before.
     pub fn say(&self, which: &str, title: &str, text: &str, buttons: &[(&str, &str)]) {
-        let (conn, sent, which, title) = (self.conn.clone(), self.sent.clone(), which.to_string(), title.to_string());
         let mut actions = vec!["default".to_string(), t!("Open").to_string()];
         actions.extend(buttons.iter().flat_map(|(key, text)| [key.to_string(), text.to_string()]));
         // (some desktops read the text as HTML)
         let text = text.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;");
-        std::thread::spawn(move || {
+        self.said.lock().unwrap().insert(which.to_string());
+        let _ = self.todo.send(Todo::Say { which: which.to_string(), title: title.to_string(), text, actions });
+    }
+
+    /// What isn't true any more goes from the screen: all that was said but what `keep` names.
+    pub fn keep(&self, keep: impl Fn(&str) -> bool) {
+        self.said.lock().unwrap().retain(|which| {
+            let stays = keep(which);
+            if !stays {
+                let _ = self.todo.send(Todo::TakeBack(which.clone()));
+            }
+            stays
+        });
+    }
+
+    /// Nothing answers the notifications any more: they go, before this program does.
+    pub fn end(&self) {
+        self.keep(|_| false);
+        let (tx, rx) = std::sync::mpsc::channel();
+        if self.todo.send(Todo::Told(tx)).is_ok() {
+            let _ = rx.recv_timeout(std::time::Duration::from_millis(500));
+        }
+    }
+}
+
+/// The number the desktop gave what was said as `which`, while it shows.
+fn number(sent: &HashMap<u32, String>, which: &str) -> Option<u32> {
+    sent.iter().find(|(_, w)| *w == which).map(|(id, _)| *id)
+}
+
+fn tell(conn: &Connection, sent: &Mutex<HashMap<u32, String>>, todo: Todo) {
+    let desktop = Proxy::new(conn, NOTIFICATIONS, "/org/freedesktop/Notifications", NOTIFICATIONS);
+    match todo {
+        Todo::Say { which, title, text, actions } => {
+            let before = number(&sent.lock().unwrap(), &which).unwrap_or(0);
             let hints: HashMap<&str, Value> = [("desktop-entry", Value::from(crate::selfinstall::APP_ID)), ("urgency", Value::from(1u8))].into();
             let icon = crate::selfinstall::APP_ID;
-            let id = Proxy::new(&conn, NOTIFICATIONS, "/org/freedesktop/Notifications", NOTIFICATIONS)
-                .and_then(|p| p.call::<_, _, u32>("Notify", &("Pogue", 0u32, icon, title, text, actions, hints, -1i32))); // not translated: product name
+            let id = desktop.and_then(|p| p.call::<_, _, u32>("Notify", &("Pogue", before, icon, title, text, actions, hints, -1i32))); // not translated: product name
             match id {
-                Ok(id) => { sent.lock().unwrap().insert(id, which); }
+                Ok(id) => {
+                    let mut sent = sent.lock().unwrap();
+                    sent.remove(&before);
+                    sent.insert(id, which);
+                }
                 Err(e) => eprintln!("pogue: no notification: {e}"),
             }
-        });
+        }
+        Todo::Told(tx) => {
+            let _ = tx.send(());
+        }
+        Todo::TakeBack(which) => {
+            let id = number(&sent.lock().unwrap(), &which);
+            if let (Some(id), Ok(p)) = (id, desktop) {
+                sent.lock().unwrap().remove(&id);
+                let _ = p.call::<_, _, ()>("CloseNotification", &(id,));
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A desktop's notifications: what shows, by number.
+    #[derive(Default, Clone)]
+    struct Desktop(Arc<Mutex<(u32, Vec<(u32, String)>)>>);
+
+    #[zbus::interface(name = "org.freedesktop.Notifications")]
+    impl Desktop {
+        #[allow(clippy::too_many_arguments)]
+        fn notify(&self, _app: String, replaces: u32, _icon: String, title: String, _text: String, _actions: Vec<String>, _hints: HashMap<String, OwnedValue>, _ms: i32) -> u32 {
+            let mut s = self.0.lock().unwrap();
+            if let Some(n) = s.1.iter_mut().find(|n| n.0 == replaces) {
+                n.1 = title;
+                return replaces;
+            }
+            s.0 += 1;
+            let id = s.0;
+            s.1.push((id, title));
+            id
+        }
+
+        fn close_notification(&self, id: u32) {
+            self.0.lock().unwrap().1.retain(|n| n.0 != id);
+        }
+    }
+
+    #[test]
+    fn a_newer_notification_replaces_the_older_and_what_is_over_goes() {
+        use std::io::BufRead;
+        // (a bus of its own: nothing shows on this desktop)
+        let Ok(mut bus) = std::process::Command::new("dbus-daemon").args(["--session", "--nofork", "--print-address"]).stdout(std::process::Stdio::piped()).spawn() else {
+            eprintln!("left out: no dbus-daemon");
+            return;
+        };
+        let mut address = String::new();
+        std::io::BufReader::new(bus.stdout.take().unwrap()).read_line(&mut address).unwrap();
+        let desktop = Desktop::default();
+        let _shown = Builder::address(address.trim()).unwrap().name(NOTIFICATIONS).unwrap().serve_at("/org/freedesktop/Notifications", desktop.clone()).unwrap().build().unwrap();
+        let (tx, _rx) = std::sync::mpsc::channel();
+        let n = Notifier::on(Builder::address(address.trim()).unwrap().build().unwrap(), tx).unwrap();
+        let titles = || {
+            let (tx, rx) = std::sync::mpsc::channel();
+            n.todo.send(Todo::Told(tx)).unwrap();
+            rx.recv_timeout(std::time::Duration::from_secs(20)).unwrap();
+            desktop.0.lock().unwrap().1.iter().map(|n| n.1.clone()).collect::<Vec<_>>()
+        };
+        n.say("room 1", "Ana invites you", "", &[]);
+        n.say("room 2", "Ben invites you", "", &[("no", "Not now")]);
+        n.say("room 1", "Ana invites you again", "", &[]);
+        assert_eq!(titles(), ["Ana invites you again", "Ben invites you"]);
+        n.keep(|which| which == "room 2");
+        assert_eq!(titles(), ["Ben invites you"]);
+        n.say("room 1", "Ana once more", "", &[]);
+        assert_eq!(titles(), ["Ben invites you", "Ana once more"]);
+        n.end();
+        assert!(desktop.0.lock().unwrap().1.is_empty());
+        let _ = bus.kill();
+        let _ = bus.wait();
     }
 }

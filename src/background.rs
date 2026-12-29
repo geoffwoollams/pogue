@@ -130,6 +130,9 @@ pub fn run() -> i32 {
     let mut service = start(&settings);
     quiet::works();
     let open = |args: Vec<std::ffi::OsString>, service: Option<crate::net::Service>, mut next: daily::Daily, u: Updates| -> ! {
+        if let Ok(n) = &notifier {
+            n.end();
+        }
         hub.hand_over();
         if u.work.is_some() && u.found.is_empty() {
             // (it may not have got as far as looking)
@@ -152,9 +155,16 @@ pub fn run() -> i32 {
         if updates.work.is_none() && (updates.want.is_some() || updates.ready.is_some()) {
             wait = wait.min(daily::secs(AGAIN));
         }
+        // (an invite gets too old by itself)
+        if !hub.invites().is_empty() {
+            wait = wait.min(Duration::from_secs(20));
+        }
         match rx.recv_timeout(wait) {
             Ok(Told::Ipc(ipc::Message::Quit)) | Ok(Told::Did(Did::Quit)) => {
                 hub.end();
+                if let Ok(n) = &notifier {
+                    n.end();
+                }
                 return 0;
             }
             Ok(Told::Ipc(ipc::Message::Show)) => {
@@ -243,6 +253,10 @@ pub fn run() -> i32 {
                     hub.told(&i.room);
                 }
             }
+        }
+        if let Ok(n) = &notifier {
+            let waiting = hub.invites();
+            n.keep(|which| which == HERE || waiting.iter().any(|i| i.room == which));
         }
         let now = Instant::now();
         if settled.is_some_and(|t| now >= t) {
