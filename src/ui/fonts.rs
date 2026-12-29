@@ -103,6 +103,21 @@ pub fn plain() -> egui::FontDefinitions {
 static OTHERS: std::sync::Mutex<Vec<(std::path::PathBuf, u32)>> = std::sync::Mutex::new(Vec::new());
 const MOST_OTHERS: usize = 4;
 
+/// Letters of names from before the first picture.
+static WAITING: std::sync::Mutex<Vec<char>> = std::sync::Mutex::new(Vec::new());
+
+/// At each picture: looks for the letters of names that were known before there were fonts.
+pub fn waiting(ctx: &egui::Context) {
+    if WAITING.lock().unwrap_or_else(|e| e.into_inner()).is_empty() {
+        return;
+    }
+    if ctx.cumulative_pass_nr() == 0 {
+        ctx.request_repaint();
+    } else {
+        for_names(ctx, []);
+    }
+}
+
 /// These names are about to be shown: letters no font here has are looked for in the system's, in the background.
 pub fn for_names<'a>(ctx: &egui::Context, names: impl IntoIterator<Item = &'a str>) {
     static LOOKED_FOR: std::sync::Mutex<std::collections::BTreeSet<char>> = std::sync::Mutex::new(std::collections::BTreeSet::new());
@@ -110,6 +125,14 @@ pub fn for_names<'a>(ctx: &egui::Context, names: impl IntoIterator<Item = &'a st
     let id = egui::FontId::proportional(14.0);
     let new: Vec<char> = names.into_iter().flat_map(str::chars).filter(|c| !c.is_ascii() && !c.is_whitespace() && looked.len() < 500 && looked.insert(*c)).collect();
     drop(looked);
+    let mut waiting = WAITING.lock().unwrap_or_else(|e| e.into_inner());
+    waiting.extend(new);
+    // before the first picture there are no fonts to ask yet, and asking ends the program: the first picture asks (see waiting)
+    if waiting.is_empty() || ctx.cumulative_pass_nr() == 0 {
+        return;
+    }
+    let new = std::mem::take(&mut *waiting);
+    drop(waiting);
     let new: Vec<char> = new.into_iter().filter(|c| !ctx.fonts(|f| f.has_glyph(&id, *c))).collect();
     if new.is_empty() {
         return;
@@ -283,6 +306,20 @@ impl Weight for RichText {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The library that was kept is read before the first picture, and its names may have any letters.
+    #[test]
+    fn names_from_before_the_first_picture() {
+        let ctx = egui::Context::default();
+        for_names(&ctx, ["Caf\u{e9} Racer\u{2122}"]);
+        assert_eq!(*WAITING.lock().unwrap(), ['\u{e9}', '\u{2122}']);
+        for _ in 0..2 {
+            let _ = ctx.run(Default::default(), waiting);
+        }
+        assert!(WAITING.lock().unwrap().is_empty());
+        for_names(&ctx, ["\u{17d}ofie"]);
+        assert!(WAITING.lock().unwrap().is_empty());
+    }
 
     #[test]
     fn every_translation_can_be_drawn() {

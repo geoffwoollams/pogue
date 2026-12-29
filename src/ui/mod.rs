@@ -2548,6 +2548,7 @@ impl eframe::App for Gui {
 
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         touch_mode(ctx);
+        fonts::waiting(ctx);
         let (inner, outer, ppp, maximized, fullscreen) = ctx.input(|i| {
             let v = i.viewport();
             (v.inner_rect, v.outer_rect, v.native_pixels_per_point, v.maximized.unwrap_or(false), v.fullscreen.unwrap_or(false))
