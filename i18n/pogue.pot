@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 
-#: src/wingames.rs:1252
+#: src/wingames.rs:1272
 msgid "(DOS programs have no icon: it has Pogue's DOS game icon)"
 msgstr ""
 
@@ -11,11 +11,11 @@ msgstr ""
 msgid "(a known game: {name} has its options and pictures from Pogue's list of games)"
 msgstr ""
 
-#: src/wingames.rs:1268
+#: src/wingames.rs:1288
 msgid "(a known game: {title} has its name, options and pictures from Pogue's list of games)"
 msgstr ""
 
-#: src/wingames.rs:1296
+#: src/wingames.rs:1316
 msgid "(no icon found in it)"
 msgstr ""
 
@@ -23,15 +23,15 @@ msgstr ""
 msgid "(restricted)"
 msgstr ""
 
-#: src/wingames.rs:1253
+#: src/wingames.rs:1273
 msgid "(the program has no icon of its own)"
 msgstr ""
 
-#: src/wingames.rs:1251
+#: src/wingames.rs:1271
 msgid "(the program has no icon of its own: it has Wine's)"
 msgstr ""
 
-#: src/ui/mod.rs:2718
+#: src/ui/mod.rs:2725
 msgid "+ Install"
 msgstr ""
 
@@ -182,15 +182,15 @@ msgstr ""
 msgid "A Windows game."
 msgstr ""
 
-#: src/ui/mod.rs:2741
+#: src/ui/mod.rs:2748
 msgid "A Windows game: its installed folder…"
 msgstr ""
 
-#: src/ui/mod.rs:2745
+#: src/ui/mod.rs:2752
 msgid "A Windows game: its program (.exe)…"
 msgstr ""
 
-#: src/ui/mod.rs:2737
+#: src/ui/mod.rs:2744
 msgid "A Windows game: run its installer (.exe, .msi)…"
 msgstr ""
 
@@ -208,7 +208,7 @@ msgstr[1] ""
 msgid "A computer you trust ({id})."
 msgstr ""
 
-#: src/ui/mod.rs:2754
+#: src/ui/mod.rs:2761
 msgid "A console game: its file, disc image or package…"
 msgstr ""
 
@@ -216,7 +216,7 @@ msgstr ""
 msgid "A controller that feels how it is moved points and swings the Wii Remote"
 msgstr ""
 
-#: src/ui/mod.rs:1624
+#: src/ui/mod.rs:1631
 msgid "A crash report was sent to Pogue's developer."
 msgstr ""
 
@@ -302,7 +302,7 @@ msgstr[1] ""
 msgid "A web page"
 msgstr ""
 
-#: src/wingames.rs:1476
+#: src/wingames.rs:1496
 msgid "A whole Windows needs DOSBox-X, and wine-pogue has none for ARM64 computers yet: install the DOSBox-X package of your Linux distribution, if it has one."
 msgstr ""
 
@@ -500,13 +500,13 @@ msgstr ""
 msgid "Add-ons (DLC) for version {version}"
 msgstr ""
 
-#: src/ui/mod.rs:2290
+#: src/ui/mod.rs:2297
 msgid "Added {title} to Steam for {n} Steam user: it shows in the library when Steam starts."
 msgid_plural "Added {title} to Steam for {n} Steam users: it shows in the library when Steam starts."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/ui/mod.rs:2293
+#: src/ui/mod.rs:2300
 msgid "Added {title} to Steam: it shows in the library when Steam starts."
 msgstr ""
 
@@ -594,11 +594,11 @@ msgstr ""
 msgid "Also delete its saves and settings"
 msgstr ""
 
-#: src/ui/removal.rs:67
+#: src/ui/removal.rs:70
 msgid "Also delete the game's files"
 msgstr ""
 
-#: src/ui/removal.rs:68
+#: src/ui/removal.rs:71
 msgid "Also delete the game's files ({size})"
 msgstr ""
 
@@ -624,7 +624,7 @@ msgstr ""
 msgid "Alt"
 msgstr ""
 
-#: src/apps.rs:255
+#: src/apps.rs:256
 #: src/knownapps_schema.rs:130
 msgid "Always hidden"
 msgstr ""
@@ -633,7 +633,7 @@ msgstr ""
 msgid "Always trust this computer (no code next time)"
 msgstr ""
 
-#: src/ui/mod.rs:2750
+#: src/ui/mod.rs:2757
 msgid "An Android game (.apk, .xapk, .apks, .apkm)…"
 msgstr ""
 
@@ -673,7 +673,7 @@ msgstr ""
 msgid "Android game"
 msgstr ""
 
-#: src/ui/mod.rs:1860
+#: src/ui/mod.rs:1867
 #: src/ui/ready.rs:60
 msgid "Android games"
 msgstr ""
@@ -730,7 +730,7 @@ msgstr ""
 msgid "Any program, anywhere: the game takes that program's icon"
 msgstr ""
 
-#: src/ui/mod.rs:1872
+#: src/ui/mod.rs:1879
 msgid "App package"
 msgstr ""
 
@@ -796,7 +796,7 @@ msgstr ""
 msgid "As fast as this computer can emulate: for late DOS games (Quake, Duke Nukem 3D)"
 msgstr ""
 
-#: src/ui/mod.rs:3183
+#: src/ui/mod.rs:3190
 msgid "As in Settings ({level})"
 msgstr ""
 
@@ -821,7 +821,7 @@ msgstr ""
 msgid "As on Japanese consoles. Games made elsewhere may not follow it."
 msgstr ""
 
-#: src/ui/mod.rs:3183
+#: src/ui/mod.rs:3190
 msgid "As suggested for this game ({level})"
 msgstr ""
 
@@ -959,7 +959,7 @@ msgstr ""
 msgid "Block ads"
 msgstr ""
 
-#: src/wingames.rs:1467
+#: src/wingames.rs:1487
 msgid "Booting Windows needs wine-pogue's 32-bit side, which this wine-pogue ({version}) lacks (the 64-bit only runner?). It needs wine-pogue: check for updates in Settings."
 msgstr ""
 
@@ -980,7 +980,7 @@ msgstr ""
 msgid "CD image:"
 msgstr ""
 
-#: src/ui/mod.rs:1907
+#: src/ui/mod.rs:1914
 msgid "CD images"
 msgstr ""
 
@@ -1041,7 +1041,7 @@ msgstr ""
 #: src/ui/dialogs.rs:740
 #: src/ui/dialogs.rs:774
 #: src/ui/family.rs:228
-#: src/ui/mod.rs:3000
+#: src/ui/mod.rs:3007
 #: src/ui/nearby.rs:668
 #: src/ui/nearby.rs:740
 #: src/ui/network.rs:223
@@ -1084,11 +1084,11 @@ msgstr ""
 msgid "Capture what is on the screen"
 msgstr ""
 
-#: src/ui/mod.rs:3617
+#: src/ui/mod.rs:3624
 msgid "Card size (Ctrl+0: the usual size)"
 msgstr ""
 
-#: src/ui/mod.rs:3629
+#: src/ui/mod.rs:3636
 msgid "Card size, for the grid view"
 msgstr ""
 
@@ -1129,7 +1129,7 @@ msgstr ""
 msgid "Cheats"
 msgstr ""
 
-#: src/ui/mod.rs:2932
+#: src/ui/mod.rs:2939
 msgid "Check again"
 msgstr ""
 
@@ -1150,11 +1150,11 @@ msgstr ""
 msgid "Checking…"
 msgstr ""
 
-#: src/ui/mod.rs:1890
+#: src/ui/mod.rs:1897
 msgid "Choose Windows' CD image, its first setup floppy, or a hard disk image with Windows on it"
 msgstr ""
 
-#: src/ui/mod.rs:1887
+#: src/ui/mod.rs:1894
 msgid "Choose Windows' setup disks, its CD's folder, or an installed Windows' C: folder"
 msgstr ""
 
@@ -1166,15 +1166,15 @@ msgstr ""
 msgid "Choose a code. With it you open the whole of Pogue while arcade mode is on. Pogue then also starts by itself when you log in to this computer."
 msgstr ""
 
-#: src/ui/mod.rs:1862
+#: src/ui/mod.rs:1869
 msgid "Choose a console game"
 msgstr ""
 
-#: src/ui/mod.rs:1863
+#: src/ui/mod.rs:1870
 msgid "Choose a console game's folder, or a folder of them"
 msgstr ""
 
-#: src/ui/mod.rs:1864
+#: src/ui/mod.rs:1871
 msgid "Choose a disc image"
 msgstr ""
 
@@ -1182,11 +1182,11 @@ msgstr ""
 msgid "Choose a folder and export…"
 msgstr ""
 
-#: src/ui/mod.rs:1866
+#: src/ui/mod.rs:1873
 msgid "Choose a folder of framework packages"
 msgstr ""
 
-#: src/ui/mod.rs:1858
+#: src/ui/mod.rs:1865
 msgid "Choose a folder with games"
 msgstr ""
 
@@ -1194,11 +1194,11 @@ msgstr ""
 msgid "Choose a folder with games…"
 msgstr ""
 
-#: src/ui/mod.rs:1857
+#: src/ui/mod.rs:1864
 msgid "Choose a framework package or mrt100.dll"
 msgstr ""
 
-#: src/ui/mod.rs:1855
+#: src/ui/mod.rs:1862
 msgid "Choose a package file"
 msgstr ""
 
@@ -1219,11 +1219,11 @@ msgstr ""
 msgid "Choose a skin…"
 msgstr ""
 
-#: src/ui/mod.rs:1861
+#: src/ui/mod.rs:1868
 msgid "Choose an Android game"
 msgstr ""
 
-#: src/ui/mod.rs:1903
+#: src/ui/mod.rs:1910
 msgid "Choose an MS-DOS 3.1 to 4.01 boot floppy image"
 msgstr ""
 
@@ -1257,46 +1257,46 @@ msgstr ""
 msgid "Choose the file…"
 msgstr ""
 
-#: src/ui/mod.rs:1886
+#: src/ui/mod.rs:1893
 msgid "Choose the folder the game is installed in"
 msgstr ""
 
-#: src/ui/mod.rs:1865
+#: src/ui/mod.rs:1872
 msgid "Choose the folder with AppxManifest.xml"
 msgstr ""
 
-#: src/ui/mod.rs:1907
+#: src/ui/mod.rs:1914
 msgid "Choose the game's CD image (one per disc)"
 msgstr ""
 
-#: src/ui/mod.rs:1900
+#: src/ui/mod.rs:1907
 msgid "Choose the game's icon"
 msgstr ""
 
-#: src/ui/mod.rs:1883
+#: src/ui/mod.rs:1890
 msgid "Choose the game's installer"
 msgstr ""
 
-#: src/ui/mod.rs:1885
 #: src/ui/mod.rs:1892
-#: src/ui/mod.rs:1895
+#: src/ui/mod.rs:1899
+#: src/ui/mod.rs:1902
 msgid "Choose the game's program"
 msgstr ""
 
-#: src/ui/mod.rs:1871
+#: src/ui/mod.rs:1878
 msgid "Choose the installed game's folder (with AppxManifest.xml)"
 msgstr ""
 
-#: src/ui/mod.rs:1859
-#: src/ui/mod.rs:1874
+#: src/ui/mod.rs:1866
+#: src/ui/mod.rs:1881
 msgid "Choose where the games go"
 msgstr ""
 
-#: src/ui/mod.rs:1878
+#: src/ui/mod.rs:1885
 msgid "Choose where to put the AppImage"
 msgstr ""
 
-#: src/ui/mod.rs:1880
+#: src/ui/mod.rs:1887
 msgid "Choose where to put the standalone copy (a folder named after the game is made in it)"
 msgstr ""
 
@@ -1304,11 +1304,11 @@ msgstr ""
 msgid "Choose where to save it…"
 msgstr ""
 
-#: src/ui/mod.rs:1870
+#: src/ui/mod.rs:1877
 msgid "Choose your Minecraft skin"
 msgstr ""
 
-#: src/ui/mod.rs:1868
+#: src/ui/mod.rs:1875
 msgid "Choose your profile picture"
 msgstr ""
 
@@ -1386,7 +1386,7 @@ msgid "Close ({seconds})"
 msgstr ""
 
 #: src/ui/arcade.rs:250
-#: src/ui/mod.rs:2661
+#: src/ui/mod.rs:2668
 msgid "Close Pogue"
 msgstr ""
 
@@ -1511,7 +1511,7 @@ msgstr ""
 msgid "Console games find other computers in your network, and in most VPNs, by themselves. If one isn't found, enter its address or name here."
 msgstr ""
 
-#: src/ui/mod.rs:2758
+#: src/ui/mod.rs:2765
 msgid "Console games: a folder with one or more…"
 msgstr ""
 
@@ -1587,7 +1587,7 @@ msgstr ""
 msgid "Copies the game, Wine and everything they need into one AppImage file, to play without Pogue or move to another computer. Its saves and options are kept in a folder beside it, made when it first runs."
 msgstr ""
 
-#: src/ui/mod.rs:2929
+#: src/ui/mod.rs:2936
 msgid "Copy"
 msgstr ""
 
@@ -1611,7 +1611,7 @@ msgstr ""
 msgid "Copy {name} {version} to your folder of games and install it"
 msgstr ""
 
-#: src/wingames.rs:1319
+#: src/wingames.rs:1339
 msgid "Copying Windows' setup disks into one folder"
 msgstr ""
 
@@ -1623,8 +1623,8 @@ msgstr ""
 msgid "Copying the package to {folder}"
 msgstr ""
 
-#: src/ui/mod.rs:2222
-#: src/ui/mod.rs:2231
+#: src/ui/mod.rs:2229
+#: src/ui/mod.rs:2238
 msgid "Couldn't add the launcher: {e}"
 msgstr ""
 
@@ -1640,7 +1640,7 @@ msgstr ""
 msgid "Couldn't read the library: {e}"
 msgstr ""
 
-#: src/removal.rs:797
+#: src/removal.rs:1013
 msgid "Couldn't remove {title}: {e}"
 msgstr ""
 
@@ -1679,7 +1679,7 @@ msgstr ""
 msgid "Creating the Wine prefix {folder}"
 msgstr ""
 
-#: src/wingames.rs:746
+#: src/wingames.rs:766
 msgid "Creating the Wine prefix {prefix}"
 msgstr ""
 
@@ -1774,7 +1774,7 @@ msgstr ""
 msgid "Deletes Pogue's copy. Your own file stays."
 msgstr ""
 
-#: src/removal.rs:825
+#: src/removal.rs:1041
 msgid "Deleting {folder}"
 msgstr ""
 
@@ -1782,11 +1782,11 @@ msgstr ""
 msgid "Didn't come"
 msgstr ""
 
-#: src/ui/mod.rs:1889
+#: src/ui/mod.rs:1896
 msgid "Disc and disk images"
 msgstr ""
 
-#: src/ui/mod.rs:1864
+#: src/ui/mod.rs:1871
 msgid "Disc images"
 msgstr ""
 
@@ -1807,7 +1807,7 @@ msgstr ""
 msgid "Disk image:"
 msgstr ""
 
-#: src/ui/mod.rs:2989
+#: src/ui/mod.rs:2996
 #: src/ui/ready.rs:610
 msgid "Dismiss"
 msgstr ""
@@ -1888,8 +1888,8 @@ msgstr ""
 msgid "Downloading the Windows 3.x runtimes (Visual Basic, Entertainment Pack libraries)"
 msgstr ""
 
-#: src/wingames.rs:1327
-#: src/wingames.rs:1396
+#: src/wingames.rs:1347
+#: src/wingames.rs:1416
 msgid "Downloading the drivers Pogue puts into it"
 msgstr ""
 
@@ -1936,7 +1936,7 @@ msgstr ""
 msgid "Dreamcast game"
 msgstr ""
 
-#: src/ui/mod.rs:2553
+#: src/ui/mod.rs:2560
 msgid "Drop a package, a Windows, DOS, Linux, Android or console game or installer, a folder or a disc image to add it"
 msgstr ""
 
@@ -2018,7 +2018,7 @@ msgstr ""
 msgid "Every game in the library"
 msgstr ""
 
-#: src/ui/mod.rs:1677
+#: src/ui/mod.rs:1684
 msgid "Every version is ready to play"
 msgstr ""
 
@@ -2062,7 +2062,7 @@ msgstr ""
 msgid "Everything it needs is on this computer already: there's nothing to download."
 msgstr ""
 
-#: src/apps.rs:287
+#: src/apps.rs:288
 #: src/knownapps_schema.rs:133
 msgid "Everywhere"
 msgstr ""
@@ -2094,21 +2094,21 @@ msgstr ""
 msgid "Export {title} to .appx"
 msgstr ""
 
-#: src/ui/mod.rs:1399
+#: src/ui/mod.rs:1406
 msgid "Exported to {file}: run it to play. Its saves and options (game.conf) are kept in {data}, made when it first runs."
 msgstr ""
 
-#: src/ui/mod.rs:2258
-#: src/ui/mod.rs:2269
+#: src/ui/mod.rs:2265
+#: src/ui/mod.rs:2276
 msgid "Exported to {folder}"
 msgstr ""
 
-#: src/ui/mod.rs:1402
+#: src/ui/mod.rs:1409
 msgid "Exported to {folder}: start it with start.sh, options are in game.conf."
 msgstr ""
 
-#: src/ui/mod.rs:2255
-#: src/ui/mod.rs:2266
+#: src/ui/mod.rs:2262
+#: src/ui/mod.rs:2273
 msgid "Exporting {title}"
 msgstr ""
 
@@ -2206,7 +2206,7 @@ msgstr ""
 msgid "Flash game"
 msgstr ""
 
-#: src/ui/mod.rs:1902
+#: src/ui/mod.rs:1909
 msgid "Floppy images"
 msgstr ""
 
@@ -2323,7 +2323,7 @@ msgstr ""
 msgid "Frame rate patches"
 msgstr ""
 
-#: src/ui/mod.rs:1856
+#: src/ui/mod.rs:1863
 msgid "Framework packages and DLLs"
 msgstr ""
 
@@ -2339,19 +2339,19 @@ msgstr ""
 msgid "From Pogue's list of games (the Microsoft Store didn't list them)."
 msgstr ""
 
-#: src/ui/mod.rs:2732
+#: src/ui/mod.rs:2739
 msgid "From a disc image (.iso, .cue/.bin, .mdf, .nrg…)…"
 msgstr ""
 
-#: src/ui/mod.rs:2719
+#: src/ui/mod.rs:2726
 msgid "From a package file (.appx, .msix, bundles)…"
 msgstr ""
 
-#: src/ui/mod.rs:2728
+#: src/ui/mod.rs:2735
 msgid "From a package folder…"
 msgstr ""
 
-#: src/ui/mod.rs:2778
+#: src/ui/mod.rs:2785
 msgid "From another computer in your home…"
 msgstr ""
 
@@ -2375,7 +2375,7 @@ msgstr ""
 msgid "Full screen"
 msgstr ""
 
-#: src/ui/mod.rs:3664
+#: src/ui/mod.rs:3671
 msgid "Fullscreen (F11)"
 msgstr ""
 
@@ -2696,7 +2696,7 @@ msgstr ""
 msgid "Green"
 msgstr ""
 
-#: src/ui/mod.rs:2794
+#: src/ui/mod.rs:2801
 msgid "Grid"
 msgstr ""
 
@@ -2716,7 +2716,7 @@ msgstr ""
 msgid "Heading"
 msgstr ""
 
-#: src/apps.rs:254
+#: src/apps.rs:255
 #: src/knownapps_schema.rs:130
 msgid "Hidden until the mouse moves"
 msgstr ""
@@ -2733,7 +2733,7 @@ msgstr ""
 msgid "Hide it here instead"
 msgstr ""
 
-#: src/ui/mod.rs:3691
+#: src/ui/mod.rs:3698
 msgid "Hide the sidebar (Ctrl+B)"
 msgstr ""
 
@@ -2936,7 +2936,7 @@ msgstr ""
 msgid "In arcade mode, where libraries aren't shared."
 msgstr ""
 
-#: src/others.rs:870
+#: src/others.rs:881
 msgid "In its options in Pogue you can let it start all the same."
 msgstr ""
 
@@ -3040,7 +3040,7 @@ msgstr ""
 msgid "Install wine-pogue updates automatically"
 msgstr ""
 
-#: src/ui/mod.rs:2927
+#: src/ui/mod.rs:2934
 msgid "Install with:"
 msgstr ""
 
@@ -3056,7 +3056,7 @@ msgstr ""
 msgid "Installed data"
 msgstr ""
 
-#: src/wingames.rs:1029
+#: src/wingames.rs:1049
 msgid "Installer running: finish it in its own window ({file})"
 msgstr ""
 
@@ -3147,7 +3147,7 @@ msgstr ""
 msgid "It goes in {folder}."
 msgstr ""
 
-#: src/ui/removal.rs:44
+#: src/ui/removal.rs:45
 msgid "It is a link: only the link goes, not what it leads to."
 msgstr ""
 
@@ -3266,7 +3266,7 @@ msgstr ""
 msgid "Its boot menu doesn't wait 30 seconds at each start (BOOT.INI)"
 msgstr ""
 
-#: src/ui/mod.rs:1619
+#: src/ui/mod.rs:1626
 msgid "Its crash report goes to Pogue Manager."
 msgstr ""
 
@@ -3290,7 +3290,7 @@ msgstr ""
 msgid "Its folder is away"
 msgstr ""
 
-#: src/removal.rs:150
+#: src/removal.rs:160
 msgid "Its folder isn't only this game's, so it stays."
 msgstr ""
 
@@ -3302,7 +3302,7 @@ msgstr ""
 msgid "Its own install prefix"
 msgstr ""
 
-#: src/removal.rs:153
+#: src/removal.rs:163
 msgid "Its saves are among its files and go with them."
 msgstr ""
 
@@ -3316,7 +3316,7 @@ msgid_plural "Its {n} setup disks: their files are copied into one folder on a n
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/ui/removal.rs:79
+#: src/ui/removal.rs:85
 msgid "Its whole Wine prefix goes, with everything in it: {folder} ({size})"
 msgstr ""
 
@@ -3488,14 +3488,14 @@ msgstr ""
 msgid "Language"
 msgstr ""
 
-#: src/ui/mod.rs:3622
+#: src/ui/mod.rs:3629
 msgid "Larger cards (Ctrl and +, Ctrl and the mouse wheel, or a controller's right shoulder button)"
 msgstr ""
 
 #: src/ui/arcade.rs:522
 #: src/ui/arcade.rs:524
-#: src/ui/mod.rs:2802
-#: src/ui/mod.rs:2805
+#: src/ui/mod.rs:2809
+#: src/ui/mod.rs:2812
 #: src/ui/sidebar.rs:299
 #: src/ui/sidebar.rs:315
 msgid "Last opened"
@@ -3510,7 +3510,7 @@ msgstr ""
 msgid "Launchers"
 msgstr ""
 
-#: src/ui/mod.rs:3664
+#: src/ui/mod.rs:3671
 msgid "Leave fullscreen (F11)"
 msgstr ""
 
@@ -3620,7 +3620,7 @@ msgstr ""
 msgid "Linux games set up in Pogue"
 msgstr ""
 
-#: src/ui/mod.rs:2793
+#: src/ui/mod.rs:2800
 msgid "List"
 msgstr ""
 
@@ -3703,7 +3703,7 @@ msgstr ""
 msgid "Look for UWP games already on this PC"
 msgstr ""
 
-#: src/ui/mod.rs:2774
+#: src/ui/mod.rs:2781
 msgid "Look for games already on this PC"
 msgstr ""
 
@@ -3751,7 +3751,7 @@ msgstr ""
 msgid "Looking for controllers…"
 msgstr ""
 
-#: src/ui/mod.rs:2349
+#: src/ui/mod.rs:2356
 msgid "Looking for games on this PC"
 msgstr ""
 
@@ -3759,7 +3759,7 @@ msgstr ""
 msgid "Looking for more computers…"
 msgstr ""
 
-#: src/ui/mod.rs:2704
+#: src/ui/mod.rs:2711
 msgid "Looking for new games"
 msgstr ""
 
@@ -3773,7 +3773,7 @@ msgid "Looking for other players…"
 msgstr ""
 
 #: src/iso.rs:690
-#: src/wingames.rs:1077
+#: src/wingames.rs:1097
 msgid "Looking for what it installed"
 msgstr ""
 
@@ -3787,7 +3787,7 @@ msgstr ""
 msgid "Looking in your Downloads folder…"
 msgstr ""
 
-#: src/ui/mod.rs:2350
+#: src/ui/mod.rs:2357
 msgid "Looking in ~/Games and Lutris's prefixes"
 msgstr ""
 
@@ -3831,7 +3831,7 @@ msgstr ""
 msgid "Make this smaller: it goes on in the background"
 msgstr ""
 
-#: src/wingames.rs:1023
+#: src/wingames.rs:1043
 msgid "Making a prefix for {runner}"
 msgstr ""
 
@@ -3881,7 +3881,7 @@ msgstr ""
 msgid "Master System game"
 msgstr ""
 
-#: src/ui/mod.rs:3642
+#: src/ui/mod.rs:3649
 msgid "Maximise"
 msgstr ""
 
@@ -3913,7 +3913,7 @@ msgstr ""
 msgid "Minecraft skin"
 msgstr ""
 
-#: src/ui/mod.rs:3516
+#: src/ui/mod.rs:3523
 msgid "Minimise"
 msgstr ""
 
@@ -3925,7 +3925,7 @@ msgstr ""
 msgid "Minutes until the session closes by itself"
 msgstr ""
 
-#: src/ui/mod.rs:3102
+#: src/ui/mod.rs:3109
 msgid "Missing on this PC: {list}."
 msgstr ""
 
@@ -3967,11 +3967,11 @@ msgstr ""
 msgid "Mouse pointer"
 msgstr ""
 
-#: src/ui/mod.rs:3163
+#: src/ui/mod.rs:3170
 msgid "Mouse pointer:"
 msgstr ""
 
-#: src/ui/mod.rs:1670
+#: src/ui/mod.rs:1677
 msgid "Moving {name} {slot} to a version of its own"
 msgstr ""
 
@@ -3993,8 +3993,8 @@ msgstr ""
 
 #: src/ui/arcade.rs:522
 #: src/ui/arcade.rs:523
-#: src/ui/mod.rs:2801
-#: src/ui/mod.rs:2805
+#: src/ui/mod.rs:2808
+#: src/ui/mod.rs:2812
 #: src/ui/windows.rs:191
 #: src/ui/windows.rs:633
 #: src/ui/windows.rs:734
@@ -4043,7 +4043,7 @@ msgid "Network play (IPX):"
 msgstr ""
 
 #: src/ui/dialogs.rs:257
-#: src/ui/mod.rs:3179
+#: src/ui/mod.rs:3186
 msgid "Network:"
 msgstr ""
 
@@ -4141,7 +4141,7 @@ msgstr ""
 msgid "No game has this in its name."
 msgstr ""
 
-#: src/main.rs:921
+#: src/main.rs:935
 msgid "No game is called {id}"
 msgstr ""
 
@@ -4173,7 +4173,7 @@ msgstr ""
 msgid "No network: Windows 3.0's setup finds one in DOSBox-X that isn't there, and warns about it at each start"
 msgstr ""
 
-#: src/ui/mod.rs:1390
+#: src/ui/mod.rs:1397
 msgid "No other UWP games found in ~/Games or Lutris's prefixes."
 msgstr ""
 
@@ -4181,7 +4181,7 @@ msgstr ""
 msgid "No place of that name was found."
 msgstr ""
 
-#: src/removal.rs:152
+#: src/removal.rs:162
 msgid "No saves were found."
 msgstr ""
 
@@ -4325,11 +4325,11 @@ msgstr ""
 msgid "Nothing to remove"
 msgstr ""
 
-#: src/removal.rs:773
+#: src/removal.rs:986
 msgid "Nothing was removed. {why}"
 msgstr ""
 
-#: src/removal.rs:778
+#: src/removal.rs:991
 msgid "Nothing was removed: the game's folders have changed since you were asked. Try it again."
 msgstr ""
 
@@ -4342,7 +4342,7 @@ msgstr ""
 msgid "OK"
 msgstr ""
 
-#: src/apps.rs:290
+#: src/apps.rs:291
 #: src/knownapps_schema.rs:133
 #: src/psx.rs:16
 #: src/standard.rs:80
@@ -4396,11 +4396,11 @@ msgstr ""
 msgid "Offer services to other apps"
 msgstr ""
 
-#: src/ui/mod.rs:2763
+#: src/ui/mod.rs:2770
 msgid "Old Windows from a folder: setup disk files, a CD's files or an installed Windows…"
 msgstr ""
 
-#: src/ui/mod.rs:2768
+#: src/ui/mod.rs:2775
 msgid "Old Windows from an image file: a CD (.iso), floppy (.img) or hard disk image…"
 msgstr ""
 
@@ -4518,12 +4518,12 @@ msgstr ""
 msgid "Only games set up in Pogue itself can be sent"
 msgstr ""
 
-#: src/apps.rs:288
+#: src/apps.rs:289
 #: src/knownapps_schema.rs:133
 msgid "Only in windows"
 msgstr ""
 
-#: src/apps.rs:289
+#: src/apps.rs:290
 #: src/knownapps_schema.rs:133
 msgid "Only over full screen games"
 msgstr ""
@@ -4560,8 +4560,8 @@ msgstr ""
 msgid "Open Windows programs (.exe, .msi) with wine-pogue"
 msgstr ""
 
-#: src/ui/mod.rs:1404
-#: src/ui/mod.rs:1414
+#: src/ui/mod.rs:1411
+#: src/ui/mod.rs:1421
 msgid "Open folder"
 msgstr ""
 
@@ -4715,11 +4715,11 @@ msgid "Other…"
 msgstr ""
 
 #: src/ui/activity.rs:86
-#: src/ui/mod.rs:2993
+#: src/ui/mod.rs:3000
 msgid "Output"
 msgstr ""
 
-#: src/ui/mod.rs:3163
+#: src/ui/mod.rs:3170
 msgid "Over the game's windows. Hidden until the mouse moves: it shows when you move or click the mouse, and hides again after a few seconds, so it isn't left over the picture while you play with a controller."
 msgstr ""
 
@@ -4755,7 +4755,7 @@ msgstr ""
 msgid "Packing {name}"
 msgstr ""
 
-#: src/ui/mod.rs:2279
+#: src/ui/mod.rs:2286
 msgid "Packing {title} into an .appx"
 msgstr ""
 
@@ -4827,7 +4827,7 @@ msgstr ""
 msgid "Phone window (Windows 10 Mobile)"
 msgstr ""
 
-#: src/ui/mod.rs:2764
+#: src/ui/mod.rs:2771
 msgid "Pick a folder with Windows 3.x, 95, 98 or ME in it: its setup disks' files copied together, its CD's files, or the C: folder of an installed one."
 msgstr ""
 
@@ -4836,7 +4836,7 @@ msgstr ""
 msgid "Pick all I don't have"
 msgstr ""
 
-#: src/ui/mod.rs:2769
+#: src/ui/mod.rs:2776
 msgid "Pick one file: a CD image, the first setup floppy's image, or a hard disk image with Windows on it."
 msgstr ""
 
@@ -4866,9 +4866,9 @@ msgid "Picture:"
 msgstr ""
 
 #: src/net/parts.rs:139
-#: src/ui/mod.rs:1867
-#: src/ui/mod.rs:1869
-#: src/ui/mod.rs:1899
+#: src/ui/mod.rs:1874
+#: src/ui/mod.rs:1876
+#: src/ui/mod.rs:1906
 msgid "Pictures"
 msgstr ""
 
@@ -4913,8 +4913,8 @@ msgstr ""
 msgid "Play one console together"
 msgstr ""
 
-#: src/ui/mod.rs:2803
-#: src/ui/mod.rs:2806
+#: src/ui/mod.rs:2810
+#: src/ui/mod.rs:2813
 #: src/ui/sidebar.rs:300
 #: src/ui/sidebar.rs:316
 msgid "Play time"
@@ -5055,7 +5055,7 @@ msgstr ""
 msgid "Pogue asks this once for each game."
 msgstr ""
 
-#: src/ui/mod.rs:1875
+#: src/ui/mod.rs:1882
 msgid "Pogue bundle"
 msgstr ""
 
@@ -5079,11 +5079,11 @@ msgstr ""
 msgid "Pogue couldn't find your location: {e}"
 msgstr ""
 
-#: src/android.rs:1071
+#: src/android.rs:1080
 msgid "Pogue couldn't reach the desktop to show it on"
 msgstr ""
 
-#: src/removal.rs:154
+#: src/removal.rs:164
 msgid "Pogue couldn't read all of its library, so this stays."
 msgstr ""
 
@@ -5267,11 +5267,11 @@ msgstr ""
 msgid "Put inside the package, in its redist folder, where wine-pogue takes them from on install: it then sets the game up with no downloads. Windows ignores the folder."
 msgstr ""
 
-#: src/wingames.rs:685
+#: src/wingames.rs:705
 msgid "Putting DXVK and vkd3d-proton (Direct3D 10 to 12 on Vulkan) in the prefix"
 msgstr ""
 
-#: src/android.rs:943
+#: src/android.rs:950
 #: src/bundle.rs:1421
 #: src/bundle.rs:1482
 #: src/bundle.rs:1526
@@ -5359,7 +5359,7 @@ msgstr ""
 msgid "Read the PC's hardware details (SMBIOS)"
 msgstr ""
 
-#: src/ui/mod.rs:2706
+#: src/ui/mod.rs:2713
 msgid "Read the library again, and look for new games in your folders (F5)"
 msgstr ""
 
@@ -5375,7 +5375,7 @@ msgstr ""
 msgid "Read your notifications"
 msgstr ""
 
-#: src/ui/mod.rs:2087
+#: src/ui/mod.rs:2094
 msgid "Reading {file}"
 msgstr ""
 
@@ -5525,7 +5525,7 @@ msgstr ""
 msgid "Remove:"
 msgstr ""
 
-#: src/ui/mod.rs:2288
+#: src/ui/mod.rs:2295
 msgid "Removed from Steam."
 msgstr ""
 
@@ -5543,7 +5543,7 @@ msgstr ""
 msgid "Remove…"
 msgstr ""
 
-#: src/removal.rs:865
+#: src/removal.rs:1081
 msgid "Removing its prefix"
 msgstr ""
 
@@ -5570,7 +5570,7 @@ msgstr ""
 msgid "Removing the unfinished copy"
 msgstr ""
 
-#: src/ui/removal.rs:93
+#: src/ui/removal.rs:99
 msgid "Removing version {slot} of {title}"
 msgstr ""
 
@@ -5582,12 +5582,12 @@ msgstr ""
 msgid "Removing {runner}"
 msgstr ""
 
-#: src/android.rs:961
-#: src/removal.rs:793
-#: src/removal.rs:801
-#: src/removal.rs:888
+#: src/android.rs:969
+#: src/removal.rs:1010
+#: src/removal.rs:1018
+#: src/removal.rs:1104
 #: src/ui/android.rs:238
-#: src/ui/removal.rs:94
+#: src/ui/removal.rs:100
 msgid "Removing {title}"
 msgstr ""
 
@@ -5639,7 +5639,7 @@ msgstr ""
 msgid "Restarting Pogue"
 msgstr ""
 
-#: src/ui/mod.rs:3642
+#: src/ui/mod.rs:3649
 msgid "Restore the window"
 msgstr ""
 
@@ -5758,11 +5758,11 @@ msgstr ""
 msgid "Save by itself"
 msgstr ""
 
-#: src/ui/mod.rs:1876
+#: src/ui/mod.rs:1883
 msgid "Save the games as a .pogue bundle"
 msgstr ""
 
-#: src/ui/mod.rs:1872
+#: src/ui/mod.rs:1879
 msgid "Save the package as"
 msgstr ""
 
@@ -5770,7 +5770,7 @@ msgstr ""
 msgid "Saved as you change them; used from the next start, by launchers too."
 msgstr ""
 
-#: src/ui/mod.rs:2282
+#: src/ui/mod.rs:2289
 msgid "Saved {file}"
 msgstr ""
 
@@ -5780,7 +5780,7 @@ msgid_plural "Saved {file} ({size}, {n} games)"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/ui/mod.rs:1413
+#: src/ui/mod.rs:1420
 msgid "Saved {file}."
 msgstr ""
 
@@ -5851,7 +5851,7 @@ msgstr ""
 msgid "Search"
 msgstr ""
 
-#: src/ui/mod.rs:2637
+#: src/ui/mod.rs:2644
 msgid "Search  (type, or Ctrl+F)"
 msgstr ""
 
@@ -6024,7 +6024,7 @@ msgstr ""
 msgid "Setting up Pogue's prefixes and downloading frameworks"
 msgstr ""
 
-#: src/ui/mod.rs:1667
+#: src/ui/mod.rs:1674
 msgid "Setting up the other versions of your games"
 msgstr ""
 
@@ -6042,13 +6042,13 @@ msgstr ""
 msgid "Setting up {file}"
 msgstr ""
 
-#: src/ui/mod.rs:2195
+#: src/ui/mod.rs:2202
 #: src/uwp.rs:348
 msgid "Setting up {name}"
 msgstr ""
 
 #: src/ui/dialogs.rs:897
-#: src/ui/mod.rs:3681
+#: src/ui/mod.rs:3688
 msgid "Settings"
 msgstr ""
 
@@ -6250,7 +6250,7 @@ msgstr ""
 msgid "Show the selected game's artwork behind the library"
 msgstr ""
 
-#: src/ui/mod.rs:3691
+#: src/ui/mod.rs:3698
 msgid "Show the sidebar (Ctrl+B)"
 msgstr ""
 
@@ -6263,11 +6263,11 @@ msgstr ""
 msgid "Show what's sent"
 msgstr ""
 
-#: src/ui/mod.rs:3581
+#: src/ui/mod.rs:3588
 msgid "Show: {name}"
 msgstr ""
 
-#: src/apps.rs:253
+#: src/apps.rs:254
 #: src/knownapps_schema.rs:130
 msgid "Shown"
 msgstr ""
@@ -6332,7 +6332,7 @@ msgstr ""
 msgid "Slow"
 msgstr ""
 
-#: src/ui/mod.rs:3611
+#: src/ui/mod.rs:3618
 msgid "Smaller cards (Ctrl and −, Ctrl and the mouse wheel, or a controller's left shoulder button)"
 msgstr ""
 
@@ -6392,7 +6392,7 @@ msgstr ""
 msgid "Some downloads didn't finish"
 msgstr ""
 
-#: src/ui/removal.rs:71
+#: src/ui/removal.rs:74
 msgid "Some games keep saves among their files: those go too."
 msgstr ""
 
@@ -6547,7 +6547,7 @@ msgstr ""
 msgid "Start when you sign in"
 msgstr ""
 
-#: src/ui/mod.rs:3200
+#: src/ui/mod.rs:3207
 msgid "Start without a network limit"
 msgstr ""
 
@@ -6618,7 +6618,7 @@ msgid "Stretched"
 msgstr ""
 
 #: src/run_mode.rs:248
-#: src/ui/mod.rs:1626
+#: src/ui/mod.rs:1633
 msgid "Submit Crash Report"
 msgstr ""
 
@@ -6642,7 +6642,7 @@ msgstr ""
 msgid "Switch to version {version}"
 msgstr ""
 
-#: src/ui/mod.rs:2205
+#: src/ui/mod.rs:2212
 msgid "Switching {title} to {slot}"
 msgstr ""
 
@@ -6692,11 +6692,11 @@ msgstr ""
 msgid "Taking a break"
 msgstr ""
 
-#: src/wingames.rs:1293
+#: src/wingames.rs:1313
 msgid "Taking its icon from its Windows"
 msgstr ""
 
-#: src/wingames.rs:1249
+#: src/wingames.rs:1269
 msgid "Taking its icon from its program"
 msgstr ""
 
@@ -6747,7 +6747,7 @@ msgid "Textures"
 msgstr ""
 
 #: src/run_mode.rs:247
-#: src/ui/mod.rs:3087
+#: src/ui/mod.rs:3094
 msgid "Thanks: the crash report has been sent."
 msgstr ""
 
@@ -6867,7 +6867,7 @@ msgstr ""
 msgid "The disc holds a UWP package:"
 msgstr ""
 
-#: src/ui/mod.rs:2090
+#: src/ui/mod.rs:2097
 msgid "The disc was opened"
 msgstr ""
 
@@ -7048,7 +7048,7 @@ msgstr ""
 msgid "The last visitor's saves are being kept…"
 msgstr ""
 
-#: src/main.rs:921
+#: src/main.rs:935
 msgid "The link names a game Pogue doesn't have (any more). Open Pogue to see your games."
 msgstr ""
 
@@ -7211,7 +7211,7 @@ msgstr ""
 msgid "The visitor's game stays paused until you give more time or end the session."
 msgstr ""
 
-#: src/ui/mod.rs:2893
+#: src/ui/mod.rs:2900
 msgid "The wine-pogue folder {folder} can't be used. To go back to the wine-pogue Pogue downloads, open Settings, Updates."
 msgstr ""
 
@@ -7286,15 +7286,15 @@ msgstr ""
 msgid "There isn't room: {size} to receive, {free} free."
 msgstr ""
 
-#: src/ui/mod.rs:1963
+#: src/ui/mod.rs:1970
 msgid "There's no AppxManifest.xml in {folder}."
 msgstr ""
 
-#: src/ui/mod.rs:2148
+#: src/ui/mod.rs:2155
 msgid "There's no UWP package or Windows program in {name} that isn't set up already."
 msgstr ""
 
-#: src/ui/mod.rs:1931
+#: src/ui/mod.rs:1938
 msgid "There's no Windows 3.x, 95, 98 or ME in {path}, nor its setup disks or CD."
 msgstr ""
 
@@ -7303,8 +7303,8 @@ msgstr ""
 msgid "There's no Windows on {file}"
 msgstr ""
 
-#: src/ui/mod.rs:1973
-#: src/wingames.rs:1226
+#: src/ui/mod.rs:1980
+#: src/wingames.rs:1246
 msgid "There's no Windows program (.exe) in {folder}."
 msgstr ""
 
@@ -7378,7 +7378,7 @@ msgid "This Pogue's ID: {id}"
 msgstr ""
 
 #: src/ui/android.rs:219
-#: src/ui/removal.rs:82
+#: src/ui/removal.rs:88
 msgid "This can't be undone."
 msgstr ""
 
@@ -7486,15 +7486,15 @@ msgstr ""
 msgid "This removes the copy of {title} {slot} that wine-pogue unpacked, if there is one."
 msgstr ""
 
-#: src/wingames.rs:1472
+#: src/wingames.rs:1492
 msgid "This wine-pogue ({version}) can't boot a whole Windows yet: update wine-pogue (Settings)."
 msgstr ""
 
-#: src/wingames.rs:1380
+#: src/wingames.rs:1400
 msgid "This wine-pogue ({version}) can't boot {windows} yet: update wine-pogue (Settings)."
 msgstr ""
 
-#: src/wingames.rs:1362
+#: src/wingames.rs:1382
 msgid "This wine-pogue ({version}) can't install Windows yet: update wine-pogue (Settings)."
 msgstr ""
 
@@ -7584,7 +7584,7 @@ msgstr ""
 
 #: src/ui/mod.rs:1089
 #: src/ui/mod.rs:1105
-#: src/ui/mod.rs:1451
+#: src/ui/mod.rs:1458
 #: src/ui/ready.rs:611
 msgid "Try again"
 msgstr ""
@@ -7610,7 +7610,7 @@ msgid "Tune {title} for Pogue"
 msgstr ""
 
 #: src/ui/windows.rs:684
-#: src/wingames.rs:1405
+#: src/wingames.rs:1425
 msgid "Tuning {title}"
 msgstr ""
 
@@ -7672,7 +7672,7 @@ msgstr ""
 msgid "Type your code to go on."
 msgstr ""
 
-#: src/ui/mod.rs:1852
+#: src/ui/mod.rs:1859
 msgid "UWP packages"
 msgstr ""
 
@@ -8030,11 +8030,11 @@ msgstr ""
 msgid "Video communications"
 msgstr ""
 
-#: src/ui/mod.rs:1606
+#: src/ui/mod.rs:1613
 msgid "View backtrace"
 msgstr ""
 
-#: src/ui/mod.rs:1603
+#: src/ui/mod.rs:1610
 msgid "View log"
 msgstr ""
 
@@ -8105,12 +8105,12 @@ msgid "Waiting for the code to be typed on {name}"
 msgstr ""
 
 #: src/iso.rs:685
-#: src/wingames.rs:1066
+#: src/wingames.rs:1086
 msgid "Waiting for the installer's programs to finish"
 msgstr ""
 
 #: src/android.rs:766
-#: src/ui/mod.rs:3026
+#: src/ui/mod.rs:3033
 msgid "Waiting for the job before it"
 msgstr ""
 
@@ -8169,7 +8169,7 @@ msgstr ""
 msgid "What Android games run on"
 msgstr ""
 
-#: src/android.rs:1048
+#: src/android.rs:1057
 msgid "What Android games run on can't keep a game to the local network yet. Update it in Settings, under Updates, or choose another network setting for this game."
 msgstr ""
 
@@ -8251,7 +8251,7 @@ msgstr ""
 msgid "What the copy can reach. BLOCK_NET and LOCAL_NET in game.conf change it later."
 msgstr ""
 
-#: src/ui/mod.rs:3179
+#: src/ui/mod.rs:3186
 msgid "What the game can reach, from its next start."
 msgstr ""
 
@@ -8492,7 +8492,7 @@ msgstr ""
 msgid "Windows hasn't shut down: end it now. What it hasn't saved is lost, and its disk may need checking the next time it starts."
 msgstr ""
 
-#: src/ui/mod.rs:1882
+#: src/ui/mod.rs:1889
 msgid "Windows installers"
 msgstr ""
 
@@ -8501,9 +8501,9 @@ msgid "Windows is shutting down. Click to ask again (Windows 3.x closes the prog
 msgstr ""
 
 #: src/ui/dialogs.rs:811
-#: src/ui/mod.rs:1884
 #: src/ui/mod.rs:1891
-#: src/ui/mod.rs:1895
+#: src/ui/mod.rs:1898
+#: src/ui/mod.rs:1902
 msgid "Windows programs"
 msgstr ""
 
@@ -8535,7 +8535,7 @@ msgstr ""
 msgid "Wine could not create the prefix in {folder} (run WINEPREFIX=\"{folder}\" {wineboot} -i to see why)"
 msgstr ""
 
-#: src/wingames.rs:1257
+#: src/wingames.rs:1277
 msgid "Wine runs DOS programs in DOSBox, which isn't installed: install DOSBox-X, DOSBox Staging or DOSBox to play it"
 msgstr ""
 
@@ -8922,7 +8922,6 @@ msgid "an offer this Pogue doesn't understand: update Pogue"
 msgstr ""
 
 #: src/ui/android.rs:165
-#: src/ui/removal.rs:48
 msgid "and {n} more"
 msgid_plural "and {n} more"
 msgstr[0] ""
@@ -8978,7 +8977,7 @@ msgstr ""
 
 #: src/android.rs:670
 #: src/android.rs:759
-#: src/android.rs:965
+#: src/android.rs:973
 #: src/archives.rs:261
 #: src/archives.rs:274
 #: src/archives.rs:306
@@ -9044,7 +9043,7 @@ msgstr ""
 msgid "couldn't copy Pogue to {folder}: {e}"
 msgstr ""
 
-#: src/wingames.rs:677
+#: src/wingames.rs:697
 msgid "couldn't copy {file} into the prefix: {e}"
 msgstr ""
 
@@ -9053,7 +9052,7 @@ msgid "couldn't copy {file}: {e}"
 msgstr ""
 
 #: src/runners/prefix.rs:154
-#: src/wingames.rs:612
+#: src/wingames.rs:632
 msgid "couldn't create the Wine prefix {prefix}"
 msgstr ""
 
@@ -9066,8 +9065,9 @@ msgstr ""
 msgid "couldn't create {folder}: {e}"
 msgstr ""
 
-#: src/removal.rs:830
-#: src/removal.rs:868
+#: src/consoles.rs:1293
+#: src/removal.rs:1046
+#: src/removal.rs:1084
 #: src/runtime.rs:850
 msgid "couldn't delete {folder}: {e}"
 msgstr ""
@@ -9127,7 +9127,7 @@ msgstr ""
 msgid "couldn't move {from} to {to}: {e}"
 msgstr ""
 
-#: src/ui/mod.rs:1677
+#: src/ui/mod.rs:1684
 msgid "couldn't move {versions}"
 msgstr ""
 
@@ -9196,7 +9196,7 @@ msgstr ""
 msgid "couldn't run Wine: {e}"
 msgstr ""
 
-#: src/play.rs:1125
+#: src/play.rs:1144
 msgid "couldn't run bash: {e}"
 msgstr ""
 
@@ -9209,7 +9209,7 @@ msgstr ""
 msgid "couldn't run the copy's Wine: {e}"
 msgstr ""
 
-#: src/others.rs:842
+#: src/others.rs:853
 msgid "couldn't run {program}: {e}"
 msgstr ""
 
@@ -9221,38 +9221,38 @@ msgstr ""
 msgid "couldn't save the skin: {e}"
 msgstr ""
 
-#: src/wingames.rs:355
+#: src/wingames.rs:356
 msgid "couldn't save {file}: {e}"
 msgstr ""
 
-#: src/wingames.rs:706
+#: src/wingames.rs:726
 msgid "couldn't set the Direct3D DLL overrides in the prefix"
 msgstr ""
 
-#: src/play.rs:945
+#: src/play.rs:964
 #: src/runners/prefix.rs:145
-#: src/wingames.rs:628
-#: src/wingames.rs:631
-#: src/wingames.rs:1556
-#: src/wingames.rs:1755
+#: src/wingames.rs:648
+#: src/wingames.rs:651
+#: src/wingames.rs:1576
+#: src/wingames.rs:1775
 msgid "couldn't start Wine: {e}"
 msgstr ""
 
 #: src/android.rs:444
 #: src/android.rs:527
 #: src/android.rs:641
-#: src/android.rs:1099
+#: src/android.rs:1108
 #: src/consoles.rs:610
 #: src/consoles.rs:645
 #: src/consoles.rs:656
-#: src/consoles.rs:1756
+#: src/consoles.rs:1760
 #: src/instances.rs:696
 #: src/jobs.rs:172
 #: src/runners.rs:337
 msgid "couldn't start {command}: {error}"
 msgstr ""
 
-#: src/others.rs:886
+#: src/others.rs:897
 msgid "couldn't start {launcher}: {e}"
 msgstr ""
 
@@ -9275,7 +9275,7 @@ msgstr ""
 msgid "couldn't write {file}: {e}"
 msgstr ""
 
-#: src/ui/removal.rs:66
+#: src/ui/removal.rs:69
 #: src/ui/sidebar.rs:290
 #: src/ui/sidebar.rs:297
 #: src/ui/sidebar.rs:313
@@ -9376,7 +9376,7 @@ msgstr ""
 msgid "it gave no reason"
 msgstr ""
 
-#: src/removal.rs:734
+#: src/removal.rs:938
 msgid "it has changed meanwhile"
 msgstr ""
 
@@ -9404,7 +9404,7 @@ msgstr ""
 msgid "it is for other computers"
 msgstr ""
 
-#: src/consoles.rs:1699
+#: src/consoles.rs:1703
 msgid "it isn't in the library any more"
 msgstr ""
 
@@ -9436,15 +9436,15 @@ msgstr ""
 msgid "it was made for the Nintendo DSi alone, whose games can't be played"
 msgstr ""
 
-#: src/ui/mod.rs:2118
+#: src/ui/mod.rs:2125
 msgid "its AppxBundleManifest.xml has no package identity"
 msgstr ""
 
-#: src/ui/mod.rs:2122
+#: src/ui/mod.rs:2129
 msgid "its AppxManifest.xml has no package identity"
 msgstr ""
 
-#: src/ui/mod.rs:2116
+#: src/ui/mod.rs:2123
 msgid "its MicrosoftGame.config names no game"
 msgstr ""
 
@@ -9491,7 +9491,7 @@ msgstr ""
 msgid "its files aren't where they were"
 msgstr ""
 
-#: src/consoles.rs:1708
+#: src/consoles.rs:1712
 msgid "its files aren't where they were: {path}"
 msgstr ""
 
@@ -9503,7 +9503,7 @@ msgstr ""
 msgid "its files can't be read: check their permissions"
 msgstr ""
 
-#: src/consoles.rs:1730
+#: src/consoles.rs:1734
 msgid "its files couldn't be made ready: {error}"
 msgstr ""
 
@@ -9596,7 +9596,7 @@ msgstr ""
 msgid "no Steam user found (only the native Steam is supported, not the Flatpak)"
 msgstr ""
 
-#: src/play.rs:1064
+#: src/play.rs:1083
 msgid "no Wine in {folder}"
 msgstr ""
 
@@ -9605,9 +9605,9 @@ msgid "no game was found on this disc"
 msgstr ""
 
 #: src/bundle.rs:1636
-#: src/wingames.rs:1276
-#: src/wingames.rs:1302
-#: src/wingames.rs:1349
+#: src/wingames.rs:1296
+#: src/wingames.rs:1322
+#: src/wingames.rs:1369
 msgid "no menu launcher: {e}"
 msgstr ""
 
@@ -9657,11 +9657,11 @@ msgstr ""
 msgid "not installed"
 msgstr ""
 
-#: src/others.rs:875
+#: src/others.rs:886
 msgid "nothing starts it"
 msgstr ""
 
-#: src/others.rs:840
+#: src/others.rs:851
 msgid "nothing to run"
 msgstr ""
 
@@ -9780,7 +9780,7 @@ msgstr ""
 msgid "the folder it was set up from isn't known"
 msgstr ""
 
-#: src/ui/mod.rs:1960
+#: src/ui/mod.rs:1967
 msgid "the folder you chose"
 msgstr ""
 
@@ -9843,12 +9843,12 @@ msgid "the image {file} describes isn't beside it"
 msgstr ""
 
 #: src/iso.rs:697
-#: src/wingames.rs:1080
+#: src/wingames.rs:1100
 msgid "the installer didn't run to the end (exit status {rc}); its notice's Output button shows what it said"
 msgstr ""
 
 #: src/iso.rs:699
-#: src/wingames.rs:1083
+#: src/wingames.rs:1103
 msgid "the installer exited with status {rc}"
 msgstr ""
 
@@ -9871,7 +9871,7 @@ msgstr ""
 msgid "the memory card couldn't be saved: is the disk full?"
 msgstr ""
 
-#: src/wingames.rs:953
+#: src/wingames.rs:973
 msgid "the new folder {folder}"
 msgstr ""
 
@@ -9922,7 +9922,7 @@ msgid "the saves as they were last seen"
 msgstr ""
 
 #: src/iso.rs:539
-#: src/wingames.rs:944
+#: src/wingames.rs:964
 msgid "the shortcut \"{name}\""
 msgstr ""
 
@@ -10017,13 +10017,13 @@ msgstr ""
 msgid "this comes from the owner's desk here"
 msgstr ""
 
-#: src/android.rs:1068
+#: src/android.rs:1077
 msgid "this computer has to be set up for Android games first: open Pogue and start it from there"
 msgstr ""
 
 #: src/arcade.rs:536
 #: src/arcade.rs:537
-#: src/play.rs:634
+#: src/play.rs:653
 msgid "this computer is locked"
 msgstr ""
 
@@ -10140,15 +10140,15 @@ msgstr ""
 msgid "udisksctl said: {text}"
 msgstr ""
 
-#: src/wingames.rs:1037
+#: src/wingames.rs:1057
 msgid "umu-run isn't installed"
 msgstr ""
 
-#: src/wingames.rs:1690
+#: src/wingames.rs:1710
 msgid "umu-run isn't installed (it comes with Lutris, or as the umu-launcher package)"
 msgstr ""
 
-#: src/wingames.rs:1743
+#: src/wingames.rs:1763
 msgid "umu-run still has to download what it runs games in. Start the game once with \"Internet\" as its network setting, then limit it."
 msgstr ""
 
@@ -10187,7 +10187,7 @@ msgstr ""
 msgid "uwptool.py {what} failed: {message}"
 msgstr ""
 
-#: src/removal.rs:848
+#: src/removal.rs:1064
 msgid "version {slot} is removed"
 msgstr ""
 
@@ -10195,11 +10195,11 @@ msgstr ""
 msgid "virtual block {v} isn't in the allocation table"
 msgstr ""
 
-#: src/wingames.rs:1402
+#: src/wingames.rs:1422
 msgid "warning: its display driver couldn't be downloaded"
 msgstr ""
 
-#: src/wingames.rs:1333
+#: src/wingames.rs:1353
 msgid "warning: its display driver couldn't be downloaded: it starts with Windows' VGA driver"
 msgstr ""
 
@@ -10227,7 +10227,7 @@ msgstr ""
 msgid "what {console} games run on isn't here"
 msgstr ""
 
-#: src/consoles.rs:1705
+#: src/consoles.rs:1709
 msgid "what {console} games run on isn't here: open Pogue and start it from there"
 msgstr ""
 
@@ -10236,7 +10236,7 @@ msgid "wine-pogue gives games that use Steam their own offline Steam, so they ru
 msgstr ""
 
 #: src/ui/bundle.rs:106
-#: src/ui/mod.rs:2903
+#: src/ui/mod.rs:2910
 #: src/ui/windows.rs:239
 #: src/ui/windows.rs:423
 msgid "wine-pogue is still being set up: this works once it's ready."
@@ -10262,11 +10262,11 @@ msgid "wine-pogue isn't installed yet, and {e}."
 msgstr ""
 
 #: src/ui/library.rs:139
-#: src/ui/mod.rs:2905
+#: src/ui/mod.rs:2912
 msgid "wine-pogue isn't installed yet."
 msgstr ""
 
-#: src/wingames.rs:743
+#: src/wingames.rs:763
 msgid "wine-pogue isn't installed yet: it is, once Pogue has set it up"
 msgstr ""
 
@@ -10274,16 +10274,16 @@ msgstr ""
 msgid "wine-pogue isn't installed yet: open Pogue once to set it up"
 msgstr ""
 
-#: src/wingames.rs:601
+#: src/wingames.rs:621
 msgid "wine-pogue isn't installed yet: open Pogue once to set it up."
 msgstr ""
 
-#: src/wingames.rs:1494
-#: src/wingames.rs:1670
+#: src/wingames.rs:1514
+#: src/wingames.rs:1690
 msgid "wine-pogue isn't installed: open Pogue once to set it up"
 msgstr ""
 
-#: src/play.rs:1060
+#: src/play.rs:1079
 msgid "wine-pogue isn't installed: open Pogue once, it downloads the runner"
 msgstr ""
 
@@ -10386,7 +10386,7 @@ msgstr ""
 msgid "{extension} files"
 msgstr ""
 
-#: src/ui/mod.rs:2892
+#: src/ui/mod.rs:2899
 msgid "{e}. To go back to the wine-pogue Pogue downloads, open Settings, Updates."
 msgstr ""
 
@@ -10410,8 +10410,8 @@ msgstr ""
 msgid "{file} couldn't be read from {image}"
 msgstr ""
 
-#: src/wingames.rs:1245
-#: src/wingames.rs:1288
+#: src/wingames.rs:1265
+#: src/wingames.rs:1308
 msgid "{file} doesn't exist"
 msgstr ""
 
@@ -10423,7 +10423,7 @@ msgstr ""
 msgid "{file} grew past 4 GB when compressed"
 msgstr ""
 
-#: src/play.rs:1127
+#: src/play.rs:1146
 msgid "{file} has an error: {e}"
 msgstr ""
 
@@ -10440,15 +10440,15 @@ msgstr ""
 msgid "{file} has no games in it."
 msgstr ""
 
-#: src/wingames.rs:778
+#: src/wingames.rs:798
 msgid "{file} is a 32-bit program, and this wine-pogue ({version}) can't run 32-bit programs: wine-uwp 11.22-uwp7 and later can. Update wine-pogue (Settings), or choose Proton (umu-run)."
 msgstr ""
 
-#: src/wingames.rs:770
+#: src/wingames.rs:790
 msgid "{file} is a DOS program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue: check for updates in Settings."
 msgstr ""
 
-#: src/wingames.rs:773
+#: src/wingames.rs:793
 msgid "{file} is a Windows 3.x program, which Wine runs with its 32-bit side, and this wine-pogue ({version}) has none (the 64-bit only runner?). It needs wine-pogue: check for updates in Settings."
 msgstr ""
 
@@ -10504,7 +10504,7 @@ msgid "{file} isn't a hard disk image Pogue can read"
 msgstr ""
 
 #: src/settings.rs:295
-#: src/wingames.rs:467
+#: src/wingames.rs:485
 msgid "{file} isn't a picture Pogue can read: {e}"
 msgstr ""
 
@@ -10521,13 +10521,13 @@ msgid "{file} isn't an MS-DOS boot floppy: it has no IO.SYS, MSDOS.SYS and COMMA
 msgstr ""
 
 #: src/export/games.rs:170
-#: src/wingames.rs:1507
+#: src/wingames.rs:1527
 msgid "{file} isn't there any more: was it moved?"
 msgstr ""
 
 #: src/export/games.rs:136
 #: src/export/games.rs:184
-#: src/wingames.rs:1623
+#: src/wingames.rs:1643
 msgid "{file} isn't there any more: was the game moved or uninstalled?"
 msgstr ""
 
@@ -10556,7 +10556,7 @@ msgstr ""
 msgid "{folder} has no build yet (build/wine-root): run scripts/build-wine.sh and scripts/build-dxvk.sh"
 msgstr ""
 
-#: src/ui/mod.rs:2072
+#: src/ui/mod.rs:2079
 msgid "{folder} holds the files of {version}, which boots from its whole hard disk as an image (a .img file, as DOSBox-X's IMGMAKE makes), not from a folder: add the disk image instead."
 msgstr ""
 
@@ -10613,7 +10613,7 @@ msgstr ""
 msgid "{h} h {m} min"
 msgstr ""
 
-#: src/wingames.rs:1389
+#: src/wingames.rs:1409
 msgid "{id} isn't in the library"
 msgstr ""
 
@@ -10647,19 +10647,19 @@ msgid_plural "{k} of {n} games are in the library: {games} (the output says why 
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/others.rs:959
+#: src/others.rs:970
 msgid "{launcher} couldn't start it (exit status {rc}): its output is in the log"
 msgstr ""
 
-#: src/others.rs:961
+#: src/others.rs:972
 msgid "{launcher} didn't start it, or it closed at once"
 msgstr ""
 
-#: src/others.rs:857
+#: src/others.rs:868
 msgid "{launcher} starts this game itself, so Pogue can't limit what it reaches in the network. In Settings, games are limited to: {limit}."
 msgstr ""
 
-#: src/ui/mod.rs:3201
+#: src/ui/mod.rs:3208
 msgid "{launcher} starts this game itself, so Pogue can't limit what it reaches. Without this it doesn't start from Pogue while games are limited in Settings."
 msgstr ""
 
@@ -10785,11 +10785,11 @@ msgstr ""
 msgid "{name} is a folder"
 msgstr ""
 
-#: src/ui/mod.rs:2178
+#: src/ui/mod.rs:2185
 msgid "{name} is a framework package (a runtime apps depend on), not an app: importing it, so the apps that need it find it."
 msgstr ""
 
-#: src/ui/mod.rs:2208
+#: src/ui/mod.rs:2215
 msgid "{name} is at version {slot}"
 msgstr ""
 
@@ -10814,7 +10814,7 @@ msgstr ""
 msgid "{name} is not set up"
 msgstr ""
 
-#: src/play.rs:1067
+#: src/play.rs:1086
 msgid "{name} is not set up in {folder}"
 msgstr ""
 
@@ -10838,7 +10838,7 @@ msgstr ""
 msgid "{name} isn't connected with this computer any more: you no longer see each other's games."
 msgstr ""
 
-#: src/ui/mod.rs:2101
+#: src/ui/mod.rs:2108
 msgid "{name} isn't something Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), a Linux game, a console game, a classic adventure, a Flash game, a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
 msgstr ""
 
@@ -10862,7 +10862,7 @@ msgstr ""
 msgid "{name} wants to send you saves for games you have."
 msgstr ""
 
-#: src/ui/mod.rs:1672
+#: src/ui/mod.rs:1679
 msgid "{name} {slot} stays as it was: {e}"
 msgstr ""
 
@@ -10907,8 +10907,8 @@ msgstr ""
 #: src/ui/consoles.rs:88
 #: src/ui/folders.rs:90
 #: src/ui/folders.rs:454
-#: src/ui/mod.rs:1590
-#: src/ui/mod.rs:2111
+#: src/ui/mod.rs:1597
+#: src/ui/mod.rs:2118
 msgid "{name}: {message}"
 msgstr ""
 
@@ -10949,7 +10949,7 @@ msgid_plural "{n} days ago"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/wingames.rs:1321
+#: src/wingames.rs:1341
 msgid "{n} file copied"
 msgid_plural "{n} files copied"
 msgstr[0] ""
@@ -10967,7 +10967,7 @@ msgid_plural "{n} files didn't arrive right"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/ui/mod.rs:2354
+#: src/ui/mod.rs:2361
 msgid "{n} found"
 msgid_plural "{n} found"
 msgstr[0] ""
@@ -11087,7 +11087,7 @@ msgstr[1] ""
 msgid "{other} is using the CD drive: close it first"
 msgstr ""
 
-#: src/ui/mod.rs:2164
+#: src/ui/mod.rs:2171
 msgid "{path} doesn't exist."
 msgstr ""
 
@@ -11105,7 +11105,7 @@ msgstr ""
 msgid "{program} is a 32-bit program, and this wine-pogue ({version}) can't run 32-bit programs: wine-uwp 11.22-uwp7 and later can. Update wine-pogue (Settings) and try again."
 msgstr ""
 
-#: src/play.rs:1077
+#: src/play.rs:1096
 msgid "{program}, chosen in {title}'s Options to start instead of {exe}, isn't in its package any more"
 msgstr ""
 
@@ -11176,7 +11176,7 @@ msgstr ""
 msgid "{title} belongs to {launcher}: it's uninstalled there, and leaves this library by itself once it is."
 msgstr ""
 
-#: src/wingames.rs:1510
+#: src/wingames.rs:1530
 msgid "{title} boots from a hard disk image only"
 msgstr ""
 
@@ -11193,7 +11193,7 @@ msgstr ""
 msgid "{title} can't start: {why}."
 msgstr ""
 
-#: src/ui/mod.rs:1608
+#: src/ui/mod.rs:1615
 msgid "{title} crashed."
 msgstr ""
 
@@ -11210,11 +11210,11 @@ msgstr ""
 msgid "{title} didn't start. Ask at the desk if you need help."
 msgstr ""
 
-#: src/ui/mod.rs:1611
+#: src/ui/mod.rs:1618
 msgid "{title} didn't start: {e}."
 msgstr ""
 
-#: src/ui/mod.rs:1452
+#: src/ui/mod.rs:1459
 msgid "{title} failed: {e}"
 msgstr ""
 
@@ -11230,7 +11230,7 @@ msgstr ""
 msgid "{title} is 32-bit, and this wine-pogue runs 64-bit programs only"
 msgstr ""
 
-#: src/play.rs:1070
+#: src/play.rs:1089
 msgid "{title} is a 32-bit game and the 64-bit-only runner can't run it. It needs wine-pogue: check for updates in Settings."
 msgstr ""
 
@@ -11242,8 +11242,12 @@ msgstr ""
 msgid "{title} is a whole Windows installation: only Pogue Manager can take it, for your own computers."
 msgstr ""
 
-#: src/play.rs:616
+#: src/play.rs:634
 msgid "{title} is already running (process {pid})"
+msgstr ""
+
+#: src/play.rs:630
+msgid "{title} is being removed"
 msgstr ""
 
 #: src/bundle.rs:903
@@ -11253,8 +11257,8 @@ msgstr ""
 
 #: src/bundle.rs:1645
 #: src/folders.rs:257
-#: src/wingames.rs:1280
-#: src/wingames.rs:1306
+#: src/wingames.rs:1300
+#: src/wingames.rs:1326
 msgid "{title} is in the library"
 msgstr ""
 
@@ -11262,7 +11266,7 @@ msgstr ""
 msgid "{title} is in the library already."
 msgstr ""
 
-#: src/wingames.rs:1353
+#: src/wingames.rs:1373
 msgid "{title} is in the library: start it to install Windows"
 msgstr ""
 
@@ -11275,19 +11279,19 @@ msgid "{title} is installed"
 msgstr ""
 
 #: src/android.rs:855
-msgid "{title} is installed, but its saves from before couldn't be put back: {e}. They are in {file}."
+msgid "{title} is installed, but its saves from before couldn't be put back: {e}. They are in {file}, and Pogue tries again the next time the game is uninstalled and installed."
 msgstr ""
 
 #: src/ui/mod.rs:801
 msgid "{title} is installed."
 msgstr ""
 
-#: src/android.rs:983
-#: src/removal.rs:849
+#: src/android.rs:992
+#: src/removal.rs:1065
 msgid "{title} is removed"
 msgstr ""
 
-#: src/removal.rs:845
+#: src/removal.rs:1061
 msgid "{title} is removed, but not all of its files: {why}"
 msgstr ""
 
@@ -11297,11 +11301,12 @@ msgstr ""
 
 #: src/export/games.rs:25
 #: src/export.rs:128
-#: src/removal.rs:764
+#: src/removal.rs:977
+#: src/removal.rs:995
 msgid "{title} is running: close it first"
 msgstr ""
 
-#: src/wingames.rs:1392
+#: src/wingames.rs:1412
 msgid "{title} is running: shut it down first"
 msgstr ""
 
@@ -11327,21 +11332,21 @@ msgstr ""
 msgid "{title} is still being installed: finish that first"
 msgstr ""
 
-#: src/removal.rs:784
+#: src/removal.rs:1000
 #: src/ui/android.rs:241
 msgid "{title} is still in Steam: {e}"
 msgstr ""
 
-#: src/wingames.rs:1416
+#: src/wingames.rs:1436
 msgid "{title} is tuned for Pogue"
 msgstr ""
 
-#: src/wingames.rs:1286
-#: src/wingames.rs:1313
-#: src/wingames.rs:1314
-#: src/wingames.rs:1390
-#: src/wingames.rs:1406
-#: src/wingames.rs:1492
+#: src/wingames.rs:1306
+#: src/wingames.rs:1333
+#: src/wingames.rs:1334
+#: src/wingames.rs:1410
+#: src/wingames.rs:1426
+#: src/wingames.rs:1512
 msgid "{title} isn't a Windows installation"
 msgstr ""
 
@@ -11350,7 +11355,7 @@ msgid "{title} isn't installed yet"
 msgstr ""
 
 #: src/bundle.rs:529
-#: src/removal.rs:802
+#: src/removal.rs:1019
 msgid "{title} isn't set up any more"
 msgstr ""
 
@@ -11374,7 +11379,7 @@ msgstr ""
 msgid "{title} runs with {runner} here: the copy runs it with wine-pogue's Wine"
 msgstr ""
 
-#: src/ui/mod.rs:1995
+#: src/ui/mod.rs:2002
 msgid "{title} starts in 386 mode now, on MS-DOS {version}."
 msgstr ""
 
@@ -11385,15 +11390,15 @@ msgid_plural "{title} stopped after {n} seconds with exit status {status}."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/ui/mod.rs:1612
+#: src/ui/mod.rs:1619
 msgid "{title} stopped with exit status {status}."
 msgstr ""
 
-#: src/ui/mod.rs:1610
+#: src/ui/mod.rs:1617
 msgid "{title} stopped: {e}."
 msgstr ""
 
-#: src/removal.rs:149
+#: src/removal.rs:159
 msgid "{title} uses this too, so it stays."
 msgstr ""
 
@@ -11401,7 +11406,7 @@ msgstr ""
 msgid "{title} was added from your folders"
 msgstr ""
 
-#: src/android.rs:963
+#: src/android.rs:971
 msgid "{title} wasn't uninstalled, because its saves couldn't be kept: {e}"
 msgstr ""
 
@@ -11411,7 +11416,7 @@ msgstr ""
 
 #: src/bundle.rs:305
 #: src/bundle.rs:800
-#: src/removal.rs:151
+#: src/removal.rs:161
 msgid "{title}'s files aren't there"
 msgstr ""
 
@@ -11463,7 +11468,7 @@ msgstr ""
 msgid "{version} is the newest"
 msgstr ""
 
-#: src/ui/mod.rs:3101
+#: src/ui/mod.rs:3108
 msgid "{what} ({why})"
 msgstr ""
 
@@ -11527,7 +11532,7 @@ msgstr ""
 msgid "⚠ Crash backtrace"
 msgstr ""
 
-#: src/ui/mod.rs:3038
+#: src/ui/mod.rs:3045
 msgid "⚠ {n} warning: see Output"
 msgid_plural "⚠ {n} warnings: see Output"
 msgstr[0] ""

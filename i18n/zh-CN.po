@@ -443,6 +443,10 @@ msgstr "在应用程序菜单和桌面上添加启动器"
 msgid "Add new games to the applications menu"
 msgstr "将新游戏添加到应用程序菜单"
 
+#: src/ui/folders.rs:347
+msgid "Add the games I put in it"
+msgstr "添加我放入其中的游戏"
+
 #: src/ui/bundle.rs:65
 msgid "Add the games in {name}"
 msgstr "添加 {name} 中的游戏"
@@ -1575,9 +1579,9 @@ msgstr "将屏幕投放到其他设备"
 msgid "Copy this game, its saves and settings, and Wine into a folder of their own that runs without Pogue: for moving it to another computer"
 msgstr "将此游戏及其存档、设置和 Wine 复制到单独的文件夹中，无需 Pogue 即可运行：用于移到另一台电脑"
 
-#: src/ui/dialogs.rs:601
-msgid "Copy {name} {version} to ~/Games/Pogue and install it"
-msgstr "将 {name} {version} 复制到 ~/Games/Pogue 并安装"
+#: src/ui/dialogs.rs:600
+msgid "Copy {name} {version} to your folder of games and install it"
+msgstr "将 {name} {version} 复制到你的游戏文件夹并安装"
 
 #: src/wingames.rs:1287
 msgid "Copying Windows' setup disks into one folder"
@@ -1912,8 +1916,8 @@ msgid "Each app gets its own prefix"
 msgstr "每个应用使用单独的前缀"
 
 #: src/ui/bundle.rs:66
-msgid "Each comes with its name, pictures, options and controller layout as it was set up. Games installed in Wine go back into Pogue's own prefix; the others into a folder of their own in ~/Games/Pogue."
-msgstr "每个游戏都带有设置时的名称、图片、选项和手柄布局。安装在 Wine 中的游戏会回到 Pogue 自己的前缀中，其他游戏则放入 ~/Games/Pogue 中各自的文件夹。"
+msgid "Each comes with its name, pictures, options and controller layout as it was set up. Games installed in Wine go back into Pogue's own prefix; the others into a folder of their own in {folder}."
+msgstr "每个游戏都带有设置时的名称、图片、选项和手柄布局。安装在 Wine 中的游戏会回到 Pogue 自己的前缀中，其他游戏则放入 {folder} 中各自的文件夹。"
 
 #: src/ui/windows.rs:376
 msgid "Each is added as a game of its own, its files left where they are. Its options (the runner and the rest) can be changed once it's added."
@@ -2180,6 +2184,10 @@ msgstr "软盘镜像"
 #: src/ui/sidebar.rs:302
 msgid "Folder"
 msgstr "文件夹"
+
+#: src/ui/folders.rs:321
+msgid "Folder for new games"
+msgstr "新游戏文件夹"
 
 #: src/ui/folders.rs:261
 msgid "Folders with games"
@@ -2514,6 +2522,10 @@ msgstr "已打开的游戏会在下次启动时使用新语言。"
 #: src/ui/visitor.rs:242
 msgid "Games you have open get the new name at their next start."
 msgstr "已打开的游戏会在下次启动时使用新名字。"
+
+#: src/ui/folders.rs:322
+msgid "Games you receive go here. It has a folder for each console: games you put there are added to the library. Changing it doesn't move anything."
+msgstr "你接收的游戏会放在这里。其中每种主机都有一个文件夹：放进去的游戏会添加到游戏库中。更改此文件夹不会移动任何内容。"
 
 #: src/bundle.rs:641
 #: src/net/send.rs:478
@@ -3710,6 +3722,10 @@ msgstr "正在这台电脑上查找游戏"
 #: src/ui/family.rs:367
 msgid "Looking for more computers…"
 msgstr "正在查找更多电脑…"
+
+#: src/ui/mod.rs:2711
+msgid "Looking for new games"
+msgstr "正在查找新游戏"
 
 #: src/ui/network.rs:415
 msgid "Looking for other Pogues on this network…"
@@ -5301,9 +5317,9 @@ msgstr "读取通话录音"
 msgid "Read the PC's hardware details (SMBIOS)"
 msgstr "读取电脑的硬件信息（SMBIOS）"
 
-#: src/ui/mod.rs:2774
-msgid "Read the library again"
-msgstr "重新读取游戏库"
+#: src/ui/mod.rs:2713
+msgid "Read the library again, and look for new games in your folders (F5)"
+msgstr "重新读取游戏库，并在你的文件夹中查找新游戏（F5）"
 
 #: src/manifest.rs:230
 msgid "Read the phone's identity"
@@ -5547,6 +5563,10 @@ msgstr "替换（会先备份这里的存档）"
 #: src/ui/game_menu.rs:18
 msgid "Report no internet connection to the app"
 msgstr "告诉应用没有互联网连接"
+
+#: src/ui/folders.rs:326
+msgid "Reset"
+msgstr "重置"
 
 #: src/ui/consoles.rs:783
 #: src/ui/windows.rs:942
@@ -8772,6 +8792,10 @@ msgstr "分区映射超出了其描述符"
 msgid "a partition reference that isn't in the volume"
 msgstr "分区引用不在卷中"
 
+#: src/archives.rs:69
+msgid "a program that opens {file} isn't installed: install 7-Zip or unrar"
+msgstr "未安装能打开 {file} 的程序：请安装 7-Zip 或 unrar"
+
 #: src/export/games.rs:394
 #: src/export.rs:179
 msgid "a symlink was left in the export: {file} (a bug in Pogue)"
@@ -9221,6 +9245,11 @@ msgstr "无法安装：它可能已损坏，或者磁盘已满"
 #: src/standard.rs:354
 msgid "it couldn't be unpacked: is the disk full?"
 msgstr "无法解包：磁盘是否已满？"
+
+#: src/archives.rs:250
+#: src/archives.rs:261
+msgid "it couldn't be unpacked: it may be damaged, or locked with a password"
+msgstr "无法解包：它可能已损坏，或设有密码"
 
 #: src/playstation.rs:19
 #: src/xbox.rs:48
@@ -9821,6 +9850,10 @@ msgstr "无法打开各玩家的窗口：{e}"
 msgid "the {console}'s own software isn't installed: open Pogue to set it up"
 msgstr "未安装 {console} 的系统软件：请打开 Pogue 进行设置"
 
+#: src/archives.rs:189
+msgid "there are too many files in {file}"
+msgstr "{file} 中的文件太多"
+
 #: src/instances.rs:634
 msgid "there aren't enough controllers for {count} players"
 msgstr "手柄不够 {count} 名玩家使用"
@@ -10327,9 +10360,21 @@ msgstr "{file} 是框架包：已导入，供需要它的应用使用"
 msgid "{file} is a framework package: importing it"
 msgstr "{file} 是框架包：正在导入"
 
+#: src/archives.rs:81
+#: src/archives.rs:86
+#: src/archives.rs:178
+#: src/archives.rs:225
+#: src/archives.rs:301
+msgid "{file} is damaged, or locked with a password"
+msgstr "{file} 已损坏，或设有密码"
+
 #: src/export/games.rs:212
 msgid "{file} is outside the game's folder"
 msgstr "{file} 在游戏文件夹之外"
+
+#: src/ui/folders.rs:226
+msgid "{file} is unpacked in {folder}"
+msgstr "{file} 已解包到 {folder}"
 
 #: src/disc/mod.rs:87
 msgid "{file} isn't a CD, DVD or Blu-ray image Pogue can read"
@@ -10446,6 +10491,10 @@ msgstr "{folder} 不在前缀的 users 文件夹中"
 #: src/uwp.rs:694
 msgid "{folder} is not in the prefix's {dir} folder"
 msgstr "{folder} 不在前缀的 {dir} 文件夹中"
+
+#: src/gamesdir.rs:191
+msgid "{folder} isn't there at the moment. Connect its disk, or choose another folder for new games in Settings."
+msgstr "目前找不到 {folder}。请连接它所在的磁盘，或在“设置”中选择其他新游戏文件夹。"
 
 #: src/uwp.rs:361
 msgid "{folder} was made by another Wine: wine-pogue's Wine upgrades it on first use, so the tool that made it may not run it properly afterwards"
@@ -11067,6 +11116,10 @@ msgstr "{title} 是完整的 Windows 系统：只有 Pogue Manager 可以获取�
 msgid "{title} is already running (process {pid})"
 msgstr "{title} 已在运行（进程 {pid}）"
 
+#: src/play.rs:630
+msgid "{title} is being removed"
+msgstr "{title} 正在被移除"
+
 #: src/bundle.rs:880
 #: src/net/receive.rs:417
 msgid "{title} is for a console this Pogue doesn't know: update Pogue"
@@ -11095,8 +11148,8 @@ msgid "{title} is installed"
 msgstr "{title} 已安装"
 
 #: src/android.rs:855
-msgid "{title} is installed, but its saves from before couldn't be put back: {e}. They are in {file}."
-msgstr "{title} 已安装，但无法恢复以前的存档：{e}。存档位于 {file}。"
+msgid "{title} is installed, but its saves from before couldn't be put back: {e}. They are in {file}, and Pogue tries again the next time the game is uninstalled and installed."
+msgstr "{title} 已安装，但无法恢复以前的存档：{e}。存档位于 {file}，下次卸载并重新安装此游戏时，Pogue 会再次尝试恢复。"
 
 #: src/ui/mod.rs:792
 msgid "{title} is installed."

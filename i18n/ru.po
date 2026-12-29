@@ -451,6 +451,10 @@ msgstr "Добавить ярлыки в меню приложений и на �
 msgid "Add new games to the applications menu"
 msgstr "Добавлять новые игры в меню приложений"
 
+#: src/ui/folders.rs:347
+msgid "Add the games I put in it"
+msgstr "Добавлять игры, которые я сюда кладу"
+
 #: src/ui/bundle.rs:65
 msgid "Add the games in {name}"
 msgstr "Добавить игры из {name}"
@@ -1593,9 +1597,9 @@ msgstr "Передавать изображение экрана на друго
 msgid "Copy this game, its saves and settings, and Wine into a folder of their own that runs without Pogue: for moving it to another computer"
 msgstr "Скопировать эту игру, её сохранения и настройки и Wine в отдельную папку, которая работает без Pogue: для переноса на другой компьютер"
 
-#: src/ui/dialogs.rs:601
-msgid "Copy {name} {version} to ~/Games/Pogue and install it"
-msgstr "Скопировать {name} {version} в ~/Games/Pogue и установить"
+#: src/ui/dialogs.rs:600
+msgid "Copy {name} {version} to your folder of games and install it"
+msgstr "Скопировать {name} {version} в вашу папку с играми и установить"
 
 #: src/wingames.rs:1287
 msgid "Copying Windows' setup disks into one folder"
@@ -1930,8 +1934,8 @@ msgid "Each app gets its own prefix"
 msgstr "У каждого приложения свой префикс"
 
 #: src/ui/bundle.rs:66
-msgid "Each comes with its name, pictures, options and controller layout as it was set up. Games installed in Wine go back into Pogue's own prefix; the others into a folder of their own in ~/Games/Pogue."
-msgstr "Каждая переносится с названием, картинками, параметрами и раскладкой контроллера, как была настроена. Игры, установленные в Wine, возвращаются в собственный префикс Pogue, остальные — в отдельную папку в ~/Games/Pogue."
+msgid "Each comes with its name, pictures, options and controller layout as it was set up. Games installed in Wine go back into Pogue's own prefix; the others into a folder of their own in {folder}."
+msgstr "Каждая переносится с названием, картинками, параметрами и раскладкой контроллера, как была настроена. Игры, установленные в Wine, возвращаются в собственный префикс Pogue, остальные — в отдельную папку в {folder}."
 
 #: src/ui/windows.rs:376
 msgid "Each is added as a game of its own, its files left where they are. Its options (the runner and the rest) can be changed once it's added."
@@ -2198,6 +2202,10 @@ msgstr "Образы дискет"
 #: src/ui/sidebar.rs:302
 msgid "Folder"
 msgstr "Папка"
+
+#: src/ui/folders.rs:321
+msgid "Folder for new games"
+msgstr "Папка для новых игр"
 
 #: src/ui/folders.rs:261
 msgid "Folders with games"
@@ -2532,6 +2540,10 @@ msgstr "В уже открытых играх новый язык появитс
 #: src/ui/visitor.rs:242
 msgid "Games you have open get the new name at their next start."
 msgstr "Открытые игры получат новое имя при следующем запуске."
+
+#: src/ui/folders.rs:322
+msgid "Games you receive go here. It has a folder for each console: games you put there are added to the library. Changing it doesn't move anything."
+msgstr "Сюда попадают полученные игры. В ней есть папка для каждой консоли: игры, которые вы туда положите, добавляются в библиотеку. При смене папки ничего не перемещается."
 
 #: src/bundle.rs:641
 #: src/net/send.rs:478
@@ -3738,6 +3750,10 @@ msgstr "Поиск игр на этом ПК"
 #: src/ui/family.rs:367
 msgid "Looking for more computers…"
 msgstr "Поиск других компьютеров…"
+
+#: src/ui/mod.rs:2711
+msgid "Looking for new games"
+msgstr "Поиск новых игр"
 
 #: src/ui/network.rs:415
 msgid "Looking for other Pogues on this network…"
@@ -5333,9 +5349,9 @@ msgstr "Читать записи звонков"
 msgid "Read the PC's hardware details (SMBIOS)"
 msgstr "Читать сведения об оборудовании ПК (SMBIOS)"
 
-#: src/ui/mod.rs:2774
-msgid "Read the library again"
-msgstr "Перечитать библиотеку"
+#: src/ui/mod.rs:2713
+msgid "Read the library again, and look for new games in your folders (F5)"
+msgstr "Перечитать библиотеку и поискать новые игры в ваших папках (F5)"
 
 #: src/manifest.rs:230
 msgid "Read the phone's identity"
@@ -5583,6 +5599,10 @@ msgstr "Заменить их (сначала будет сделана резе
 #: src/ui/game_menu.rs:18
 msgid "Report no internet connection to the app"
 msgstr "Сообщать приложению об отсутствии подключения к интернету"
+
+#: src/ui/folders.rs:326
+msgid "Reset"
+msgstr "Сбросить"
 
 #: src/ui/consoles.rs:783
 #: src/ui/windows.rs:942
@@ -8832,6 +8852,10 @@ msgstr "карта разделов выходит за пределы свое�
 msgid "a partition reference that isn't in the volume"
 msgstr "ссылка на раздел, которого нет в томе"
 
+#: src/archives.rs:69
+msgid "a program that opens {file} isn't installed: install 7-Zip or unrar"
+msgstr "не установлена программа, которая открывает {file}: установите 7-Zip или unrar"
+
 #: src/export/games.rs:394
 #: src/export.rs:179
 msgid "a symlink was left in the export: {file} (a bug in Pogue)"
@@ -9285,6 +9309,11 @@ msgstr "не удалось установить: возможно, файл п�
 #: src/standard.rs:354
 msgid "it couldn't be unpacked: is the disk full?"
 msgstr "не удалось её распаковать: возможно, диск заполнен?"
+
+#: src/archives.rs:250
+#: src/archives.rs:261
+msgid "it couldn't be unpacked: it may be damaged, or locked with a password"
+msgstr "не удалось распаковать: возможно, файл повреждён или защищён паролем"
 
 #: src/playstation.rs:19
 #: src/xbox.rs:48
@@ -9885,6 +9914,10 @@ msgstr "не удалось открыть окна игроков: {e}"
 msgid "the {console}'s own software isn't installed: open Pogue to set it up"
 msgstr "системное ПО {console} не установлено: откройте Pogue, чтобы его настроить"
 
+#: src/archives.rs:189
+msgid "there are too many files in {file}"
+msgstr "в {file} слишком много файлов"
+
 #: src/instances.rs:634
 msgid "there aren't enough controllers for {count} players"
 msgstr "не хватает контроллеров для {count} игроков"
@@ -10391,9 +10424,21 @@ msgstr "{file} — пакет платформы: импортирован дл�
 msgid "{file} is a framework package: importing it"
 msgstr "{file} — пакет платформы: импортируется"
 
+#: src/archives.rs:81
+#: src/archives.rs:86
+#: src/archives.rs:178
+#: src/archives.rs:225
+#: src/archives.rs:301
+msgid "{file} is damaged, or locked with a password"
+msgstr "файл {file} повреждён или защищён паролем"
+
 #: src/export/games.rs:212
 msgid "{file} is outside the game's folder"
 msgstr "{file} находится вне папки игры"
+
+#: src/ui/folders.rs:226
+msgid "{file} is unpacked in {folder}"
+msgstr "Файл {file} распакован в {folder}"
 
 #: src/disc/mod.rs:87
 msgid "{file} isn't a CD, DVD or Blu-ray image Pogue can read"
@@ -10510,6 +10555,10 @@ msgstr "{folder} не в папке users префикса"
 #: src/uwp.rs:694
 msgid "{folder} is not in the prefix's {dir} folder"
 msgstr "{folder} не в папке {dir} префикса"
+
+#: src/gamesdir.rs:191
+msgid "{folder} isn't there at the moment. Connect its disk, or choose another folder for new games in Settings."
+msgstr "Папка {folder} сейчас недоступна. Подключите её диск или выберите в настройках другую папку для новых игр."
 
 #: src/uwp.rs:361
 msgid "{folder} was made by another Wine: wine-pogue's Wine upgrades it on first use, so the tool that made it may not run it properly afterwards"
@@ -11181,6 +11230,10 @@ msgstr "{title} — полная установка Windows: перенести 
 msgid "{title} is already running (process {pid})"
 msgstr "{title} уже работает (процесс {pid})"
 
+#: src/play.rs:630
+msgid "{title} is being removed"
+msgstr "{title}: идёт удаление"
+
 #: src/bundle.rs:880
 #: src/net/receive.rs:417
 msgid "{title} is for a console this Pogue doesn't know: update Pogue"
@@ -11209,8 +11262,8 @@ msgid "{title} is installed"
 msgstr "{title}: установлено"
 
 #: src/android.rs:855
-msgid "{title} is installed, but its saves from before couldn't be put back: {e}. They are in {file}."
-msgstr "{title}: установлено, но прежние сохранения вернуть не удалось: {e}. Они здесь: {file}."
+msgid "{title} is installed, but its saves from before couldn't be put back: {e}. They are in {file}, and Pogue tries again the next time the game is uninstalled and installed."
+msgstr "{title}: установлено, но прежние сохранения вернуть не удалось: {e}. Они здесь: {file}. Pogue попробует ещё раз, когда игра будет снова удалена и установлена."
 
 #: src/ui/mod.rs:792
 msgid "{title} is installed."

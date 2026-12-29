@@ -447,6 +447,10 @@ msgstr "Add launchers to the applications menu an' the desktop"
 msgid "Add new games to the applications menu"
 msgstr "Add new games to the applications menu"
 
+#: src/ui/folders.rs:347
+msgid "Add the games I put in it"
+msgstr "Add the games I stow in it"
+
 #: src/ui/bundle.rs:65
 msgid "Add the games in {name}"
 msgstr "Bring aboard the games in {name}"
@@ -1584,9 +1588,9 @@ msgstr "Copy the screen to another device"
 msgid "Copy this game, its saves and settings, and Wine into a folder of their own that runs without Pogue: for moving it to another computer"
 msgstr "Copy this game, its saves an' settin's, an' Wine into a folder o' their own that runs without Pogue: fer sailin' it to another computer"
 
-#: src/ui/dialogs.rs:601
-msgid "Copy {name} {version} to ~/Games/Pogue and install it"
-msgstr "Copy {name} {version} to ~/Games/Pogue an' install it"
+#: src/ui/dialogs.rs:600
+msgid "Copy {name} {version} to your folder of games and install it"
+msgstr "Copy {name} {version} to yer folder o' games an' install it"
 
 #: src/wingames.rs:1287
 msgid "Copying Windows' setup disks into one folder"
@@ -1921,8 +1925,8 @@ msgid "Each app gets its own prefix"
 msgstr "Each app gets its own prefix"
 
 #: src/ui/bundle.rs:66
-msgid "Each comes with its name, pictures, options and controller layout as it was set up. Games installed in Wine go back into Pogue's own prefix; the others into a folder of their own in ~/Games/Pogue."
-msgstr "Each comes with its name, pictures, options an' controller layout as it was rigged up. Games installed in Wine go back into Pogue's own prefix; the others into a folder o' their own in ~/Games/Pogue."
+msgid "Each comes with its name, pictures, options and controller layout as it was set up. Games installed in Wine go back into Pogue's own prefix; the others into a folder of their own in {folder}."
+msgstr "Each comes with its name, pictures, options an' controller layout as it was rigged up. Games installed in Wine go back into Pogue's own prefix; the others into a folder o' their own in {folder}."
 
 #: src/ui/windows.rs:376
 msgid "Each is added as a game of its own, its files left where they are. Its options (the runner and the rest) can be changed once it's added."
@@ -2189,6 +2193,10 @@ msgstr "Floppy images"
 #: src/ui/sidebar.rs:302
 msgid "Folder"
 msgstr "Folder"
+
+#: src/ui/folders.rs:321
+msgid "Folder for new games"
+msgstr "Folder fer new games"
 
 #: src/ui/folders.rs:261
 msgid "Folders with games"
@@ -2523,6 +2531,10 @@ msgstr "Games ye have open get the new language at their next start."
 #: src/ui/visitor.rs:242
 msgid "Games you have open get the new name at their next start."
 msgstr "Games ye have open get the new name at their next start."
+
+#: src/ui/folders.rs:322
+msgid "Games you receive go here. It has a folder for each console: games you put there are added to the library. Changing it doesn't move anything."
+msgstr "Games ye receive be stowed here. It has a folder fer each console: games ye put there be added to the library. Changin' it don't move a thing."
 
 #: src/bundle.rs:641
 #: src/net/send.rs:478
@@ -3724,6 +3736,10 @@ msgstr "Searchin' this PC fer games"
 #: src/ui/family.rs:367
 msgid "Looking for more computers…"
 msgstr "Spyin' fer more computers…"
+
+#: src/ui/mod.rs:2711
+msgid "Looking for new games"
+msgstr "Scoutin' fer new games"
 
 #: src/ui/network.rs:415
 msgid "Looking for other Pogues on this network…"
@@ -5317,9 +5333,9 @@ msgstr "Read recorded calls"
 msgid "Read the PC's hardware details (SMBIOS)"
 msgstr "Read the PC's hardware details (SMBIOS)"
 
-#: src/ui/mod.rs:2774
-msgid "Read the library again"
-msgstr "Read the library again"
+#: src/ui/mod.rs:2713
+msgid "Read the library again, and look for new games in your folders (F5)"
+msgstr "Read the library again, an' scout fer new games in yer folders (F5)"
 
 #: src/manifest.rs:230
 msgid "Read the phone's identity"
@@ -5565,6 +5581,10 @@ msgstr "Replace 'em (the ones here be backed up first)"
 #: src/ui/game_menu.rs:18
 msgid "Report no internet connection to the app"
 msgstr "Report no internet connection to the app"
+
+#: src/ui/folders.rs:326
+msgid "Reset"
+msgstr "Reset"
 
 #: src/ui/consoles.rs:783
 #: src/ui/windows.rs:942
@@ -8802,6 +8822,10 @@ msgstr "a partition map runs past its descriptor"
 msgid "a partition reference that isn't in the volume"
 msgstr "a partition reference that ain't in the volume"
 
+#: src/archives.rs:69
+msgid "a program that opens {file} isn't installed: install 7-Zip or unrar"
+msgstr "no program that opens {file} be installed: install 7-Zip or unrar"
+
 #: src/export/games.rs:394
 #: src/export.rs:179
 msgid "a symlink was left in the export: {file} (a bug in Pogue)"
@@ -9253,6 +9277,11 @@ msgstr "it couldn't be installed: it may be damaged, or the disk full"
 #: src/standard.rs:354
 msgid "it couldn't be unpacked: is the disk full?"
 msgstr "it couldn't be unpacked: be the disk full?"
+
+#: src/archives.rs:250
+#: src/archives.rs:261
+msgid "it couldn't be unpacked: it may be damaged, or locked with a password"
+msgstr "it couldn't be unpacked: it may be damaged, or locked with a password"
 
 #: src/playstation.rs:19
 #: src/xbox.rs:48
@@ -9853,6 +9882,10 @@ msgstr "the windows o' the players couldn't be opened: {e}"
 msgid "the {console}'s own software isn't installed: open Pogue to set it up"
 msgstr "the {console}'s own software ain't installed: open Pogue to rig it up"
 
+#: src/archives.rs:189
+msgid "there are too many files in {file}"
+msgstr "there be too many files in {file}"
+
 #: src/instances.rs:634
 msgid "there aren't enough controllers for {count} players"
 msgstr "there ain't enough controllers fer {count} players"
@@ -10359,9 +10392,21 @@ msgstr "{file} be a framework package: imported, fer the apps that need it"
 msgid "{file} is a framework package: importing it"
 msgstr "{file} be a framework package: importin' it"
 
+#: src/archives.rs:81
+#: src/archives.rs:86
+#: src/archives.rs:178
+#: src/archives.rs:225
+#: src/archives.rs:301
+msgid "{file} is damaged, or locked with a password"
+msgstr "{file} be damaged, or locked with a password"
+
 #: src/export/games.rs:212
 msgid "{file} is outside the game's folder"
 msgstr "{file} be outside the game's folder"
+
+#: src/ui/folders.rs:226
+msgid "{file} is unpacked in {folder}"
+msgstr "{file} be unpacked in {folder}"
 
 #: src/disc/mod.rs:87
 msgid "{file} isn't a CD, DVD or Blu-ray image Pogue can read"
@@ -10478,6 +10523,10 @@ msgstr "{folder} ain't in the prefix's users folder"
 #: src/uwp.rs:694
 msgid "{folder} is not in the prefix's {dir} folder"
 msgstr "{folder} ain't in the prefix's {dir} folder"
+
+#: src/gamesdir.rs:191
+msgid "{folder} isn't there at the moment. Connect its disk, or choose another folder for new games in Settings."
+msgstr "{folder} ain't there at the moment. Connect its disk, or pick another folder fer new games in Settin's."
 
 #: src/uwp.rs:361
 msgid "{folder} was made by another Wine: wine-pogue's Wine upgrades it on first use, so the tool that made it may not run it properly afterwards"
@@ -11124,6 +11173,10 @@ msgstr "{title} be a whole Windows installation: only Pogue Manager can take it 
 msgid "{title} is already running (process {pid})"
 msgstr "{title} be already runnin' (process {pid})"
 
+#: src/play.rs:630
+msgid "{title} is being removed"
+msgstr "{title} be gettin' removed"
+
 #: src/bundle.rs:880
 #: src/net/receive.rs:417
 msgid "{title} is for a console this Pogue doesn't know: update Pogue"
@@ -11152,8 +11205,8 @@ msgid "{title} is installed"
 msgstr "{title} be installed"
 
 #: src/android.rs:855
-msgid "{title} is installed, but its saves from before couldn't be put back: {e}. They are in {file}."
-msgstr "{title} be installed, but its saves from afore couldn't be put back: {e}. They be in {file}."
+msgid "{title} is installed, but its saves from before couldn't be put back: {e}. They are in {file}, and Pogue tries again the next time the game is uninstalled and installed."
+msgstr "{title} be installed, but its saves from afore couldn't be put back: {e}. They be in {file}, an' Pogue tries again the next time the game be uninstalled an' installed."
 
 #: src/ui/mod.rs:792
 msgid "{title} is installed."

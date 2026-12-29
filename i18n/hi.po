@@ -447,6 +447,10 @@ msgstr "ऐप मेन्यू और डेस्कटॉप पर लॉ�
 msgid "Add new games to the applications menu"
 msgstr "नए गेम ऐप मेन्यू में जोड़ें"
 
+#: src/ui/folders.rs:347
+msgid "Add the games I put in it"
+msgstr "इसमें मेरे रखे गेम जोड़ें"
+
 #: src/ui/bundle.rs:65
 msgid "Add the games in {name}"
 msgstr "{name} के गेम जोड़ें"
@@ -1584,9 +1588,9 @@ msgstr "स्क्रीन को दूसरे डिवाइस पर �
 msgid "Copy this game, its saves and settings, and Wine into a folder of their own that runs without Pogue: for moving it to another computer"
 msgstr "इस गेम, इसकी सेव फ़ाइलों, सेटिंग और Wine को एक अलग फ़ोल्डर में कॉपी करें, जो Pogue के बिना चलता है: इसे दूसरे कंप्यूटर पर ले जाने के लिए"
 
-#: src/ui/dialogs.rs:601
-msgid "Copy {name} {version} to ~/Games/Pogue and install it"
-msgstr "{name} {version} को ~/Games/Pogue में कॉपी करके इंस्टॉल करें"
+#: src/ui/dialogs.rs:600
+msgid "Copy {name} {version} to your folder of games and install it"
+msgstr "{name} {version} को अपने गेमों के फ़ोल्डर में कॉपी करके इंस्टॉल करें"
 
 #: src/wingames.rs:1287
 msgid "Copying Windows' setup disks into one folder"
@@ -1921,8 +1925,8 @@ msgid "Each app gets its own prefix"
 msgstr "हर ऐप को अपना अलग प्रीफ़िक्स मिलता है"
 
 #: src/ui/bundle.rs:66
-msgid "Each comes with its name, pictures, options and controller layout as it was set up. Games installed in Wine go back into Pogue's own prefix; the others into a folder of their own in ~/Games/Pogue."
-msgstr "हर गेम अपने नाम, तस्वीरों, विकल्पों और कंट्रोलर लेआउट के साथ आता है, जैसा सेट अप किया गया था. Wine में इंस्टॉल किए गए गेम Pogue के अपने प्रीफ़िक्स में वापस जाते हैं; बाकी ~/Games/Pogue में अपने-अपने फ़ोल्डर में."
+msgid "Each comes with its name, pictures, options and controller layout as it was set up. Games installed in Wine go back into Pogue's own prefix; the others into a folder of their own in {folder}."
+msgstr "हर गेम अपने नाम, तस्वीरों, विकल्पों और कंट्रोलर लेआउट के साथ आता है, जैसा सेट अप किया गया था. Wine में इंस्टॉल किए गए गेम Pogue के अपने प्रीफ़िक्स में वापस जाते हैं; बाकी {folder} में अपने-अपने फ़ोल्डर में."
 
 #: src/ui/windows.rs:376
 msgid "Each is added as a game of its own, its files left where they are. Its options (the runner and the rest) can be changed once it's added."
@@ -2189,6 +2193,10 @@ msgstr "फ़्लॉपी इमेज"
 #: src/ui/sidebar.rs:302
 msgid "Folder"
 msgstr "फ़ोल्डर"
+
+#: src/ui/folders.rs:321
+msgid "Folder for new games"
+msgstr "नए गेमों का फ़ोल्डर"
 
 #: src/ui/folders.rs:261
 msgid "Folders with games"
@@ -2523,6 +2531,10 @@ msgstr "जो गेम खुले हैं, उनमें नई भा�
 #: src/ui/visitor.rs:242
 msgid "Games you have open get the new name at their next start."
 msgstr "जो गेम अभी खुले हैं, उन्हें नया नाम अगली बार शुरू होने पर मिलेगा."
+
+#: src/ui/folders.rs:322
+msgid "Games you receive go here. It has a folder for each console: games you put there are added to the library. Changing it doesn't move anything."
+msgstr "आपको मिलने वाले गेम यहाँ आते हैं. इसमें हर कंसोल का एक फ़ोल्डर है: वहाँ रखे गए गेम लाइब्रेरी में जुड़ जाते हैं. इसे बदलने से कुछ भी अपनी जगह से नहीं हटता."
 
 #: src/bundle.rs:641
 #: src/net/send.rs:478
@@ -3724,6 +3736,10 @@ msgstr "इस PC पर गेम खोजे जा रहे हैं"
 #: src/ui/family.rs:367
 msgid "Looking for more computers…"
 msgstr "और कंप्यूटर खोजे जा रहे हैं…"
+
+#: src/ui/mod.rs:2711
+msgid "Looking for new games"
+msgstr "नए गेम खोजे जा रहे हैं"
 
 #: src/ui/network.rs:415
 msgid "Looking for other Pogues on this network…"
@@ -5317,9 +5333,9 @@ msgstr "रिकॉर्ड की गई कॉल पढ़ना"
 msgid "Read the PC's hardware details (SMBIOS)"
 msgstr "PC के हार्डवेयर की जानकारी पढ़ना (SMBIOS)"
 
-#: src/ui/mod.rs:2774
-msgid "Read the library again"
-msgstr "लाइब्रेरी फिर से पढ़ें"
+#: src/ui/mod.rs:2713
+msgid "Read the library again, and look for new games in your folders (F5)"
+msgstr "लाइब्रेरी फिर से पढ़ें और अपने फ़ोल्डरों में नए गेम खोजें (F5)"
 
 #: src/manifest.rs:230
 msgid "Read the phone's identity"
@@ -5565,6 +5581,10 @@ msgstr "इन्हें बदल दें (पहले यहाँ वा
 #: src/ui/game_menu.rs:18
 msgid "Report no internet connection to the app"
 msgstr "ऐप को बताएँ कि इंटरनेट कनेक्शन नहीं है"
+
+#: src/ui/folders.rs:326
+msgid "Reset"
+msgstr "रीसेट करें"
 
 #: src/ui/consoles.rs:783
 #: src/ui/windows.rs:942
@@ -8802,6 +8822,10 @@ msgstr "एक पार्टिशन मैप अपने डिस्क�
 msgid "a partition reference that isn't in the volume"
 msgstr "ऐसे पार्टिशन का संदर्भ जो वॉल्यूम में नहीं है"
 
+#: src/archives.rs:69
+msgid "a program that opens {file} isn't installed: install 7-Zip or unrar"
+msgstr "{file} को खोलने वाला प्रोग्राम इंस्टॉल नहीं है: 7-Zip या unrar इंस्टॉल करें"
+
 #: src/export/games.rs:394
 #: src/export.rs:179
 msgid "a symlink was left in the export: {file} (a bug in Pogue)"
@@ -9253,6 +9277,11 @@ msgstr "यह इंस्टॉल नहीं हो सका: हो स�
 #: src/standard.rs:354
 msgid "it couldn't be unpacked: is the disk full?"
 msgstr "यह अनपैक नहीं हो सका: क्या डिस्क भर गई है?"
+
+#: src/archives.rs:250
+#: src/archives.rs:261
+msgid "it couldn't be unpacked: it may be damaged, or locked with a password"
+msgstr "यह अनपैक नहीं हो सका: हो सकता है कि यह खराब हो या पासवर्ड से लॉक हो"
 
 #: src/playstation.rs:19
 #: src/xbox.rs:48
@@ -9853,6 +9882,10 @@ msgstr "खिलाड़ियों की विंडो नहीं ख�
 msgid "the {console}'s own software isn't installed: open Pogue to set it up"
 msgstr "{console} का अपना सॉफ़्टवेयर इंस्टॉल नहीं है: उसे सेट अप करने के लिए Pogue खोलें"
 
+#: src/archives.rs:189
+msgid "there are too many files in {file}"
+msgstr "{file} में बहुत ज़्यादा फ़ाइलें हैं"
+
 #: src/instances.rs:634
 msgid "there aren't enough controllers for {count} players"
 msgstr "{count} खिलाड़ियों के लिए कंट्रोलर कम हैं"
@@ -10359,9 +10392,21 @@ msgstr "{file} एक फ़्रेमवर्क पैकेज है: इ
 msgid "{file} is a framework package: importing it"
 msgstr "{file} एक फ़्रेमवर्क पैकेज है: इसे इंपोर्ट किया जा रहा है"
 
+#: src/archives.rs:81
+#: src/archives.rs:86
+#: src/archives.rs:178
+#: src/archives.rs:225
+#: src/archives.rs:301
+msgid "{file} is damaged, or locked with a password"
+msgstr "{file} खराब है या पासवर्ड से लॉक है"
+
 #: src/export/games.rs:212
 msgid "{file} is outside the game's folder"
 msgstr "{file} गेम के फ़ोल्डर के बाहर है"
+
+#: src/ui/folders.rs:226
+msgid "{file} is unpacked in {folder}"
+msgstr "{file} को {folder} में अनपैक कर दिया गया है"
 
 #: src/disc/mod.rs:87
 msgid "{file} isn't a CD, DVD or Blu-ray image Pogue can read"
@@ -10478,6 +10523,10 @@ msgstr "{folder} प्रीफ़िक्स के users फ़ोल्ड�
 #: src/uwp.rs:694
 msgid "{folder} is not in the prefix's {dir} folder"
 msgstr "{folder} प्रीफ़िक्स के {dir} फ़ोल्डर में नहीं है"
+
+#: src/gamesdir.rs:191
+msgid "{folder} isn't there at the moment. Connect its disk, or choose another folder for new games in Settings."
+msgstr "{folder} अभी मौजूद नहीं है. इसकी डिस्क कनेक्ट करें या सेटिंग में नए गेमों के लिए दूसरा फ़ोल्डर चुनें."
 
 #: src/uwp.rs:361
 msgid "{folder} was made by another Wine: wine-pogue's Wine upgrades it on first use, so the tool that made it may not run it properly afterwards"
@@ -11124,6 +11173,10 @@ msgstr "{title} एक पूरा Windows इंस्टॉलेशन ह�
 msgid "{title} is already running (process {pid})"
 msgstr "{title} पहले से चल रहा है (प्रोसेस {pid})"
 
+#: src/play.rs:630
+msgid "{title} is being removed"
+msgstr "{title} को अभी हटाया जा रहा है"
+
 #: src/bundle.rs:880
 #: src/net/receive.rs:417
 msgid "{title} is for a console this Pogue doesn't know: update Pogue"
@@ -11152,8 +11205,8 @@ msgid "{title} is installed"
 msgstr "{title} इंस्टॉल हो गया"
 
 #: src/android.rs:855
-msgid "{title} is installed, but its saves from before couldn't be put back: {e}. They are in {file}."
-msgstr "{title} इंस्टॉल हो गया, लेकिन इसकी पहले की सेव फ़ाइलें वापस नहीं रखी जा सकीं: {e}. वे {file} में हैं."
+msgid "{title} is installed, but its saves from before couldn't be put back: {e}. They are in {file}, and Pogue tries again the next time the game is uninstalled and installed."
+msgstr "{title} इंस्टॉल हो गया, लेकिन इसकी पहले की सेव फ़ाइलें वापस नहीं रखी जा सकीं: {e}. वे {file} में हैं, और अगली बार गेम को अनइंस्टॉल करके इंस्टॉल करने पर Pogue फिर से कोशिश करेगा."
 
 #: src/ui/mod.rs:792
 msgid "{title} is installed."

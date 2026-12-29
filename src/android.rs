@@ -852,7 +852,7 @@ pub fn install(ctx: &Ctx, files: &[PathBuf], launcher: bool) -> Result<String, S
         let kept = kept_saves(g.native_id());
         if let Err(e) = put_saves_back(ctx, g.native_id(), &g.title) {
             let _ = std::fs::write(kept.with_extension("failed"), "");
-            ctx.warning(t!("{title} is installed, but its saves from before couldn't be put back: {e}. They are in {file}, and Pogue tries it again the next time you uninstall and install the game.", title = g.title, e, file = kept.display()));
+            ctx.warning(t!("{title} is installed, but its saves from before couldn't be put back: {e}. They are in {file}, and Pogue tries again the next time the game is uninstalled and installed.", title = g.title, e, file = kept.display()));
         }
     }
     stop_android();

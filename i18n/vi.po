@@ -443,6 +443,10 @@ msgstr "Thêm lối tắt vào menu ứng dụng và màn hình nền"
 msgid "Add new games to the applications menu"
 msgstr "Thêm game mới vào menu ứng dụng"
 
+#: src/ui/folders.rs:347
+msgid "Add the games I put in it"
+msgstr "Thêm các game tôi đặt vào đó"
+
 #: src/ui/bundle.rs:65
 msgid "Add the games in {name}"
 msgstr "Thêm các game trong {name}"
@@ -1575,9 +1579,9 @@ msgstr "Sao chép màn hình sang thiết bị khác"
 msgid "Copy this game, its saves and settings, and Wine into a folder of their own that runs without Pogue: for moving it to another computer"
 msgstr "Sao chép game này, bản lưu và thiết lập của game, cùng Wine vào một thư mục riêng chạy được không cần Pogue: để chuyển sang máy tính khác"
 
-#: src/ui/dialogs.rs:601
-msgid "Copy {name} {version} to ~/Games/Pogue and install it"
-msgstr "Sao chép {name} {version} vào ~/Games/Pogue và cài đặt"
+#: src/ui/dialogs.rs:600
+msgid "Copy {name} {version} to your folder of games and install it"
+msgstr "Sao chép {name} {version} vào thư mục game của bạn và cài đặt"
 
 #: src/wingames.rs:1287
 msgid "Copying Windows' setup disks into one folder"
@@ -1912,8 +1916,8 @@ msgid "Each app gets its own prefix"
 msgstr "Mỗi ứng dụng có prefix riêng"
 
 #: src/ui/bundle.rs:66
-msgid "Each comes with its name, pictures, options and controller layout as it was set up. Games installed in Wine go back into Pogue's own prefix; the others into a folder of their own in ~/Games/Pogue."
-msgstr "Mỗi game đi kèm tên, ảnh, tùy chọn và bố cục tay cầm như đã thiết lập. Game cài đặt trong Wine trở lại prefix của Pogue; các game khác vào một thư mục riêng trong ~/Games/Pogue."
+msgid "Each comes with its name, pictures, options and controller layout as it was set up. Games installed in Wine go back into Pogue's own prefix; the others into a folder of their own in {folder}."
+msgstr "Mỗi game đi kèm tên, ảnh, tùy chọn và bố cục tay cầm như đã thiết lập. Game cài đặt trong Wine trở lại prefix của Pogue; các game khác vào một thư mục riêng trong {folder}."
 
 #: src/ui/windows.rs:376
 msgid "Each is added as a game of its own, its files left where they are. Its options (the runner and the rest) can be changed once it's added."
@@ -2180,6 +2184,10 @@ msgstr "Ảnh đĩa mềm"
 #: src/ui/sidebar.rs:302
 msgid "Folder"
 msgstr "Thư mục"
+
+#: src/ui/folders.rs:321
+msgid "Folder for new games"
+msgstr "Thư mục cho game mới"
 
 #: src/ui/folders.rs:261
 msgid "Folders with games"
@@ -2514,6 +2522,10 @@ msgstr "Các game đang mở sẽ dùng ngôn ngữ mới từ lần khởi đ�
 #: src/ui/visitor.rs:242
 msgid "Games you have open get the new name at their next start."
 msgstr "Các game đang mở nhận tên mới ở lần khởi động sau."
+
+#: src/ui/folders.rs:322
+msgid "Games you receive go here. It has a folder for each console: games you put there are added to the library. Changing it doesn't move anything."
+msgstr "Game bạn nhận được sẽ vào đây. Trong đó có thư mục cho từng máy console: game bạn đặt vào sẽ được thêm vào thư viện. Đổi thư mục này không di chuyển gì cả."
 
 #: src/bundle.rs:641
 #: src/net/send.rs:478
@@ -3710,6 +3722,10 @@ msgstr "Đang tìm game trên PC này"
 #: src/ui/family.rs:367
 msgid "Looking for more computers…"
 msgstr "Đang tìm thêm máy tính…"
+
+#: src/ui/mod.rs:2711
+msgid "Looking for new games"
+msgstr "Đang tìm game mới"
 
 #: src/ui/network.rs:415
 msgid "Looking for other Pogues on this network…"
@@ -5301,9 +5317,9 @@ msgstr "Đọc các cuộc gọi đã ghi âm"
 msgid "Read the PC's hardware details (SMBIOS)"
 msgstr "Đọc thông tin phần cứng của PC (SMBIOS)"
 
-#: src/ui/mod.rs:2774
-msgid "Read the library again"
-msgstr "Đọc lại thư viện"
+#: src/ui/mod.rs:2713
+msgid "Read the library again, and look for new games in your folders (F5)"
+msgstr "Đọc lại thư viện và tìm game mới trong các thư mục của bạn (F5)"
 
 #: src/manifest.rs:230
 msgid "Read the phone's identity"
@@ -5547,6 +5563,10 @@ msgstr "Thay thế (các bản ở đây được sao lưu trước)"
 #: src/ui/game_menu.rs:18
 msgid "Report no internet connection to the app"
 msgstr "Báo cho ứng dụng là không có kết nối internet"
+
+#: src/ui/folders.rs:326
+msgid "Reset"
+msgstr "Đặt lại"
 
 #: src/ui/consoles.rs:783
 #: src/ui/windows.rs:942
@@ -8772,6 +8792,10 @@ msgstr "một partition map vượt ra ngoài descriptor của nó"
 msgid "a partition reference that isn't in the volume"
 msgstr "một tham chiếu phân vùng không có trong ổ"
 
+#: src/archives.rs:69
+msgid "a program that opens {file} isn't installed: install 7-Zip or unrar"
+msgstr "chưa cài đặt chương trình nào mở được {file}: hãy cài đặt 7-Zip hoặc unrar"
+
 #: src/export/games.rs:394
 #: src/export.rs:179
 msgid "a symlink was left in the export: {file} (a bug in Pogue)"
@@ -9221,6 +9245,11 @@ msgstr "không thể cài đặt: có thể tệp bị hỏng, hoặc ổ đĩa 
 #: src/standard.rs:354
 msgid "it couldn't be unpacked: is the disk full?"
 msgstr "không thể giải nén: ổ đĩa có đầy không?"
+
+#: src/archives.rs:250
+#: src/archives.rs:261
+msgid "it couldn't be unpacked: it may be damaged, or locked with a password"
+msgstr "không thể giải nén: tệp có thể bị hỏng hoặc bị khóa bằng mật khẩu"
 
 #: src/playstation.rs:19
 #: src/xbox.rs:48
@@ -9821,6 +9850,10 @@ msgstr "không thể mở cửa sổ của những người chơi: {e}"
 msgid "the {console}'s own software isn't installed: open Pogue to set it up"
 msgstr "chưa cài đặt phần mềm của {console}: hãy mở Pogue để thiết lập"
 
+#: src/archives.rs:189
+msgid "there are too many files in {file}"
+msgstr "có quá nhiều tệp trong {file}"
+
 #: src/instances.rs:634
 msgid "there aren't enough controllers for {count} players"
 msgstr "không đủ tay cầm cho {count} người chơi"
@@ -10327,9 +10360,21 @@ msgstr "{file} là gói framework: đã nhập, cho các ứng dụng cần đ�
 msgid "{file} is a framework package: importing it"
 msgstr "{file} là gói framework: đang nhập"
 
+#: src/archives.rs:81
+#: src/archives.rs:86
+#: src/archives.rs:178
+#: src/archives.rs:225
+#: src/archives.rs:301
+msgid "{file} is damaged, or locked with a password"
+msgstr "{file} bị hỏng hoặc bị khóa bằng mật khẩu"
+
 #: src/export/games.rs:212
 msgid "{file} is outside the game's folder"
 msgstr "{file} nằm ngoài thư mục của game"
+
+#: src/ui/folders.rs:226
+msgid "{file} is unpacked in {folder}"
+msgstr "Đã giải nén {file} vào {folder}"
 
 #: src/disc/mod.rs:87
 msgid "{file} isn't a CD, DVD or Blu-ray image Pogue can read"
@@ -10446,6 +10491,10 @@ msgstr "{folder} không nằm trong thư mục users của prefix"
 #: src/uwp.rs:694
 msgid "{folder} is not in the prefix's {dir} folder"
 msgstr "{folder} không nằm trong thư mục {dir} của prefix"
+
+#: src/gamesdir.rs:191
+msgid "{folder} isn't there at the moment. Connect its disk, or choose another folder for new games in Settings."
+msgstr "Thư mục {folder} hiện không có. Hãy kết nối ổ đĩa của nó, hoặc chọn thư mục khác cho game mới trong Thiết lập."
 
 #: src/uwp.rs:361
 msgid "{folder} was made by another Wine: wine-pogue's Wine upgrades it on first use, so the tool that made it may not run it properly afterwards"
@@ -11067,6 +11116,10 @@ msgstr "{title} là một bản cài đặt Windows hoàn chỉnh: chỉ Pogue M
 msgid "{title} is already running (process {pid})"
 msgstr "{title} đang chạy rồi (tiến trình {pid})"
 
+#: src/play.rs:630
+msgid "{title} is being removed"
+msgstr "{title} đang được gỡ"
+
 #: src/bundle.rs:880
 #: src/net/receive.rs:417
 msgid "{title} is for a console this Pogue doesn't know: update Pogue"
@@ -11095,8 +11148,8 @@ msgid "{title} is installed"
 msgstr "Đã cài đặt {title}"
 
 #: src/android.rs:855
-msgid "{title} is installed, but its saves from before couldn't be put back: {e}. They are in {file}."
-msgstr "Đã cài đặt {title}, nhưng không thể đưa lại các bản lưu trước đây: {e}. Chúng nằm trong {file}."
+msgid "{title} is installed, but its saves from before couldn't be put back: {e}. They are in {file}, and Pogue tries again the next time the game is uninstalled and installed."
+msgstr "Đã cài đặt {title}, nhưng không thể đưa lại các bản lưu trước đây: {e}. Chúng nằm trong {file}, và Pogue sẽ thử lại vào lần tới khi game được gỡ cài đặt rồi cài đặt lại."
 
 #: src/ui/mod.rs:792
 msgid "{title} is installed."

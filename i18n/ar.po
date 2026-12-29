@@ -463,6 +463,10 @@ msgstr "إضافة اختصارات إلى قائمة التطبيقات وسط�
 msgid "Add new games to the applications menu"
 msgstr "إضافة الألعاب الجديدة إلى قائمة التطبيقات"
 
+#: src/ui/folders.rs:347
+msgid "Add the games I put in it"
+msgstr "إضافة الألعاب التي أضعها فيه"
+
 #: src/ui/bundle.rs:65
 msgid "Add the games in {name}"
 msgstr "إضافة الألعاب الموجودة في {name}"
@@ -1620,9 +1624,9 @@ msgstr "نسخ الشاشة إلى جهاز آخر"
 msgid "Copy this game, its saves and settings, and Wine into a folder of their own that runs without Pogue: for moving it to another computer"
 msgstr "نسخ هذه اللعبة وملفات حفظها وإعداداتها وWine إلى مجلد مستقل يعمل من دون Pogue: لنقلها إلى كمبيوتر آخر"
 
-#: src/ui/dialogs.rs:601
-msgid "Copy {name} {version} to ~/Games/Pogue and install it"
-msgstr "نسخ {name} {version} إلى ~/Games/Pogue وتثبيته"
+#: src/ui/dialogs.rs:600
+msgid "Copy {name} {version} to your folder of games and install it"
+msgstr "نسخ {name} {version} إلى مجلد ألعابك وتثبيته"
 
 #: src/wingames.rs:1287
 msgid "Copying Windows' setup disks into one folder"
@@ -1957,8 +1961,8 @@ msgid "Each app gets its own prefix"
 msgstr "بادئة خاصة لكل تطبيق"
 
 #: src/ui/bundle.rs:66
-msgid "Each comes with its name, pictures, options and controller layout as it was set up. Games installed in Wine go back into Pogue's own prefix; the others into a folder of their own in ~/Games/Pogue."
-msgstr "تأتي كل لعبة باسمها وصورها وخياراتها وتخطيط وحدة التحكم كما أُعدت. تعود الألعاب المثبتة في Wine إلى بادئة Pogue نفسه؛ أما الباقي فيوضع كل منه في مجلد خاص في ~/Games/Pogue."
+msgid "Each comes with its name, pictures, options and controller layout as it was set up. Games installed in Wine go back into Pogue's own prefix; the others into a folder of their own in {folder}."
+msgstr "تأتي كل لعبة باسمها وصورها وخياراتها وتخطيط وحدة التحكم كما أُعدت. تعود الألعاب المثبتة في Wine إلى بادئة Pogue نفسه؛ أما الألعاب الأخرى فتوضع كل منها في مجلد خاص بها في {folder}."
 
 #: src/ui/windows.rs:376
 msgid "Each is added as a game of its own, its files left where they are. Its options (the runner and the rest) can be changed once it's added."
@@ -2225,6 +2229,10 @@ msgstr "صور الأقراص المرنة"
 #: src/ui/sidebar.rs:302
 msgid "Folder"
 msgstr "المجلد"
+
+#: src/ui/folders.rs:321
+msgid "Folder for new games"
+msgstr "مجلد الألعاب الجديدة"
 
 #: src/ui/folders.rs:261
 msgid "Folders with games"
@@ -2559,6 +2567,10 @@ msgstr "تظهر اللغة الجديدة في الألعاب المفتوحة 
 #: src/ui/visitor.rs:242
 msgid "Games you have open get the new name at their next start."
 msgstr "تتلقى الألعاب المفتوحة الاسم الجديد عند تشغيلها في المرة التالية."
+
+#: src/ui/folders.rs:322
+msgid "Games you receive go here. It has a folder for each console: games you put there are added to the library. Changing it doesn't move anything."
+msgstr "توضع هنا الألعاب المستلمة. وفيه مجلد لكل جهاز ألعاب: تُضاف إلى المكتبة الألعاب التي توضع فيه. ولا يؤدي تغييره إلى نقل أي شيء."
 
 #: src/bundle.rs:641
 #: src/net/send.rs:478
@@ -3780,6 +3792,10 @@ msgstr "جارٍ البحث عن ألعاب على هذا الكمبيوتر"
 #: src/ui/family.rs:367
 msgid "Looking for more computers…"
 msgstr "جارٍ البحث عن المزيد من أجهزة الكمبيوتر…"
+
+#: src/ui/mod.rs:2711
+msgid "Looking for new games"
+msgstr "جارٍ البحث عن ألعاب جديدة"
 
 #: src/ui/network.rs:415
 msgid "Looking for other Pogues on this network…"
@@ -5381,9 +5397,9 @@ msgstr "قراءة المكالمات المسجلة"
 msgid "Read the PC's hardware details (SMBIOS)"
 msgstr "قراءة تفاصيل أجزاء الكمبيوتر (SMBIOS)"
 
-#: src/ui/mod.rs:2774
-msgid "Read the library again"
-msgstr "إعادة قراءة المكتبة"
+#: src/ui/mod.rs:2713
+msgid "Read the library again, and look for new games in your folders (F5)"
+msgstr "إعادة قراءة المكتبة والبحث عن ألعاب جديدة في مجلداتك (F5)"
 
 #: src/manifest.rs:230
 msgid "Read the phone's identity"
@@ -5637,6 +5653,10 @@ msgstr "استبدالها (تُحفظ نسخة احتياطية من الموج
 #: src/ui/game_menu.rs:18
 msgid "Report no internet connection to the app"
 msgstr "إبلاغ التطبيق بعدم وجود اتصال بالإنترنت"
+
+#: src/ui/folders.rs:326
+msgid "Reset"
+msgstr "إعادة التعيين"
 
 #: src/ui/consoles.rs:783
 #: src/ui/windows.rs:942
@@ -8922,6 +8942,10 @@ msgstr "خريطة أقسام تتجاوز نهاية واصفها"
 msgid "a partition reference that isn't in the volume"
 msgstr "إشارة إلى قسم غير موجود في وحدة التخزين"
 
+#: src/archives.rs:69
+msgid "a program that opens {file} isn't installed: install 7-Zip or unrar"
+msgstr "لا يوجد برنامج مثبت يفتح {file}: يجب تثبيت 7-Zip أو unrar"
+
 #: src/export/games.rs:394
 #: src/export.rs:179
 msgid "a symlink was left in the export: {file} (a bug in Pogue)"
@@ -9381,6 +9405,11 @@ msgstr "تعذّر التثبيت: قد يكون الملف تالفاً، أو 
 #: src/standard.rs:354
 msgid "it couldn't be unpacked: is the disk full?"
 msgstr "تعذّر الفك: هل القرص ممتلئ؟"
+
+#: src/archives.rs:250
+#: src/archives.rs:261
+msgid "it couldn't be unpacked: it may be damaged, or locked with a password"
+msgstr "تعذّر الفك: قد يكون الملف تالفاً أو مقفلاً بكلمة مرور"
 
 #: src/playstation.rs:19
 #: src/xbox.rs:48
@@ -9981,6 +10010,10 @@ msgstr "تعذّر فتح نوافذ اللاعبين: {e}"
 msgid "the {console}'s own software isn't installed: open Pogue to set it up"
 msgstr "برنامج نظام {console} غير مثبت: يمكن فتح Pogue لإعداده"
 
+#: src/archives.rs:189
+msgid "there are too many files in {file}"
+msgstr "عدد الملفات في {file} أكبر من اللازم"
+
 #: src/instances.rs:634
 msgid "there aren't enough controllers for {count} players"
 msgstr "لا توجد وحدات تحكم كافية لعدد اللاعبين ({count})"
@@ -10487,9 +10520,21 @@ msgstr "الملف {file} حزمة إطار عمل: تم استيرادها لل
 msgid "{file} is a framework package: importing it"
 msgstr "الملف {file} حزمة إطار عمل: جارٍ استيرادها"
 
+#: src/archives.rs:81
+#: src/archives.rs:86
+#: src/archives.rs:178
+#: src/archives.rs:225
+#: src/archives.rs:301
+msgid "{file} is damaged, or locked with a password"
+msgstr "الملف {file} تالف أو مقفل بكلمة مرور"
+
 #: src/export/games.rs:212
 msgid "{file} is outside the game's folder"
 msgstr "الملف {file} خارج مجلد اللعبة"
+
+#: src/ui/folders.rs:226
+msgid "{file} is unpacked in {folder}"
+msgstr "تم فك {file} في {folder}"
 
 #: src/disc/mod.rs:87
 msgid "{file} isn't a CD, DVD or Blu-ray image Pogue can read"
@@ -10606,6 +10651,10 @@ msgstr "المجلد {folder} ليس في مجلد users الخاص بالباد
 #: src/uwp.rs:694
 msgid "{folder} is not in the prefix's {dir} folder"
 msgstr "المجلد {folder} ليس في مجلد {dir} الخاص بالبادئة"
+
+#: src/gamesdir.rs:191
+msgid "{folder} isn't there at the moment. Connect its disk, or choose another folder for new games in Settings."
+msgstr "المجلد {folder} غير موجود حالياً. يجب توصيل قرصه أو اختيار مجلد آخر للألعاب الجديدة في الإعدادات."
 
 #: src/uwp.rs:361
 msgid "{folder} was made by another Wine: wine-pogue's Wine upgrades it on first use, so the tool that made it may not run it properly afterwards"
@@ -11352,6 +11401,10 @@ msgstr "يمثل {title} نظام Windows كاملاً مثبتاً: لا يست
 msgid "{title} is already running (process {pid})"
 msgstr "قيد التشغيل بالفعل: {title} (العملية {pid})"
 
+#: src/play.rs:630
+msgid "{title} is being removed"
+msgstr "تجري الآن إزالة {title}"
+
 #: src/bundle.rs:880
 #: src/net/receive.rs:417
 msgid "{title} is for a console this Pogue doesn't know: update Pogue"
@@ -11380,8 +11433,8 @@ msgid "{title} is installed"
 msgstr "تم تثبيت {title}"
 
 #: src/android.rs:855
-msgid "{title} is installed, but its saves from before couldn't be put back: {e}. They are in {file}."
-msgstr "تم تثبيت {title}، لكن تعذّرت إعادة ملفات حفظها السابقة: {e}. وهي في {file}."
+msgid "{title} is installed, but its saves from before couldn't be put back: {e}. They are in {file}, and Pogue tries again the next time the game is uninstalled and installed."
+msgstr "تم تثبيت {title}، لكن تعذّرت إعادة ملفات حفظها السابقة: {e}. وهي في {file}، وسيحاول Pogue مرة أخرى عند إلغاء تثبيت اللعبة وتثبيتها في المرة القادمة."
 
 #: src/ui/mod.rs:792
 msgid "{title} is installed."

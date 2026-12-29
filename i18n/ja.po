@@ -443,6 +443,10 @@ msgstr "アプリケーションメニューとデスクトップにランチャ
 msgid "Add new games to the applications menu"
 msgstr "新しいゲームをアプリケーションメニューに追加"
 
+#: src/ui/folders.rs:347
+msgid "Add the games I put in it"
+msgstr "ここに入れたゲームを追加する"
+
 #: src/ui/bundle.rs:65
 msgid "Add the games in {name}"
 msgstr "{name} 内のゲームを追加"
@@ -1575,9 +1579,9 @@ msgstr "画面を別のデバイスに映す"
 msgid "Copy this game, its saves and settings, and Wine into a folder of their own that runs without Pogue: for moving it to another computer"
 msgstr "このゲーム、セーブデータと設定、Wine を、Pogue なしで動く専用のフォルダーにコピーします。別のコンピューターに移すときに使います"
 
-#: src/ui/dialogs.rs:601
-msgid "Copy {name} {version} to ~/Games/Pogue and install it"
-msgstr "{name} {version} を ~/Games/Pogue にコピーしてインストール"
+#: src/ui/dialogs.rs:600
+msgid "Copy {name} {version} to your folder of games and install it"
+msgstr "{name} {version} をゲームのフォルダーにコピーしてインストール"
 
 #: src/wingames.rs:1287
 msgid "Copying Windows' setup disks into one folder"
@@ -1912,8 +1916,8 @@ msgid "Each app gets its own prefix"
 msgstr "アプリごとに専用のプレフィックスを使う"
 
 #: src/ui/bundle.rs:66
-msgid "Each comes with its name, pictures, options and controller layout as it was set up. Games installed in Wine go back into Pogue's own prefix; the others into a folder of their own in ~/Games/Pogue."
-msgstr "どのゲームも、設定時の名前、画像、オプション、コントローラー配置ごと追加されます。Wine にインストールされたゲームは Pogue 自身のプレフィックスに戻り、それ以外は ~/Games/Pogue 内の専用フォルダーに入ります。"
+msgid "Each comes with its name, pictures, options and controller layout as it was set up. Games installed in Wine go back into Pogue's own prefix; the others into a folder of their own in {folder}."
+msgstr "どのゲームも、設定時の名前、画像、オプション、コントローラー配置ごと追加されます。Wine にインストールされたゲームは Pogue 自身のプレフィックスに戻り、それ以外は {folder} 内の専用フォルダーに入ります。"
 
 #: src/ui/windows.rs:376
 msgid "Each is added as a game of its own, its files left where they are. Its options (the runner and the rest) can be changed once it's added."
@@ -2180,6 +2184,10 @@ msgstr "フロッピーディスクイメージ"
 #: src/ui/sidebar.rs:302
 msgid "Folder"
 msgstr "フォルダー"
+
+#: src/ui/folders.rs:321
+msgid "Folder for new games"
+msgstr "新しいゲームのフォルダー"
 
 #: src/ui/folders.rs:261
 msgid "Folders with games"
@@ -2514,6 +2522,10 @@ msgstr "開いているゲームは、次回の起動から新しい言語にな
 #: src/ui/visitor.rs:242
 msgid "Games you have open get the new name at their next start."
 msgstr "開いているゲームには、次に起動したときから新しい名前が使われます。"
+
+#: src/ui/folders.rs:322
+msgid "Games you receive go here. It has a folder for each console: games you put there are added to the library. Changing it doesn't move anything."
+msgstr "受け取ったゲームはここに入ります。中にはゲーム機ごとのフォルダーがあり、そこに入れたゲームはライブラリに追加されます。変更しても、何も移動されません。"
 
 #: src/bundle.rs:641
 #: src/net/send.rs:478
@@ -3710,6 +3722,10 @@ msgstr "この PC のゲームを探しています"
 #: src/ui/family.rs:367
 msgid "Looking for more computers…"
 msgstr "他のコンピューターを探しています…"
+
+#: src/ui/mod.rs:2711
+msgid "Looking for new games"
+msgstr "新しいゲームを探しています"
 
 #: src/ui/network.rs:415
 msgid "Looking for other Pogues on this network…"
@@ -5301,9 +5317,9 @@ msgstr "録音された通話の読み取り"
 msgid "Read the PC's hardware details (SMBIOS)"
 msgstr "PC のハードウェア情報（SMBIOS）の読み取り"
 
-#: src/ui/mod.rs:2774
-msgid "Read the library again"
-msgstr "ライブラリを再読み込み"
+#: src/ui/mod.rs:2713
+msgid "Read the library again, and look for new games in your folders (F5)"
+msgstr "ライブラリを再読み込みし、フォルダーで新しいゲームを探す（F5）"
 
 #: src/manifest.rs:230
 msgid "Read the phone's identity"
@@ -5547,6 +5563,10 @@ msgstr "置き換える（こちらのものは先にバックアップされま
 #: src/ui/game_menu.rs:18
 msgid "Report no internet connection to the app"
 msgstr "アプリにはインターネット接続がないと伝える"
+
+#: src/ui/folders.rs:326
+msgid "Reset"
+msgstr "リセット"
 
 #: src/ui/consoles.rs:783
 #: src/ui/windows.rs:942
@@ -8772,6 +8792,10 @@ msgstr "パーティションマップが記述子の範囲外に及んでいま
 msgid "a partition reference that isn't in the volume"
 msgstr "ボリュームにないパーティションへの参照"
 
+#: src/archives.rs:69
+msgid "a program that opens {file} isn't installed: install 7-Zip or unrar"
+msgstr "{file} を開けるプログラムがインストールされていません。7-Zip か unrar をインストールしてください"
+
 #: src/export/games.rs:394
 #: src/export.rs:179
 msgid "a symlink was left in the export: {file} (a bug in Pogue)"
@@ -9221,6 +9245,11 @@ msgstr "インストールできませんでした。破損しているか、デ
 #: src/standard.rs:354
 msgid "it couldn't be unpacked: is the disk full?"
 msgstr "展開できませんでした。ディスクの空き容量はありますか？"
+
+#: src/archives.rs:250
+#: src/archives.rs:261
+msgid "it couldn't be unpacked: it may be damaged, or locked with a password"
+msgstr "展開できませんでした。破損しているか、パスワードで保護されている可能性があります"
 
 #: src/playstation.rs:19
 #: src/xbox.rs:48
@@ -9821,6 +9850,10 @@ msgstr "プレイヤーのウィンドウを開けませんでした：{e}"
 msgid "the {console}'s own software isn't installed: open Pogue to set it up"
 msgstr "{console} のシステムソフトウェアがインストールされていません。Pogue を開いてセットアップしてください"
 
+#: src/archives.rs:189
+msgid "there are too many files in {file}"
+msgstr "{file} の中のファイルが多すぎます"
+
 #: src/instances.rs:634
 msgid "there aren't enough controllers for {count} players"
 msgstr "{count} 人分のコントローラーがありません"
@@ -10327,9 +10360,21 @@ msgstr "{file} はフレームワークパッケージです。必要とする�
 msgid "{file} is a framework package: importing it"
 msgstr "{file} はフレームワークパッケージです。インポートしています"
 
+#: src/archives.rs:81
+#: src/archives.rs:86
+#: src/archives.rs:178
+#: src/archives.rs:225
+#: src/archives.rs:301
+msgid "{file} is damaged, or locked with a password"
+msgstr "{file} は破損しているか、パスワードで保護されています"
+
 #: src/export/games.rs:212
 msgid "{file} is outside the game's folder"
 msgstr "{file} はゲームのフォルダーの外にあります"
+
+#: src/ui/folders.rs:226
+msgid "{file} is unpacked in {folder}"
+msgstr "{file} を {folder} に展開しました"
 
 #: src/disc/mod.rs:87
 msgid "{file} isn't a CD, DVD or Blu-ray image Pogue can read"
@@ -10446,6 +10491,10 @@ msgstr "{folder} はプレフィックスの users フォルダー内にあり�
 #: src/uwp.rs:694
 msgid "{folder} is not in the prefix's {dir} folder"
 msgstr "{folder} はプレフィックスの {dir} フォルダー内にありません"
+
+#: src/gamesdir.rs:191
+msgid "{folder} isn't there at the moment. Connect its disk, or choose another folder for new games in Settings."
+msgstr "{folder} が現在見つかりません。そのディスクを接続するか、設定で新しいゲームのフォルダーを別の場所にしてください。"
 
 #: src/uwp.rs:361
 msgid "{folder} was made by another Wine: wine-pogue's Wine upgrades it on first use, so the tool that made it may not run it properly afterwards"
@@ -11067,6 +11116,10 @@ msgstr "{title} は Windows 一式です。Pogue Manager だけが、ご自分�
 msgid "{title} is already running (process {pid})"
 msgstr "{title} はすでに実行中です（プロセス {pid}）"
 
+#: src/play.rs:630
+msgid "{title} is being removed"
+msgstr "{title} は削除中です"
+
 #: src/bundle.rs:880
 #: src/net/receive.rs:417
 msgid "{title} is for a console this Pogue doesn't know: update Pogue"
@@ -11095,8 +11148,8 @@ msgid "{title} is installed"
 msgstr "{title} をインストールしました"
 
 #: src/android.rs:855
-msgid "{title} is installed, but its saves from before couldn't be put back: {e}. They are in {file}."
-msgstr "{title} をインストールしましたが、以前のセーブデータを元に戻せませんでした：{e}。セーブデータは {file} にあります。"
+msgid "{title} is installed, but its saves from before couldn't be put back: {e}. They are in {file}, and Pogue tries again the next time the game is uninstalled and installed."
+msgstr "{title} をインストールしましたが、以前のセーブデータを元に戻せませんでした：{e}。セーブデータは {file} にあります。次にこのゲームをアンインストールしてインストールし直すと、Pogue がもう一度試します。"
 
 #: src/ui/mod.rs:792
 msgid "{title} is installed."

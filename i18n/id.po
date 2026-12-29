@@ -443,6 +443,10 @@ msgstr "Tambahkan pintasan ke menu aplikasi dan desktop"
 msgid "Add new games to the applications menu"
 msgstr "Tambahkan game baru ke menu aplikasi"
 
+#: src/ui/folders.rs:347
+msgid "Add the games I put in it"
+msgstr "Tambahkan game yang saya taruh di dalamnya"
+
 #: src/ui/bundle.rs:65
 msgid "Add the games in {name}"
 msgstr "Tambahkan game di {name}"
@@ -1575,9 +1579,9 @@ msgstr "Menyalin layar ke perangkat lain"
 msgid "Copy this game, its saves and settings, and Wine into a folder of their own that runs without Pogue: for moving it to another computer"
 msgstr "Menyalin game ini, data simpanan dan pengaturannya, serta Wine ke folder tersendiri yang berjalan tanpa Pogue: untuk memindahkannya ke komputer lain"
 
-#: src/ui/dialogs.rs:601
-msgid "Copy {name} {version} to ~/Games/Pogue and install it"
-msgstr "Salin {name} {version} ke ~/Games/Pogue lalu instal"
+#: src/ui/dialogs.rs:600
+msgid "Copy {name} {version} to your folder of games and install it"
+msgstr "Salin {name} {version} ke folder game Anda lalu instal"
 
 #: src/wingames.rs:1287
 msgid "Copying Windows' setup disks into one folder"
@@ -1912,8 +1916,8 @@ msgid "Each app gets its own prefix"
 msgstr "Setiap aplikasi mendapat prefix sendiri"
 
 #: src/ui/bundle.rs:66
-msgid "Each comes with its name, pictures, options and controller layout as it was set up. Games installed in Wine go back into Pogue's own prefix; the others into a folder of their own in ~/Games/Pogue."
-msgstr "Setiap game datang dengan nama, gambar, opsi, dan tata letak kontroler sesuai penyiapannya. Game yang diinstal di Wine kembali ke prefix Pogue sendiri; yang lain ke folder tersendiri di ~/Games/Pogue."
+msgid "Each comes with its name, pictures, options and controller layout as it was set up. Games installed in Wine go back into Pogue's own prefix; the others into a folder of their own in {folder}."
+msgstr "Setiap game datang dengan nama, gambar, opsi, dan tata letak kontroler sesuai penyiapannya. Game yang diinstal di Wine kembali ke prefix Pogue sendiri; yang lain ke folder tersendiri di {folder}."
 
 #: src/ui/windows.rs:376
 msgid "Each is added as a game of its own, its files left where they are. Its options (the runner and the rest) can be changed once it's added."
@@ -2180,6 +2184,10 @@ msgstr "Image disket"
 #: src/ui/sidebar.rs:302
 msgid "Folder"
 msgstr "Folder"
+
+#: src/ui/folders.rs:321
+msgid "Folder for new games"
+msgstr "Folder untuk game baru"
 
 #: src/ui/folders.rs:261
 msgid "Folders with games"
@@ -2514,6 +2522,10 @@ msgstr "Game yang sedang terbuka baru memakai bahasa baru saat dijalankan lagi."
 #: src/ui/visitor.rs:242
 msgid "Games you have open get the new name at their next start."
 msgstr "Game yang sedang terbuka mendapat nama baru saat dijalankan lagi."
+
+#: src/ui/folders.rs:322
+msgid "Games you receive go here. It has a folder for each console: games you put there are added to the library. Changing it doesn't move anything."
+msgstr "Game yang Anda terima masuk ke sini. Di dalamnya ada folder untuk setiap konsol: game yang Anda taruh di sana ditambahkan ke perpustakaan. Mengubahnya tidak memindahkan apa pun."
 
 #: src/bundle.rs:641
 #: src/net/send.rs:478
@@ -3710,6 +3722,10 @@ msgstr "Mencari game di PC ini"
 #: src/ui/family.rs:367
 msgid "Looking for more computers…"
 msgstr "Mencari komputer lain…"
+
+#: src/ui/mod.rs:2711
+msgid "Looking for new games"
+msgstr "Mencari game baru"
 
 #: src/ui/network.rs:415
 msgid "Looking for other Pogues on this network…"
@@ -5301,9 +5317,9 @@ msgstr "Membaca rekaman panggilan"
 msgid "Read the PC's hardware details (SMBIOS)"
 msgstr "Membaca detail perangkat keras PC (SMBIOS)"
 
-#: src/ui/mod.rs:2774
-msgid "Read the library again"
-msgstr "Baca ulang perpustakaan"
+#: src/ui/mod.rs:2713
+msgid "Read the library again, and look for new games in your folders (F5)"
+msgstr "Baca ulang perpustakaan dan cari game baru di folder Anda (F5)"
 
 #: src/manifest.rs:230
 msgid "Read the phone's identity"
@@ -5547,6 +5563,10 @@ msgstr "Ganti (yang ada di sini dicadangkan dulu)"
 #: src/ui/game_menu.rs:18
 msgid "Report no internet connection to the app"
 msgstr "Laporkan ke aplikasi bahwa tidak ada koneksi internet"
+
+#: src/ui/folders.rs:326
+msgid "Reset"
+msgstr "Atur ulang"
 
 #: src/ui/consoles.rs:783
 #: src/ui/windows.rs:942
@@ -8772,6 +8792,10 @@ msgstr "sebuah peta partisi melewati batas deskriptornya"
 msgid "a partition reference that isn't in the volume"
 msgstr "rujukan partisi yang tidak ada di volume"
 
+#: src/archives.rs:69
+msgid "a program that opens {file} isn't installed: install 7-Zip or unrar"
+msgstr "program yang bisa membuka {file} belum diinstal: instal 7-Zip atau unrar"
+
 #: src/export/games.rs:394
 #: src/export.rs:179
 msgid "a symlink was left in the export: {file} (a bug in Pogue)"
@@ -9221,6 +9245,11 @@ msgstr "tidak dapat diinstal: mungkin rusak, atau disknya penuh"
 #: src/standard.rs:354
 msgid "it couldn't be unpacked: is the disk full?"
 msgstr "tidak dapat diekstrak: apakah disknya penuh?"
+
+#: src/archives.rs:250
+#: src/archives.rs:261
+msgid "it couldn't be unpacked: it may be damaged, or locked with a password"
+msgstr "tidak dapat diekstrak: mungkin rusak atau dikunci dengan kata sandi"
 
 #: src/playstation.rs:19
 #: src/xbox.rs:48
@@ -9821,6 +9850,10 @@ msgstr "jendela para pemain tidak dapat dibuka: {e}"
 msgid "the {console}'s own software isn't installed: open Pogue to set it up"
 msgstr "perangkat lunak sistem {console} belum diinstal: buka Pogue untuk menyiapkannya"
 
+#: src/archives.rs:189
+msgid "there are too many files in {file}"
+msgstr "terlalu banyak file di {file}"
+
 #: src/instances.rs:634
 msgid "there aren't enough controllers for {count} players"
 msgstr "kontroler tidak cukup untuk {count} pemain"
@@ -10327,9 +10360,21 @@ msgstr "{file} adalah paket framework: telah diimpor, untuk aplikasi yang membut
 msgid "{file} is a framework package: importing it"
 msgstr "{file} adalah paket framework: sedang diimpor"
 
+#: src/archives.rs:81
+#: src/archives.rs:86
+#: src/archives.rs:178
+#: src/archives.rs:225
+#: src/archives.rs:301
+msgid "{file} is damaged, or locked with a password"
+msgstr "{file} rusak atau dikunci dengan kata sandi"
+
 #: src/export/games.rs:212
 msgid "{file} is outside the game's folder"
 msgstr "{file} berada di luar folder game"
+
+#: src/ui/folders.rs:226
+msgid "{file} is unpacked in {folder}"
+msgstr "{file} telah diekstrak ke {folder}"
 
 #: src/disc/mod.rs:87
 msgid "{file} isn't a CD, DVD or Blu-ray image Pogue can read"
@@ -10446,6 +10491,10 @@ msgstr "{folder} tidak ada di folder users pada prefix"
 #: src/uwp.rs:694
 msgid "{folder} is not in the prefix's {dir} folder"
 msgstr "{folder} tidak ada di folder {dir} pada prefix"
+
+#: src/gamesdir.rs:191
+msgid "{folder} isn't there at the moment. Connect its disk, or choose another folder for new games in Settings."
+msgstr "{folder} sedang tidak ada. Sambungkan disknya, atau pilih folder lain untuk game baru di Pengaturan."
 
 #: src/uwp.rs:361
 msgid "{folder} was made by another Wine: wine-pogue's Wine upgrades it on first use, so the tool that made it may not run it properly afterwards"
@@ -11067,6 +11116,10 @@ msgstr "{title} adalah instalasi Windows lengkap: hanya Pogue Manager yang bisa 
 msgid "{title} is already running (process {pid})"
 msgstr "{title} sudah berjalan (proses {pid})"
 
+#: src/play.rs:630
+msgid "{title} is being removed"
+msgstr "{title} sedang dihapus"
+
 #: src/bundle.rs:880
 #: src/net/receive.rs:417
 msgid "{title} is for a console this Pogue doesn't know: update Pogue"
@@ -11095,8 +11148,8 @@ msgid "{title} is installed"
 msgstr "{title} telah diinstal"
 
 #: src/android.rs:855
-msgid "{title} is installed, but its saves from before couldn't be put back: {e}. They are in {file}."
-msgstr "{title} telah diinstal, tetapi data simpanannya yang dulu tidak dapat dikembalikan: {e}. Datanya ada di {file}."
+msgid "{title} is installed, but its saves from before couldn't be put back: {e}. They are in {file}, and Pogue tries again the next time the game is uninstalled and installed."
+msgstr "{title} telah diinstal, tetapi data simpanannya yang dulu tidak dapat dikembalikan: {e}. Datanya ada di {file}, dan Pogue akan mencoba lagi saat game ini dihapus instalannya lalu diinstal lagi."
 
 #: src/ui/mod.rs:792
 msgid "{title} is installed."

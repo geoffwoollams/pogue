@@ -443,6 +443,10 @@ msgstr "응용 프로그램 메뉴와 바탕 화면에 바로 가기 추가"
 msgid "Add new games to the applications menu"
 msgstr "새 게임을 응용 프로그램 메뉴에 추가"
 
+#: src/ui/folders.rs:347
+msgid "Add the games I put in it"
+msgstr "이 폴더에 넣은 게임 추가"
+
 #: src/ui/bundle.rs:65
 msgid "Add the games in {name}"
 msgstr "{name}의 게임 추가"
@@ -1575,9 +1579,9 @@ msgstr "화면을 다른 기기로 전송"
 msgid "Copy this game, its saves and settings, and Wine into a folder of their own that runs without Pogue: for moving it to another computer"
 msgstr "이 게임과 저장 데이터, 설정, Wine을 Pogue 없이 실행되는 전용 폴더에 복사: 다른 컴퓨터로 옮길 때 사용"
 
-#: src/ui/dialogs.rs:601
-msgid "Copy {name} {version} to ~/Games/Pogue and install it"
-msgstr "{name} {version}을(를) ~/Games/Pogue에 복사해 설치"
+#: src/ui/dialogs.rs:600
+msgid "Copy {name} {version} to your folder of games and install it"
+msgstr "{name} {version}을(를) 게임 폴더에 복사해 설치"
 
 #: src/wingames.rs:1287
 msgid "Copying Windows' setup disks into one folder"
@@ -1912,8 +1916,8 @@ msgid "Each app gets its own prefix"
 msgstr "앱마다 전용 프리픽스 사용"
 
 #: src/ui/bundle.rs:66
-msgid "Each comes with its name, pictures, options and controller layout as it was set up. Games installed in Wine go back into Pogue's own prefix; the others into a folder of their own in ~/Games/Pogue."
-msgstr "각 게임은 설정해 둔 이름, 그림, 옵션, 컨트롤러 배치를 그대로 가져옵니다. Wine에 설치된 게임은 Pogue 자체 프리픽스로, 나머지는 ~/Games/Pogue 안의 전용 폴더로 들어갑니다."
+msgid "Each comes with its name, pictures, options and controller layout as it was set up. Games installed in Wine go back into Pogue's own prefix; the others into a folder of their own in {folder}."
+msgstr "각 게임은 설정해 둔 이름, 그림, 옵션, 컨트롤러 배치를 그대로 가져옵니다. Wine에 설치된 게임은 Pogue 자체 프리픽스로, 나머지는 {folder} 안의 전용 폴더로 들어갑니다."
 
 #: src/ui/windows.rs:376
 msgid "Each is added as a game of its own, its files left where they are. Its options (the runner and the rest) can be changed once it's added."
@@ -2180,6 +2184,10 @@ msgstr "플로피 디스크 이미지"
 #: src/ui/sidebar.rs:302
 msgid "Folder"
 msgstr "폴더"
+
+#: src/ui/folders.rs:321
+msgid "Folder for new games"
+msgstr "새 게임 폴더"
 
 #: src/ui/folders.rs:261
 msgid "Folders with games"
@@ -2514,6 +2522,10 @@ msgstr "열려 있는 게임에는 다음에 시작할 때부터 새 언어가 �
 #: src/ui/visitor.rs:242
 msgid "Games you have open get the new name at their next start."
 msgstr "열려 있는 게임은 다음에 시작할 때부터 새 이름을 사용합니다."
+
+#: src/ui/folders.rs:322
+msgid "Games you receive go here. It has a folder for each console: games you put there are added to the library. Changing it doesn't move anything."
+msgstr "받은 게임이 여기에 들어갑니다. 안에는 콘솔마다 폴더가 있으며, 그곳에 넣은 게임은 라이브러리에 추가됩니다. 폴더를 바꿔도 아무것도 옮겨지지 않습니다."
 
 #: src/bundle.rs:641
 #: src/net/send.rs:478
@@ -3710,6 +3722,10 @@ msgstr "이 PC에서 게임 찾는 중"
 #: src/ui/family.rs:367
 msgid "Looking for more computers…"
 msgstr "다른 컴퓨터를 더 찾는 중…"
+
+#: src/ui/mod.rs:2711
+msgid "Looking for new games"
+msgstr "새 게임 찾는 중"
 
 #: src/ui/network.rs:415
 msgid "Looking for other Pogues on this network…"
@@ -5301,9 +5317,9 @@ msgstr "녹음된 통화 읽기"
 msgid "Read the PC's hardware details (SMBIOS)"
 msgstr "PC 하드웨어 정보 읽기(SMBIOS)"
 
-#: src/ui/mod.rs:2774
-msgid "Read the library again"
-msgstr "라이브러리 다시 읽기"
+#: src/ui/mod.rs:2713
+msgid "Read the library again, and look for new games in your folders (F5)"
+msgstr "라이브러리를 다시 읽고 폴더에서 새 게임 찾기 (F5)"
 
 #: src/manifest.rs:230
 msgid "Read the phone's identity"
@@ -5547,6 +5563,10 @@ msgstr "교체(여기 있는 것은 먼저 백업됨)"
 #: src/ui/game_menu.rs:18
 msgid "Report no internet connection to the app"
 msgstr "앱에 인터넷 연결이 없다고 알리기"
+
+#: src/ui/folders.rs:326
+msgid "Reset"
+msgstr "재설정"
 
 #: src/ui/consoles.rs:783
 #: src/ui/windows.rs:942
@@ -8772,6 +8792,10 @@ msgstr "파티션 맵이 디스크립터 범위를 넘어갑니다"
 msgid "a partition reference that isn't in the volume"
 msgstr "볼륨에 없는 파티션 참조"
 
+#: src/archives.rs:69
+msgid "a program that opens {file} isn't installed: install 7-Zip or unrar"
+msgstr "{file}을(를) 여는 프로그램이 설치되어 있지 않습니다. 7-Zip이나 unrar를 설치하세요"
+
 #: src/export/games.rs:394
 #: src/export.rs:179
 msgid "a symlink was left in the export: {file} (a bug in Pogue)"
@@ -9221,6 +9245,11 @@ msgstr "설치하지 못했습니다. 손상되었거나 디스크가 가득 찼
 #: src/standard.rs:354
 msgid "it couldn't be unpacked: is the disk full?"
 msgstr "압축을 풀지 못했습니다. 디스크가 가득 찼나요?"
+
+#: src/archives.rs:250
+#: src/archives.rs:261
+msgid "it couldn't be unpacked: it may be damaged, or locked with a password"
+msgstr "압축을 풀지 못했습니다. 손상되었거나 암호로 잠겨 있을 수 있습니다"
 
 #: src/playstation.rs:19
 #: src/xbox.rs:48
@@ -9821,6 +9850,10 @@ msgstr "플레이어들의 창을 열지 못했습니다: {e}"
 msgid "the {console}'s own software isn't installed: open Pogue to set it up"
 msgstr "{console} 시스템 소프트웨어가 설치되어 있지 않습니다. Pogue를 열어 설정하세요"
 
+#: src/archives.rs:189
+msgid "there are too many files in {file}"
+msgstr "{file}에 파일이 너무 많습니다"
+
 #: src/instances.rs:634
 msgid "there aren't enough controllers for {count} players"
 msgstr "플레이어 {count}명이 쓸 컨트롤러가 부족합니다"
@@ -10327,9 +10360,21 @@ msgstr "{file}은(는) 프레임워크 패키지입니다. 필요한 앱을 위�
 msgid "{file} is a framework package: importing it"
 msgstr "{file}은(는) 프레임워크 패키지입니다. 가져오는 중"
 
+#: src/archives.rs:81
+#: src/archives.rs:86
+#: src/archives.rs:178
+#: src/archives.rs:225
+#: src/archives.rs:301
+msgid "{file} is damaged, or locked with a password"
+msgstr "{file}이(가) 손상되었거나 암호로 잠겨 있습니다"
+
 #: src/export/games.rs:212
 msgid "{file} is outside the game's folder"
 msgstr "{file}이(가) 게임 폴더 밖에 있습니다"
+
+#: src/ui/folders.rs:226
+msgid "{file} is unpacked in {folder}"
+msgstr "{file}의 압축을 {folder}에 풀었습니다"
 
 #: src/disc/mod.rs:87
 msgid "{file} isn't a CD, DVD or Blu-ray image Pogue can read"
@@ -10446,6 +10491,10 @@ msgstr "{folder}이(가) 프리픽스의 users 폴더 안에 없습니다"
 #: src/uwp.rs:694
 msgid "{folder} is not in the prefix's {dir} folder"
 msgstr "{folder}이(가) 프리픽스의 {dir} 폴더 안에 없습니다"
+
+#: src/gamesdir.rs:191
+msgid "{folder} isn't there at the moment. Connect its disk, or choose another folder for new games in Settings."
+msgstr "{folder}을(를) 지금 찾을 수 없습니다. 해당 디스크를 연결하거나 설정에서 다른 새 게임 폴더를 선택하세요."
 
 #: src/uwp.rs:361
 msgid "{folder} was made by another Wine: wine-pogue's Wine upgrades it on first use, so the tool that made it may not run it properly afterwards"
@@ -11067,6 +11116,10 @@ msgstr "{title}은(는) Windows 전체 설치본입니다. Pogue Manager만 본�
 msgid "{title} is already running (process {pid})"
 msgstr "{title}이(가) 이미 실행 중입니다(프로세스 {pid})"
 
+#: src/play.rs:630
+msgid "{title} is being removed"
+msgstr "{title}을(를) 제거하는 중입니다"
+
 #: src/bundle.rs:880
 #: src/net/receive.rs:417
 msgid "{title} is for a console this Pogue doesn't know: update Pogue"
@@ -11095,8 +11148,8 @@ msgid "{title} is installed"
 msgstr "{title}이(가) 설치되었습니다"
 
 #: src/android.rs:855
-msgid "{title} is installed, but its saves from before couldn't be put back: {e}. They are in {file}."
-msgstr "{title}이(가) 설치되었지만 이전 저장 데이터를 되돌리지 못했습니다: {e}. 저장 데이터는 {file}에 있습니다."
+msgid "{title} is installed, but its saves from before couldn't be put back: {e}. They are in {file}, and Pogue tries again the next time the game is uninstalled and installed."
+msgstr "{title}이(가) 설치되었지만 이전 저장 데이터를 되돌리지 못했습니다: {e}. 저장 데이터는 {file}에 있으며, 다음에 게임을 제거하고 다시 설치하면 Pogue가 다시 시도합니다."
 
 #: src/ui/mod.rs:792
 msgid "{title} is installed."

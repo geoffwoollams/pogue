@@ -447,6 +447,10 @@ msgstr "Ajouter des raccourcis au menu des applications et sur le bureau"
 msgid "Add new games to the applications menu"
 msgstr "Ajouter les nouveaux jeux au menu des applications"
 
+#: src/ui/folders.rs:347
+msgid "Add the games I put in it"
+msgstr "Ajouter les jeux que j'y mets"
+
 #: src/ui/bundle.rs:65
 msgid "Add the games in {name}"
 msgstr "Ajouter les jeux du fichier {name}"
@@ -1584,9 +1588,9 @@ msgstr "Copier l'écran vers un autre appareil"
 msgid "Copy this game, its saves and settings, and Wine into a folder of their own that runs without Pogue: for moving it to another computer"
 msgstr "Copier ce jeu, ses sauvegardes et paramètres, ainsi que Wine, dans un dossier à part qui fonctionne sans Pogue : pour le déplacer sur un autre ordinateur"
 
-#: src/ui/dialogs.rs:601
-msgid "Copy {name} {version} to ~/Games/Pogue and install it"
-msgstr "Copier {name} {version} dans ~/Games/Pogue et l'installer"
+#: src/ui/dialogs.rs:600
+msgid "Copy {name} {version} to your folder of games and install it"
+msgstr "Copier {name} {version} dans votre dossier de jeux et l'installer"
 
 #: src/wingames.rs:1287
 msgid "Copying Windows' setup disks into one folder"
@@ -1921,8 +1925,8 @@ msgid "Each app gets its own prefix"
 msgstr "Chaque application a son propre préfixe"
 
 #: src/ui/bundle.rs:66
-msgid "Each comes with its name, pictures, options and controller layout as it was set up. Games installed in Wine go back into Pogue's own prefix; the others into a folder of their own in ~/Games/Pogue."
-msgstr "Chacun arrive avec son nom, ses images, ses options et sa disposition de manette tels qu'ils ont été configurés. Les jeux installés dans Wine retournent dans le préfixe de Pogue ; les autres dans un dossier à part dans ~/Games/Pogue."
+msgid "Each comes with its name, pictures, options and controller layout as it was set up. Games installed in Wine go back into Pogue's own prefix; the others into a folder of their own in {folder}."
+msgstr "Chacun arrive avec son nom, ses images, ses options et sa disposition de manette tels qu'ils ont été configurés. Les jeux installés dans Wine retournent dans le préfixe de Pogue ; les autres dans un dossier à part dans {folder}."
 
 #: src/ui/windows.rs:376
 msgid "Each is added as a game of its own, its files left where they are. Its options (the runner and the rest) can be changed once it's added."
@@ -2189,6 +2193,10 @@ msgstr "Images de disquette"
 #: src/ui/sidebar.rs:302
 msgid "Folder"
 msgstr "Dossier"
+
+#: src/ui/folders.rs:321
+msgid "Folder for new games"
+msgstr "Dossier des nouveaux jeux"
 
 #: src/ui/folders.rs:261
 msgid "Folders with games"
@@ -2523,6 +2531,10 @@ msgstr "Les jeux ouverts prendront la nouvelle langue à leur prochain lancement
 #: src/ui/visitor.rs:242
 msgid "Games you have open get the new name at their next start."
 msgstr "Les jeux ouverts prendront le nouveau nom à leur prochain lancement."
+
+#: src/ui/folders.rs:322
+msgid "Games you receive go here. It has a folder for each console: games you put there are added to the library. Changing it doesn't move anything."
+msgstr "Les jeux que vous recevez arrivent ici. Il contient un dossier pour chaque console : les jeux que vous y mettez sont ajoutés à la bibliothèque. En changer ne déplace rien."
 
 #: src/bundle.rs:641
 #: src/net/send.rs:478
@@ -3724,6 +3736,10 @@ msgstr "Recherche de jeux sur ce PC"
 #: src/ui/family.rs:367
 msgid "Looking for more computers…"
 msgstr "Recherche d'autres ordinateurs…"
+
+#: src/ui/mod.rs:2711
+msgid "Looking for new games"
+msgstr "Recherche de nouveaux jeux"
 
 #: src/ui/network.rs:415
 msgid "Looking for other Pogues on this network…"
@@ -5317,9 +5333,9 @@ msgstr "Lire les appels enregistrés"
 msgid "Read the PC's hardware details (SMBIOS)"
 msgstr "Lire les détails matériels du PC (SMBIOS)"
 
-#: src/ui/mod.rs:2774
-msgid "Read the library again"
-msgstr "Relire la bibliothèque"
+#: src/ui/mod.rs:2713
+msgid "Read the library again, and look for new games in your folders (F5)"
+msgstr "Relire la bibliothèque et chercher de nouveaux jeux dans vos dossiers (F5)"
 
 #: src/manifest.rs:230
 msgid "Read the phone's identity"
@@ -5565,6 +5581,10 @@ msgstr "Les remplacer (une copie de celles d'ici est faite avant)"
 #: src/ui/game_menu.rs:18
 msgid "Report no internet connection to the app"
 msgstr "Signaler à l'application l'absence de connexion Internet"
+
+#: src/ui/folders.rs:326
+msgid "Reset"
+msgstr "Réinitialiser"
 
 #: src/ui/consoles.rs:783
 #: src/ui/windows.rs:942
@@ -8802,6 +8822,10 @@ msgstr "une table de partition dépasse son descripteur"
 msgid "a partition reference that isn't in the volume"
 msgstr "une référence de partition absente du volume"
 
+#: src/archives.rs:69
+msgid "a program that opens {file} isn't installed: install 7-Zip or unrar"
+msgstr "aucun programme installé ne peut ouvrir {file} : installez 7-Zip ou unrar"
+
 #: src/export/games.rs:394
 #: src/export.rs:179
 msgid "a symlink was left in the export: {file} (a bug in Pogue)"
@@ -9253,6 +9277,11 @@ msgstr "impossible de l'installer : il est peut-être endommagé, ou le disque 
 #: src/standard.rs:354
 msgid "it couldn't be unpacked: is the disk full?"
 msgstr "impossible de le décompresser : le disque est-il plein ?"
+
+#: src/archives.rs:250
+#: src/archives.rs:261
+msgid "it couldn't be unpacked: it may be damaged, or locked with a password"
+msgstr "décompression impossible : le fichier est peut-être endommagé ou protégé par un mot de passe"
 
 #: src/playstation.rs:19
 #: src/xbox.rs:48
@@ -9853,6 +9882,10 @@ msgstr "les fenêtres des joueurs n'ont pas pu être ouvertes : {e}"
 msgid "the {console}'s own software isn't installed: open Pogue to set it up"
 msgstr "le logiciel système de la {console} n'est pas installé : ouvrez Pogue pour le mettre en place"
 
+#: src/archives.rs:189
+msgid "there are too many files in {file}"
+msgstr "il y a trop de fichiers dans {file}"
+
 #: src/instances.rs:634
 msgid "there aren't enough controllers for {count} players"
 msgstr "il n'y a pas assez de manettes pour {count} joueurs"
@@ -10359,9 +10392,21 @@ msgstr "{file} est un paquet de framework : importé, pour les applications qui
 msgid "{file} is a framework package: importing it"
 msgstr "{file} est un paquet de framework : importation"
 
+#: src/archives.rs:81
+#: src/archives.rs:86
+#: src/archives.rs:178
+#: src/archives.rs:225
+#: src/archives.rs:301
+msgid "{file} is damaged, or locked with a password"
+msgstr "le fichier {file} est endommagé ou protégé par un mot de passe"
+
 #: src/export/games.rs:212
 msgid "{file} is outside the game's folder"
 msgstr "{file} est en dehors du dossier du jeu"
+
+#: src/ui/folders.rs:226
+msgid "{file} is unpacked in {folder}"
+msgstr "Le fichier {file} a été décompressé dans {folder}"
 
 #: src/disc/mod.rs:87
 msgid "{file} isn't a CD, DVD or Blu-ray image Pogue can read"
@@ -10478,6 +10523,10 @@ msgstr "{folder} n'est pas dans le dossier users du préfixe"
 #: src/uwp.rs:694
 msgid "{folder} is not in the prefix's {dir} folder"
 msgstr "{folder} n'est pas dans le dossier {dir} du préfixe"
+
+#: src/gamesdir.rs:191
+msgid "{folder} isn't there at the moment. Connect its disk, or choose another folder for new games in Settings."
+msgstr "Le dossier {folder} est inaccessible pour le moment. Connectez son disque ou choisissez un autre dossier des nouveaux jeux dans les Paramètres."
 
 #: src/uwp.rs:361
 msgid "{folder} was made by another Wine: wine-pogue's Wine upgrades it on first use, so the tool that made it may not run it properly afterwards"
@@ -11124,6 +11173,10 @@ msgstr "{title} est une installation complète de Windows : seul Pogue Manager 
 msgid "{title} is already running (process {pid})"
 msgstr "{title} est déjà en cours d'exécution (processus {pid})"
 
+#: src/play.rs:630
+msgid "{title} is being removed"
+msgstr "{title} est en cours de suppression"
+
 #: src/bundle.rs:880
 #: src/net/receive.rs:417
 msgid "{title} is for a console this Pogue doesn't know: update Pogue"
@@ -11152,8 +11205,8 @@ msgid "{title} is installed"
 msgstr "{title} est installé"
 
 #: src/android.rs:855
-msgid "{title} is installed, but its saves from before couldn't be put back: {e}. They are in {file}."
-msgstr "{title} est installé, mais ses sauvegardes précédentes n'ont pas pu être restaurées : {e}. Elles sont dans {file}."
+msgid "{title} is installed, but its saves from before couldn't be put back: {e}. They are in {file}, and Pogue tries again the next time the game is uninstalled and installed."
+msgstr "{title} est installé, mais ses sauvegardes précédentes n'ont pas pu être restaurées : {e}. Elles sont dans {file}, et Pogue réessaiera la prochaine fois que le jeu sera désinstallé puis réinstallé."
 
 #: src/ui/mod.rs:792
 msgid "{title} is installed."

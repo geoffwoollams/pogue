@@ -443,6 +443,10 @@ msgstr "เพิ่มทางลัดในเมนูแอปพลิเ
 msgid "Add new games to the applications menu"
 msgstr "เพิ่มเกมใหม่ในเมนูแอปพลิเคชัน"
 
+#: src/ui/folders.rs:347
+msgid "Add the games I put in it"
+msgstr "เพิ่มเกมที่ฉันใส่ไว้ในนั้น"
+
 #: src/ui/bundle.rs:65
 msgid "Add the games in {name}"
 msgstr "เพิ่มเกมใน {name}"
@@ -1575,9 +1579,9 @@ msgstr "คัดลอกหน้าจอไปยังอุปกรณ์
 msgid "Copy this game, its saves and settings, and Wine into a folder of their own that runs without Pogue: for moving it to another computer"
 msgstr "คัดลอกเกมนี้ เซฟและการตั้งค่า รวมถึง Wine ลงโฟลเดอร์ของตัวเองที่รันได้โดยไม่ต้องมี Pogue: สำหรับย้ายไปคอมพิวเตอร์เครื่องอื่น"
 
-#: src/ui/dialogs.rs:601
-msgid "Copy {name} {version} to ~/Games/Pogue and install it"
-msgstr "คัดลอก {name} {version} ไปที่ ~/Games/Pogue แล้วติดตั้ง"
+#: src/ui/dialogs.rs:600
+msgid "Copy {name} {version} to your folder of games and install it"
+msgstr "คัดลอก {name} {version} ไปที่โฟลเดอร์เกมของคุณแล้วติดตั้ง"
 
 #: src/wingames.rs:1287
 msgid "Copying Windows' setup disks into one folder"
@@ -1912,8 +1916,8 @@ msgid "Each app gets its own prefix"
 msgstr "แต่ละแอปมีพรีฟิกซ์ของตัวเอง"
 
 #: src/ui/bundle.rs:66
-msgid "Each comes with its name, pictures, options and controller layout as it was set up. Games installed in Wine go back into Pogue's own prefix; the others into a folder of their own in ~/Games/Pogue."
-msgstr "แต่ละเกมมาพร้อมชื่อ รูปภาพ ตัวเลือก และการจัดปุ่มคอนโทรลเลอร์ตามที่ตั้งไว้ เกมที่ติดตั้งใน Wine จะกลับเข้าไปในพรีฟิกซ์ของ Pogue เอง ส่วนเกมอื่นจะอยู่ในโฟลเดอร์ของตัวเองใน ~/Games/Pogue"
+msgid "Each comes with its name, pictures, options and controller layout as it was set up. Games installed in Wine go back into Pogue's own prefix; the others into a folder of their own in {folder}."
+msgstr "แต่ละเกมมาพร้อมชื่อ รูปภาพ ตัวเลือก และการจัดปุ่มคอนโทรลเลอร์ตามที่ตั้งไว้ เกมที่ติดตั้งใน Wine จะกลับเข้าไปในพรีฟิกซ์ของ Pogue เอง ส่วนเกมอื่นจะอยู่ในโฟลเดอร์ของตัวเองใน {folder}"
 
 #: src/ui/windows.rs:376
 msgid "Each is added as a game of its own, its files left where they are. Its options (the runner and the rest) can be changed once it's added."
@@ -2180,6 +2184,10 @@ msgstr "อิมเมจฟลอปปี"
 #: src/ui/sidebar.rs:302
 msgid "Folder"
 msgstr "โฟลเดอร์"
+
+#: src/ui/folders.rs:321
+msgid "Folder for new games"
+msgstr "โฟลเดอร์สำหรับเกมใหม่"
 
 #: src/ui/folders.rs:261
 msgid "Folders with games"
@@ -2514,6 +2522,10 @@ msgstr "เกมที่เปิดอยู่จะเปลี่ยนเ
 #: src/ui/visitor.rs:242
 msgid "Games you have open get the new name at their next start."
 msgstr "เกมที่เปิดอยู่จะใช้ชื่อใหม่เมื่อเริ่มครั้งถัดไป"
+
+#: src/ui/folders.rs:322
+msgid "Games you receive go here. It has a folder for each console: games you put there are added to the library. Changing it doesn't move anything."
+msgstr "เกมที่คุณได้รับจะมาอยู่ที่นี่ ข้างในมีโฟลเดอร์สำหรับคอนโซลแต่ละแบบ เกมที่คุณใส่ไว้ในนั้นจะเพิ่มในคลัง การเปลี่ยนโฟลเดอร์จะไม่ย้ายอะไรเลย"
 
 #: src/bundle.rs:641
 #: src/net/send.rs:478
@@ -3710,6 +3722,10 @@ msgstr "กำลังค้นหาเกมใน PC นี้"
 #: src/ui/family.rs:367
 msgid "Looking for more computers…"
 msgstr "กำลังค้นหาคอมพิวเตอร์เพิ่มเติม…"
+
+#: src/ui/mod.rs:2711
+msgid "Looking for new games"
+msgstr "กำลังค้นหาเกมใหม่"
 
 #: src/ui/network.rs:415
 msgid "Looking for other Pogues on this network…"
@@ -5301,9 +5317,9 @@ msgstr "เข้าถึงการโทรที่บันทึกไว
 msgid "Read the PC's hardware details (SMBIOS)"
 msgstr "อ่านรายละเอียดฮาร์ดแวร์ของ PC (SMBIOS)"
 
-#: src/ui/mod.rs:2774
-msgid "Read the library again"
-msgstr "อ่านคลังใหม่อีกครั้ง"
+#: src/ui/mod.rs:2713
+msgid "Read the library again, and look for new games in your folders (F5)"
+msgstr "อ่านคลังใหม่อีกครั้ง และค้นหาเกมใหม่ในโฟลเดอร์ของคุณ (F5)"
 
 #: src/manifest.rs:230
 msgid "Read the phone's identity"
@@ -5547,6 +5563,10 @@ msgstr "แทนที่ (สำรองเซฟที่อยู่ที�
 #: src/ui/game_menu.rs:18
 msgid "Report no internet connection to the app"
 msgstr "แจ้งแอปว่าไม่มีการเชื่อมต่ออินเทอร์เน็ต"
+
+#: src/ui/folders.rs:326
+msgid "Reset"
+msgstr "รีเซ็ต"
 
 #: src/ui/consoles.rs:783
 #: src/ui/windows.rs:942
@@ -8772,6 +8792,10 @@ msgstr "partition map ยาวเกิน descriptor"
 msgid "a partition reference that isn't in the volume"
 msgstr "อ้างอิงพาร์ทิชันที่ไม่มีในวอลุ่ม"
 
+#: src/archives.rs:69
+msgid "a program that opens {file} isn't installed: install 7-Zip or unrar"
+msgstr "ยังไม่ได้ติดตั้งโปรแกรมที่เปิด {file} ได้: ติดตั้ง 7-Zip หรือ unrar"
+
 #: src/export/games.rs:394
 #: src/export.rs:179
 msgid "a symlink was left in the export: {file} (a bug in Pogue)"
@@ -9221,6 +9245,11 @@ msgstr "ติดตั้งไม่ได้: ไฟล์อาจเสี�
 #: src/standard.rs:354
 msgid "it couldn't be unpacked: is the disk full?"
 msgstr "แตกไฟล์ไม่ได้: ดิสก์เต็มหรือไม่?"
+
+#: src/archives.rs:250
+#: src/archives.rs:261
+msgid "it couldn't be unpacked: it may be damaged, or locked with a password"
+msgstr "แตกไฟล์ไม่ได้: ไฟล์อาจเสียหายหรือล็อกด้วยรหัสผ่าน"
 
 #: src/playstation.rs:19
 #: src/xbox.rs:48
@@ -9821,6 +9850,10 @@ msgstr "เปิดหน้าต่างของผู้เล่นไม
 msgid "the {console}'s own software isn't installed: open Pogue to set it up"
 msgstr "ยังไม่ได้ติดตั้งซอฟต์แวร์ของ {console} เอง: เปิด Pogue เพื่อตั้งค่า"
 
+#: src/archives.rs:189
+msgid "there are too many files in {file}"
+msgstr "มีไฟล์ใน {file} มากเกินไป"
+
 #: src/instances.rs:634
 msgid "there aren't enough controllers for {count} players"
 msgstr "คอนโทรลเลอร์ไม่พอสำหรับผู้เล่น {count} คน"
@@ -10327,9 +10360,21 @@ msgstr "{file} เป็นแพ็กเกจเฟรมเวิร์ก: 
 msgid "{file} is a framework package: importing it"
 msgstr "{file} เป็นแพ็กเกจเฟรมเวิร์ก: กำลังนำเข้า"
 
+#: src/archives.rs:81
+#: src/archives.rs:86
+#: src/archives.rs:178
+#: src/archives.rs:225
+#: src/archives.rs:301
+msgid "{file} is damaged, or locked with a password"
+msgstr "{file} เสียหายหรือล็อกด้วยรหัสผ่าน"
+
 #: src/export/games.rs:212
 msgid "{file} is outside the game's folder"
 msgstr "{file} อยู่นอกโฟลเดอร์ของเกม"
+
+#: src/ui/folders.rs:226
+msgid "{file} is unpacked in {folder}"
+msgstr "แตกไฟล์ {file} ไว้ใน {folder} แล้ว"
 
 #: src/disc/mod.rs:87
 msgid "{file} isn't a CD, DVD or Blu-ray image Pogue can read"
@@ -10446,6 +10491,10 @@ msgstr "{folder} ไม่อยู่ในโฟลเดอร์ users ข�
 #: src/uwp.rs:694
 msgid "{folder} is not in the prefix's {dir} folder"
 msgstr "{folder} ไม่อยู่ในโฟลเดอร์ {dir} ของพรีฟิกซ์"
+
+#: src/gamesdir.rs:191
+msgid "{folder} isn't there at the moment. Connect its disk, or choose another folder for new games in Settings."
+msgstr "{folder} ไม่อยู่ในขณะนี้ เชื่อมต่อดิสก์ของโฟลเดอร์นี้ หรือเลือกโฟลเดอร์อื่นสำหรับเกมใหม่ในการตั้งค่า"
 
 #: src/uwp.rs:361
 msgid "{folder} was made by another Wine: wine-pogue's Wine upgrades it on first use, so the tool that made it may not run it properly afterwards"
@@ -11067,6 +11116,10 @@ msgstr "{title} เป็น Windows ที่ติดตั้งทั้ง�
 msgid "{title} is already running (process {pid})"
 msgstr "{title} ทำงานอยู่แล้ว (โพรเซส {pid})"
 
+#: src/play.rs:630
+msgid "{title} is being removed"
+msgstr "{title} กำลังถูกนำออก"
+
 #: src/bundle.rs:880
 #: src/net/receive.rs:417
 msgid "{title} is for a console this Pogue doesn't know: update Pogue"
@@ -11095,8 +11148,8 @@ msgid "{title} is installed"
 msgstr "ติดตั้ง {title} แล้ว"
 
 #: src/android.rs:855
-msgid "{title} is installed, but its saves from before couldn't be put back: {e}. They are in {file}."
-msgstr "ติดตั้ง {title} แล้ว แต่นำเซฟเดิมกลับมาไม่ได้: {e} เซฟอยู่ใน {file}"
+msgid "{title} is installed, but its saves from before couldn't be put back: {e}. They are in {file}, and Pogue tries again the next time the game is uninstalled and installed."
+msgstr "ติดตั้ง {title} แล้ว แต่นำเซฟเดิมกลับมาไม่ได้: {e} เซฟอยู่ใน {file} และ Pogue จะลองอีกครั้งเมื่อถอนการติดตั้งแล้วติดตั้งเกมนี้ครั้งหน้า"
 
 #: src/ui/mod.rs:792
 msgid "{title} is installed."

@@ -451,6 +451,10 @@ msgstr "Додати ярлики до меню застосунків і на �
 msgid "Add new games to the applications menu"
 msgstr "Додавати нові ігри до меню застосунків"
 
+#: src/ui/folders.rs:347
+msgid "Add the games I put in it"
+msgstr "Додавати ігри, які я сюди кладу"
+
 #: src/ui/bundle.rs:65
 msgid "Add the games in {name}"
 msgstr "Додати ігри з {name}"
@@ -1593,9 +1597,9 @@ msgstr "Передавати зображення екрана на інший �
 msgid "Copy this game, its saves and settings, and Wine into a folder of their own that runs without Pogue: for moving it to another computer"
 msgstr "Скопіювати цю гру, її збереження й налаштування та Wine в окрему теку, що працює без Pogue: щоб перенести на інший комп'ютер"
 
-#: src/ui/dialogs.rs:601
-msgid "Copy {name} {version} to ~/Games/Pogue and install it"
-msgstr "Скопіювати {name} {version} у ~/Games/Pogue і встановити"
+#: src/ui/dialogs.rs:600
+msgid "Copy {name} {version} to your folder of games and install it"
+msgstr "Скопіювати {name} {version} у вашу теку з іграми і встановити"
 
 #: src/wingames.rs:1287
 msgid "Copying Windows' setup disks into one folder"
@@ -1930,8 +1934,8 @@ msgid "Each app gets its own prefix"
 msgstr "Кожен застосунок має власний префікс"
 
 #: src/ui/bundle.rs:66
-msgid "Each comes with its name, pictures, options and controller layout as it was set up. Games installed in Wine go back into Pogue's own prefix; the others into a folder of their own in ~/Games/Pogue."
-msgstr "Кожна має свою назву, зображення, параметри й розкладку контролера, як було налаштовано. Ігри, встановлені у Wine, повертаються у власний префікс Pogue; інші — в окрему теку в ~/Games/Pogue."
+msgid "Each comes with its name, pictures, options and controller layout as it was set up. Games installed in Wine go back into Pogue's own prefix; the others into a folder of their own in {folder}."
+msgstr "Кожна має свою назву, зображення, параметри й розкладку контролера, як було налаштовано. Ігри, встановлені у Wine, повертаються у власний префікс Pogue; інші — в окрему теку в {folder}."
 
 #: src/ui/windows.rs:376
 msgid "Each is added as a game of its own, its files left where they are. Its options (the runner and the rest) can be changed once it's added."
@@ -2198,6 +2202,10 @@ msgstr "Образи дискет"
 #: src/ui/sidebar.rs:302
 msgid "Folder"
 msgstr "Тека"
+
+#: src/ui/folders.rs:321
+msgid "Folder for new games"
+msgstr "Тека для нових ігор"
 
 #: src/ui/folders.rs:261
 msgid "Folders with games"
@@ -2532,6 +2540,10 @@ msgstr "У вже відкритих іграх нова мова з'явить�
 #: src/ui/visitor.rs:242
 msgid "Games you have open get the new name at their next start."
 msgstr "Відкриті ігри отримають нове ім'я під час наступного запуску."
+
+#: src/ui/folders.rs:322
+msgid "Games you receive go here. It has a folder for each console: games you put there are added to the library. Changing it doesn't move anything."
+msgstr "Сюди потрапляють отримані ігри. У ній є тека для кожної консолі: ігри, які ви туди покладете, додаються до бібліотеки. Зміна теки нічого не переміщує."
 
 #: src/bundle.rs:641
 #: src/net/send.rs:478
@@ -3738,6 +3750,10 @@ msgstr "Шукаємо ігри на цьому ПК"
 #: src/ui/family.rs:367
 msgid "Looking for more computers…"
 msgstr "Шукаємо інші комп'ютери…"
+
+#: src/ui/mod.rs:2711
+msgid "Looking for new games"
+msgstr "Шукаємо нові ігри"
 
 #: src/ui/network.rs:415
 msgid "Looking for other Pogues on this network…"
@@ -5333,9 +5349,9 @@ msgstr "Читати записи дзвінків"
 msgid "Read the PC's hardware details (SMBIOS)"
 msgstr "Читати відомості про обладнання ПК (SMBIOS)"
 
-#: src/ui/mod.rs:2774
-msgid "Read the library again"
-msgstr "Перечитати бібліотеку"
+#: src/ui/mod.rs:2713
+msgid "Read the library again, and look for new games in your folders (F5)"
+msgstr "Перечитати бібліотеку й пошукати нові ігри у ваших теках (F5)"
 
 #: src/manifest.rs:230
 msgid "Read the phone's identity"
@@ -5583,6 +5599,10 @@ msgstr "Замінити їх (спершу тутешні буде збереж
 #: src/ui/game_menu.rs:18
 msgid "Report no internet connection to the app"
 msgstr "Повідомляти застосунку, що немає з'єднання з інтернетом"
+
+#: src/ui/folders.rs:326
+msgid "Reset"
+msgstr "Скинути"
 
 #: src/ui/consoles.rs:783
 #: src/ui/windows.rs:942
@@ -8832,6 +8852,10 @@ msgstr "карта розділів виходить за межі свого д
 msgid "a partition reference that isn't in the volume"
 msgstr "посилання на розділ, якого немає в томі"
 
+#: src/archives.rs:69
+msgid "a program that opens {file} isn't installed: install 7-Zip or unrar"
+msgstr "не встановлено програму, яка відкриває {file}: установіть 7-Zip або unrar"
+
 #: src/export/games.rs:394
 #: src/export.rs:179
 msgid "a symlink was left in the export: {file} (a bug in Pogue)"
@@ -9285,6 +9309,11 @@ msgstr "не вдалося встановити: можливо, файл по�
 #: src/standard.rs:354
 msgid "it couldn't be unpacked: is the disk full?"
 msgstr "не вдалося її розпакувати: можливо, диск заповнено?"
+
+#: src/archives.rs:250
+#: src/archives.rs:261
+msgid "it couldn't be unpacked: it may be damaged, or locked with a password"
+msgstr "не вдалося розпакувати: можливо, файл пошкоджено або захищено паролем"
 
 #: src/playstation.rs:19
 #: src/xbox.rs:48
@@ -9885,6 +9914,10 @@ msgstr "не вдалося відкрити вікна гравців: {e}"
 msgid "the {console}'s own software isn't installed: open Pogue to set it up"
 msgstr "системне ПЗ {console} не встановлено: відкрийте Pogue, щоб його налаштувати"
 
+#: src/archives.rs:189
+msgid "there are too many files in {file}"
+msgstr "у {file} забагато файлів"
+
 #: src/instances.rs:634
 msgid "there aren't enough controllers for {count} players"
 msgstr "не вистачає контролерів для {count} гравців"
@@ -10391,9 +10424,21 @@ msgstr "{file} — пакет фреймворку: імпортовано дл�
 msgid "{file} is a framework package: importing it"
 msgstr "{file} — пакет фреймворку: імпортуємо його"
 
+#: src/archives.rs:81
+#: src/archives.rs:86
+#: src/archives.rs:178
+#: src/archives.rs:225
+#: src/archives.rs:301
+msgid "{file} is damaged, or locked with a password"
+msgstr "файл {file} пошкоджено або захищено паролем"
+
 #: src/export/games.rs:212
 msgid "{file} is outside the game's folder"
 msgstr "{file} лежить поза текою гри"
+
+#: src/ui/folders.rs:226
+msgid "{file} is unpacked in {folder}"
+msgstr "Файл {file} розпаковано в {folder}"
 
 #: src/disc/mod.rs:87
 msgid "{file} isn't a CD, DVD or Blu-ray image Pogue can read"
@@ -10510,6 +10555,10 @@ msgstr "{folder} не в теці users префікса"
 #: src/uwp.rs:694
 msgid "{folder} is not in the prefix's {dir} folder"
 msgstr "{folder} не в теці {dir} префікса"
+
+#: src/gamesdir.rs:191
+msgid "{folder} isn't there at the moment. Connect its disk, or choose another folder for new games in Settings."
+msgstr "Тека {folder} зараз недоступна. Під'єднайте її диск або виберіть у налаштуваннях іншу теку для нових ігор."
 
 #: src/uwp.rs:361
 msgid "{folder} was made by another Wine: wine-pogue's Wine upgrades it on first use, so the tool that made it may not run it properly afterwards"
@@ -11181,6 +11230,10 @@ msgstr "{title} — повністю встановлена Windows: перен�
 msgid "{title} is already running (process {pid})"
 msgstr "{title} вже запущено (процес {pid})"
 
+#: src/play.rs:630
+msgid "{title} is being removed"
+msgstr "{title} зараз вилучається"
+
 #: src/bundle.rs:880
 #: src/net/receive.rs:417
 msgid "{title} is for a console this Pogue doesn't know: update Pogue"
@@ -11209,8 +11262,8 @@ msgid "{title} is installed"
 msgstr "{title}: встановлено"
 
 #: src/android.rs:855
-msgid "{title} is installed, but its saves from before couldn't be put back: {e}. They are in {file}."
-msgstr "{title} встановлено, але попередні збереження не вдалося повернути: {e}. Вони тут: {file}."
+msgid "{title} is installed, but its saves from before couldn't be put back: {e}. They are in {file}, and Pogue tries again the next time the game is uninstalled and installed."
+msgstr "{title} встановлено, але попередні збереження не вдалося повернути: {e}. Вони тут: {file}. Pogue спробує ще раз, коли гру буде знову видалено і встановлено."
 
 #: src/ui/mod.rs:792
 msgid "{title} is installed."
