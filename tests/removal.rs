@@ -720,3 +720,25 @@ fn a_copy_isnt_the_game() {
     h.remove("win:kites", &[]);
     assert!(h.there("disk/copies/Kites/kites.exe") && !h.is_in_library("kites"));
 }
+
+/// It is started while it is being removed.
+#[test]
+fn a_start_during_a_removal() {
+    let h = Home::new("start");
+    kites(&h, "Games/Pogue/Kites", true);
+    std::fs::write(h.p("wine/bin/wine"), "#!/bin/bash\ncase \"$*\" in *kites.exe*) touch \"$HOME/started\";; esac\n").unwrap();
+    // (stopping what runs in its prefix is where the removal waits here)
+    std::fs::write(h.p("wine/bin/wineserver"), "#!/bin/bash\ntouch \"$HOME/removing\"; for i in $(seq 200); do [ -e \"$HOME/go\" ] && exit; sleep 0.05; done\n").unwrap();
+    let mut removing = h.command("win:kites", &["--go", "files", "saves"]).stdout(Stdio::null()).stderr(Stdio::null()).spawn().unwrap();
+    let until = std::time::Instant::now() + std::time::Duration::from_secs(20);
+    while !h.there("removing") && std::time::Instant::now() < until {
+        std::thread::sleep(std::time::Duration::from_millis(20));
+    }
+    h.win("kites", "Kites", "Windows", "Games/Pogue/Kites/drive_c/Program Files/Kites/kites.exe", "Games/Pogue/Kites", json!({}));
+    let mut c = Command::new(env!("CARGO_BIN_EXE_pogue"));
+    let o = c.args(["--run", "win:kites", "--from-gui"]).env_clear().env("PATH", std::env::var("PATH").unwrap()).env("HOME", &h.0).env("USER", "kim").env("LANG", "C")
+        .env("WINE_UWP_DIR", h.p("wine")).stdin(Stdio::null()).output().unwrap();
+    std::fs::write(h.p("go"), "").unwrap();
+    assert!(removing.wait().unwrap().success());
+    assert!(!h.there("started") && !o.status.success(), "{}", text(&o));
+}

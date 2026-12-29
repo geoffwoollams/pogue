@@ -608,9 +608,27 @@ pub struct Session {
     _pad_keys: crate::padkeys::Grab,
 }
 
+/// A game is started or removed by one at a time. None: somebody else has been at it for this many tenths of a second.
+/// (Where no lock can be had it goes on without.)
+pub fn turn(key: &str, tenths: u64) -> Option<Option<util::Alone>> {
+    let until = std::time::Instant::now() + std::time::Duration::from_millis(tenths * 100);
+    match util::alone_unless(&format!("game-{}", util::slug(key)), &|| std::time::Instant::now() > until) {
+        Ok(Some(one)) => Some(Some(one)),
+        Ok(None) => None,
+        Err(e) => {
+            eprintln!("pogue: {e}");
+            Some(None)
+        }
+    }
+}
+
 /// Start a session for `key`, unless the game is running already.
 pub fn begin(key: &str, title: &str) -> Result<Session, Outcome> {
     let _ = std::fs::create_dir_all(paths::play_dir());
+    // (a game that is being removed has this to itself until it is gone)
+    let Some(one) = turn(key, 10) else {
+        return Err(Outcome { exit: 1, seconds: 0, stopped: false, log: None, crash: None, error: Some(t!("{title} is being removed", title)) });
+    };
     if let Some(pid) = running(key) {
         return Err(Outcome { exit: 1, seconds: 0, stopped: false, log: None, crash: None,
                              error: Some(t!("{title} is already running (process {pid})", title, pid)) });
@@ -629,6 +647,7 @@ pub fn begin(key: &str, title: &str) -> Result<Session, Outcome> {
     let me = std::process::id() as i32;
     let marker = Marker { pid: me, start, run_began: began(me).unwrap_or(0), ..Default::default() };
     let _ = util::write_atomic(&marker_path(key), marker.text().as_bytes());
+    drop(one);
     if !crate::arcade::still_playing() {
         let _ = std::fs::remove_file(marker_path(key));
         return Err(Outcome { exit: 1, seconds: 0, stopped: false, log: None, crash: None, error: Some(t!("this computer is locked").into()) });

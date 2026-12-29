@@ -920,7 +920,11 @@ pub fn run(ctx: &Ctx, rt: &Runtime, app: &App, slot: Option<&str>, title: &str, 
 #[allow(clippy::too_many_arguments)]
 fn remove(ctx: &Ctx, rt: &Runtime, app: &App, slot: Option<&str>, title: &str, ticked: Ticked, shown: &Offer, from_steam: bool) -> Result<String, String> {
     let console = app.other.as_ref().and_then(|g| Console::of(g.source));
-    if slot.is_none() && play::alive_pid(&app.play_key()).is_some() {
+    // (nobody starts it until it is gone)
+    let key = slot.map_or_else(|| app.play_key(), |s| format!("{}@{s}", app.name));
+    let turn = play::turn(&key, 20);
+    let runs = || play::alive_pid(&key).is_some();
+    if turn.is_none() || runs() {
         return Err(t!("{title} is running: close it first", title));
     }
     let (mut go, mut keep) = (Vec::new(), Vec::new());
@@ -938,6 +942,9 @@ fn remove(ctx: &Ctx, rt: &Runtime, app: &App, slot: Option<&str>, title: &str, t
             return Err(t!("Nothing was removed: the game's folders have changed since you were asked. Try it again.").into());
         }
         world = Some(w);
+        if runs() {
+            return Err(t!("{title} is running: close it first", title));
+        }
     }
     if from_steam {
         if let Err(e) = crate::steam::remove(app) {
