@@ -1,14 +1,17 @@
 //! The files that Pogue put somewhere itself when it unpacked, received or installed a game: a list for each such folder. What
 //! is on it is the game's, also once it has been changed; what isn't was put there by somebody else, or by the game. A list that
 //! is missing, damaged or about another folder says nothing, and never that everything is the game's.
+use super::own::is_kept_by_people;
 use super::world::{id, is_general, is_link, trail};
 use crate::{paths, util};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
+use std::io::Read;
 use std::os::unix::ffi::OsStrExt;
 use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
+use std::time::{Duration, SystemTime};
 
 /// One thing in a folder, as it was then.
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
@@ -34,6 +37,9 @@ struct List {
     made: Option<Made>,
     /// The folder was made for one game: an archive may have had several in it.
     one: bool,
+    /// It has what was new after an installer: that may be somebody else's too.
+    #[serde(default)]
+    by_installer: bool,
     /// By their place in the folder.
     items: BTreeMap<String, Item>,
 }
@@ -42,6 +48,7 @@ struct List {
 pub struct Noted {
     pub folder: PathBuf,
     pub one: bool,
+    pub by_installer: bool,
     items: BTreeMap<String, Item>,
 }
 
@@ -89,14 +96,18 @@ impl List {
     /// Whether this is still the folder that was noted.
     fn is_about(&self, d: &Path) -> bool {
         match &self.made {
-            Some(m) => made(d).as_ref() == Some(m),
-            // (nothing says when it was made, and the number may be another folder's by now: it is known by what is in it)
-            None => {
-                let files: Vec<_> = self.items.iter().filter(|(_, i)| matches!(i, Item::File(..))).collect();
-                let as_noted = files.iter().filter(|(r, i)| at(d, r).and_then(|p| item(&p)).as_ref() == Some(i)).count();
-                as_noted > 0 && as_noted * 2 >= files.len()
-            }
+            // (some drives number their folders anew each time they are connected)
+            Some(m) => made(d).is_some_and(|n| n == *m || n.created == m.created && self.is_like(d)),
+            // (nothing says when it was made, and the number may be another folder's by now)
+            None => self.is_like(d),
         }
+    }
+
+    /// Whether at least half of what was noted is in it as it was.
+    fn is_like(&self, d: &Path) -> bool {
+        let files: Vec<_> = self.items.iter().filter(|(_, i)| matches!(i, Item::File(..))).collect();
+        let as_noted = files.iter().filter(|(r, i)| at(d, r).and_then(|p| item(&p)).as_ref() == Some(i)).count();
+        as_noted > 0 && as_noted * 2 >= files.len()
     }
 
     fn write(&self) {
@@ -136,12 +147,25 @@ fn at(d: &Path, rel: &str) -> Option<PathBuf> {
     Some(d.join(std::ffi::OsStr::from_bytes(&out)))
 }
 
-/// Forget the lists of folders that are gone (not of those on a drive that isn't there).
+/// The folders that have a list, there or not: (the list, the folder). Only the start of each list is read, which says that.
+fn folders() -> impl Iterator<Item = (PathBuf, PathBuf)> {
+    std::fs::read_dir(home()).into_iter().flatten().flatten().filter_map(|e| {
+        let mut head = Vec::new();
+        std::fs::File::open(e.path()).ok()?.take(16 << 10).read_to_end(&mut head).ok()?;
+        let name = serde_json::Deserializer::from_slice(head.strip_prefix(b"{\"folder\":")?).into_iter::<String>().next()?.ok()?;
+        Some((e.path(), at(Path::new("/"), &name)?))
+    })
+}
+
+/// Forget the lists of folders that have been gone for long: one may only have been put elsewhere for a while. A list's own time
+/// is when its folder was last seen.
 fn tidy() {
-    for e in std::fs::read_dir(home()).into_iter().flatten().flatten() {
-        let folder = std::fs::read(e.path()).ok().and_then(|d| serde_json::from_slice::<List>(&d).ok()).and_then(|l| at(Path::new("/"), &l.folder));
-        if folder.is_some_and(|d| d.symlink_metadata().is_err() && d.parent().is_some_and(Path::is_dir)) {
-            let _ = std::fs::remove_file(e.path());
+    const LONG: Duration = Duration::from_secs(90 * 24 * 3600);
+    for (list, d) in folders() {
+        if d.symlink_metadata().is_ok() {
+            let _ = std::fs::File::options().append(true).open(&list).and_then(|f| f.set_modified(SystemTime::now()));
+        } else if d.parent().is_some_and(Path::is_dir) && list.metadata().and_then(|m| m.modified()).is_ok_and(|t| t.elapsed().is_ok_and(|t| t > LONG)) {
+            let _ = std::fs::remove_file(list);
         }
     }
 }
@@ -154,13 +178,17 @@ pub fn all_in(d: &Path) -> Option<Vec<PathBuf>> {
 
 /// Note what Pogue has put into a folder that it has just made for this. `one`: for one game only.
 pub fn note(d: &Path, names: &[PathBuf], one: bool) {
+    put_down(d, names, one, false);
+}
+
+fn put_down(d: &Path, names: &[PathBuf], one: bool, by_installer: bool) {
     let at = trail(d).1;
     if cfg!(test) || id(&at).is_none() {
         return;
     }
     let _one = util::alone("put-there");
     tidy();
-    let mut list = List { folder: encoded(&at), made: made(&at), one, items: BTreeMap::new() };
+    let mut list = List { folder: encoded(&at), made: made(&at), one, by_installer, items: BTreeMap::new() };
     list.put(&at, names);
     list.write();
 }
@@ -172,7 +200,7 @@ pub fn add(d: &Path, names: &[PathBuf], start: bool) {
         return;
     }
     let _one = util::alone("put-there");
-    let new = || List { folder: encoded(&at), made: made(&at), one: false, items: BTreeMap::new() };
+    let new = || List { folder: encoded(&at), made: made(&at), one: false, by_installer: false, items: BTreeMap::new() };
     if let Some(mut list) = List::of(&at).or_else(|| start.then(new)) {
         list.put(&at, names);
         list.write();
@@ -180,8 +208,9 @@ pub fn add(d: &Path, names: &[PathBuf], start: bool) {
 }
 
 impl Noted {
-    fn of(d: &Path) -> Option<Noted> {
-        List::of(d).filter(|l| !l.items.is_empty()).map(|l| Noted { folder: d.into(), one: l.one, items: l.items })
+    /// This very folder's.
+    pub fn of(d: &Path) -> Option<Noted> {
+        List::of(d).filter(|l| !l.items.is_empty()).map(|l| Noted { folder: d.into(), one: l.one, by_installer: l.by_installer, items: l.items })
     }
 
     /// The nearest folder with a list that this place is, or is in.
@@ -191,8 +220,7 @@ impl Noted {
 
     /// Those in this folder, itself among them.
     pub fn within(d: &Path) -> Vec<Noted> {
-        let lists = std::fs::read_dir(home()).into_iter().flatten().flatten().filter_map(|e| serde_json::from_slice::<List>(&std::fs::read(e.path()).ok()?).ok());
-        lists.filter_map(|l| at(Path::new("/"), &l.folder)).filter(|f| f.starts_with(d)).filter_map(|f| Noted::of(&f)).collect()
+        folders().map(|x| x.1).filter(|f| f.starts_with(d)).filter_map(|f| Noted::of(&f)).collect()
     }
 
     /// Whether Pogue put this there: the same kind of thing is still there under that name.
@@ -203,6 +231,11 @@ impl Noted {
             (Item::Link(a), Some(Item::Link(b))) => *a == b,
             _ => false,
         })
+    }
+
+    /// Whether it is also as it was then: a file that somebody has written into since has another size or time.
+    pub fn is_as_put(&self, p: &Path) -> bool {
+        p.strip_prefix(&self.folder).ok().and_then(|r| self.items.get(&encoded(r))).is_some_and(|i| item(p).as_ref() == Some(i))
     }
 }
 
@@ -224,11 +257,12 @@ impl Before {
         // (C:\Games, or Program Files: more games come into it)
         for d in new.into_iter().filter(|d| !is_general(&trail(d).1)) {
             if let Some(all) = all_in(&d) {
-                note(&d, &all, false);
+                put_down(&d, &all, false, true);
             }
         }
         for (d, had) in self.0 {
-            let now: Vec<PathBuf> = all_in(&d).unwrap_or_default().into_iter().filter(|p| !had.contains(p)).collect();
+            // (what the player may have put into an older game's folder meanwhile isn't the installer's)
+            let now: Vec<PathBuf> = all_in(&d).unwrap_or_default().into_iter().filter(|p| !had.contains(p) && !is_kept_by_people(p)).collect();
             add(&d, &now, false);
         }
     }
@@ -246,15 +280,19 @@ mod tests {
         std::fs::create_dir_all(d.join("a é%")).unwrap();
         let names = ["1", "2", "3", "a é%/4"].map(PathBuf::from);
         names.iter().for_each(|n| std::fs::write(d.join(n), "x").unwrap());
-        let mut list = List { folder: encoded(&d), made: None, one: true, items: BTreeMap::new() };
+        let mut list = List { folder: encoded(&d), made: None, one: true, by_installer: false, items: BTreeMap::new() };
         list.put(&d, &names);
         assert_eq!(list.items.len(), 5);
-        let noted = Noted { folder: d.clone(), one: true, items: list.items.clone() };
+        let noted = Noted { folder: d.clone(), one: true, by_installer: false, items: list.items.clone() };
         assert!(list.is_about(&d) && noted.has(&d.join("a é%/4")) && noted.has(&d.join("a é%")) && !noted.has(&d.join("5")));
         // two of four are others by now, then three
+        // (the same where the drive gave it another number)
+        let mut other = list.clone();
+        other.made = made(&d).map(|m| Made { inode: m.inode + 1, ..m });
         for (n, is) in [("1", true), ("2", true), ("3", false)] {
             std::fs::write(d.join(n), "somebody else's").unwrap();
-            assert_eq!(list.is_about(&d), is, "{n}");
+            assert_eq!((list.is_about(&d), other.is_about(&d)), (is, is), "{n}");
+            assert!(noted.has(&d.join(n)) && !noted.is_as_put(&d.join(n)));
         }
         // (one that has become something else isn't what was put there)
         std::fs::remove_file(d.join("1")).unwrap();

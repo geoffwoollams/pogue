@@ -107,6 +107,23 @@ pub fn holds_many(name: &str) -> bool {
     HOLD_MANY.contains(&n.as_str()) || Console::ALL.iter().any(|c| n == saves::norm(c.source().key()) || n == saves::norm(c.label()))
 }
 
+/// The same for a folder that lies where only games are put: "California Games" is one, "Old Games" isn't.
+fn holds_many_there(name: &str) -> bool {
+    HOLD_MANY.contains(&saves::norm(name).as_str()) || Console::ALL.iter().any(|c| [c.source().key(), c.label()].iter().any(|k| saves::norm(k) == saves::norm(name)))
+        || name.chars().count() < 2 || name.chars().any(|c| !c.is_ascii_digit()) && name.split(|c: char| !c.is_alphanumeric()).all(|w| w.chars().all(|c| c.is_ascii_digit()) || ["my", "the", "all", "of", "and"].contains(&w.to_lowercase().as_str()) || holds_many(w))
+}
+
+/// Whether a folder (`place`) lies directly in one of the consoles' folders of Pogue's own folders of games: it was put there as
+/// a game.
+pub fn is_put_as_a_game(at: &Path) -> bool {
+    let Some(kind) = at.parent().filter(|k| k.file_name().is_some_and(|n| crate::gamesdir::named(n).is_some())) else { return false };
+    !is_link(at) && !holds_many_there(&name(at)) && crate::gamesdir::all().iter().any(|g| kind.parent() == Some(trail(g).1.as_path()))
+}
+
+fn name(p: &Path) -> String {
+    p.file_name().unwrap_or_default().to_string_lossy().to_string()
+}
+
 /// Whether a place on a C: drive (in small letters, without the drive) is Windows' own, or for what several programs have.
 fn windows_own(rel: &str) -> bool {
     let parts: Vec<&str> = rel.split('/').filter(|p| !p.is_empty()).collect();
@@ -129,7 +146,11 @@ fn windows_own(rel: &str) -> bool {
 
 /// Why something at this place (its links resolved) isn't one game's, as far as its place and name say.
 pub fn is_general(at: &Path) -> bool {
-    let name = |p: &Path| p.file_name().unwrap_or_default().to_string_lossy().to_string();
+    is_general_place(at) || !at.components().any(|c| c.as_os_str().eq_ignore_ascii_case("drive_c")) && at.is_dir() && !is_link(at) && holds_many(&name(at))
+}
+
+/// The same without what its own name says, outside a prefix.
+fn is_general_place(at: &Path) -> bool {
     if at.components().count() < 3 {
         return true;
     }
@@ -139,10 +160,18 @@ pub fn is_general(at: &Path) -> bool {
     }
     // (a prefix, or what Wine keeps in one)
     let real_dir = at.is_dir() && !is_link(at);
-    if real_dir && at.join("drive_c").is_dir() || at.ancestors().skip(1).any(|a| a.join("drive_c").is_dir() && a.join("system.reg").exists()) {
-        return true;
-    }
-    real_dir && holds_many(&name(at))
+    real_dir && at.join("drive_c").is_dir() || at.ancestors().skip(1).any(|a| a.join("drive_c").is_dir() && a.join("system.reg").exists())
+}
+
+/// What a place is known to be, when it is asked whether it must stay.
+#[derive(Clone, Copy, PartialEq, Debug, Default)]
+pub enum What {
+    #[default]
+    Any,
+    /// A folder that is a game's by more than its name: that may be one that such with many games have ("Summer Games").
+    Game,
+    /// A whole prefix, one that Pogue made for the game.
+    Prefix,
 }
 
 /// The places among Pogue's own files that are one game's: its own prefix, what is on the C: drive of any, and a Windows.
@@ -580,8 +609,8 @@ impl World {
         self.uses.iter().find(is).map(|u| u.title.clone())
     }
 
-    /// Whether what is at this place (`place`) must stay. `prefix`: it is a whole prefix, one that Pogue made for the game.
-    pub fn keeps(&self, at: &Path, prefix: bool) -> Option<Why> {
+    /// Whether what is at this place (`place`) must stay.
+    pub fn keeps(&self, at: &Path, what: What) -> Option<Why> {
         if self.unsure {
             return Some(Why::Unsure);
         }
@@ -589,7 +618,8 @@ impl World {
         if crate::dev::only_read(at) {
             return Some(Why::General);
         }
-        if self.never.iter().any(|n| n.starts_with(at)) || id(at).is_some_and(|i| self.never_ids.contains(&i)) || !prefix && is_general(at)
+        if self.never.iter().any(|n| n.starts_with(at)) || id(at).is_some_and(|i| self.never_ids.contains(&i))
+            || match what { What::Any => is_general(at), What::Game => is_general_place(at), What::Prefix => false }
             || at.components().count() < 3 || crate::trash::is_around_one(at) {
             return Some(Why::General);
         }

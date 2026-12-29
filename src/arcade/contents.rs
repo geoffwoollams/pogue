@@ -73,6 +73,10 @@ struct Sent {
     size: u64,
     /// The folder made for it.
     folder: PathBuf,
+    /// A Store package's own folder, in that one.
+    package: PathBuf,
+    /// It is out of the library, and not all of its folder could go.
+    out: bool,
 }
 
 /// By their ids in the library.
@@ -335,7 +339,7 @@ pub fn install(file: &Path, busy: &dyn Fn() -> bool, stop: &dyn Fn() -> bool) ->
     let mut new: Vec<(String, String)> = Vec::new();
     for g in &m.games {
         let k = key(g);
-        let known = sent.iter().find(|(id, s)| s.item == k && ids.contains(*id)).map(|(id, _)| id.clone())
+        let known = sent.iter().find(|(id, s)| s.item == k && !s.out && ids.contains(*id)).map(|(id, _)| id.clone())
             .or_else(|| before.iter().find(|a| g.kind == "store" && a.is_uwp() && g.package.as_ref().is_some_and(|p| p.eq_ignore_ascii_case(&a.name))).map(|a| a.id()));
         match known {
             Some(id) => here.push(id),
@@ -381,7 +385,7 @@ pub fn install(file: &Path, busy: &dyn Fn() -> bool, stop: &dyn Fn() -> bool) ->
         let Some((g, to)) = found else { continue };
         // (nothing beside what was made here goes when it didn't work)
         let folder = if r.is_ok() { roots.folder(a, g).unwrap_or_default() } else { made.folders.iter().find(|f| **f == to).cloned().unwrap_or_default() };
-        sent.insert(a.id(), Sent { item: key(g), title: a.title().into(), size: g.size, folder });
+        sent.insert(a.id(), Sent { item: key(g), title: a.title().into(), size: g.size, folder, package: a.source.clone().filter(|_| a.is_uwp()).unwrap_or_default(), out: false });
         got.push(a.id());
     }
     if let Err(e) = write_json(&sent_file(), &sent) {
@@ -390,7 +394,7 @@ pub fn install(file: &Path, busy: &dyn Fn() -> bool, stop: &dyn Fn() -> bool) ->
     if let Err(e) = r {
         got.iter().for_each(|id| { let _ = remove(id); });
         for f in &made.folders {
-            if let Err(e) = crate::removal::delete_made(f) {
+            if let Err(e) = crate::removal::delete_made(&rt, f, f) {
                 eprintln!("pogue: {}", crate::i18n::to_english(&e));
             }
             // (a Store app's is in one with its title, which may hold others)
@@ -465,16 +469,17 @@ impl Roots {
 pub fn remove(id: &str) -> Result<(), String> {
     let mut sent: AllSent = read_json(&sent_file());
     let Some(s) = sent.get(id).cloned() else { return Err("it didn't come from a desk".into()) }; // not translated: for the log
-    let app = all().into_iter().find(|a| a.id() == id);
+    let rt = Runtime::current(&Settings::load());
+    // (another one may have its name here by now)
+    let app = all().into_iter().find(|a| a.id() == id && !s.out);
     if let Some(a) = &app {
         if play::running(&a.play_key()).is_some() {
             return Err("it is running".into()); // not translated: for the log
         }
-        let clear = crate::removal::clearing(a)?;
+        let clear = crate::removal::clearing(a, a.other.as_ref().and_then(|o| Console::of(o.source)).map(|c| c.own_data()))?;
         let mut left = Vec::new();
         match &a.other {
             None => {
-                let rt = Runtime::current(&Settings::load());
                 crate::uwp::remove(&Ctx::quiet(), &rt, &crate::uwp::Data::main(), &a.name, Some(&clear), false, &mut left)?;
             }
             Some(o) => match Console::of(o.source) {
@@ -495,18 +500,22 @@ pub fn remove(id: &str) -> Result<(), String> {
         }
         let _ = std::fs::remove_file(paths::play_dir().join(format!("{}.json", a.play_key())));
     }
-    sent.remove(id);
+    sent.insert(id.into(), Sent { out: true, ..s.clone() });
     write_json(&sent_file(), &sent)?;
     // (games of one folder share it: the last one takes it along)
-    let mine = !s.folder.as_os_str().is_empty() && !sent.values().any(|o| o.folder.starts_with(&s.folder) || s.folder.starts_with(&o.folder) && !o.folder.as_os_str().is_empty());
+    let mine = !s.folder.as_os_str().is_empty() && !sent.iter().any(|(i, o)| i != id && (o.folder.starts_with(&s.folder) || s.folder.starts_with(&o.folder) && !o.folder.as_os_str().is_empty()));
     let real = s.folder.canonicalize().unwrap_or_default();
     let deep = |top: PathBuf, n: usize| top.canonicalize().ok().and_then(|t| real.strip_prefix(t).ok().map(|r| r.components().count() >= n)).unwrap_or(false);
     if mine && (gamesdir::is_in_one(&real) || deep(paths::default_prefix().parent().map(Path::to_path_buf).unwrap_or_default(), 3)) {
         // (what the owner has put in it stays, and so does a folder of which nobody noted what came with the game)
-        if let Err(e) = crate::removal::delete_made(&real) {
-            eprintln!("pogue: {}", crate::i18n::to_english(&e));
+        let list = if s.package.as_os_str().is_empty() { &real } else { &s.package };
+        if let Err(e) = crate::removal::delete_made(&rt, &real, list) {
+            // (asked again, it goes on with that)
+            return Err(e);
         }
     }
+    sent.remove(id);
+    write_json(&sent_file(), &sent)?;
     let mut c = Config::load();
     c.hidden.retain(|k| k != id);
     c.save()

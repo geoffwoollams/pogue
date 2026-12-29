@@ -82,7 +82,7 @@ fn about(ui: &mut egui::Ui, c: &Choice, title: &str, what: &str) {
             ui.dim(t!("Also in it: {what} ({names})", what, names));
         }
         if let Some((what, names)) = counted(&c.stays) {
-            ui.dim(t!("Not the game's, so it stays: {what} ({names})", what, names));
+            ui.dim(t!("It didn't come with the game, so it stays: {what} ({names})", what, names));
         }
     });
 }
@@ -99,7 +99,7 @@ impl Gui {
             let alone = !o.files.go.is_empty() || o.files.why.is_some();
             let can = there && o.files.can() && (alone || on.saves);
             on.files &= can;
-            let size = if alone { o.files.size() } else { o.whole.as_ref().map_or(0, |w| w.size) };
+            let size = if alone { o.files_size(*on) } else { o.whole.as_ref().map_or(0, |w| w.size) };
             let size = if there { util::human_size(size) } else { t!("counting…").to_string() };
             ui.add_enabled_ui(can, |ui| super::check(ui, &mut on.files, if o.files.why.is_some() { t!("Also move the game's files to the Trash").to_string() }
                                                                        else { t!("Also move the game's files to the Trash ({size})", size) }));

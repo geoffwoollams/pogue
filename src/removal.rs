@@ -29,8 +29,7 @@ use own::{Own, Proof};
 use std::collections::BTreeSet;
 use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
-use world::{id, is_general, is_link, is_nowhere, is_there, place, trail, Id, World};
-
+use world::{id, is_general, is_link, is_nowhere, is_there, place, trail, Id, What, World};
 
 /// Why something stays.
 #[derive(Debug, Clone, PartialEq)]
@@ -39,6 +38,8 @@ pub enum Why {
     Used(String),
     /// It isn't only the game's.
     General,
+    /// Nothing says whose all of it is.
+    Unknown,
     Gone,
     NoSaves,
     /// The saves are in the game's own files.
@@ -52,6 +53,7 @@ impl Why {
         match self {
             Why::Used(other) => t!("{title} uses this too, so it stays.", title = other),
             Why::General => t!("Its folder isn't only this game's, so it stays.").into(),
+            Why::Unknown => t!("Pogue can't tell whether everything in its folder is this game's, so it stays.").into(),
             Why::Gone => t!("{title}'s files aren't there", title),
             Why::NoSaves => t!("No saves were found.").into(),
             Why::InFiles => t!("Its saves are among its files and go with them.").into(),
@@ -185,8 +187,7 @@ pub struct Target {
     pub link: bool,
     /// What it was when it was decided on.
     is: Id,
-    /// A whole prefix, which Pogue made for the game.
-    prefix: bool,
+    what: What,
 }
 
 impl Target {
@@ -197,7 +198,7 @@ impl Target {
             Ok(m) if m.is_dir() => crate::sizes::folder_size(&path),
             _ => 0,
         };
-        Target { path, size, link, is, prefix: false }
+        Target { path, size, link, is, what: What::Any }
     }
 }
 
@@ -255,6 +256,12 @@ pub struct Ticked {
 }
 
 impl Offer {
+    /// How much goes with the first box: not the saves in the game's folder if they aren't ticked too.
+    pub fn files_size(&self, t: Ticked) -> u64 {
+        let saves = self.saves.go.iter().filter(|s| !(t.saves && self.saves.can()) && self.files.go.iter().any(|f| s.path != f.path && s.path.starts_with(&f.path)));
+        self.files.size().saturating_sub(saves.map(|s| s.size).sum())
+    }
+
     /// Whether the whole prefix goes.
     pub fn takes_all(&self, t: Ticked) -> bool {
         let files = t.files && self.files.can() || self.files.hidden;
@@ -290,14 +297,15 @@ impl Offer {
 }
 
 /// The boxes for these files and folders: all or none of them. `proof`: whether a folder is the game's own.
-fn choice(w: &World, all: impl IntoIterator<Item = PathBuf>, proof: &dyn Fn(&Path) -> Result<Proof, Why>) -> Choice {
+fn choice(w: &World, own: &Own, all: impl IntoIterator<Item = PathBuf>, proof: &dyn Fn(&Path) -> Result<Proof, Why>) -> Choice {
     let mut out = Choice::default();
     for p in all {
         let Some(at) = place(&p) else { return Choice::no(Why::General) };
         if !is_there(&at) {
             continue;
         }
-        if let Some(why) = w.keeps(&at, false) {
+        let what = if own.is_a_games(&at) { What::Game } else { What::Any };
+        if let Some(why) = w.keeps(&at, what) {
             return Choice::no(why);
         }
         if !is_link(&at) && at.is_dir() {
@@ -310,7 +318,7 @@ fn choice(w: &World, all: impl IntoIterator<Item = PathBuf>, proof: &dyn Fn(&Pat
                 }
             }
         }
-        out.go.push(Target::of(at));
+        out.go.push(Target { what, ..Target::of(at) });
     }
     if out.go.is_empty() { Choice::no(Why::Gone) } else { out }
 }
@@ -318,14 +326,14 @@ fn choice(w: &World, all: impl IntoIterator<Item = PathBuf>, proof: &dyn Fn(&Pat
 /// The game's prefix, if Pogue made it for the game and nobody else uses it.
 fn own_prefix(w: &World, prefix: &Path, made_here: bool) -> Option<PathBuf> {
     let at = place(prefix)?;
-    let ok = made_here && !is_link(&at) && at.starts_with(trail(&paths::home()).1) && at.join("drive_c").is_dir() && !paths::is_shared_prefix(&at) && w.keeps(&at, true).is_none();
+    let ok = made_here && !is_link(&at) && at.starts_with(trail(&paths::home()).1) && at.join("drive_c").is_dir() && !paths::is_shared_prefix(&at) && w.keeps(&at, What::Prefix).is_none();
     ok.then_some(at)
 }
 
 /// The same, if it can go whole: nothing in it is another program's, or the player's.
 /// With what is in it that is neither the game's nor Windows'.
 fn whole_prefix(at: PathBuf, own: &Own, company: &str, mine: &[PathBuf]) -> Option<(Target, Vec<PathBuf>)> {
-    own::is_all_its_own(&at, own, company, mine).map(|also| (Target { prefix: true, ..Target::of(at) }, also))
+    own::is_all_its_own(&at, own, company, mine).map(|also| (Target { what: What::Prefix, ..Target::of(at) }, also))
 }
 
 fn entry(app: &App, slot: Option<&str>) -> Entry {
@@ -369,7 +377,7 @@ fn windows(w: &World, g: &WinGame) -> Offer {
         let theirs = Own { title: g.title.clone(), old: true, ..Default::default() };
         let systems = own.as_deref().and_then(place);
         let proof = |d: &Path| if systems.as_deref() == Some(d) { Ok(Proof::default()) } else { theirs.proof(d) };
-        return Offer { files: choice(w, disk.into_iter().chain(own), &proof), saves: Choice::no(Why::InFiles), ..Default::default() };
+        return Offer { files: choice(w, &theirs, disk.into_iter().chain(own), &proof), saves: Choice::no(Why::InFiles), ..Default::default() };
     }
     if is_nowhere(&g.prefix) {
         // (it may be in the game's folder, and couldn't be kept out of what goes)
@@ -378,10 +386,14 @@ fn windows(w: &World, g: &WinGame) -> Offer {
     let own = own_of(g);
     let alone = own_prefix(w, &g.prefix, g.created_prefix);
     let mut folder = own_folder(g);
-    let mut files = choice(w, [folder.clone()], &|d| own.proof(d));
-    // (the folder Pogue made for it, however its program lies in it)
-    if let Some(d) = noted::Noted::around(&trail(&g.exe).1).map(|n| n.folder).filter(|d| trail(&folder).1 != *d) {
-        let c = choice(w, [d.clone()], &|d| own.proof(d));
+    let mut files = choice(w, &own, [folder.clone()], &|d| own.proof(d));
+    // (the folder Pogue made for it, or that was put into those for games, however its program lies in it)
+    let exe = trail(&g.exe).1;
+    let made = noted::Noted::around(&exe).map(|n| n.folder);
+    let up = || exe.ancestors().skip(1).find(|a| world::is_put_as_a_game(a) || !own::is_part(&own::name_of(a)));
+    let put = || up().filter(|a| !files.can() && world::is_put_as_a_game(a)).map(Path::to_path_buf);
+    if let Some(d) = made.or_else(put).filter(|d| trail(&folder).1 != *d) {
+        let c = choice(w, &own, [d.clone()], &|d| own.proof(d));
         if c.can() {
             (folder, files) = (d, c);
         }
@@ -450,7 +462,7 @@ fn windows(w: &World, g: &WinGame) -> Offer {
             continue;
         }
         let both = others.iter().find(|(_, o)| o.starts_with(&p) || p.starts_with(o)).map(|(t, _)| Why::Used(t.clone()));
-        match both.or_else(|| w.keeps(&p, false)) {
+        match both.or_else(|| w.keeps(&p, What::Any)) {
             Some(y) => {
                 why = Some(y);
                 o.keep.push(p);
@@ -474,8 +486,11 @@ fn windows(w: &World, g: &WinGame) -> Offer {
     o
 }
 
-/// The window says what the folders of saves have in them.
+/// The window says what the folders of saves have in them, and of the files only how much goes.
 fn say_whats_in(o: &mut Offer) {
+    for t in o.files.go.iter_mut().filter(|t| !t.link) {
+        t.size = t.size.saturating_sub(size_in(&t.path, o.keep.iter()));
+    }
     let mut also = Vec::new();
     for t in o.saves.go.iter().filter(|t| !t.link) {
         let all = if t.path.is_dir() { own::walk(&t.path, &BTreeSet::new()).unwrap_or_default() } else { vec![(t.path.clone(), false)] };
@@ -500,7 +515,7 @@ fn console(w: &World, c: Console, id: &str, k: &Known) -> Offer {
             Ok(all) => {
                 // (what came with it in a folder of its own goes too)
                 let made = noted::Noted::around(&trail(&k.path).1).filter(|n| n.one && all.iter().all(|f| trail(f).1.starts_with(&n.folder))).map(|n| n.folder);
-                made.map(|d| choice(w, [d], &|d| own.proof(d))).filter(Choice::can).unwrap_or_else(|| choice(w, all, &|d| own.proof(d)))
+                made.map(|d| choice(w, &own, [d], &|d| own.proof(d))).filter(Choice::can).unwrap_or_else(|| choice(w, &own, all, &|d| own.proof(d)))
             }
             Err(why) => Choice::no(why),
         }
@@ -516,8 +531,8 @@ fn console(w: &World, c: Console, id: &str, k: &Known) -> Offer {
             all.dedup_by(|b, a| b.starts_with(&*a));
             o.saves.go.extend(all.into_iter().map(Target::of));
         }
-        say_whats_in(&mut o);
     }
+    say_whats_in(&mut o);
     // (those in the console's own folders are taken by Console::remove, which leaves them when another copy has the same)
     let same = c.games_read().unwrap_or_default().into_iter().find(|(i, x)| i != id && x.title_id == k.title_id);
     match same.filter(|_| c.runner().names_folders(k)) {
@@ -549,7 +564,7 @@ fn store(w: &World, app: &App, slot: Option<&str>) -> Offer {
     let files = match from.is_empty() {
         true => Choice { hidden: true, ..Default::default() },
         false if from.iter().any(|p| p.is_dir() && !package(p)) || is_nowhere(&app.prefix) => Choice::no(Why::General),
-        false => choice(w, from, &|d| {
+        false => choice(w, &its, from, &|d| {
             let its = Own { listed: own::package_files(d), ..store_own(app) };
             its.proof(d)
         }),
@@ -571,7 +586,15 @@ fn store(w: &World, app: &App, slot: Option<&str>) -> Offer {
             o.keep.extend(stays(&app.prefix));
         }
     }
+    say_whats_in(&mut o);
     o
+}
+
+/// How much of a folder these have, those in it.
+fn size_in<'a>(d: &Path, these: impl Iterator<Item = &'a PathBuf>) -> u64 {
+    let all: BTreeSet<&PathBuf> = these.filter(|k| k.starts_with(d) && *k != d).collect();
+    let outer = all.iter().filter(|k| !all.iter().any(|o| o != *k && k.starts_with(o)));
+    outer.map(|k| Target::of(k.to_path_buf()).size).sum()
 }
 
 /// The prefix of a version that is kept beside the first, if it can go whole: with what is in it that nobody knows.
@@ -721,7 +744,7 @@ fn remove(ctx: &Ctx, rt: &Runtime, app: &App, slot: Option<&str>, title: &str, t
     let w = world.map_or_else(|| World::now(&but), |w| w.again(&but));
     for t in &go {
         ctx.step(t!("Moving {folder} to the Trash", folder = t.path.display()));
-        if t.prefix {
+        if t.what == What::Prefix {
             rt.kill_prefix(&t.path);
         }
         if let Err(e) = taking::take(t, &keep, &w) {
@@ -730,14 +753,14 @@ fn remove(ctx: &Ctx, rt: &Runtime, app: &App, slot: Option<&str>, title: &str, t
     }
     // (an empty folder a file was in goes too, unless it is more than the game's)
     for d in emptied {
-        if w.keeps(&d, false).is_none() && !is_link(&d) {
+        if w.keeps(&d, What::Any).is_none() && !is_link(&d) {
             let _ = std::fs::remove_dir(&d);
         }
     }
     for (key, at) in stays {
         crate::folders::Kept::removed(key, &at, title);
     }
-    let gone: Vec<PathBuf> = go.iter().filter(|t| t.prefix && !is_there(&t.path)).map(|t| t.path.clone()).collect();
+    let gone: Vec<PathBuf> = go.iter().filter(|t| t.what == What::Prefix && !is_there(&t.path)).map(|t| t.path.clone()).collect();
     crate::runners::prefix::sweep(&gone, &|of| w.unsure || w.used(of).is_some(), &|p| taking::take_own(p, &w));
     ctx.ui(UiEvent::RefreshApps { select: slot.map(|_| app.name.clone()) });
     if !left.is_empty() {
@@ -750,24 +773,34 @@ fn remove(ctx: &Ctx, rt: &Runtime, app: &App, slot: Option<&str>, title: &str, t
 }
 
 /// How the things of a game that came from a desk are taken: what came with it is deleted, as there it is the desk that has the
-/// games; saves, and anything else, go to the Trash. An error: it can't be told what others use.
-pub fn clearing(app: &App) -> Result<impl Fn(&Path) -> Result<(), String>, String> {
+/// games; saves, and anything else, go to the Trash. `data`: the console's own folder, with the list of what came into that. An
+/// error: it can't be told what others use.
+pub fn clearing(app: &App, data: Option<PathBuf>) -> Result<impl Fn(&Path) -> Result<(), String>, String> {
     let w = wingames::as_written(|| World::now(&entry(app, None)));
     if w.unsure {
         return Err(Why::Unsure.text(""));
     }
     Ok(move |p: &Path| {
         let Some(at) = place(p).filter(|p| is_there(p)) else { return Ok(()) };
-        taking::delete_noted(&at, &w).and_then(|()| taking::take_own(&at, &w)).map_err(|e| cant(&at, &e))
+        data.as_ref().map_or(Ok(()), |d| taking::delete_noted(&at, &trail(d).1, false, &w)).and_then(|()| taking::take_own(&at, &w)).map_err(|e| cant(&at, &e))
     })
 }
 
-/// Delete what came with a game that is out of the library again from the folder that was made for it. What else is there
-/// stays, as does all of a folder that Pogue has no list of.
-pub fn delete_made(d: &Path) -> Result<(), String> {
+/// Delete what came with a game that is out of the library again from the folder that was made for it (`list`: the folder its
+/// files were unpacked into, that one or in it). What else is there stays, as does all of a folder that Pogue has no list of.
+pub fn delete_made(rt: &Runtime, d: &Path, list: &Path) -> Result<(), String> {
     let Some(at) = place(d).filter(|p| is_there(p)) else { return Ok(()) };
     let w = wingames::as_written(|| World::now(&Entry::Other(String::new())));
-    let r = w.keeps(&at, false).map_or(Ok(()), |y| Err(y.text(&own::name_of(&at)))).and_then(|()| taking::delete_noted(&at, &w));
+    let list = trail(list).1;
+    let prefix = list == at && at.join("drive_c").is_dir() && noted::Noted::of(&at).is_some();
+    let what = if prefix { What::Prefix } else if noted::Noted::of(&list).is_some() { What::Game } else { What::Any };
+    if let Some(y) = w.keeps(&at, what) {
+        return Err(format!("{}: {}", at.display(), y.text(&own::name_of(&at))));
+    }
+    if prefix {
+        rt.kill_prefix(&at);
+    }
+    let r = taking::delete_noted(&at, &list, prefix, &w);
     r.map_err(|e| format!("{}: {e}", at.display()))
 }
 

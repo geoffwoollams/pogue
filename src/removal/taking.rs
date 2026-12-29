@@ -1,8 +1,8 @@
-//! Moving what goes to the Trash; and for games that a desk sent, deleting what came with them (`noted`), and only that. Whatever was decided before is looked at
-//! again here, right before each single move: that it is the same file or folder, that nothing in it must stay, and that no
-//! other drive is mounted in it.
+//! Moving what goes to the Trash; and for games that a desk sent, deleting what came with them (`noted`) and is as it was then.
+//! Whatever was decided before is looked at again here, right before each single move: that it is the same file or folder, that
+//! nothing in it must stay, and that no other drive is mounted in it.
 use super::noted::Noted;
-use super::own::{name_of, walk};
+use super::own::{is_wines, name_of, walk};
 use super::world::{above, id, is_link, is_there, place, Id, World};
 use super::Target;
 use crate::trash;
@@ -30,7 +30,7 @@ pub fn take(t: &Target, keep: &[PathBuf], w: &World) -> Result<(), String> {
         return Ok(());
     }
     same(&t.path, t.is, t.link)?;
-    if w.keeps(&t.path, t.prefix).is_some() {
+    if w.keeps(&t.path, t.what).is_some() {
         return Err(changed());
     }
     let kept: Vec<Kept> = keep.iter().filter(|k| is_there(k)).map(|k| Kept { path: k.clone(), is: id(&place(k).unwrap_or_else(|| k.clone())), above: above(k) }).collect();
@@ -105,32 +105,49 @@ pub fn take_own(p: &Path, w: &World) -> Result<(), String> {
     }
 }
 
-/// Delete for good what is in this folder (`place`), or this file, and is on a list of what Pogue put there itself; then the
-/// folders that came with it and have nothing in them any more. Everything else stays.
-pub fn delete_noted(at: &Path, w: &World) -> Result<(), String> {
-    let mut lists = Noted::within(at);
-    lists.extend(Noted::around(at).filter(|n| n.folder != at));
-    if lists.is_empty() || is_link(at) {
-        return Ok(());
-    }
+/// Delete for good what is in this folder (`place`), or this file, and is on the list of what Pogue put into the folder `list`,
+/// as it was put there; then the folders that came with it and have nothing in them any more. One that has been changed since
+/// goes to the Trash. Everything else stays. `prefix`: it is a whole prefix that came: what Wine has made there goes too, and the
+/// rest to the Trash.
+pub fn delete_noted(at: &Path, list: &Path, prefix: bool, w: &World) -> Result<(), String> {
+    let Some(list) = Noted::of(list).filter(|_| !is_link(at)) else { return Ok(()) };
     let all = if at.is_dir() { walk(at, &BTreeSet::new()).ok_or_else(|| t!("not all of it can be read, or another drive is in it").to_string())? } else { vec![(at.to_path_buf(), false)] };
-    let mut plan = BTreeMap::new();
-    for (p, is_dir) in all.iter().filter(|(p, _)| lists.iter().any(|l| l.has(p) || l.folder == *p)) {
+    let (mut plan, mut other) = (BTreeMap::new(), Vec::new());
+    for (p, is_dir) in &all {
         let i = id(p).ok_or_else(changed)?;
+        let goes = list.is_as_put(p) || list.folder == *p || prefix && p.strip_prefix(at).is_ok_and(is_wines);
+        if !goes && !list.has(p) {
+            continue;
+        }
         if !is_dir && w.guards(i) {
             return Err(changed());
         }
-        plan.insert(p.clone(), i);
+        if goes {
+            plan.insert(p.clone(), i);
+        } else {
+            other.push((p.clone(), i));
+        }
+    }
+    let mut failed = Ok(());
+    if !prefix {
+        for (p, i) in other {
+            if let Err(e) = piece(&p, i, w) {
+                failed = failed.and(Err(format!("{}: {e}", p.display())));
+            }
+        }
     }
     // (and the folders those are in, up to this one)
     let around: BTreeSet<PathBuf> = plan.keys().flat_map(|p| p.ancestors().skip(1).take_while(|a| a.starts_with(at)).map(Path::to_path_buf)).collect();
     for d in around {
         plan.insert(d.clone(), id(&d).ok_or_else(changed)?);
     }
-    if !plan.contains_key(at) {
-        return Ok(());
+    if plan.contains_key(at) {
+        delete(at, &plan).map_err(|e| e.to_string())?;
     }
-    delete(at, &plan).map_err(|e| e.to_string())
+    if prefix && is_there(at) {
+        return piece(at, id(at).ok_or_else(changed)?, w);
+    }
+    failed
 }
 
 /// By open folders, so that nothing renamed meanwhile leads elsewhere, and only what was looked at.

@@ -1767,8 +1767,10 @@ impl Bench {
 
 impl Home {
     fn installed(&self) -> Command {
-        // (the same one after a restart)
-        let port = std::net::TcpListener::bind("0.0.0.0:0").unwrap().local_addr().unwrap().port();
+        // (the same one after a restart; and below those the system gives out, or another test's station could have it by then)
+        static NEXT: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+        let mut ports = std::iter::repeat_with(|| 12_000 + ((std::process::id() * 31 + NEXT.fetch_add(1, std::sync::atomic::Ordering::SeqCst)) % 18_000) as u16);
+        let port = ports.find(|p| std::net::TcpListener::bind(("0.0.0.0", *p)).is_ok()).unwrap();
         let c = self.pogue(&["--test-arcade", "2468"]);
         let mut real = Command::new(self.data("bin/pogue"));
         real.args(c.get_args()).env_clear().envs(c.get_envs().filter_map(|(k, v)| Some((k.to_owned(), v?.to_owned())))).env("POGUE_TEST_ARCADE_PORT", port.to_string()).env("POGUE_TEST_TRIAL_SECS", "5").env("HOLE", self.0.join("tries"));
@@ -2742,4 +2744,114 @@ fn another_folder_in_a_sent_ones_place() {
     std::fs::write(at.join("my own.txt"), "x").unwrap();
     s.order("remove nds:id-1");
     assert!(at.join("my own.txt").exists(), "deleted for good, though this Pogue never made it");
+}
+
+/// A station with the game from the desk: (the desk's home, the station's, the station, the game's folder).
+fn sent_game(name: &str) -> (Home, Home, Station, PathBuf) {
+    let h = Home::new(&format!("{name}-from"));
+    std::fs::write(h.0.join("games/a/map.dat"), "as it came").unwrap();
+    let bundle = h.0.join("a.pogue");
+    let o = h.pogue(&["--bundle", bundle.to_str().unwrap(), "nds:id-1"]).stderr(Stdio::piped()).output().unwrap();
+    assert!(o.status.success(), "{o:?}");
+    let other = Home::new(name);
+    std::fs::remove_file(other.data("nds/games.json")).unwrap();
+    let mut s = other.station();
+    wait("the station has time", || s.order(&format!("install {}", bundle.display())) != "Later");
+    let all: serde_json::Value = serde_json::from_slice(&std::fs::read(other.data("nds/games.json")).unwrap()).unwrap();
+    let at = PathBuf::from(all["id-1"]["path"].as_str().unwrap());
+    (h, other, s, at)
+}
+
+/// Everything in this home that still has these words in it, the Trash among it.
+fn with_words(d: &Path, words: &str) -> Vec<PathBuf> {
+    all_in(d, &[]).into_iter().filter(|(_, (b, _))| String::from_utf8_lossy(b).contains(words)).map(|x| x.0).collect()
+}
+
+/// The owner has written into a file that came with the game (a map, a list of settings), or put their own in its place.
+#[test]
+fn the_owners_words_in_a_file_that_came() {
+    let (_h, other, mut s, at) = sent_game("sent-words");
+    assert_eq!(std::fs::read_to_string(at.join("map.dat")).unwrap(), "as it came");
+    std::fs::write(at.join("map.dat"), "a month of the owner's work").unwrap();
+    assert_eq!(s.order("remove nds:id-1"), "Ok(())");
+    assert!(!with_words(&other.0, "a month of the owner's work").is_empty(), "deleted for good");
+}
+
+/// In the folder of a game that came from a desk the owner has unpacked an archive of their own with Pogue: it has a list of its
+/// own, and isn't in the library.
+#[test]
+fn the_owners_archive_in_a_sent_ones_folder() {
+    let (_h, other, mut s, at) = sent_game("sent-archive");
+    let zip = at.join("mine.zip");
+    let mut z = zip::ZipWriter::new(std::fs::File::create(&zip).unwrap());
+    for f in ["Mine/one.dat", "Mine/deep/two.dat"] {
+        z.start_file(f, zip::write::SimpleFileOptions::default()).unwrap();
+        z.write_all(b"the owner's own archive").unwrap();
+    }
+    z.finish().unwrap();
+    let _ = other.pogue(&["--test-unpack", zip.to_str().unwrap()]).output().unwrap();
+    assert!(at.join("Mine/deep/two.dat").is_file());
+    std::fs::remove_file(&zip).unwrap();
+    assert_eq!(s.order("remove nds:id-1"), "Ok(())");
+    assert!(!with_words(&other.0, "the owner's own archive").is_empty(), "deleted for good");
+}
+
+/// A Windows game in a prefix of its own goes to stations with that prefix. Removed again, it is to leave nothing of itself.
+#[test]
+fn a_whole_prefix_goes_again() {
+    use std::os::unix::fs::PermissionsExt;
+    let (desk, to) = (Home::new("sent-prefix-from"), Home::new("sent-prefix"));
+    for h in [&desk, &to] {
+        for (f, t) in [("bin/wine", "#!/bin/sh\n"), ("bin/wineserver", "#!/bin/sh\n"), ("bin/wineboot", "#!/bin/sh\n"), ("share/wine/uwp/uwptool.py", ""), ("share/wine/wine.inf", "")] {
+            let p = h.0.join("wine").join(f);
+            std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+            std::fs::write(&p, t).unwrap();
+            std::fs::set_permissions(&p, std::fs::Permissions::from_mode(0o755)).unwrap();
+        }
+    }
+    let prefix = desk.data("prefixes/apps/kites");
+    for f in ["system.reg", "user.reg", "drive_c/windows/system32/a.dll", "drive_c/users/kim/x", "drive_c/Kites/kites.exe", "drive_c/Kites/a.pak"] {
+        let p = prefix.join(f);
+        std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+        std::fs::write(p, "WINE REGISTRY Version 2\n").unwrap();
+    }
+    std::fs::create_dir_all(desk.data("windows")).unwrap();
+    std::fs::write(desk.data("windows/kites.json"), serde_json::json!({ "id": "kites", "title": "Kites", "exe": prefix.join("drive_c/Kites/kites.exe"), "prefix": prefix, "kind": "Windows",
+        "runner": "WinePogue", "created_prefix": true }).to_string()).unwrap();
+    let bundle = desk.0.join("k.pogue");
+    let o = desk.pogue(&["--bundle", "--for-stations", bundle.to_str().unwrap(), "win:kites"]).env("USER", "kim").env("WINE_UWP_DIR", desk.0.join("wine")).stdout(Stdio::piped()).stderr(Stdio::piped()).output().unwrap();
+    assert!(o.status.success(), "{o:?}");
+    let mut c = to.pogue(&["--test-arcade", "2468"]);
+    c.env("USER", "kim").env("WINE_UWP_DIR", to.0.join("wine"));
+    let mut s = to.station_of(c);
+    let mut said = String::new();
+    wait("the station has time", || { said = s.order(&format!("install {}", bundle.display())); said != "Later" });
+    assert_eq!(said, r#"Games(["win:kites"])"#);
+    let g: serde_json::Value = serde_json::from_slice(&std::fs::read(std::fs::read_dir(to.data("windows")).unwrap().flatten().map(|e| e.path()).find(|p| p.extension().is_some_and(|e| e == "json")).unwrap()).unwrap()).unwrap();
+    let there = PathBuf::from(g["exe"].as_str().unwrap());
+    assert!(there.is_file(), "{g}");
+    // (what Wine has made since, and what the owner has put there)
+    let prefix = PathBuf::from(g["prefix"].as_str().unwrap());
+    for (f, t) in [(".update-timestamp", "1"), ("system.reg", "WINE REGISTRY Version 2\nmore\n"), ("drive_c/windows/system32/b.dll", "wine's"), ("drive_c/letter.odt", "the owner's letter"), ("drive_c/Kites/a.pak", "the owner's levels"),
+        ("drive_c/windows/Boats/boats.sav", "the owner's boats")] {
+        std::fs::create_dir_all(prefix.join(f).parent().unwrap()).unwrap();
+        std::fs::write(prefix.join(f), t).unwrap();
+    }
+    // another game in it: it stays, and the desk is told, now and when it asks again
+    std::fs::write(prefix.join("drive_c/boats.exe"), "x").unwrap();
+    let boats = to.data("windows/boats.json");
+    std::fs::write(&boats, serde_json::json!({ "id": "boats", "title": "Boats", "exe": prefix.join("drive_c/boats.exe"), "prefix": prefix, "kind": "Windows", "runner": "WinePogue" }).to_string()).unwrap();
+    for _ in 0..2 {
+        let said = s.order("remove win:kites");
+        assert!(said.starts_with("Err") && said.contains("Boats"), "{said}");
+        assert!(there.is_file() && prefix.join("system.reg").is_file());
+    }
+    std::fs::remove_file(boats).unwrap();
+    assert_eq!(s.order("remove win:kites"), "Ok(())");
+    assert!(!prefix.exists(), "said to be removed, and still at {}", prefix.display());
+    let bin = to.0.join(".local/share/Trash/files");
+    for words in ["the owner's letter", "the owner's levels", "the owner's boats"] {
+        assert_eq!(with_words(&bin, words).len(), 1, "{words}");
+    }
+    assert!(with_words(&bin, "wine's").is_empty() && with_words(&bin, "WINE REGISTRY").iter().all(|p| !p.ends_with("system.reg") && !p.ends_with("kites.exe")));
 }
