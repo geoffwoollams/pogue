@@ -316,10 +316,7 @@ pub struct Gui {
     apps: Vec<App>,
     uwp_apps: Vec<App>,
     other_apps: Vec<App>,
-    others_loading: bool,
-    /// The launchers shown changed while they were being read: read them again when that's done.
-    others_again: bool,
-    others_scanned: bool,
+    others_scans: Scans,
     last_others_scan: Instant,
     others_tx: Sender<Vec<App>>,
     others_rx: Receiver<Vec<App>>,
@@ -565,9 +562,7 @@ impl Gui {
             apps: Vec::new(),
             uwp_apps: Vec::new(),
             other_apps: Vec::new(),
-            others_loading: false,
-            others_again: false,
-            others_scanned: false,
+            others_scans: Default::default(),
             last_others_scan: Instant::now(),
             others_tx,
             others_rx,
@@ -1267,9 +1262,7 @@ impl Gui {
         }
         if !ids.is_empty() {
             // a scan of the games running now may have read them before this change: it would put the old card back
-            if self.others_loading {
-                self.others_again = true;
-            }
+            self.others_scans.outdated();
             self.tints.compute(&self.apps, self.wake());
             apps::Cached::save(&self.uwp_apps, &self.other_apps);
         }
@@ -1298,11 +1291,9 @@ impl Gui {
 
     /// Read the games of the other launchers (and the Windows games set up here) again, in the background.
     pub fn scan_others(&mut self) {
-        if self.others_loading {
-            self.others_again = true;
+        if !self.others_scans.begin() {
             return;
         }
-        self.others_loading = true;
         self.last_others_scan = Instant::now();
         let on = self.settings.sources_on.clone();
         let tx = self.others_tx.clone();
@@ -1347,19 +1338,17 @@ impl Gui {
         // play records straight away, so a game never shows "Not played yet" until the next poll
         self.records.look();
         self.tints.compute(&self.apps, self.wake());
-        if let Some(s) = self.select_after_load.clone() {
-            if self.apps.iter().any(|a| a.id() == s) {
-                self.selected = Some(s);
-                self.select_after_load = None;
-            }
+        let here = |id: &str| self.apps.iter().any(|a| a.id() == id);
+        if self.select_after_load.as_deref().is_some_and(here) {
+            self.selected = self.select_after_load.take();
         }
         // a link's game wins over the one selected last time
         if self.pending_select.is_some() {
             self.select_after_load = None;
             self.select_pending();
         }
-        let settled = !self.apps_loading && self.others_scanned;
-        if self.selected.as_ref().map(|s| !self.apps.iter().any(|a| &a.id() == s)).unwrap_or(true)
+        let settled = !self.apps_loading && self.others_scans.done;
+        if !self.selected.as_ref().is_some_and(|s| self.apps.iter().any(|a| &a.id() == s))
             && (settled || self.select_after_load.is_none()) {
             self.select_after_load = None;
             self.selected = self.visible_apps().first().map(|a| a.id());
@@ -1391,22 +1380,20 @@ impl Gui {
             }
         }
         if let Ok(list) = self.others_rx.try_recv() {
-            self.others_loading = false;
             // a newer scan was asked for meanwhile (games changed while this one read them): only its list is shown,
             // never this older one, which would put old cards back for a moment
-            let stale = std::mem::take(&mut self.others_again);
+            let (stale, first) = self.others_scans.came();
             if stale {
                 self.scan_others();
             }
             let list = if stale { self.other_apps.clone() } else { list };
-            let was_scanned = std::mem::replace(&mut self.others_scanned, true);
             // the same as before (most rescans): nothing to do
             if !apps::same(&list, &self.other_apps) {
                 self.other_apps = list;
                 self.in_steam.retain(|k, _| crate::others::source_of(k).is_none());
                 apps::Cached::save(&self.uwp_apps, &self.other_apps);
                 self.rebuild_apps();
-            } else if !was_scanned {
+            } else if first {
                 // settled now: a selection waiting for the first scans may fall back to the first game
                 self.rebuild_apps();
             }
@@ -1416,7 +1403,7 @@ impl Gui {
         if !known.is_empty() {
             self.known_changed(known);
         }
-        if !self.others_loading && self.last_others_scan.elapsed() >= Duration::from_secs(30) {
+        if !self.others_scans.loading && self.last_others_scan.elapsed() >= Duration::from_secs(30) {
             self.scan_others();
         }
         self.folders_poll();
@@ -3397,6 +3384,36 @@ pub(super) const SEARCH_ID: &str = "search";
 const SEARCH_WIDTH: f32 = 212.0;
 const SEARCH_GIVES: f32 = if paths::DEV { 142.0 } else { 44.0 };
 
+/// Reading the games from elsewhere, one time after another.
+#[derive(Default)]
+struct Scans {
+    loading: bool,
+    /// Something changed while they were being read: they are read again when that's done.
+    again: bool,
+    /// They were read, with nothing that changed meanwhile: a game that isn't among them isn't there.
+    done: bool,
+}
+
+impl Scans {
+    /// Whether to read them now (not while they are being read: once more after that).
+    fn begin(&mut self) -> bool {
+        self.outdated();
+        !std::mem::replace(&mut self.loading, true)
+    }
+    /// What is being read now, if anything is, is out of date.
+    fn outdated(&mut self) {
+        self.again |= self.loading;
+    }
+    /// They were read: whether that is out of date already, and whether it is the first time that it isn't.
+    fn came(&mut self) -> (bool, bool) {
+        self.loading = false;
+        let stale = std::mem::take(&mut self.again);
+        let first = !stale && !self.done;
+        self.done |= !stale;
+        (stale, first)
+    }
+}
+
 /// What the empty search field says: how to get there too, where there is room for it.
 fn search_hint(ui: &egui::Ui, width: f32) -> String {
     let all = t!("Search  (type, or Ctrl+F)");
@@ -3724,6 +3741,25 @@ pub fn file_uri(p: &Path) -> String {
 
 #[cfg(test)]
 mod tests {
+    /// A scan that was out of date when it came isn't the first one: the game selected last may be in the next.
+    #[test]
+    fn a_first_scan_out_of_date() {
+        let mut s = super::Scans::default();
+        assert!(s.begin() && !s.begin());
+        assert_eq!((s.came(), s.done), ((true, false), false));
+        assert!(s.begin());
+        s.outdated();
+        assert_eq!((s.came(), s.done), ((true, false), false));
+        assert!(s.begin());
+        assert_eq!((s.came(), s.done), ((false, true), true));
+        // once they were read, a later one out of date changes nothing about that
+        s.outdated();
+        assert!(s.begin() && !s.begin());
+        assert_eq!((s.came(), s.done), ((true, false), true));
+        assert!(s.begin());
+        assert_eq!(s.came(), (false, false));
+    }
+
     #[test]
     fn a_short_hint() {
         assert_eq!(super::without_the_rest("Search  (type, or Ctrl+F)"), "Search");
