@@ -560,3 +560,56 @@ fn only_saves_that_are_surely_the_games() {
     let there = |f: &str| h.there(&format!("{user}/AppData/Roaming/{f}"));
     assert!(!there("Kites") && !there("Maker/Kites") && there("Kites 2/1.sav") && there("Maker/Boats/1.sav"));
 }
+
+/// A folder with more in it than the game: nothing of it is offered.
+#[test]
+fn a_folder_with_more_than_the_game() {
+    let h = Home::new("mixed");
+    h.prefix("p");
+    let general = |id: &str, what: &str| {
+        let said = h.offer(id);
+        assert!(said.contains("files: Choice { go: [], why: Some(General)"), "{what}: {said}");
+        assert!(h.cant(id, &["files"]).contains("Nothing was removed"));
+    };
+    let kites = |exe: &str| {
+        h.file(exe);
+        h.win("kites", "Kites", "Windows", exe, "p", json!({}));
+    };
+    for (i, beside) in ["Boats/boats.exe", "Photos/a.jpg", "Boats.iso", "holiday.mp4", "letter.odt", "me.jpg", "boats.exe", "Boats/boats.chd", "Stuff/IMG_2041.JPG"].into_iter().enumerate() {
+        let d = format!("disk/Mix{i}");
+        h.file(&format!("{d}/{beside}"));
+        kites(&format!("{d}/kites.exe"));
+        general("win:kites", beside);
+        assert!(h.there(&format!("{d}/{beside}")));
+    }
+    for d in ["Old Games", "My ROMs (new)", "PC_games", "old-downloads"] {
+        kites(&format!("disk/{d}/kites.exe"));
+        general("win:kites", d);
+    }
+    let x = h.file("disk/Mix/default.xex");
+    h.file("disk/Mix/Boats.iso");
+    h.console("xbox360", &[("kites", json!({ "path": x, "name": "Kites", "title_id": "4D530001" }))]);
+    general("xbox360:kites", "an Xbox 360 game");
+    let run = h.file("disk/Tools/kites.sh");
+    h.file("disk/Tools/boats/boats.sh");
+    h.console("linux", &[("kites", json!({ "path": run, "name": "Kites", "title_id": "kites", "within": h.p("disk/Tools") }))]);
+    general("linux:kites", "a Linux game");
+    // beside others in its console's folder: only its own files, never the folder
+    for (dir, key) in [("Games/Pogue/PSP", "psp"), ("Games/Pogue/PlayStation", "psx")] {
+        let iso = h.file(&format!("{dir}/kites.iso"));
+        h.console(key, &[("kites", json!({ "path": iso, "name": "Kites", "title_id": "KITES00001" }))]);
+        h.remove(&format!("{key}:kites"), &["files"]);
+        assert!(!iso.exists() && h.there(dir), "{dir}");
+    }
+    let x = h.file("Games/Pogue/Xbox 360/default.xex");
+    h.console("xbox360", &[("kites", json!({ "path": x, "name": "Kites", "title_id": "4D530001" }))]);
+    general("xbox360:kites", "in the console's folder itself");
+
+    // what games have beside their program isn't another's
+    for f in ["kites.exe", "config.exe", "Kites manual.pdf", "readme.doc", "icon.png", "bin/server.exe", "redist/vcredist.exe", "data/movies/intro.mp4", "maps/a.jpg", "KITES.CUE", "docs/help.pdf"] {
+        h.file(&format!("disk/Kites/{f}"));
+    }
+    kites("disk/Kites/kites.exe");
+    h.remove("win:kites", &["files"]);
+    assert!(!h.there("disk/Kites"));
+}

@@ -85,6 +85,11 @@ const HOLD_MANY: &[&str] = &["games", "mygames", "roms", "rom", "isos", "iso", "
 
 fn holds_many(name: &str) -> bool {
     let n = saves::norm(name);
+    // ("Old Games", "My ROMs (new)")
+    let words = ["games", "roms", "isos", "downloads", "backups", "emulators", "programs", "apps"];
+    if name.split(|c: char| !c.is_alphanumeric()).any(|w| words.contains(&w.to_lowercase().as_str())) {
+        return true;
+    }
     HOLD_MANY.contains(&n.as_str()) || Console::ALL.iter().any(|c| n == saves::norm(c.source().key()) || n == saves::norm(c.label()))
 }
 
@@ -382,6 +387,92 @@ fn slots(d: &uwp::Data, name: &str) -> Vec<(String, PathBuf)> {
 
 // ------------------------------------------------------------------------------------------------------- what a game has
 
+/// Names of folders that games have in theirs.
+const PARTS: &[&str] = &["bin", "bin32", "bin64", "binaries", "win32", "win64", "windows", "linux", "linux32", "linux64", "x86", "x64", "x8664", "system", "system32", "release",
+    "retail", "tools", "support", "redist", "redistributables", "commonredist", "installers", "installer", "setup", "install", "directx", "dotnet", "vcredist", "engine", "data",
+    "base", "game", "main", "launcher", "editor", "editors", "sdk", "server", "dedicatedserver", "mods", "addons", "plugins", "patch", "patches", "update", "updates", "extras",
+    "bonus", "goodies", "utilities", "utils", "dosbox", "scummvm", "python", "jre", "java", "runtime", "lib", "lib32", "lib64", "libs", "punkbuster", "pb", "gamespy",
+    "easyanticheat", "battleye", "docs", "doc", "manual", "manuals", "help", "screenshots", "cd", "disc", "disk", "app", "resources", "content", "maps", "music", "sound", "sounds",
+    "movies", "video", "videos", "graphics", "images", "textures", "fonts", "saves", "save"];
+
+fn is_part(name: &str) -> bool {
+    let n = saves::norm(name);
+    PARTS.contains(&n.as_str()) || PARTS.contains(&n.trim_end_matches(|c: char| c.is_ascii_digit()))
+}
+
+/// Whether a name may be about something called one of these.
+fn is_about(name: &str, called: &[String]) -> bool {
+    let n = saves::norm(name);
+    called.iter().any(|c| *c == n || n.len() >= 3 && c.len() >= 3 && (n.contains(c.as_str()) || c.contains(n.as_str())))
+}
+
+/// Whether a folder has something of the player's, or another game, beside the one it is offered for. `called`: what the
+/// game goes by. `programs`: its kind has one program, so that others there may be others' games.
+fn has_others(d: &Path, called: &[String], programs: bool) -> bool {
+    const DISCS: &[&str] = &["iso", "chd", "cue", "gdi", "cdi", "nrg", "mdf", "mds", "ccd", "rvz", "wbfs", "gcz", "gcm", "cso", "ciso", "pbp", "nes", "sfc", "smc", "z64", "n64", "v64",
+        "gb", "gbc", "gba", "nds", "sms", "smd", "m3u", "appimage", "apk", "pkg"];
+    const PERSONAL: &[&str] = &["docx", "odt", "xls", "xlsx", "ods", "pptx", "odp", "heic", "mov", "mkv", "mp4", "m4v", "3gp"];
+    const PHOTOS: &[&str] = &["photos", "photo", "pictures", "mypictures", "camera", "cameraroll", "dcim", "documents", "mydocuments", "letters", "work", "private", "personal", "family"];
+    let list = |d: &Path| -> Vec<(PathBuf, String, std::fs::FileType)> {
+        std::fs::read_dir(d).into_iter().flatten().flatten().filter_map(|e| Some((e.path(), e.file_name().to_string_lossy().to_string(), e.file_type().ok()?))).collect()
+    };
+    let ext = |n: &str| n.rsplit_once('.').map(|(_, e)| e.to_lowercase()).unwrap_or_default();
+    let stem = |n: &str| n.rsplit_once('.').map_or(n, |(s, _)| s).to_string();
+    let program = |p: &Path, n: &str| match ext(n).as_str() {
+        "exe" | "com" | "scr" => !wingames::is_helper(p) && !wingames::looks_like_installer(p),
+        "xex" | "xbe" | "x86_64" | "x86" => true,
+        "sh" => !["install", "uninstall", "setup"].contains(&stem(n).to_lowercase().as_str()),
+        _ => false,
+    };
+    // (a camera's names)
+    let photo = |n: &str| {
+        let l = n.to_lowercase();
+        ["jpg", "jpeg", "heic", "png"].contains(&ext(n).as_str()) && (["img_", "dsc", "pxl_", "dcim"].iter().any(|c| l.starts_with(c)) || l.starts_with("20") && l[..].bytes().take(8).all(|b| b.is_ascii_digit()))
+    };
+    let own = d.file_name().is_some_and(|n| is_about(&n.to_string_lossy(), called));
+    let about = |n: &str| is_about(n, called) || is_part(n);
+    let picture = |n: &str| ["icon", "cover", "splash", "logo", "title", "back", "background", "screenshot", "folder", "banner", "poster", "front", "box"].iter().any(|w| saves::norm(n).contains(w));
+    let paper = |n: &str| ["manual", "readme", "guide", "help", "licen", "eula", "reference", "map", "quick", "note", "install", "credits", "story"].iter().any(|w| saves::norm(n).contains(w));
+    for (p, n, kind) in list(d) {
+        let (e, s) = (ext(&n), stem(&n));
+        if kind.is_file() {
+            let mine = about(&s);
+            if DISCS.contains(&e.as_str()) && !mine || PERSONAL.contains(&e.as_str()) && !mine && !paper(&s) || photo(&n)
+                || ["doc", "pdf", "rtf"].contains(&e.as_str()) && !mine && !paper(&s) || ["jpg", "jpeg"].contains(&e.as_str()) && !mine && !picture(&s)
+                || programs && !own && program(&p, &n) && !mine {
+                return true;
+            }
+        } else if kind.is_dir() && !is_about(&n, called) {
+            if PHOTOS.contains(&saves::norm(&n).as_str()) {
+                return true;
+            }
+            let part = is_part(&n);
+            for (p, f, kind) in list(&p).into_iter().filter(|x| x.2.is_file()) {
+                let named = is_about(&stem(&f), &[saves::norm(&n)]);
+                // (in a folder that is this game's by its name, only a program called like its folder is another's)
+                if photo(&f) || !part && (program(&p, &f) && (named || !own) || DISCS.contains(&ext(&f).as_str()) && !about(&stem(&f)) || ["docx", "odt", "xlsx"].contains(&ext(&f).as_str())) {
+                    return true;
+                }
+                let _ = kind;
+            }
+        }
+    }
+    false
+}
+
+/// What a game goes by, for telling what is its own.
+fn called(title: &str, program: &Path) -> Vec<String> {
+    let mut all = vec![saves::norm(title), saves::norm(&program.file_stem().unwrap_or_default().to_string_lossy())];
+    all.retain(|n| n.len() >= 2 && !is_part(n));
+    all
+}
+
+/// Nothing goes of folders that have more than the game in them.
+fn only_its_own(c: Choice, called: &[String], programs: bool) -> Choice {
+    let mixed = c.go.iter().any(|t| !t.link && t.path.is_dir() && has_others(&t.path, called, programs));
+    if mixed { Choice::no(Why::General) } else { c }
+}
+
 /// A folder with nothing but folders in it, several of them: a company's with its games, or the like.
 fn only_folders(d: &Path) -> bool {
     let all: Vec<_> = std::fs::read_dir(d).into_iter().flatten().flatten().collect();
@@ -617,7 +708,7 @@ fn windows(w: &World, g: &WinGame) -> Offer {
         return Offer { files: choice(w, disk.into_iter().chain(own)), saves: Choice::no(Why::InFiles), ..Default::default() };
     }
     let folder = own_folder(g);
-    let mut o = Offer { files: choice(w, [folder.clone()]), whole: whole_prefix(w, &g.prefix, g.created_prefix), ..Default::default() };
+    let mut o = Offer { files: only_its_own(choice(w, [folder.clone()]), &called(&g.title, &g.exe), true), whole: whole_prefix(w, &g.prefix, g.created_prefix), ..Default::default() };
     if o.whole.is_some() && matches!(o.files.why, Some(Why::Gone | Why::General)) && g.exe.starts_with(&g.prefix) {
         // no folder of its own in a prefix of its own: they go together, or not at all
         o.files = Choice::default();
@@ -684,7 +775,8 @@ fn console(w: &World, c: Console, id: &str, k: &Known) -> Offer {
         Choice { hidden: true, ..Default::default() }
     } else {
         match console_files(c, k) {
-            Ok(all) => choice(w, all),
+            // (an adventure has the programs that once ran it)
+            Ok(all) => only_its_own(choice(w, all), &called(&k.name, &k.path), c != Console::Adventure),
             Err(why) => Choice::no(why),
         }
     };
