@@ -811,9 +811,9 @@ impl Gui {
 
     /// An update waits for the player: said unless it is in sight.
     fn update_waits(&mut self, name: &str, text: String, action: BannerAction) {
-        if !self.updates_in_sight() {
-            self.banner_with(About::update(name), Level::Info, text, vec![(t!("Update").into(), action)]);
-        }
+        let new = Banner::new(About::update(name), Level::Info, text, vec![(t!("Update").into(), action)]);
+        let in_sight = self.updates_in_sight();
+        notes::offer(&mut self.banners, in_sight, new);
     }
 
     /// A job's notice says this from now on, green, with buttons.
@@ -851,15 +851,12 @@ impl Gui {
     fn job_notices(&mut self) {
         let mut hidden = self.overlay_jobs();
         hidden.extend(self.ready_jobs());
-        // (one begun before the card was there; and how the same ended the last time)
-        self.banners.retain(|b| b.job.as_ref().is_none_or(|(id, _)| !hidden.contains(id)));
-        let again: Vec<About> = self.jobs.list.iter().filter(|j| hidden.contains(&j.id) && matches!(j.state, JobState::Queued | JobState::Running))
-            .map(|j| About::Job(j.title.clone())).collect();
-        again.iter().for_each(|a| self.withdraw(a));
-        let new: Vec<(usize, String)> = self.jobs.list.iter()
-            .filter(|j| matches!(j.state, JobState::Queued | JobState::Running) && !hidden.contains(&j.id) && !self.noticed_jobs.contains(&j.id))
+        let going: Vec<(usize, String)> = self.jobs.list.iter().filter(|j| matches!(j.state, JobState::Queued | JobState::Running))
             .map(|j| (j.id, j.title.clone())).collect();
-        for (id, title) in new {
+        for (id, title) in notes::hold_back(&mut self.banners, &hidden, going) {
+            if self.noticed_jobs.contains(&id) {
+                continue;
+            }
             // (a title kept in a constant, like setup.rs's JOB_TITLE, is English in the job list: translated here)
             self.job_notice(id, crate::i18n::tr(&title).to_string(), String::new());
         }

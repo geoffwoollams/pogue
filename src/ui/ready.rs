@@ -4,7 +4,7 @@
 //! One card over the library's foot shows how far each of them is (the welcome screen has the same in it), small if the
 //! player folds it, and gone once all of it is there. Their updates have the same tiles, in the same card and in Settings.
 use super::fonts::Weight;
-use super::notes::About;
+use super::notes;
 use super::{theme, Gui};
 use crate::jobs::{Job, JobState};
 use crate::consoles::Console;
@@ -186,6 +186,19 @@ pub(super) struct Ready {
 }
 
 impl Ready {
+    /// The jobs its card shows, while it is there.
+    fn jobs(&self) -> Vec<usize> {
+        if !self.showing {
+            return Vec::new();
+        }
+        [self.setup, self.wine, self.android].into_iter().chain(self.consoles).chain(self.runners).flatten().collect()
+    }
+
+    /// Its card is there, about updates.
+    fn has_updates(&self) -> bool {
+        self.showing && self.updating
+    }
+
     /// The card for updates, from its start.
     fn update_card(&mut self) {
         (self.updating, self.showing, self.small, self.furthest, self.stay) = (true, true, false, 0.0, Stay::default());
@@ -351,7 +364,7 @@ impl Gui {
         }
         set(&mut self.ready);
         if self.ready.updating {
-            self.banners.retain(|b| !matches!(&b.about, About::Update(what) if what != "Pogue"));
+            notes::updates_shown(&mut self.banners);
         }
     }
 
@@ -406,11 +419,7 @@ impl Gui {
 
     /// The jobs the card shows: they have no notice of their own.
     pub(super) fn ready_jobs(&self) -> Vec<usize> {
-        let r = &self.ready;
-        if !r.showing {
-            return Vec::new();
-        }
-        [r.setup, r.wine, r.android].into_iter().chain(r.consoles).chain(r.runners).flatten().collect()
+        self.ready.jobs()
     }
 
     fn no_android(&mut self) -> Option<String> {
@@ -614,7 +623,7 @@ impl Gui {
 
     /// The card is there, about updates.
     pub(super) fn updates_card(&self) -> bool {
-        self.ready.showing && self.ready.updating
+        self.ready.has_updates()
     }
 
     pub(super) fn ready_shows(&self) -> bool {
@@ -1080,6 +1089,38 @@ mod tests {
         assert!(stay.left(106.9, true, false).is_some_and(|l| l > 0.0));
         assert_eq!(stay.left(107.0, true, false), Some(0.0));
         assert_eq!(stay.left(500.0, true, false), Some(0.0));
+    }
+
+    #[test]
+    fn no_notice_beside_the_card() {
+        use super::super::{notes::About, Banner, Level};
+        let note = |about, text: &str| Banner::new(about, Level::Info, text.into(), Vec::new());
+        let job = |id, title: &str| Banner { job: Some((id, String::new())), ..note(About::Job(title.into()), title) };
+        let texts = |all: &[Banner]| all.iter().map(|b| b.text.clone()).collect::<Vec<_>>();
+        let going = || vec![(4, "Updating A".to_string()), (5, "Installing Kites".to_string())];
+
+        // without the card, all of it is said
+        let mut ready = Ready { wine: Some(4), ..Default::default() };
+        let mut all = vec![note(About::Job("Updating A".into()), "Updating A failed")];
+        assert_eq!(notes::hold_back(&mut all, &ready.jobs(), going()), going());
+        assert_eq!(texts(&all), ["Updating A failed"]);
+        notes::offer(&mut all, ready.has_updates(), note(About::update("A"), "A can be updated"));
+        assert_eq!(texts(&all), ["Updating A failed", "A can be updated"]);
+
+        // the card comes: what it shows goes, also of a job begun before, and how that one ended the last time
+        ready.update_card();
+        ready.wine = Some(4);
+        all.extend([job(4, "Updating A"), job(5, "Installing Kites"), note(About::update("Pogue 1.0.0"), "Pogue can be updated")]);
+        notes::updates_shown(&mut all);
+        assert_eq!(notes::hold_back(&mut all, &ready.jobs(), going()), [(5, "Installing Kites".to_string())]);
+        assert_eq!(texts(&all), ["Installing Kites", "Pogue can be updated"]);
+        // and nothing new is said of it
+        notes::offer(&mut all, ready.has_updates(), note(About::update("A"), "A can be updated"));
+        assert_eq!(texts(&all), ["Installing Kites", "Pogue can be updated"]);
+
+        // the card of the first downloads doesn't have the updates that wait
+        ready.updating = false;
+        assert!(!ready.has_updates() && ready.jobs() == [4]);
     }
 
     #[test]

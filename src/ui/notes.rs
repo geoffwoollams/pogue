@@ -53,6 +53,27 @@ pub(super) fn withdraw(all: &mut Vec<Banner>, about: &About) {
     all.retain(|b| b.about != *about || b.job.is_some());
 }
 
+/// Of the jobs under way (`going`), the ones to have a notice: not those that are shown elsewhere (`shown`), whose
+/// notices go, and what was said when the same ended the last time.
+pub(super) fn hold_back(all: &mut Vec<Banner>, shown: &[usize], going: Vec<(usize, String)>) -> Vec<(usize, String)> {
+    all.retain(|b| b.job.as_ref().is_none_or(|(id, _)| !shown.contains(id)));
+    let (held, new): (Vec<_>, Vec<_>) = going.into_iter().partition(|(id, _)| shown.contains(id));
+    held.into_iter().for_each(|(_, title)| withdraw(all, &About::Job(title)));
+    new
+}
+
+/// An update that waits for the player, unless what there is to update is in sight.
+pub(super) fn offer(all: &mut Vec<Banner>, in_sight: bool, new: Banner) {
+    if !in_sight {
+        put(all, new);
+    }
+}
+
+/// The card shows the updates now (Pogue's own isn't on it).
+pub(super) fn updates_shown(all: &mut Vec<Banner>) {
+    all.retain(|b| !matches!(&b.about, About::Update(what) if what != "Pogue"));
+}
+
 #[cfg(test)]
 mod tests {
     use super::super::Level;
