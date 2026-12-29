@@ -76,7 +76,7 @@ pub fn receive(args: &[String]) -> i32 {
     };
     let settings = crate::settings::Settings::load();
     let name = super::computer_name(&settings);
-    let svc = match super::Service::start(&name, super::discover::Shown { offers: true, player: false, family: false }, &super::lobby::Hub::new(), std::sync::Arc::new(|| {})) {
+    let svc = match super::Service::start(&name, super::discover::Shown { offers: true, player: false, family: false, gives: false }, &super::lobby::Hub::new(), std::sync::Arc::new(|| {})) {
         Ok(s) => s,
         Err(e) => {
             eprintln!("{e}");
@@ -154,7 +154,7 @@ pub fn send(args: &[String]) -> i32 {
         return 1;
     }
     let name = super::computer_name(&settings);
-    let svc = match super::Service::start(&name, super::discover::Shown { offers: false, player: false, family: false }, &super::lobby::Hub::new(), std::sync::Arc::new(|| {})) {
+    let svc = match super::Service::start(&name, super::discover::Shown { offers: false, player: false, family: false, gives: false }, &super::lobby::Hub::new(), std::sync::Arc::new(|| {})) {
         Ok(s) => s,
         Err(e) => {
             eprintln!("{e}");
@@ -190,7 +190,7 @@ pub fn play() -> i32 {
     let settings = crate::settings::Settings::load();
     let hub = Hub::new();
     hub.set_library(&lobby::library());
-    let shown = super::discover::Shown { offers: settings.takes_offers(), player: settings.visible_to_players(), family: false };
+    let shown = super::discover::Shown { offers: settings.takes_offers(), player: settings.visible_to_players(), family: false, gives: super::source::is_on() };
     // (a computer in arcade mode takes that mode's orders too: "arcade", then one)
     let mode = crate::arcade::is_on().then(|| crate::arcade::Mode::start(Some(hub.clone()), false, || {}));
     let service = match super::Service::start(&super::shown_name(&settings), shown, &hub, Arc::new(|| {})) {
@@ -220,6 +220,7 @@ pub fn play() -> i32 {
         service.events.try_iter().for_each(|e| family.event(e));
         let said = match words[0] {
             "family" => family.order(&service, &words[1..]),
+            "source" => source(arg, words.get(2).copied().unwrap_or_default()),
             "arcade" => serde_json::json!(mode.as_ref().and_then(|m| Some(crate::arcade::order(m.arcade.as_ref().ok()?, &m.shown, &hub.names(), arg)))),
             "play" => serde_json::json!(lobby::library().iter().find(|a| a.id() == arg).map(|a| {
                 crate::play::start_with(a, false, None, &words[2..].iter().map(|w| w.to_string()).collect::<Vec<_>>(), &[])
@@ -286,6 +287,19 @@ pub fn play() -> i32 {
         println!("{said}");
     }
     0
+}
+
+/// What games run on from others, for `play`: "source", then one of these. "first" and "rest" do the whole work before they answer.
+fn source(order: &str, arg: &str) -> serde_json::Value {
+    use super::source::{self, together};
+    let ctx = Ctx::quiet();
+    match order {
+        "around" => source::around().len().into(),
+        "has" => source::taking::Round::ask(&[arg.to_string()]).has(arg).into(),
+        "first" => format!("{:?}", together::without_internet(&ctx)).into(),
+        "rest" => format!("{:?}", together::the_rest(&ctx)).into(),
+        other => format!("no such order: {other}").into(),
+    }
 }
 
 /// Shared libraries for `play`: "family", then one of these.

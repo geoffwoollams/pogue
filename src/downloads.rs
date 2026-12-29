@@ -107,24 +107,41 @@ pub fn stopped() -> String {
     t!("cancelled: what was downloaded is kept, and carries on from there next time").to_string()
 }
 
-/// The file with this entry's checksum: the one here already, or downloaded from the first source that gives it. One
-/// cut short carries on where it stopped. `progress` gets the bytes there so far.
+/// The file with this entry's checksum: the one here already, or from another Pogue on the network that has it, or downloaded
+/// from the first source that gives it. One cut short carries on where it stopped. `progress` gets the bytes there so far.
 pub fn fetch(ctx: &Ctx, e: &Entry, cache: &Path, testing: bool, progress: &mut dyn FnMut(u64)) -> Result<PathBuf, String> {
+    fetch_until(&|| ctx.cancelled(), &|l| ctx.line(l), e, cache, testing, progress)
+}
+
+/// The same, given up once `stop` says so. `say` gets what the output shows.
+pub fn fetch_until(stop: &dyn Fn() -> bool, say: &dyn Fn(String), e: &Entry, cache: &Path, testing: bool, progress: &mut dyn FnMut(u64)) -> Result<PathBuf, String> {
     let dest = cache.join(&e.sha256);
-    if dest.is_file() {
-        if github::sha256_file(&dest)? == e.sha256 {
-            return Ok(dest);
+    let here = || -> Result<bool, String> {
+        if dest.is_file() {
+            if github::sha256_file(&dest)? == e.sha256 {
+                return Ok(true);
+            }
+            let _ = std::fs::remove_file(&dest);
         }
-        let _ = std::fs::remove_file(&dest);
+        Ok(false)
+    };
+    if here()? {
+        return Ok(dest);
     }
     std::fs::create_dir_all(cache).map_err(|err| format!("{}: {err}", cache.display()))?;
+    // (the window and the Pogue beside the clock may want the same: the second one finds it here)
+    let Some(_turn) = Turn::wait(cache.join(format!(".{}.lock", e.sha256)), stop) else { return Err(stopped()) };
+    if here()? {
+        return Ok(dest);
+    }
     let part = cache.join(format!("{}.part", e.sha256));
+    let done = || std::fs::rename(&part, &dest).map_err(|err| format!("{}: {err}", dest.display()));
     let mut why = t!("nowhere to download it from").to_string();
     if crate::arcade::files::from() && e.sources.iter().all(|s| s.contains("://")) {
         use crate::arcade::files::{get, may_itself, Not};
-        match get(&e.sha256, &part, &|| ctx.cancelled(), progress) {
+        match get(&e.sha256, &part, stop, progress) {
             Ok(()) if github::sha256_file(&part)? == e.sha256 => {
-                std::fs::rename(&part, &dest).map_err(|err| format!("{}: {err}", dest.display()))?;
+                done()?;
                 crate::given::came_from_desk(&e.sha256);
                 return Ok(dest);
             }
@@ -133,20 +150,31 @@ pub fn fetch(ctx: &Ctx, e: &Entry, cache: &Path, testing: bool, progress: &mut d
             _ => return Err(t!("{name} isn't at the owner's desk", name = e.name)),
         }
     }
+    use crate::net::source::{self, taking::Else};
+    // (a test's files may lie on this computer)
+    let near = e.sources.is_empty() || e.sources.iter().any(|s| s.contains("://"));
+    let mut from_near = |or: Else, progress: &mut dyn FnMut(u64)| match if near { source::get(&e.sha256, &part, or, stop, progress) } else { Err(source::Not::Here) } {
+        Ok(()) => done().map(|()| true),
+        Err(source::Not::Stopped) => Err(stopped()),
+        Err(source::Not::Here) => Ok(false),
+    };
+    if from_near(Else::Internet, progress)? {
+        return Ok(dest);
+    }
     for url in &e.sources {
         // a line dropped a few times over a big file: carried on each time
         for attempt in 0..4 {
             if attempt > 0 {
                 std::thread::sleep(Duration::from_secs(if testing { 0 } else { attempt * 2 }));
             }
-            if ctx.cancelled() {
+            if stop() {
                 return Err(stopped());
             }
             let before = part.metadata().map(|m| m.len()).unwrap_or(0);
-            match fetch_from(ctx, url, &part, progress) {
+            match fetch_from(stop, say, url, &part, progress) {
                 Ok(()) => {
                     if github::sha256_file(&part)? == e.sha256 {
-                        std::fs::rename(&part, &dest).map_err(|err| format!("{}: {err}", dest.display()))?;
+                        done()?;
                         return Ok(dest);
                     }
                     // not the right file, or carried on from another one: from the start once, then the next source
@@ -156,7 +184,7 @@ pub fn fetch(ctx: &Ctx, e: &Entry, cache: &Path, testing: bool, progress: &mut d
                         break;
                     }
                 }
-                Err(_) if ctx.cancelled() => return Err(stopped()),
+                Err(_) if stop() => return Err(stopped()),
                 Err(err) => {
                     why = err;
                     // nothing came this time: another try gives the same
@@ -165,10 +193,82 @@ pub fn fetch(ctx: &Ctx, e: &Entry, cache: &Path, testing: bool, progress: &mut d
                     }
                 }
             }
-            ctx.line(why.clone());
+            say(why.clone());
         }
     }
+    // (a slow computer here is better than nothing)
+    if from_near(Else::Nothing, progress)? {
+        return Ok(dest);
+    }
     Err(t!("couldn't download {name}: {why}", name = e.name, why))
+}
+
+/// The file with this checksum from another Pogue that was asked already, in this folder under its checksum.
+pub fn fetch_near(round: &mut crate::net::source::taking::Round, sha256: &str, cache: &Path, or: crate::net::source::taking::Else, stop: &dyn Fn() -> bool,
+                  progress: &mut dyn FnMut(u64)) -> Result<PathBuf, crate::net::source::Not> {
+    use crate::net::source::Not;
+    let (dest, part) = (cache.join(sha256), cache.join(format!("{sha256}.part")));
+    let here = || github::sha256_file(&dest).is_ok_and(|s| s == sha256);
+    if here() {
+        return Ok(dest);
+    }
+    std::fs::create_dir_all(cache).map_err(|_| Not::Here)?;
+    let Some(_turn) = Turn::wait(cache.join(format!(".{sha256}.lock")), stop) else { return Err(Not::Stopped) };
+    if here() {
+        return Ok(dest);
+    }
+    round.get(sha256, &part, or, stop, progress)?;
+    std::fs::rename(&part, &dest).map_err(|_| Not::Here)?;
+    Ok(dest)
+}
+
+/// Held while a file is being downloaded into a folder.
+struct Turn {
+    file: std::fs::File,
+    at: PathBuf,
+}
+
+impl Turn {
+    /// None: `stop` said so first. (Where no lock can be had, on some network folders, it goes on without.)
+    fn wait(at: PathBuf, stop: &dyn Fn() -> bool) -> Option<Option<Turn>> {
+        use std::os::{fd::AsRawFd, unix::fs::MetadataExt};
+        loop {
+            let Ok(file) = std::fs::File::options().create(true).truncate(false).write(true).open(&at) else { return Some(None) };
+            if unsafe { libc::flock(file.as_raw_fd(), libc::LOCK_EX | libc::LOCK_NB) } == 0 {
+                // (the one before removed it as it was done: then this one is nobody's)
+                let same = file.metadata().ok().zip(at.metadata().ok()).is_some_and(|(a, b)| (a.dev(), a.ino()) == (b.dev(), b.ino()));
+                if same {
+                    return Some(Some(Turn { file, at }));
+                }
+                continue;
+            }
+            let e = std::io::Error::last_os_error();
+            if !matches!(e.raw_os_error(), Some(libc::EWOULDBLOCK | libc::EINTR)) {
+                return Some(None);
+            }
+            if stop() {
+                return None;
+            }
+            std::thread::sleep(Duration::from_millis(100));
+        }
+    }
+}
+
+impl Drop for Turn {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_file(&self.at);
+        let _ = &self.file;
+    }
+}
+
+/// Downloads that were begun and never finished go after two weeks.
+pub fn clean(cache: &Path) {
+    for f in std::fs::read_dir(cache).into_iter().flatten().flatten() {
+        let old = f.metadata().and_then(|m| m.modified()).ok().and_then(|t| t.elapsed().ok()).is_some_and(|a| a > Duration::from_secs(14 * 86400));
+        if old && f.path().is_file() {
+            let _ = std::fs::remove_file(f.path());
+        }
+    }
 }
 
 /// Where a download comes from, for the player: the server and the file, not whose folder there it is in.
@@ -180,8 +280,8 @@ fn place(url: &str) -> String {
 }
 
 /// Download `url` to `part`, after what `part` has already.
-fn fetch_from(ctx: &Ctx, url: &str, part: &Path, progress: &mut dyn FnMut(u64)) -> Result<(), String> {
-    ctx.line(place(url));
+fn fetch_from(stop: &dyn Fn() -> bool, say: &dyn Fn(String), url: &str, part: &Path, progress: &mut dyn FnMut(u64)) -> Result<(), String> {
+    say(place(url));
     let mut have = part.metadata().map(|m| m.len()).unwrap_or(0);
     let mut reader: Box<dyn Read> = if let Some(p) = Path::new(url).is_absolute().then(|| Path::new(url)) {
         have = 0;
@@ -211,7 +311,7 @@ fn fetch_from(ctx: &Ctx, url: &str, part: &Path, progress: &mut dyn FnMut(u64)) 
     let mut last = Instant::now();
     progress(have);
     loop {
-        if ctx.cancelled() {
+        if stop() {
             return Err(stopped());
         }
         let n = reader.read(&mut buf).map_err(|e| t!("download interrupted: {e}", e))?;
@@ -239,6 +339,25 @@ pub fn free_space(p: &Path) -> Option<u64> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Two that want the same file: one waits, and neither is left holding a lock that was removed.
+    #[test]
+    fn one_after_the_other() {
+        let d = std::env::temp_dir().join(format!("pogue-turns-{}", std::process::id()));
+        std::fs::create_dir_all(&d).unwrap();
+        let (at, inside) = (d.join(".x.lock"), std::sync::atomic::AtomicUsize::new(0));
+        std::thread::scope(|s| for _ in 0..8 {
+            s.spawn(|| for _ in 0..5 {
+                let _turn = Turn::wait(at.clone(), &|| false).unwrap().unwrap();
+                assert_eq!(inside.fetch_add(1, std::sync::atomic::Ordering::SeqCst), 0);
+                std::thread::sleep(Duration::from_millis(2));
+                inside.fetch_sub(1, std::sync::atomic::Ordering::SeqCst);
+            });
+        });
+        let _held = Turn::wait(at.clone(), &|| false).unwrap().unwrap();
+        assert!(Turn::wait(at, &|| true).is_none());
+        std::fs::remove_dir_all(&d).unwrap();
+    }
 
     #[test]
     fn where_from() {

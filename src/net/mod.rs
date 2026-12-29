@@ -19,6 +19,8 @@ pub mod parts;
 pub mod reach;
 pub mod receive;
 pub mod send;
+pub mod signed;
+pub mod source;
 pub mod wire;
 #[cfg(debug_assertions)]
 pub mod cli;
@@ -163,13 +165,18 @@ impl Service {
         // (what an earlier run packed for others goes too, after a while)
         drop(crate::given::uses_packed());
         let mut error = None;
-        if shown.offers || shown.player || shown.family {
-            match receive::listen(id.clone(), hub.clone(), stop.clone(), tx.clone(), wake.clone()) {
+        // (where nobody is to be found, what hands files on is another one each time: it can't be followed from network to network)
+        let face = if shown.seen() { id.clone() } else { identity::Identity::for_now()? };
+        if shown.seen() || shown.gives {
+            match receive::listen(face.clone(), hub.clone(), stop.clone(), tx.clone(), wake.clone()) {
                 Ok(p) => port = p,
                 Err(e) => error = Some(e),
             }
         }
-        let discovery = discover::Discovery::start(&id.fingerprint(), name, (port != 0).then_some(port), shown, peers.clone(), stop.clone(),
+        if shown.gives {
+            source::begin(stop.clone());
+        }
+        let discovery = discover::Discovery::start(&face.fingerprint(), name, (port != 0).then_some(port), shown, peers.clone(), stop.clone(),
                                                    tx, wake).map_err(|e| error.get_or_insert(e).clone()).ok();
         Ok(Service { id, peers, events: rx, stop, discovery, port, error })
     }
@@ -182,7 +189,9 @@ impl Service {
     }
 
     pub fn stop(&mut self) {
-        self.stop.store(true, std::sync::atomic::Ordering::SeqCst);
+        if !self.stop.swap(true, std::sync::atomic::Ordering::SeqCst) {
+            source::end();
+        }
         if let Some(d) = self.discovery.take() {
             d.stop();
         }

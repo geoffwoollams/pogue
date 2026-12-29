@@ -235,7 +235,7 @@ pub fn my_hello(name: &str, trusted: bool) -> Hello {
 
 fn caps() -> Vec<&'static str> {
     let arcade = crate::arcade::is_on();
-    let mut all: Vec<&str> = proto::CAPS.iter().copied().filter(|c| !arcade || *c != proto::LIBRARY).chain(arcade.then_some(proto::ARCADE)).collect();
+    let mut all: Vec<&str> = proto::CAPS.iter().copied().filter(|c| !arcade || *c != proto::LIBRARY && *c != proto::SOURCE).chain(arcade.then_some(proto::ARCADE)).collect();
     // for testing (debug builds): a Pogue from before something was there
     if cfg!(debug_assertions) {
         if let Ok(without) = std::env::var("POGUE_TEST_WITHOUT") {
@@ -258,22 +258,36 @@ fn decline(ch: &mut Channel, reason: &str) -> Result<(), String> {
 fn answer(s: std::net::TcpStream, id: &Identity, hub: &Arc<super::lobby::Hub>, events: &Sender<Event>, wake: &(dyn Fn() + Send + Sync)) -> Result<(), String> {
     let ip = s.peer_addr().map(|a| a.ip()).ok();
     let mut ch = Channel::accept(s, id, Duration::from_secs(15))?;
+    // (a stranger that sends a byte now and then doesn't keep the others waiting)
+    ch.all_within(Some(Duration::from_secs(15)));
     let theirs = match ch.recv_json::<Msg>(proto::HELLO_LIMIT)? {
         Msg::Hello(h) => h,
         _ => return Err("no hello".into()),
     };
     let settings = crate::settings::Settings::load();
     let offers = settings.takes_offers();
-    if !offers && !settings.visible_to_players() {
+    let (seen, gives) = (offers || settings.visible_to_players(), super::source::is_on());
+    if !seen && !gives {
         return Err("not accepting".into());
     }
     let trusted = identity::is_trusted(&ch.remote);
-    let mine = my_hello(&super::shown_name(&settings), trusted);
+    // (who only asks for files, or finds nothing else here, isn't told whose computer this is)
+    let files_only = !seen || theirs.name.is_empty() && theirs.can(proto::SOURCE) && theirs.caps.len() == 1;
+    let mine = if files_only {
+        Hello { name: String::new(), trusted: false, runners: Vec::new(), dosbox: false, caps: vec![proto::SOURCE.into()], ..my_hello("", false) }
+    } else {
+        my_hello(&super::shown_name(&settings), trusted)
+    };
     ch.send_json(&Msg::Hello(mine.clone()))?;
     if !compatible(&mine, &theirs) {
         return Err(t!("{name}'s Pogue is too new for this one: update Pogue", name = clean_name(&theirs.name)));
     }
-    let offer = match ch.recv_json::<Msg>(proto::OFFER_LIMIT)? {
+    ch.all_within(Some(Duration::from_secs(if files_only { 15 } else { 120 })));
+    let first = ch.recv_json::<Msg>(if files_only { proto::SMALL_LIMIT } else { proto::OFFER_LIMIT })?;
+    ch.all_within(None);
+    let offer = match first {
+        m if super::source::giving::is_about(&m) => return if gives { super::source::giving::answer(ch, m) } else { Err("not handing anything on".into()) },
+        _ if files_only => return Err("not accepting".into()),
         Msg::Offer(o) if offers => o,
         // (neither is there in arcade mode, on either side)
         m if super::family::is_about(&m) && !crate::arcade::is_on() && !theirs.can(proto::ARCADE) => return match m {

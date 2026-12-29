@@ -284,7 +284,8 @@ pub fn set_up(ctx: &Ctx) -> Result<String, String> {
     let offline = if first || incomplete() { offline_list() } else { None };
     let (text, list) = match offline {
         Some(l) => (None, l),
-        None => online_text().map(|(t, l)| (Some(t), l)).map_err(|e| none_for_here().unwrap_or_else(|| t!("couldn't get the list of downloads: {e}", e)))?,
+        // (the newest list that is here, when somebody near may have what it names)
+        None => online_text().map(|(t, l)| (Some(t), l)).or_else(|e| Some(list_here()).filter(|l| !l.is_empty() && crate::net::source::may_give()).map(|l| (None, l)).ok_or(e)).map_err(|e| none_for_here().unwrap_or_else(|| t!("couldn't get the list of downloads: {e}", e)))?,
     };
     // the runtime says which translator this processor needs
     let guess = needed(translator_guess());

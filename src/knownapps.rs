@@ -541,7 +541,8 @@ fn art_file(art: &Art) -> Option<PathBuf> {
     if is_url(&src) {
         // the picture's hash in the address: a picture replaced under the same name is fetched new, not as
         // raw.githubusercontent.com cached the old one for a few minutes
-        github::download(&format!("{src}?{}", &sha[..12]), &tmp, |_, _| {}).ok()?;
+        github::download(&format!("{src}?{}", &sha[..12]), &tmp, |_, _| {}).ok()
+            .or_else(|| crate::net::source::together::picture(&sha, &tmp).then_some(()))?;
     } else {
         std::fs::copy(&src, &tmp).ok()?;
     }

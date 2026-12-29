@@ -30,7 +30,7 @@ pub const MIN_PROTOCOL: u32 = 1;
 
 /// What this Pogue can do: whole prefixes, saves, saves on their own, resuming, compressed data, runners and DOSBox-X
 /// sent along.
-pub const CAPS: &[&str] = &["games", "store", "prefix", "saves", "saves-only", "resume", "zstd", "runner", "dosbox", "lobby", PARTS, RUNNERS, LIBRARY];
+pub const CAPS: &[&str] = &["games", "store", "prefix", "saves", "saves-only", "resume", "zstd", "runner", "dosbox", "lobby", PARTS, RUNNERS, LIBRARY, SOURCE];
 
 /// Consoles' games, and what games run on as its makers publish it (parts.rs). Two that both can don't send runners and
 /// DOSBox-X as they lie unpacked in their folders ("runner" and "dosbox"), which nobody can check.
@@ -41,6 +41,9 @@ pub const RUNNERS: &str = "runners";
 
 /// Shared libraries (family.rs). It says what this Pogue could do, never whether it is connected with any other.
 pub const LIBRARY: &str = "library";
+
+/// What games run on, as its makers publish it, handed to any Pogue on the network that asks for it by its checksum (source.rs).
+pub const SOURCE: &str = "source";
 
 /// Said by a computer in arcade mode: those play together among themselves.
 pub const ARCADE: &str = "arcade";
@@ -274,6 +277,20 @@ pub enum Msg {
     Shut { why: super::family::Shut },
     /// The two aren't connected any more: answered with Got.
     Disconnect,
+    /// What games run on (source.rs), several times on one connection. Which files with these SHA-256s are there: answered with
+    /// Held, those that are by their place in the list, and how large each is.
+    Has { sums: Vec<String> },
+    Held { held: Vec<(u32, u64)> },
+    /// One of them, from this far in: Comes with how large it is, and the rest of it in frames of data, or Lacks (`later`: it is
+    /// there, but others are being served).
+    Hand { sha256: String, from: u64 },
+    Comes { size: u64 },
+    Lacks {
+        #[serde(default)]
+        later: bool,
+    },
+    /// The signed list (signed.rs), if it is a newer one than this: Comes and its text in frames of data, or Lacks.
+    Signed { after: u64 },
     #[serde(other)]
     Unknown,
 }

@@ -55,6 +55,8 @@ pub enum UiEvent {
     NetAskUnchecked { peer: String, what: String, reply: Sender<bool>, waits: std::sync::Weak<()> },
     /// Some of what games run on was put in place from another computer.
     ThingsCame,
+    /// A newer Pogue came from another computer and is in place: Pogue restarts into it.
+    NewPogue,
     /// Games received from another Pogue, to set up.
     NetReceived(Box<crate::net::receive::Received>),
 }

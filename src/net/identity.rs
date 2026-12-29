@@ -40,11 +40,7 @@ impl Identity {
                 return Ok(id);
             }
         }
-        let kp = snow::Builder::new(super::wire::NOISE.parse().map_err(|e| format!("{e:?}"))?)
-            .generate_keypair().map_err(|e| t!("Couldn't make this Pogue's key: {error}", error = e))?;
-        let mut id = Identity { private: [0; KEY_LEN], public: [0; KEY_LEN] };
-        id.private.copy_from_slice(&kp.private);
-        id.public.copy_from_slice(&kp.public);
+        let id = Self::for_now()?;
         std::fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
         let _ = std::fs::set_permissions(dir, std::fs::Permissions::from_mode(0o700));
         let tmp = file.with_extension("new");
@@ -57,6 +53,16 @@ impl Identity {
                 .map_err(|e| format!("{}: {e}", tmp.display()))?;
         }
         std::fs::rename(&tmp, &file).map_err(|e| format!("{}: {e}", file.display()))?;
+        Ok(id)
+    }
+
+    /// A key pair that is kept nowhere: for what isn't about who this is.
+    pub fn for_now() -> Result<Identity, String> {
+        let kp = snow::Builder::new(super::wire::NOISE.parse().map_err(|e| format!("{e:?}"))?)
+            .generate_keypair().map_err(|e| t!("Couldn't make this Pogue's key: {error}", error = e))?;
+        let mut id = Identity { private: [0; KEY_LEN], public: [0; KEY_LEN] };
+        id.private.copy_from_slice(&kp.private);
+        id.public.copy_from_slice(&kp.public);
         Ok(id)
     }
 

@@ -131,7 +131,7 @@ impl Home {
     }
     fn command(&self, args: &[&str]) -> Command {
         let mut c = Command::new(env!("CARGO_BIN_EXE_pogue"));
-        c.args(args).env_clear().env("PATH", std::env::var("PATH").unwrap()).env("HOME", &self.0).env("USER", "kim").env("LANG", "C")
+        c.args(args).env_clear().env("POGUE_TEST_ALONE", "1").env("PATH", std::env::var("PATH").unwrap()).env("HOME", &self.0).env("USER", "kim").env("LANG", "C")
             .env("WINE_UWP_DIR", self.p("wine")).stdin(Stdio::null());
         c
     }

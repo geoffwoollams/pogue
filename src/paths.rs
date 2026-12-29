@@ -173,6 +173,11 @@ pub fn default_games_dir() -> PathBuf {
 pub fn games_root() -> PathBuf {
     home().join("Games")
 }
+/// Where Pogue and wine-pogue are downloaded to.
+pub fn fetched() -> PathBuf {
+    gui_cache().join("downloads")
+}
+
 pub fn runtime_socket() -> PathBuf {
     let dir = std::env::var_os("XDG_RUNTIME_DIR").map(PathBuf::from).unwrap_or_else(gui_cache);
     dir.join(format!("{ID}.sock"))

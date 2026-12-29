@@ -118,7 +118,8 @@ pub fn run() -> i32 {
     let start = |s: &Settings| {
         // (whether any computer is connected isn't to be seen: it is there for them whenever others may find it)
         let (player, family) = (s.visible_to_players(), crate::net::family::is_there(s));
-        if !player && !family {
+        let gives = crate::net::source::is_on();
+        if !player && !family && !gives {
             return None;
         }
         let tx = std::sync::Mutex::new(tx.clone());
@@ -126,7 +127,7 @@ pub fn run() -> i32 {
             let _ = tx.lock().unwrap().send(Told::Net);
         });
         // (games sent by hand are asked about in the window: it isn't listed for them now)
-        let shown = crate::net::discover::Shown { offers: false, player, family };
+        let shown = crate::net::discover::Shown { offers: false, player, family, gives };
         let name = if player { crate::net::lobby::player_name(s) } else { crate::net::computer_name(s) };
         crate::net::Service::start(&name, shown, &hub, wake).map_err(|e| eprintln!("pogue: network: {e}")).ok()
     };

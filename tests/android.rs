@@ -119,7 +119,7 @@ impl Home {
     fn pogue(&self, args: &[&str]) -> Command {
         let mut c = Command::new(env!("CARGO_BIN_EXE_pogue"));
         let path = format!("{}:{}", self.0.join("bin").display(), std::env::var("PATH").unwrap());
-        c.args(args).env_clear().env("PATH", path).env("HOME", &self.0).env("XDG_RUNTIME_DIR", self.0.join("run"))
+        c.args(args).env_clear().env("POGUE_TEST_ALONE", "1").env("PATH", path).env("HOME", &self.0).env("XDG_RUNTIME_DIR", self.0.join("run"))
             .env("WAYLAND_DISPLAY", "none").env("LANG", "C").env("POGUE_NO_FOCUS", "1").env("POGUE_TEST_ANDROID_LIST", self.srv().join("list")).stdin(Stdio::null());
         c
     }

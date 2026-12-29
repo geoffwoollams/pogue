@@ -165,6 +165,18 @@ pub struct Have {
     from: From,
 }
 
+impl Have {
+    /// Its maker's own file isn't here, and can be had.
+    pub fn can_be_fetched(&self) -> bool {
+        matches!(self.from, From::Release(_) | From::Listed(_) | From::Tool) && what(&self.part.name) != What::Own && is_sound(&self.part)
+    }
+}
+
+/// Get it, for others to have.
+pub fn fetch(ctx: &Ctx, h: &Have) -> Result<(), String> {
+    get(ctx, &h.part, &h.from).map(|_| ())
+}
+
 fn len(p: &Path) -> u64 {
     p.metadata().map_or(0, |m| m.len())
 }
@@ -384,6 +396,11 @@ pub fn things() -> Vec<Have> {
 fn sum_of(name: &str) -> String {
     lines(&["--table".as_ref(), files::store().as_os_str()]).iter()
         .find_map(|l| l.split('\t').collect::<Vec<_>>().get(..3).filter(|c| c[0] == name).map(|c| c[2].to_string())).unwrap_or_default()
+}
+
+/// The checksums of all that wine-pogue downloads, as it says itself.
+pub fn published_runtimes() -> Vec<String> {
+    lines(&["--table".as_ref(), files::store().as_os_str()]).iter().filter_map(|l| l.split('\t').nth(2).map(String::from)).collect()
 }
 
 /// What another computer sees of them: the known games' pictures are one with their list.
@@ -740,10 +757,8 @@ fn get(ctx: &Ctx, p: &Part, from: &From) -> Result<PathBuf, String> {
     match from {
         From::Kept(f) => return Ok(f.clone()),
         From::Release(url) => {
-            let part = given::dir().join(format!(".{}.{}", p.sha256, std::process::id()));
-            github::download(url, &part, |f, _| ctx.progress(f))?;
-            let right = github::sha256_file(&part)? == p.sha256;
-            if right { std::fs::rename(&part, &file) } else { std::fs::remove_file(&part) }.map_err(|e| e.to_string())?;
+            let (e, about) = (Entry { name: p.name.clone(), version: p.version.clone(), sha256: p.sha256.clone(), sources: vec![url.clone()] }, p.size.max(1));
+            downloads::fetch(ctx, &e, &given::dir(), false, &mut |n| ctx.progress(Some((n as f32 / about as f32).min(1.0))))?;
         }
         From::Listed(e) => {
             let about = p.size.max(1);
@@ -751,7 +766,11 @@ fn get(ctx: &Ctx, p: &Part, from: &From) -> Result<PathBuf, String> {
             downloads::fetch(ctx, e, &given::dir(), testing, &mut |n| ctx.progress(Some((n as f32 / about as f32).min(1.0))))?;
         }
         From::Tool => {
-            files::helper(&["--get".as_ref(), p.name.as_ref()]).filter(|o| o.status.success()).ok_or("it can't be downloaded")?;
+            use super::source::taking::{Else, Round};
+            let mut round = Round::ask(std::slice::from_ref(&p.sha256));
+            let near = downloads::fetch_near(&mut round, &p.sha256, &given::dir(), Else::Internet, &|| ctx.cancelled(), &mut |_| {}).is_ok();
+            let _ = near || std::fs::remove_file(given::dir().join(format!("{}.part", p.sha256))).is_ok();
+            near.then_some(()).or_else(|| files::helper(&["--get".as_ref(), p.name.as_ref()]).filter(|o| o.status.success()).map(|_| ())).ok_or("it can't be downloaded")?;
         }
         From::Packed | From::Nowhere => {}
     }
@@ -1102,6 +1121,46 @@ fn wine_list(online: bool) -> Vec<Entry> {
         }
     }
     read()
+}
+
+/// What wine-pogue would download for itself now, its DOSBox-X and a newer Electron, as its newest list says.
+pub fn lacking_runtimes() -> Vec<Part> {
+    let list = wine_list(true);
+    files::look_again();
+    let part = |name: &str, version: &str, sha256: &str| Part { name: name.into(), version: version.into(), sha256: sha256.into(), arch: Arch::HERE.name().into(), ..Part::default() };
+    let mut out: Vec<Part> = lines(&["--table".as_ref(), files::store().as_os_str()]).iter().filter_map(|l| match l.split('\t').collect::<Vec<_>>()[..] {
+        [name, version, sum, "0"] => Some(part(name, version, sum)),
+        _ => None,
+    }).collect();
+    if let Some(e) = list.iter().find(|e| e.name == DOSBOX && Runtime::dosbox().is_none()) {
+        out.push(part(DOSBOX, &e.version, &e.sha256));
+    }
+    let electron = (Arch::HERE == Arch::X86_64).then(|| list.iter().filter(|e| e.name == "electron/x64").reduce(|a, b| if github::newer(&b.version, &a.version) { b } else { a })).flatten();
+    if let Some(e) = electron.filter(|e| setup::electron_version(&Runtime::runner(RunnerKind::Main)).is_none_or(|v| github::newer(&e.version, &v))) {
+        out.push(part(ELECTRON, &e.version, &e.sha256));
+    }
+    out.retain(is_sound);
+    out
+}
+
+/// What is in the lists here and isn't needed until a game asks for it: the other runners, letters, the known games' pictures.
+pub fn lacking() -> Vec<Part> {
+    let mut out = Vec::new();
+    if runners::exist_here() {
+        for e in runners::list_here().into_iter().filter(|e| runners::part(&e.name).is_some() && runners::place(&e.name).is_none()) {
+            out.push(Part { name: format!("{}{}", runners::PLACE, e.name), version: e.version, sha256: e.sha256, arch: Arch::HERE.name().into(), ..Part::default() });
+        }
+    }
+    if !crate::ui::cjk_download().is_file() {
+        out.push(Part { name: "font/cjk".into(), version: "1".into(), sha256: crate::ui::CJK_SHA256.into(), ..Part::default() });
+    }
+    // (with the internet each comes with its game)
+    if !internet() {
+        let art = knownapps::pictures().into_iter().filter(|s| !knownapps::picture_at(s).is_file());
+        out.extend(art.map(|s| Part { name: format!("art/{s}"), sha256: s, ..Part::default() }));
+    }
+    out.retain(is_sound);
+    out
 }
 
 /// Put in place what came, before the games. What doesn't fit is said, and left out: a game's own set-up gets it then, where

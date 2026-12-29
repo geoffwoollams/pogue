@@ -186,13 +186,11 @@ pub fn language_changed(ctx: &egui::Context) {
                         let _ = std::fs::rename(&part, &dest);
                     }
                 }
-                for url in CJK_URLS.iter().filter(|_| !dest.exists()) {
-                    if crate::github::download(url, &part, |_, _| {}).is_ok()
-                        && crate::github::sha256_file(&part).ok().as_deref() == Some(CJK_SHA256)
-                        && std::fs::rename(&part, &dest).is_ok() {
-                        break;
+                if !dest.exists() {
+                    let e = crate::downloads::Entry { name: CJK_FILE.into(), version: "1".into(), sha256: CJK_SHA256.into(), sources: CJK_URLS.iter().map(|u| u.to_string()).collect() };
+                    if let Ok(f) = crate::downloads::fetch_until(&|| false, &|_| {}, &e, dest.parent().unwrap_or(&dest), false, &mut |_| {}) {
+                        let _ = std::fs::rename(f, &dest);
                     }
-                    let _ = std::fs::remove_file(&part);
                 }
                 CJK_FETCHING.store(false, std::sync::atomic::Ordering::SeqCst);
                 if dest.exists() {

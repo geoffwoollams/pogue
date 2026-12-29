@@ -245,7 +245,7 @@ impl World {
 
     fn pogue(&self, args: &[&str]) -> Command {
         let mut c = Command::new(self.data("bin/pogue"));
-        c.args(args).env_clear().env("PATH", std::env::var("PATH").unwrap()).env("HOME", &self.dir).env("XDG_RUNTIME_DIR", self.dir.join("run")).env("LANG", "C")
+        c.args(args).env_clear().env("POGUE_TEST_ALONE", "1").env("PATH", std::env::var("PATH").unwrap()).env("HOME", &self.dir).env("XDG_RUNTIME_DIR", self.dir.join("run")).env("LANG", "C")
             .env("DISPLAY", &self.eye.display).env("POGUE_NO_FOCUS", "1").env("POGUE_TEST_ARCADE_PORT", "0").env("POGUE_TEST_TOLD", self.dir.join("told"))
             .env("POGUE_TEST_GITHUB", format!("http://127.0.0.1:{}", self.port)).env("POGUE_TEST_FASTER", "60000").env("POGUE_TEST_TRIAL_SECS", "5").stdin(Stdio::null());
         for k in ["WAYLAND_DISPLAY", "VK_DRIVER_FILES"] {

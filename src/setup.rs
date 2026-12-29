@@ -55,6 +55,7 @@ impl Part {
 /// checks what it downloads, and leaves alone the copy a running game uses; without a newer one it does nothing.
 pub fn update_electron(rt: &Runtime) {
     if rt.installed() {
+        crate::net::source::together::runtimes(&Ctx::quiet());
         let _ = rt.python().arg("fetch-electron").stdin(std::process::Stdio::null()).stdout(std::process::Stdio::null())
             .stderr(std::process::Stdio::null()).status();
     }
@@ -179,6 +180,9 @@ pub fn fetch_frameworks(ctx: &Ctx, rt: &Runtime) -> Result<String, String> {
     // the one Store apps share, so the first app set up doesn't wait for it
     crate::uwp::prepare_prefix(ctx, rt, &paths::uwp_prefix())?;
 
+    if !desk {
+        crate::net::source::together::runtimes(ctx);
+    }
     if rt.has_32bit() {
         ctx.step(t!("Downloading the Windows 3.x runtimes (Visual Basic, Entertainment Pack libraries)"));
         let retro = paths::retro_prefix();

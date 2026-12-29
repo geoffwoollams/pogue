@@ -586,14 +586,11 @@ fn put_release(ctx: &Ctx, rel: &github::Release, background: bool) -> Result<boo
     let download_dir = cache.join(format!("runner-download.{}", std::process::id()));
     let archive = download_dir.join("wine-pogue.tar.xz"); // the Updating popup's output shows it
     ctx.step(t!("Downloading {name}", name = format!("wine-{tag}")));
-    github::download_until(&asset.browser_download_url, &archive, &|| ctx.cancelled(), |p, _| ctx.progress(p))?;
+    let e = crate::downloads::Entry { name: "wine-pogue".into(), version: tag.clone(), sha256: expected.clone(), sources: vec![asset.browser_download_url.clone()] };
+    let about = asset.size.max(1) as f32;
+    let got = crate::downloads::fetch(ctx, &e, &paths::fetched(), false, &mut |n| ctx.progress(Some((n as f32 / about).min(1.0))))?;
     ctx.progress(None);
-    ctx.step(t!("Checking the download"));
-    let got = github::sha256_file(&archive)?;
-    if got != expected {
-        let _ = std::fs::remove_dir_all(&download_dir);
-        return Err(t!("the download of {file} is damaged (its SHA-256 doesn't match the release's): try again", file = "wine-pogue"));
-    }
+    std::fs::create_dir_all(&download_dir).and_then(|()| std::fs::rename(&got, &archive)).map_err(|e| format!("{}: {e}", archive.display()))?;
     let r = put_archive(ctx, tag, &archive, background);
     if r.is_ok() {
         crate::given::keep("wine-pogue", tag, &expected, &archive);

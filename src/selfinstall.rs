@@ -484,7 +484,6 @@ pub fn apply_update(r: &github::Release, progress: impl FnMut(Option<f32>)) -> R
 
 /// Download the release's binary to this file, and check it.
 pub fn fetch_update(r: &github::Release, tmp: &Path, stop: &dyn Fn() -> bool, mut progress: impl FnMut(Option<f32>)) -> Result<(), String> {
-    use std::os::unix::fs::PermissionsExt;
     #[cfg(feature = "dev")]
     if let Some(done) = crate::dev::rehearsal::is_on().then(|| crate::dev::rehearsal::fetch(r, tmp)) {
         return done;
@@ -493,12 +492,21 @@ pub fn fetch_update(r: &github::Release, tmp: &Path, stop: &dyn Fn() -> bool, mu
     let asset = r.asset(name).ok_or(t!("the release has no binary"))?;
     let sum = r.asset(&format!("{name}.sha256")).ok_or(t!("the release has no checksum"))?;
     let expected = github::parse_sha256(&github::fetch_text(&sum.browser_download_url)?).ok_or(t!("unreadable checksum"))?;
-    github::download_until(&asset.browser_download_url, tmp, stop, |p, _| progress(p))?;
-    let got = github::sha256_file(tmp)?;
-    if got != expected {
+    let e = crate::downloads::Entry { name: "Pogue".into(), version: r.tag_name.trim_start_matches('v').into(), sha256: expected, sources: vec![asset.browser_download_url.clone()] };
+    let about = asset.size.max(1) as f32;
+    let got = crate::downloads::fetch_until(stop, &|_| {}, &e, &paths::fetched(), false, &mut |n| progress(Some((n as f32 / about).min(1.0))))?;
+    lay_program(&got, tmp, &e.version, &e.sha256)
+}
+
+/// A downloaded Pogue that was checked: a copy that can be started, and the file itself kept for others.
+pub fn lay_program(got: &Path, tmp: &Path, version: &str, sha256: &str) -> Result<(), String> {
+    use std::os::unix::fs::PermissionsExt;
+    std::fs::copy(got, tmp).map_err(|e| format!("{}: {e}", tmp.display()))?;
+    if github::sha256_file(tmp)? != sha256 {
         let _ = std::fs::remove_file(tmp);
         return Err(t!("the download doesn't match its checksum").into());
     }
+    crate::given::keep("pogue", version, sha256, got);
     std::fs::set_permissions(tmp, std::fs::Permissions::from_mode(0o755)).map_err(|e| e.to_string())?;
     std::fs::File::open(tmp).and_then(|f| f.sync_all()).map_err(|e| e.to_string())
 }

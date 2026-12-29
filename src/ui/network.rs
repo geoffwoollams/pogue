@@ -50,7 +50,7 @@ impl Gui {
         let wake = self.wake();
         let name = crate::net::shown_name(&self.settings);
         self.hub.family.set_can_ask(self.arcade.is_none());
-        let shown = crate::net::discover::Shown { offers: self.settings.takes_offers(), player: self.settings.visible_to_players(), family: false };
+        let shown = crate::net::discover::Shown { offers: self.settings.takes_offers(), player: self.settings.visible_to_players(), family: false, gives: crate::net::source::is_on() };
         match crate::net::Service::start(&name, shown, &self.hub, std::sync::Arc::new(wake)) {
             Ok(s) => {
                 if let Some(e) = &s.error {
@@ -473,10 +473,13 @@ impl Gui {
             crate::android::keep_out_soon();
         }
         ui.add_space(6.0);
-        let before = (self.settings.network_visible, self.settings.network_name.clone());
+        let before = (self.settings.network_visible, self.settings.network_name.clone(), self.settings.network_pass_on);
         super::check(ui, &mut self.settings.network_visible, t!("Let other Pogues on this network find me"))
             .on_hover_text(t!("Other Pogues on this network see this computer by its name and can offer it games and saves. Nothing \
                                comes without you accepting it here."));
+        super::check(ui, &mut self.settings.network_pass_on, t!("Share what games run on with other Pogues on this network"))
+            .on_hover_text(t!("Each file that Pogue and the games need is downloaded from the internet once, and then passed on between the \
+                               computers here. Your games, saves, settings and BIOS files are never passed on this way."));
         super::theme::headline(ui, t!("This computer's name"));
         let host = { let mut s = self.settings.clone(); s.network_name.clear(); crate::net::computer_name(&s) };
         ui.add(egui::TextEdit::singleline(&mut self.settings.network_name).hint_text(host).desired_width(280.0).roomy());
@@ -503,7 +506,7 @@ impl Gui {
         }
         ui.add_space(6.0);
         self.family_settings(ui);
-        if before != (self.settings.network_visible, self.settings.network_name.clone()) {
+        if before != (self.settings.network_visible, self.settings.network_name.clone(), self.settings.network_pass_on) {
             self.settings.save();
             self.net_dirty = Some(std::time::Instant::now());
         }

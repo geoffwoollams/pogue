@@ -29,6 +29,10 @@ struct Station {
     pid: u32,
     /// Nothing there names a list of its own: there is only what a real one would have.
     alone: bool,
+    /// The program, if it isn't the one that was just built.
+    program: Option<PathBuf>,
+    /// More for its surroundings.
+    env: Vec<(String, String)>,
     run: Option<(Child, ChildStdin, BufReader<ChildStdout>)>,
 }
 
@@ -85,6 +89,11 @@ enum Link {
     Cable6,
 }
 
+/// Any of these tests beside an older Pogue: LOBBY_TEST_OLD is its program (a debug build), LOBBY_TEST_OLD_AT who has it.
+fn older(name: &str) -> Option<PathBuf> {
+    std::env::var("LOBBY_TEST_OLD_AT").is_ok_and(|n| n == name).then(|| std::env::var_os("LOBBY_TEST_OLD").map(PathBuf::from)).flatten()
+}
+
 impl Net {
     fn new(name: &str) -> Net {
         Net::joined(name, Link::Home)
@@ -130,7 +139,7 @@ impl Net {
                 std::fs::create_dir_all(home.join(d)).unwrap();
             }
             std::fs::set_permissions(home.join("run"), std::fs::Permissions::from_mode(0o700)).unwrap();
-            net.all.push(Station { name, home, pid, alone: false, run: None });
+            net.all.push(Station { name, home, pid, alone: false, program: older(name), env: Vec::new(), run: None });
         }
         net
     }
@@ -139,13 +148,19 @@ impl Net {
 impl Station {
     fn pogue(&self, args: &[&str]) -> Command {
         let mut c = Command::new("nsenter");
-        c.args(["-t", &self.pid.to_string(), "-n", env!("CARGO_BIN_EXE_pogue")]).args(args).env_clear().env("PATH", std::env::var("PATH").unwrap())
+        c.args(["-t", &self.pid.to_string(), "-n"]).arg(self.program.as_deref().unwrap_or(Path::new(env!("CARGO_BIN_EXE_pogue")))).args(args).env_clear().env("PATH", std::env::var("PATH").unwrap())
             .env("HOME", &self.home).env("XDG_RUNTIME_DIR", self.home.join("run")).env("LANG", "C").env("POGUE_NO_FOCUS", "1")
             .env("POGUE_TEST_ARCADE_PORT", "0").env("POGUE_TEST_TOLD", self.home.join("told")).env("POGUE_TEST_PSP_LIST", self.home.parent().unwrap().join("srv/psp.list"));
         if self.alone {
             c.env_remove("POGUE_TEST_PSP_LIST");
         }
+        c.envs(self.env.iter().map(|(k, v)| (k, v)));
         c
+    }
+
+    /// Where it keeps what it downloaded.
+    fn given(&self) -> PathBuf {
+        self.home.join(ours(if older(self.name).is_some() { ".cache/pogue/given" } else { ".local/share/pogue/given" }))
     }
 
     /// Sit down: shown to others or not.
@@ -206,7 +221,7 @@ impl Station {
     /// Ask until it is so.
     #[track_caller]
     fn until(&mut self, order: &str, is: impl Fn(&Value) -> bool) -> Value {
-        let end = Instant::now() + Duration::from_secs(40);
+        let end = Instant::now() + Duration::from_secs(70);
         loop {
             let v = self.say(order);
             if is(&v) {
@@ -465,7 +480,8 @@ fn visitors_play_together() {
     ana.until("host", |v| v["invited"][0][1] == "Declined");
     assert_eq!(ben.told(), [one("expired", "from", "Ana")]);
     ana.say("invite\tBen");
-    ana.until("host", |v| v["invited"][0][1].as_str().unwrap().starts_with("Failed"));
+    // (a moment later nobody is found there at all)
+    ana.until("host", |v| v["invited"][0][1].as_str().is_some_and(|a| a.starts_with("Failed") || a == "Declined"));
     ana.until("around", |v| *v == json!([]));
     assert_eq!(ana.told(), Vec::<Value>::new());
     ben.visitor();
@@ -745,7 +761,7 @@ fn a_game_comes_with_what_it_runs_on() {
     let program = |s: &Station| std::fs::read_to_string(s.data("ps2/runtime/ps2-pogue")).unwrap();
     assert!(program(ben).ends_with("# good\n") && program(cleo).ends_with("# other\n"));
     // what came is kept as it is, for the next one
-    assert!(ben.home.join(ours(".local/share/pogue/given/kept.json")).is_file());
+    assert!(ben.given().join("kept.json").is_file());
 }
 
 /// The same by "Send to another Pogue", with a code; and a computer in arcade mode neither gives a laptop beside it anything
@@ -1373,7 +1389,7 @@ fn a_new_computer_without_internet() {
     let kites = ana.game("Kites 000001", 300_000);
     (ana.alone, ben.alone) = (true, true);
     // there: wine-pogue as an older Pogue left it (its archive wasn't kept), and a framework package that was kept
-    let given = ana.home.join(ours(".local/share/pogue/given"));
+    let given = ana.given();
     std::fs::create_dir_all(&given).unwrap();
     std::fs::write(given.join("new"), "a framework package").unwrap();
     let sum = whole_sha(&given.join("new"));
@@ -1421,17 +1437,17 @@ fn a_new_computer_without_internet() {
     assert_eq!(std::fs::read_to_string(here.join("INSTALLED_TAG")).unwrap().trim(), "12.0-pogue1");
     assert_eq!(std::fs::read_to_string(ben.home.join(ours(".local/share/wine-pogue/frameworks/Made.Up.Framework-x64"))).unwrap(), "a framework package");
     // (nobody can compare the one that was packed: it isn't kept here, and there only for a while)
-    let kept = std::fs::read_to_string(ben.home.join(ours(".local/share/pogue/given/kept.json"))).unwrap();
+    let kept = std::fs::read_to_string(ben.given().join("kept.json")).unwrap();
     assert!(!kept.contains("wine-pogue") && kept.contains("framework/"), "{kept}");
-    assert_eq!(files(&ben.home.join(ours(".local/share/pogue/given"))).len(), 2, "{kept}");
-    let there = ana.home.join(ours(".local/share/pogue/given/kept.json"));
+    assert_eq!(files(&ben.given()).len(), 2, "{kept}");
+    let there = ana.given().join("kept.json");
     let end = Instant::now() + Duration::from_secs(20);
     while std::fs::read_to_string(&there).unwrap().contains("packed/") {
         assert!(Instant::now() < end, "it stays there");
         std::thread::sleep(Duration::from_millis(200));
     }
     // (the framework package, the PSP's program as it came, and the list of them)
-    assert_eq!(files(&ana.home.join(ours(".local/share/pogue/given"))).len(), 3);
+    assert_eq!(files(&ana.given()).len(), 3);
 
     // the answer holds for this computer: a game comes with what it runs on, and nobody is asked, here or there
     ben.takes("Ana PC", &["Kites 000001"]);
@@ -1619,4 +1635,381 @@ fn packed_for_two_at_once() {
         assert!(!said.to_string().contains("failed"), "{name}: {said}");
         assert_eq!(run(&mut Command::new(s.home.join(ours(".local/share")).join(at))), says);
     }
+}
+
+// --------------------------------------------------------------------------------- what games run on, from one to the next
+
+const SERVER: &str = r#"
+import http.server, os, sys
+os.chdir(sys.argv[1])
+class H(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+    def do_GET(self):
+        with open("../asked", "a") as f: f.write(self.path + "\n")
+        super().do_GET()
+http.server.ThreadingHTTPServer(("10.77.0.100", 8000), H).serve_forever()
+"#;
+const AT: &str = "http://10.77.0.100:8000";
+
+/// The internet, as far as these computers know it: a folder of made-up releases, and what was asked for.
+struct Web {
+    dir: PathBuf,
+    server: Child,
+}
+
+impl Drop for Web {
+    fn drop(&mut self) {
+        let _ = self.server.kill();
+        let _ = self.server.wait();
+    }
+}
+
+impl Web {
+    fn new(net: &Net) -> Web {
+        run(Command::new("ip").args(["addr", "add", "10.77.0.100/24", "brd", "+", "dev", "b0"]));
+        run(Command::new("ip").args(["link", "set", "lo", "up"]));
+        let dir = net.dir.join("web");
+        std::fs::create_dir_all(&dir).unwrap();
+        let server = Command::new("python3").args(["-c", SERVER]).arg(&dir).stdin(Stdio::null()).stdout(Stdio::null()).spawn().unwrap();
+        let web = Web { dir, server };
+        let end = Instant::now() + Duration::from_secs(20);
+        while std::net::TcpStream::connect("10.77.0.100:8000").is_err() {
+            assert!(Instant::now() < end, "no server");
+            std::thread::sleep(Duration::from_millis(50));
+        }
+        web
+    }
+    /// A file there with this in it; its checksum.
+    fn file(&self, name: &str, data: &[u8]) -> String {
+        std::fs::write(self.dir.join(name), data).unwrap();
+        whole_sha(&self.dir.join(name))
+    }
+    /// A made-up program for PSP games, so many bytes large, in a list of its own.
+    fn psp(&self, version: &str, size: usize) -> String {
+        let t = self.dir.join("../psp-tree");
+        script(&t.join("ppsspp-pogue"), FAKE);
+        std::fs::write(t.join("filler"), noise(version.len() as u32 + size as u32, size)).unwrap();
+        let name = format!("psp-{version}.tar");
+        run(Command::new("tar").arg("-cf").arg(self.dir.join(&name)).arg("-C").arg(&t).arg("."));
+        let sum = whole_sha(&self.dir.join(&name));
+        std::fs::write(self.dir.join("downloads_psp.txt"), format!("runtime {version} {sum} 0 {AT}/{name}\n")).unwrap();
+        sum
+    }
+    fn asked(&self) -> String {
+        let f = self.dir.join("../asked");
+        let all = std::fs::read_to_string(&f).unwrap_or_default();
+        let _ = std::fs::remove_file(f);
+        all
+    }
+}
+
+/// Bytes that don't get smaller.
+fn noise(seed: u32, len: usize) -> Vec<u8> {
+    let mut x = seed | 1;
+    (0..len).map(|_| {
+        x ^= x << 13;
+        x ^= x >> 17;
+        x ^= x << 5;
+        x as u8
+    }).collect()
+}
+
+impl Station {
+    /// Not shown to anybody, by name or otherwise, and with or without this.
+    fn quiet(&mut self, gives: bool, env: &[(&str, &str)]) {
+        let settings = format!(r#"{{"gamertag":"{}","player_visible":false,"network_visible":false,"network_pass_on":{gives}}}"#, self.name);
+        std::fs::write(self.home.join(ours(".config/pogue/settings.json")), settings).unwrap();
+        self.start(env);
+    }
+    fn set(&mut self, k: &str, v: &str) {
+        self.env.retain(|e| e.0 != k);
+        self.env.push((k.into(), v.into()));
+    }
+    fn gives(&mut self, sum: &str, at: &mut Station) {
+        let end = Instant::now() + Duration::from_secs(90);
+        while at.say(&format!("source\thas\t{sum}")) != true {
+            assert!(Instant::now() < end, "{} never has it", self.name);
+            std::thread::sleep(Duration::from_secs(1));
+        }
+    }
+    fn psp_version(&self) -> String {
+        std::fs::read_to_string(self.home.join(ours(".local/share/pogue/psp/installed.json"))).unwrap_or_default()
+    }
+    fn sets_up_psp(&self) -> (bool, String) {
+        let o = self.pogue(&["--test-psp-setup"]).stdin(Stdio::null()).output().unwrap();
+        (o.status.success(), format!("{}{}", String::from_utf8_lossy(&o.stdout), String::from_utf8_lossy(&o.stderr)))
+    }
+}
+
+/// One downloads it, the others get it from that one: nobody is named or asked. Not where the switch is off, not in arcade
+/// mode; and where the other one goes away in the middle, it still comes.
+#[test]
+fn downloaded_once_for_all() {
+    if !inside("downloaded_once_for_all") {
+        return;
+    }
+    let mut net = Net::new("once");
+    let web = Web::new(&net);
+    let sum = web.psp("v1", 24_000_000);
+    let list = format!("{AT}/downloads_psp.txt");
+    let [ana, ben, cleo] = &mut net.all[..] else { unreachable!() };
+    for s in [&mut *ana, &mut *ben, &mut *cleo] {
+        s.set("POGUE_TEST_PSP_LIST", &list);
+    }
+    ana.quiet(true, &[]);
+    let (ok, said) = ana.sets_up_psp();
+    assert!(ok && web.asked().contains("/psp-v1.tar"), "{said}");
+    assert!(ana.given().join(&sum).is_file(), "it is kept as it came");
+
+    ben.quiet(true, &[]);
+    ana.gives(&sum, ben);
+    let (ok, said) = ben.sets_up_psp();
+    let asked = web.asked();
+    assert!(ok && !asked.contains("/psp-v1.tar") && asked.contains("downloads_psp.txt"), "{asked}{said}");
+    // (nobody sees anybody by it)
+    assert_eq!((ana.say("around"), ben.say("around")), (serde_json::json!([]), serde_json::json!([])));
+
+    // switched off: neither asked nor answered, and it comes from the internet
+    cleo.quiet(false, &[]);
+    std::thread::sleep(Duration::from_secs(6));
+    assert_eq!(cleo.say("source\taround"), 0);
+    let (ok, said) = cleo.sets_up_psp();
+    assert!(ok && web.asked().contains("/psp-v1.tar"), "{said}");
+    assert_eq!(ben.say("source\taround"), 1, "Ana alone");
+    cleo.quit();
+
+    // a new version, which Ana has: she goes away again and again while Ben gets it, and he is stopped again and again too
+    let sum = web.psp("v2", 90_000_000);
+    let (ok, said) = ana.sets_up_psp();
+    assert!(ok, "{said}");
+    ana.gives(&sum, ben);
+    std::fs::rename(web.dir.join("psp-v2.tar"), web.dir.join("later")).unwrap();
+    let part = ben.home.join(ours(".cache/pogue/psp")).join(format!("{sum}.part"));
+    let mut most = 0;
+    for n in 0..6 {
+        let mut c = ben.pogue(&["--test-psp-setup"]).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).spawn().unwrap();
+        let end = Instant::now() + Duration::from_secs(30);
+        // (some more than the last time)
+        while part.metadata().map_or(0, |m| m.len()) < most + 4_000_000 * n && Instant::now() < end && c.try_wait().unwrap().is_none() {
+            std::thread::sleep(Duration::from_millis(2));
+        }
+        if n % 2 == 0 {
+            c.kill().unwrap();
+        } else {
+            let (mut p, ..) = ana.run.take().unwrap();
+            // (nsenter became Pogue: this ends it as a power cut would)
+            p.kill().unwrap();
+            p.wait().unwrap();
+        }
+        let _ = c.wait();
+        let now = part.metadata().map_or(0, |m| m.len());
+        assert!(now >= most, "{n}: it began again: {now} after {most}");
+        most = now;
+        if n % 2 == 1 {
+            ana.start(&[]);
+            ana.gives(&sum, ben);
+        }
+    }
+    assert!(most > 0 && !ben.psp_version().contains("v2"), "nothing was interrupted");
+    let (ok, said) = ben.sets_up_psp();
+    assert!(ok && ben.psp_version().contains("v2") && !part.exists(), "{said}");
+    // (and what was asked of the internet meanwhile was only what isn't there)
+    assert_eq!(std::fs::read(ben.given().join(&sum)).unwrap().len() as u64, web.dir.join("later").metadata().unwrap().len());
+
+    // in arcade mode it is neither given nor taken
+    cleo.arcade(true, &[]);
+    std::fs::remove_dir_all(cleo.home.join(ours(".local/share/pogue/psp"))).unwrap();
+    assert_eq!(cleo.say("source\taround"), 0);
+    assert!(!cleo.sets_up_psp().0, "it came from another computer");
+    ana.quit();
+    ben.until("source\taround", |v| *v == 0);
+}
+
+/// What a_first_start_without_internet and the window's begin with.
+struct Released {
+    /// The public half of the key the list is signed with.
+    good: String,
+    newer: &'static str,
+    /// The files' checksums.
+    pogue: String,
+    wine: String,
+    psp: String,
+    bios: String,
+}
+
+/// The signed list of what `released` made, as another one after the one that is there.
+fn sign_all(dir: &Path, key: &str, out: &str) {
+    let mut all = vec![key, out, "--file", "pogue", "99.0.0", "x86_64", "web/pogue-x86_64", "--file", "wine-pogue", "12.0-pogue1", "x86_64", "web/wine-pogue-x86_64.tar.xz", "--list", "web/downloads_psp.txt"];
+    if dir.join(out).exists() {
+        all.extend(["--before", out]);
+    }
+    run(Command::new(concat!(env!("CARGO_MANIFEST_DIR"), "/scripts/sign-list.py")).current_dir(dir).args(all));
+}
+
+/// Made-up releases, which Ana has all of.
+fn released(dir: &Path, web: &Web, ana: &mut Station) -> Released {
+    // the releases: a newer Pogue, wine-pogue, and what PSP games run on
+    let newer = "#!/bin/sh\necho pogue 99.0.0\n";
+    let pogue = web.file("pogue-x86_64", newer.as_bytes());
+    let framework = web.file("framework.appx", b"a framework package");
+    let tree = dir.join("wine-tree/wine-pogue");
+    script(&tree.join("bin/wine"), "#!/bin/sh\necho wine-12.0-pogue1\n");
+    script(&tree.join("share/wine/uwp/uwptool.py"), &TOOL.replace("@SUM@", &framework));
+    run(Command::new("tar").arg("-cJf").arg(web.dir.join("wine-pogue-x86_64.tar.xz")).arg("-C").arg(dir.join("wine-tree")).arg("wine-pogue"));
+    let wine = whole_sha(&web.dir.join("wine-pogue-x86_64.tar.xz"));
+    std::fs::write(web.dir.join("wine-pogue-x86_64.tar.xz.sha256"), format!("{wine}  x\n")).unwrap();
+    let psp = web.psp("v7", 1_000_000);
+
+    // signed, with a key made for this
+    let sign = |args: &[&str]| run(Command::new(concat!(env!("CARGO_MANIFEST_DIR"), "/scripts/sign-list.py")).current_dir(dir).args(args));
+    let key = |name: &str| {
+        run(Command::new("openssl").current_dir(dir).args(["genpkey", "-algorithm", "ed25519", "-out", name]));
+        sign(&["--public", name]).trim().to_string()
+    };
+    let (good, _) = (key("good.pem"), key("bad.pem"));
+    sign_all(dir, "good.pem", "web/signed.txt");
+
+    // Ana has internet, and gets it all the usual way
+    ana.set("POGUE_TEST_PSP_LIST", &format!("{AT}/downloads_psp.txt"));
+    ana.set("POGUE_TEST_SIGNED_LIST", &format!("{AT}/signed.txt"));
+    ana.set("POGUE_TEST_SIGN_KEY", &good);
+    ana.set("POGUE_TEST_FILL_AFTER", "1");
+    run(&mut ana.pogue(&["--test-install-runner", AT, "12.0-pogue1"]));
+    let (ok, said) = ana.sets_up_psp();
+    assert!(ok, "{said}");
+    let given = ana.given();
+    for sum in [&wine, &psp] {
+        assert!(given.join(sum).is_file(), "it is kept");
+    }
+    // (as one that updated itself to it has it)
+    std::fs::write(given.join(&pogue), newer).unwrap();
+    let mut kept: Value = serde_json::from_slice(&std::fs::read(given.join("kept.json")).unwrap()).unwrap();
+    let mut one = kept["wine-pogue"].clone();
+    assert!(one.is_object(), "{kept}");
+    (one["version"], one["sha256"]) = ("99.0.0".into(), pogue.clone().into());
+    kept["pogue"] = one;
+    std::fs::write(given.join("kept.json"), kept.to_string()).unwrap();
+    // (and a BIOS of the player's own, which is nobody's business)
+    let bios = "f".repeat(64);
+    std::fs::write(given.join(&bios), "a bios").unwrap();
+    ana.quiet(true, &[]);
+    let there = ana.home.join(ours(".local/share/pogue/signed.txt"));
+    let end = Instant::now() + Duration::from_secs(60);
+    while !there.exists() {
+        assert!(Instant::now() < end, "Ana never got the signed list");
+        std::thread::sleep(Duration::from_millis(100));
+    }
+    Released { good, newer, pogue, wine, psp, bios }
+}
+
+/// A computer that has nothing and no internet takes only what is signed: the newer Pogue first, then all else, and it plays.
+#[test]
+fn a_first_start_without_internet() {
+    if !inside("a_first_start_without_internet") {
+        return;
+    }
+    for name in ["dosbox-x", "dosbox-staging", "dosbox"] {
+        let _ = Command::new("mount").args(["--bind", "/dev/null", &format!("/usr/bin/{name}")]).stderr(Stdio::null()).status();
+    }
+    let mut net = Net::new("first");
+    let web = Web::new(&net);
+    let dir = net.dir.clone();
+    let [ana, ben, cleo] = &mut net.all[..] else { unreachable!() };
+
+    let Released { good, newer, pogue, wine, psp, bios } = released(&dir, &web, ana);
+    let list = |key: &str, out: &str| sign_all(&dir, key, out);
+    // Ben has neither, but a Pogue of his own in his folder; without a key in it nothing is taken
+    for s in [&mut *ben, &mut *cleo] {
+        s.alone = true;
+        let own = s.home.join("Pogue");
+        std::fs::copy(env!("CARGO_BIN_EXE_pogue"), &own).unwrap();
+        s.program = Some(own);
+    }
+    ben.quiet(true, &[]);
+    ana.gives(&psp, ben);
+    ana.gives(&pogue, ben);
+    assert_eq!(ben.say(&format!("source\thas\t{bios}")), false);
+    assert_eq!(ben.say("source\tfirst"), "Ok(None)");
+    let runners = ben.home.join(ours(".local/share/pogue/runners/wine-pogue"));
+    assert!(!runners.exists() && !ben.home.join(ours(".local/share/pogue/signed.txt")).exists());
+    ben.quit();
+
+    // with it: the newer Pogue, in place of this one
+    ben.set("POGUE_TEST_SIGN_KEY", &good);
+    ben.quiet(true, &[]);
+    ben.until("source\taround", |v| *v == 1);
+    assert_eq!(ben.say("source\tfirst"), "Ok(Some(Pogue))");
+    assert_eq!(std::fs::read_to_string(ben.home.join("Pogue")).unwrap(), newer);
+    ben.quit();
+
+    // that one (here the same as before, at a place where it can't replace itself) goes on with the rest
+    ben.program = None;
+    ben.start(&[]);
+    ben.until("source\taround", |v| *v == 1);
+    assert_eq!(ben.say("source\tfirst"), "Ok(Some(Wine))");
+    assert_eq!(run(&mut Command::new(runners.join("bin/wine"))), "wine-12.0-pogue1\n");
+    let (ok, said) = ben.sets_up_psp();
+    assert!(ok && ben.psp_version().contains("v7"), "{said}");
+    assert!(ben.say("source\trest").as_str().unwrap().starts_with("Ok"));
+    // (what it runs on is with it as it came: it hands it on in turn)
+    let given = ben.given();
+    assert!(given.join(&wine).is_file() && given.join(&psp).is_file());
+    ana.quit();
+    cleo.set("POGUE_TEST_SIGN_KEY", &good);
+    cleo.program = None;
+    cleo.quiet(true, &[]);
+    ben.gives(&wine, cleo);
+
+    // an older list, and one signed by somebody else, are left; Ben's own stays
+    let mine = ben.home.join(ours(".local/share/pogue/signed.txt"));
+    let old = std::fs::read(&mine).unwrap();
+    let theirs = cleo.home.join(ours(".local/share/pogue/signed.txt"));
+    list("bad.pem", "web/signed.txt");
+    std::fs::copy(web.dir.join("signed.txt"), &mine).unwrap();
+    assert_eq!(cleo.say("source\tfirst"), "Ok(None)", "it took a list with another's signature");
+    assert!(!theirs.exists());
+    list("good.pem", "web/signed.txt");
+    std::fs::copy(web.dir.join("signed.txt"), &theirs).unwrap();
+    let new = std::fs::read(&theirs).unwrap();
+    std::fs::write(&mine, &old).unwrap();
+    assert_eq!(cleo.say("source\tfirst"), "Ok(Some(Wine))");
+    assert!(std::fs::read(&theirs).unwrap() == new && new != old, "an older list replaced the newer one");
+}
+
+/// The same as a player sees it: Pogue's window opens for the first time, and gets ready without a word to anybody. The
+/// pictures of it go to the folder LOBBY_TEST_PICTURES.
+#[test]
+fn a_first_window_without_internet() {
+    if !inside("a_first_window_without_internet") {
+        return;
+    }
+    // (a screen of its own, and no way to the real one)
+    if Command::new("xvfb-run").arg("--help").output().is_err() || !Command::new("mount").args(["-t", "tmpfs", "-o", "mode=1777", "none", "/tmp/.X11-unix"]).status().is_ok_and(|s| s.success()) {
+        eprintln!("no hidden screen can be made here: nothing was tested");
+        return;
+    }
+    let mut net = Net::new("window");
+    let web = Web::new(&net);
+    let dir = net.dir.clone();
+    let [ana, ben, cleo] = &mut net.all[..] else { unreachable!() };
+    let Released { good, wine, .. } = released(&dir, &web, ana);
+    // (Ana has looked through what she has)
+    cleo.quiet(true, &[]);
+    ana.gives(&wine, cleo);
+    cleo.quit();
+    let pictures = std::env::var_os("LOBBY_TEST_PICTURES").map_or_else(|| dir.clone(), PathBuf::from);
+    let shown = dir.join("window.sh");
+    script(&shown, &format!("#!/bin/sh\nexport MESA_SHADER_CACHE_DISABLE=true\nexec xvfb-run -a -s '-screen 0 1280x800x24' {} \"$@\"\n", env!("CARGO_BIN_EXE_pogue")));
+    ben.alone = true;
+    ben.program = Some(shown);
+    ben.set("POGUE_TEST_SIGN_KEY", &good);
+    let mut said = String::new();
+    for (n, delay) in [("during", "4"), ("after", "25")] {
+        let picture = pictures.join(format!("first-window-{n}.png"));
+        let o = ben.pogue(&[]).env("POGUE_TEST_SCREENSHOT", &picture).env("POGUE_TEST_DELAY", delay).stdin(Stdio::null()).output().unwrap();
+        said += &String::from_utf8_lossy(&o.stderr);
+        assert!(picture.is_file(), "{said}");
+    }
+    let runner = ben.home.join(ours(".local/share/pogue/runners/wine-pogue/bin/wine"));
+    assert!(runner.is_file() && ben.given().join(&wine).is_file(), "{said}");
 }

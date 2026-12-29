@@ -111,7 +111,7 @@ impl Home {
 
     fn pogue(&self, args: &[&str]) -> Command {
         let mut c = Command::new(env!("CARGO_BIN_EXE_pogue"));
-        c.args(args).env_clear().env("PATH", std::env::var("PATH").unwrap()).env("HOME", &self.0).env("XDG_RUNTIME_DIR", self.0.join("run"))
+        c.args(args).env_clear().env("POGUE_TEST_ALONE", "1").env("PATH", std::env::var("PATH").unwrap()).env("HOME", &self.0).env("XDG_RUNTIME_DIR", self.0.join("run"))
             .env("LANG", "C").env("POGUE_NO_FOCUS", "1").env("POGUE_TEST_ARCADE_PORT", "0").env("POGUE_TEST_NDS_LIST", self.0.join("srv/nds.list"))
             .env("ESCAPE", self.data("nds/data")).env("POGUE_TEST_TOLD", self.0.join("told")).env("POGUE_TEST_UNTOUCHED", self.0.join("untouched")).stdin(Stdio::null()).stdout(Stdio::null());
         c
@@ -2394,7 +2394,7 @@ impl Home {
     /// Lay a file as it was published where Pogue keeps such files, or in the cache of `key`.
     fn keep(&self, key: Option<&str>, name: &str, version: &str, file: &Path) -> String {
         let sum = pogue_arcade_protocol::update::sha256(file).unwrap().0;
-        let dir = self.0.join(ours(".cache/pogue")).join(key.unwrap_or("given"));
+        let dir = key.map_or_else(|| self.data("given"), |k| self.0.join(ours(".cache/pogue")).join(k));
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::copy(file, dir.join(&sum)).unwrap();
         if key.is_none() {

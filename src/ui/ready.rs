@@ -284,6 +284,8 @@ impl Gui {
             if now >= at {
                 self.ready.wine_again_at = None;
                 if !self.rt.installed() && self.runtime_job.is_none() {
+                    // (also the others here: one may have been starting itself)
+                    self.asked_others = false;
                     self.start_checks(true);
                 }
             } else {
@@ -426,7 +428,7 @@ impl Gui {
         self.ready.no_android.get_or_insert_with(android::unsupported).clone()
     }
 
-    fn job(&self, id: Option<usize>) -> Option<&Job> {
+    pub(super) fn job(&self, id: Option<usize>) -> Option<&Job> {
         id.and_then(|id| self.jobs.list.iter().find(|j| j.id == id))
     }
 

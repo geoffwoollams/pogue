@@ -27,8 +27,12 @@ struct Announce {
     offers: bool,
     /// In arcade mode: only computers that are too see its player.
     arcade: bool,
-    /// Sent to this computer alone, by one its broadcasts may not reach: answered with the same.
+    /// Sent to this computer alone, by one its broadcasts may not reach: answered with the same. (With no port at all it is from
+    /// one that only looks what is there, and is answered where it asked.)
     ask: bool,
+    /// The port again where it hands on what games run on (source.rs). A computer that does nothing else has no `port`: Pogues
+    /// that don't know this pass it over.
+    gives: u16,
 }
 
 fn yes() -> bool {
@@ -42,6 +46,15 @@ pub struct Shown {
     pub player: bool,
     /// Neither, but the computers connected with this one find it (family.rs).
     pub family: bool,
+    /// What games run on is handed to others.
+    pub gives: bool,
+}
+
+impl Shown {
+    /// There is somebody or something here for others to see.
+    pub fn seen(self) -> bool {
+        self.offers || self.player || self.family
+    }
 }
 
 pub struct Discovery {
@@ -61,11 +74,13 @@ impl Discovery {
         };
         let mdns = match mdns_sd::ServiceDaemon::new() {
             Ok(d) => {
-                if let Some(port) = port {
+                // (what only hands on files isn't listed anywhere)
+                if let Some(port) = port.filter(|_| shown.seen()) {
                     let host = format!("pogue-{}.local.", &me[..12]);
                     let props = [("id", me.as_str()), ("name", name), ("v", &super::proto::PROTOCOL.to_string()),
                                  ("pogue", crate::selfinstall::VERSION), ("player", if shown.player { "1" } else { "0" }),
-                                 ("offers", if shown.offers { "1" } else { "0" }), ("arcade", if crate::arcade::is_on() { "1" } else { "0" })];
+                                 ("offers", if shown.offers { "1" } else { "0" }), ("arcade", if crate::arcade::is_on() { "1" } else { "0" }),
+                                 ("gives", if shown.gives { "1" } else { "0" })];
                     // an instance name unique on the network: the computer's name and the start of the fingerprint
                     let instance = format!("{} ({})", name, &me[..8]);
                     match mdns_sd::ServiceInfo::new(ways().service, &instance, &host, "", port, &props[..]) {
@@ -96,6 +111,9 @@ impl Discovery {
                                         let addrs: Vec<SocketAddr> = s.addresses.iter().filter(|a| super::reach::near(a.to_ip_addr())).map(|a| at(a, s.port)).collect();
                                         if valid_id(&id) && id != me && !addrs.is_empty() {
                                             let says = |k| s.txt_properties.get_property_val_str(k).map(|v| v == "1");
+                                            if says("gives") == Some(true) {
+                                                super::source::heard(&id, &addrs, true);
+                                            }
                                             let new = found(&peers, Peer { id, name, addrs, pogue: v, seen: Instant::now(), mdns: true,
                                                                  player: says("player").unwrap_or(false), offers: says("offers").unwrap_or(true),
                                                                  arcade: says("arcade").unwrap_or(false) });
@@ -109,6 +127,7 @@ impl Discovery {
                                         let gone = full.rsplit_once('(').map(|(_, r)| r.chars().take(8).collect::<String>()).unwrap_or_default();
                                         if gone.len() == 8 {
                                             peers.lock().unwrap().retain(|p| !(p.mdns && p.id.starts_with(&gone)));
+                                            super::source::gone(&gone);
                                             changed();
                                         }
                                     }
@@ -147,6 +166,37 @@ fn at(a: &mdns_sd::ScopedIp, port: u16) -> SocketAddr {
         mdns_sd::ScopedIp::V6(v) if v.addr().segments()[0] & 0xffc0 == 0xfe80 => std::net::SocketAddrV6::new(*v.addr(), port, 0, v.scope_id().index).into(),
         a => SocketAddr::new(a.to_ip_addr(), port),
     }
+}
+
+/// Ask once who hands on files, from a process that announces nothing, and wait this long for answers.
+pub fn look_once(wait: Duration) -> Vec<(String, SocketAddr)> {
+    let mut out: Vec<(String, SocketAddr)> = Vec::new();
+    let Ok(sock) = UdpSocket::bind("0.0.0.0:0") else { return out };
+    let _ = sock.set_broadcast(true);
+    let msg = serde_json::to_vec(&Announce { pogue: super::proto::PROTOCOL, id: "0".repeat(32), ask: true, ..Default::default() }).unwrap_or_default();
+    let ask = || broadcast_addrs().into_iter().filter(|b| sock.send_to(&msg, SocketAddr::from((*b, ways().broadcast))).is_ok()).count();
+    if ask() == 0 {
+        return out;
+    }
+    let (start, mut again) = (Instant::now(), false);
+    let mut buf = [0u8; 1500];
+    let mut most = wait;
+    while start.elapsed() < most {
+        // (one may be lost)
+        if !again && start.elapsed() > wait / 3 {
+            again = true;
+            ask();
+        }
+        let _ = sock.set_read_timeout(Some((wait / 3).max(Duration::from_millis(20))));
+        let Ok((n, from)) = sock.recv_from(&mut buf) else { continue };
+        let Ok(a) = serde_json::from_slice::<Announce>(&buf[..n]) else { continue };
+        if super::reach::near(from.ip()) && valid_id(&a.id) && a.gives != 0 && !a.arcade && out.len() < 64 && !out.iter().any(|(id, _)| *id == a.id) {
+            out.push((a.id, SocketAddr::new(from.ip(), a.gives)));
+            // (the others answer as quickly)
+            most = most.min(start.elapsed() + wait / 4);
+        }
+    }
+    out
 }
 
 fn valid_id(id: &str) -> bool {
@@ -189,6 +239,23 @@ fn found(peers: &Mutex<Vec<Peer>>, p: Peer) -> bool {
     }
 }
 
+/// The answers of the last few seconds. The Pogue that stays on a computer gets one. What else asks there gets some: each part of
+/// Pogue that starts and wants a file asks for itself.
+#[derive(Default)]
+struct Answered(std::collections::HashMap<(IpAddr, bool), (Instant, u32)>);
+
+impl Answered {
+    fn may(&mut self, from: IpAddr, stays: bool) -> bool {
+        self.0.retain(|_, (t, _)| t.elapsed() < Duration::from_secs(5));
+        if self.0.len() >= 256 && !self.0.contains_key(&(from, stays)) {
+            return false;
+        }
+        let n = &mut self.0.entry((from, stays)).or_insert((Instant::now(), 0)).1;
+        *n += 1;
+        *n <= if stays { 1 } else { 12 }
+    }
+}
+
 /// The broadcast addresses of this computer's networks (IPv4), and 255.255.255.255.
 fn broadcast_addrs() -> Vec<Ipv4Addr> {
     let mut out = vec![Ipv4Addr::BROADCAST];
@@ -226,16 +293,19 @@ fn broadcast(me: String, name: String, port: Option<u16>, shown: Shown, peers: A
         }
     };
     let _ = sock.set_broadcast(true);
-    let _ = sock.set_read_timeout(Some(BROADCAST_EVERY));
+    // (what was heard is written down within a second or two, also when nothing more comes)
+    let _ = sock.set_read_timeout(Some(Duration::from_secs(1)));
     let listening = sock.local_addr().map(|a| a.port() == to).unwrap_or(false);
     let me2 = me.clone();
     let send = sock.try_clone().ok();
-    let announce = move |ask: bool| Announce { pogue: super::proto::PROTOCOL, id: me2.clone(), name: name.clone(), port: port.unwrap_or(0),
+    let announce = move |ask: bool| Announce { pogue: super::proto::PROTOCOL, id: me2.clone(), name: if shown.seen() { name.clone() } else { String::new() },
+                                               port: port.filter(|_| shown.seen()).unwrap_or(0), gives: port.filter(|_| shown.gives).unwrap_or(0),
                                                v: crate::selfinstall::VERSION.into(), player: shown.player, offers: shown.offers, arcade: crate::arcade::is_on(), ask };
     let msg = serde_json::to_vec(&announce(false)).unwrap_or_default();
+    let asking = serde_json::to_vec(&announce(true)).unwrap_or_default();
     // (those a broadcast doesn't reach, one by one)
     if let Some(s) = send.as_ref().and_then(|s| s.try_clone().ok()) {
-        let msg = serde_json::to_vec(&announce(true)).unwrap_or_default();
+        let msg = asking.clone();
         super::reach::start(stop.clone(), move |ip| {
             if port.is_some() && ip.is_ipv4() {
                 let _ = s.send_to(&msg, SocketAddr::from((ip, to)));
@@ -243,16 +313,19 @@ fn broadcast(me: String, name: String, port: Option<u16>, shown: Shown, peers: A
         });
     }
     std::thread::Builder::new().name("pogue-broadcast".into()).spawn(move || {
-        let mut answered: std::collections::HashMap<IpAddr, Instant> = Default::default();
+        let mut answered = Answered::default();
         let mut last = Instant::now() - BROADCAST_EVERY;
+        // (the first one asks: who is there answers at once)
+        let mut first = true;
         let mut buf = [0u8; 1500];
         while !stop.load(Ordering::SeqCst) {
             if port.is_some() && last.elapsed() >= BROADCAST_EVERY {
                 last = Instant::now();
                 if let Some(s) = &send {
                     for b in broadcast_addrs() {
-                        let _ = s.send_to(&msg, SocketAddr::from((b, to)));
+                        let _ = s.send_to(if first { &asking } else { &msg }, SocketAddr::from((b, to)));
                     }
+                    first = false;
                 }
             }
             if listening {
@@ -261,18 +334,26 @@ fn broadcast(me: String, name: String, port: Option<u16>, shown: Shown, peers: A
                         continue;
                     }
                     if let Ok(a) = serde_json::from_slice::<Announce>(&buf[..n]) {
-                        if a.pogue >= 1 && valid_id(&a.id) && a.id != me && a.port != 0 {
-                            let new = found(&peers, Peer { id: a.id, name: clean_name(&a.name), addrs: vec![SocketAddr::new(from.ip(), a.port)],
-                                                 pogue: clean_name(&a.v), seen: Instant::now(), mdns: false, player: a.player, offers: a.offers, arcade: a.arcade });
-                            answered.retain(|_, t| t.elapsed() < Duration::from_secs(5));
-                            if a.ask && port.is_some() && answered.len() < 256 && !answered.contains_key(&from.ip()) {
-                                answered.insert(from.ip(), Instant::now());
-                                if let Some(s) = &send {
-                                    let _ = s.send_to(&msg, SocketAddr::new(from.ip(), to));
+                        if a.pogue >= 1 && valid_id(&a.id) && a.id != me {
+                            if a.gives != 0 && !a.arcade {
+                                super::source::heard(&a.id, &[SocketAddr::new(from.ip(), a.gives)], false);
+                                if a.ask {
+                                    super::source::taking::is_back(&a.id);
                                 }
                             }
-                            if new {
-                                changed();
+                            // (an asker with no port may be any program there)
+                            let to = if a.port == 0 && a.gives == 0 { shown.gives.then_some(from) } else { Some(SocketAddr::new(from.ip(), to)) };
+                            if let Some(to) = to.filter(|_| a.ask && port.is_some() && answered.may(from.ip(), a.port | a.gives != 0)) {
+                                if let Some(s) = &send {
+                                    let _ = s.send_to(&msg, to);
+                                }
+                            }
+                            if a.port != 0 {
+                                let new = found(&peers, Peer { id: a.id, name: clean_name(&a.name), addrs: vec![SocketAddr::new(from.ip(), a.port)],
+                                                     pogue: clean_name(&a.v), seen: Instant::now(), mdns: false, player: a.player, offers: a.offers, arcade: a.arcade });
+                                if new {
+                                    changed();
+                                }
                             }
                         }
                     }
@@ -280,6 +361,7 @@ fn broadcast(me: String, name: String, port: Option<u16>, shown: Shown, peers: A
             } else {
                 std::thread::sleep(Duration::from_secs(1));
             }
+            super::source::note();
             // those found only by broadcast that went quiet
             let mut list = peers.lock().unwrap();
             let before = list.len();
@@ -295,6 +377,18 @@ fn broadcast(me: String, name: String, port: Option<u16>, shown: Shown, peers: A
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Several parts of Pogue on one computer may ask one after the other; a flood gets few answers.
+    #[test]
+    fn who_asks_is_answered() {
+        let mut a = Answered::default();
+        let at = |n: u8| IpAddr::from([192, 0, 2, n]);
+        assert_eq!((0..100).filter(|_| a.may(at(1), true)).count(), 1);
+        assert_eq!((0..100).filter(|_| a.may(at(1), false)).count(), 12);
+        assert!(a.may(at(2), false));
+        assert!((0..1000u32).filter(|i| a.may(IpAddr::from((0x0a00_0000 + i).to_be_bytes()), true)).count() < 256);
+        assert!(a.0.len() <= 256);
+    }
 
     #[test]
     fn the_same_announcement_is_no_news() {

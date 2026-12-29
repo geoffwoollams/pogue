@@ -75,7 +75,7 @@ impl Home {
 
     /// `list`: what can be downloaded, by its name in srv/ ("none": there is nothing to be had).
     fn pogue(&self, list: &str, args: &[&str]) -> Output {
-        Command::new(env!("CARGO_BIN_EXE_pogue")).args(args).env_clear().env("PATH", std::env::var("PATH").unwrap()).env("HOME", &self.0).env("USER", "player")
+        Command::new(env!("CARGO_BIN_EXE_pogue")).args(args).env_clear().env("POGUE_TEST_ALONE", "1").env("PATH", std::env::var("PATH").unwrap()).env("HOME", &self.0).env("USER", "player")
             .env("XDG_RUNTIME_DIR", self.0.join("run")).env("LANG", "C").env("POGUE_NO_FOCUS", "1").env("WINE_UWP_DIR", self.0.join("ours"))
             .env("POGUE_TEST_RUNNERS_LIST", self.0.join("srv").join(list)).stdin(Stdio::null()).output().unwrap()
     }

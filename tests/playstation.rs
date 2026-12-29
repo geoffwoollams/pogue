@@ -107,7 +107,7 @@ impl Home {
 
     fn pogue(&self, args: &[&str]) -> Command {
         let mut c = Command::new(env!("CARGO_BIN_EXE_pogue"));
-        c.args(args).env_clear().env("PATH", std::env::var("PATH").unwrap()).env("HOME", &self.0).env("XDG_RUNTIME_DIR", self.0.join("run"))
+        c.args(args).env_clear().env("POGUE_TEST_ALONE", "1").env("PATH", std::env::var("PATH").unwrap()).env("HOME", &self.0).env("XDG_RUNTIME_DIR", self.0.join("run"))
             .env("LANG", "C").env("POGUE_NO_FOCUS", "1").stdin(Stdio::null());
         let srv = self.0.join("srv");
         for (var, file) in [("PSX_LIST", "psx.list"), ("PS2_LIST", "ps2.list"), ("PS3_LIST", "ps3.list"), ("PS3_SETTINGS", "settings"), ("PS3_PATCHES", "game patches")] {

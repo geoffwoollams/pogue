@@ -88,7 +88,7 @@ impl Home {
     }
     fn command(&self, id: &str, args: &[&str]) -> Command {
         let mut c = Command::new(env!("CARGO_BIN_EXE_pogue"));
-        c.args(["--test-remove-game", id]).args(args).env_clear().env("PATH", std::env::var("PATH").unwrap()).env("HOME", &self.0).env("USER", "kim")
+        c.args(["--test-remove-game", id]).args(args).env_clear().env("POGUE_TEST_ALONE", "1").env("PATH", std::env::var("PATH").unwrap()).env("HOME", &self.0).env("USER", "kim")
             .env("LANG", "C").env("WINE_UWP_DIR", self.p("wine")).stdin(Stdio::null());
         c
     }
@@ -116,7 +116,7 @@ impl Home {
     fn pogue(&self, args: &[&str]) -> Output {
         let base = self.command("", &[]);
         let env: Vec<_> = base.get_envs().filter_map(|(k, v)| Some((k.to_os_string(), v?.to_os_string()))).collect();
-        Command::new(env!("CARGO_BIN_EXE_pogue")).args(args).env_clear().envs(env).stdin(Stdio::null()).output().unwrap()
+        Command::new(env!("CARGO_BIN_EXE_pogue")).args(args).env_clear().env("POGUE_TEST_ALONE", "1").envs(env).stdin(Stdio::null()).output().unwrap()
     }
     /// Remove with these boxes ticked.
     fn remove(&self, id: &str, ticked: &[&str]) -> String {
@@ -424,7 +424,7 @@ fn not_while_it_runs() {
     kites(&h, "Games/Pogue/Kites", true);
     std::fs::write(h.p("wine/bin/wine"), "#!/bin/bash\ncase \"$*\" in *kites.exe*) touch \"$HOME/started\"; exec sleep 60;; esac\n").unwrap();
     let mut c = Command::new(env!("CARGO_BIN_EXE_pogue"));
-    c.args(["--run", "win:kites", "--from-gui"]).env_clear().env("PATH", std::env::var("PATH").unwrap()).env("HOME", &h.0).env("USER", "kim").env("LANG", "C").env("WINE_UWP_DIR", h.p("wine"))
+    c.args(["--run", "win:kites", "--from-gui"]).env_clear().env("POGUE_TEST_ALONE", "1").env("PATH", std::env::var("PATH").unwrap()).env("HOME", &h.0).env("USER", "kim").env("LANG", "C").env("WINE_UWP_DIR", h.p("wine"))
         .stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
     let mut game = c.spawn().unwrap();
     let until = std::time::Instant::now() + std::time::Duration::from_secs(30);
@@ -874,7 +874,7 @@ fn a_start_during_a_removal() {
     }
     h.win("kites", "Kites", "Windows", "Games/Pogue/Kites/drive_c/Program Files/Kites/kites.exe", "Games/Pogue/Kites", json!({}));
     let mut c = Command::new(env!("CARGO_BIN_EXE_pogue"));
-    let o = c.args(["--run", "win:kites", "--from-gui"]).env_clear().env("PATH", std::env::var("PATH").unwrap()).env("HOME", &h.0).env("USER", "kim").env("LANG", "C")
+    let o = c.args(["--run", "win:kites", "--from-gui"]).env_clear().env("POGUE_TEST_ALONE", "1").env("PATH", std::env::var("PATH").unwrap()).env("HOME", &h.0).env("USER", "kim").env("LANG", "C")
         .env("WINE_UWP_DIR", h.p("wine")).stdin(Stdio::null()).output().unwrap();
     std::fs::write(h.p("go"), "").unwrap();
     assert!(removing.wait().unwrap().success());

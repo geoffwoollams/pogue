@@ -341,6 +341,8 @@ pub struct Gui {
     /// The network side (net.rs): other Pogues found, transfers offered; started once.
     net: Option<crate::net::Service>,
     net_tried: bool,
+    /// Other computers here were asked for what a first start needs, as the internet couldn't be.
+    asked_others: bool,
     net_offers: Vec<network::OfferView>,
     net_codes: Vec<network::CodeAsk>,
     /// Settings' network name or switch changed: the network side starts again once the typing stops.
@@ -580,6 +582,7 @@ impl Gui {
             picked: Vec::new(),
             net: None,
             net_tried: false,
+            asked_others: false,
             net_offers: Vec::new(),
             net_codes: Vec::new(),
             net_dirty: None,
@@ -971,6 +974,10 @@ impl Gui {
         if crate::arcade::is_on() && !asked && !first {
             return;
         }
+        if first && !crate::arcade::is_on() && !self.state.ask_for_the_rest {
+            self.state.ask_for_the_rest = true;
+            self.state.save();
+        }
         self.dev_due = true;
         self.withdraw(&About::update("wine-pogue"));
         self.checks_handled = (false, false);
@@ -1138,7 +1145,9 @@ impl Gui {
                     }
                 }
                 Err(e) => {
-                    if !self.rt.installed() {
+                    if !self.rt.installed() && self.runtime_job.is_none() && !std::mem::replace(&mut self.asked_others, true) && crate::net::source::is_on() {
+                        self.first_from_others(e);
+                    } else if !self.rt.installed() {
                         self.banner_with(About::update("wine-pogue"), Level::Error, t!("wine-pogue isn't installed yet, and {e}.", e),
                                          vec![(t!("Try again").into(), BannerAction::RetryChecks), (t!("Get it from another computer…").into(), BannerAction::Family)]);
                     }
@@ -1146,6 +1155,28 @@ impl Gui {
             }
         }
         self.report_asked_check();
+    }
+
+    /// A first start without the internet: what is needed may be on another computer here. (`e`: why the internet couldn't be asked.)
+    fn first_from_others(&mut self, e: String) {
+        let title = t!("Setting up").to_string();
+        let id = self.jobs.spawn_cancellable(title.clone(), move |ctx| match crate::net::source::together::without_internet(ctx)? {
+            Some(_) => Ok(String::new()),
+            None => Err(e),
+        });
+        self.runtime_job = Some((id, title));
+    }
+
+    /// Once everything is ready on a new computer: what else others here have for it.
+    fn ask_for_the_rest(&mut self) {
+        if !self.state.ask_for_the_rest || !self.setup_done() || self.updating() || self.jobs.list.iter().any(|j| matches!(j.state, JobState::Queued | JobState::Running)) {
+            return;
+        }
+        self.state.ask_for_the_rest = false;
+        self.state.save();
+        if crate::net::source::is_on() {
+            self.jobs.spawn_cancellable(t!("Getting more from other computers here"), crate::net::source::together::the_rest);
+        }
     }
 
     /// Download a new Pogue; it restarts into it once no job is running.
@@ -1467,6 +1498,7 @@ impl Gui {
                         self.first_setup();
                     }
                 }
+                UiEvent::NewPogue => self.restart_pending = true,
                 UiEvent::NeedsBios => self.ask_bios(None),
                 UiEvent::RuntimeReady => {
                     self.rt = Runtime::current(&self.settings);
@@ -1484,8 +1516,12 @@ impl Gui {
                 // (what Pogue gets ready with is told by its card)
                 // (nor one that is about to be tried again by itself)
                 let wine = id.is_some() && self.runtime_job.as_ref().map(|(id, _)| *id) == id && !self.rt.installed() && self.rt.managed();
-                if !id.is_some_and(|id| self.ready_jobs().contains(&id)) && !(wine && self.wine_failed()) {
-                    let more = if wine { vec![(t!("Try again").into(), BannerAction::RetryChecks)] } else { Vec::new() };
+                let stopped = self.job(id).is_some_and(|j| j.stopped());
+                if !id.is_some_and(|id| self.ready_jobs().contains(&id)) && !(wine && !stopped && self.wine_failed()) {
+                    let mut more = if wine { vec![(t!("Try again").into(), BannerAction::RetryChecks)] } else { Vec::new() };
+                    if wine && self.asked_others {
+                        more.push((t!("Get it from another computer…").into(), BannerAction::Family));
+                    }
                     let mut b = Banner::new(About::Job(title.clone()), Level::Error, t!("{title} failed: {e}", title = crate::i18n::tr(&title), e), more);
                     b.output = id;
                     notes::put(&mut self.banners, b);
@@ -1511,6 +1547,7 @@ impl Gui {
         self.android_poll();
         self.consoles_poll();
         self.get_ready();
+        self.ask_for_the_rest();
         if let Some(id) = self.bg_runtime_job {
             if !self.jobs.list.iter().any(|j| j.id == id && matches!(j.state, JobState::Queued | JobState::Running)) {
                 self.bg_runtime_job = None;
@@ -3110,7 +3147,10 @@ impl Gui {
                 BannerAction::UpdateAndroid => self.android_update(),
                 BannerAction::UpdateConsole(c) => self.console_set_up(c),
                 BannerAction::UpdateOther(f) => self.runner_set_up(f),
-                BannerAction::RetryChecks => self.start_checks(true),
+                BannerAction::RetryChecks => {
+                    self.asked_others = false;
+                    self.start_checks(true)
+                }
                 BannerAction::ShowOutput(id) => self.output_job = Some(id),
                 BannerAction::CancelJob(id) => self.jobs.cancel(id),
                 BannerAction::Nearby => self.open_nearby(None),

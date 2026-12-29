@@ -83,7 +83,7 @@ impl Home {
 
     fn run(&self, id: &str) -> Output {
         let _ = std::fs::remove_file(self.0.join("ran"));
-        Command::new(env!("CARGO_BIN_EXE_pogue")).args(["--run", id, "--from-gui"]).env_clear().env("PATH", format!("{}:{}", self.0.join("bin").display(), std::env::var("PATH").unwrap()))
+        Command::new(env!("CARGO_BIN_EXE_pogue")).args(["--run", id, "--from-gui"]).env_clear().env("POGUE_TEST_ALONE", "1").env("PATH", format!("{}:{}", self.0.join("bin").display(), std::env::var("PATH").unwrap()))
             .env("HOME", &self.0).env("USER", "player").env("XDG_RUNTIME_DIR", self.0.join("run")).env("LANG", "C").env("POGUE_NO_FOCUS", "1")
             .env("WINE_UWP_DIR", self.0.join("ours")).stdin(Stdio::null()).output().unwrap()
     }

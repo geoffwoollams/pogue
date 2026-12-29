@@ -530,7 +530,9 @@ impl Console {
         }
         let list = match if first { self.offline_list() } else { None } {
             Some(l) => l,
-            None => self.online_list().map_err(|e| t!("couldn't get the list of downloads: {e}", e))?
+            // (the newest list that is here, when somebody near may have what it names)
+            None => self.online_list().or_else(|e| Some(self.list_here()).filter(|l| !l.is_empty() && crate::net::source::may_give()).map(Some).ok_or(e))
+                .map_err(|e| t!("couldn't get the list of downloads: {e}", e))?
                 .ok_or_else(|| self.unsupported().unwrap_or_else(|| t!("what {console} games run on can't be downloaded at the moment: try again later", console)))?,
         };
         self.put_in_place(ctx, &list, first)?;

@@ -190,6 +190,8 @@ pub struct Settings {
     pub network_visible: bool,
     /// The name other Pogues list this computer by: empty for its host name.
     pub network_name: String,
+    /// What games run on is handed to other Pogues on the network, and taken from them (net/source.rs): on unless turned off.
+    pub network_pass_on: bool,
     /// Others on the network see that this player is there and what they play, and can invite them (net/lobby.rs): off until
     /// the player turns it on. Asked once, when "Playing nearby" is opened first.
     pub player_visible: bool,
@@ -382,6 +384,7 @@ impl Default for Settings {
             analytics: false,
             network_visible: true,
             network_name: String::new(),
+            network_pass_on: true,
             player_visible: false,
             player_visible_asked: false,
             do_not_disturb: false,
@@ -471,6 +474,8 @@ pub struct State {
     pub first_setup_for: Option<String>,
     /// All of it came from another computer but the video encoder, which only its maker gives: got at a later start.
     pub encoder_later: bool,
+    /// This computer began without anything, and hasn't looked yet what else others here have for it (net/source.rs).
+    pub ask_for_the_rest: bool,
     /// The first start's tutorial was seen with "Don't show this again" ticked.
     pub tutorial_done: bool,
     /// Who sent a game that came with an invite, by app id.
