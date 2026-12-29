@@ -4,6 +4,7 @@ use super::Dim;
 use super::Roomy;
 use super::dialogs::{Dialog, Outcome};
 use super::fonts::Weight;
+use super::removal::Boxes;
 use super::{Gui, Level, Pick};
 use crate::apps::App;
 use crate::others::Source;
@@ -1034,14 +1035,14 @@ impl Gui {
 
     /// Removing a game that isn't a UWP app: a Windows game set up here is taken out of the library (its prefix too, if
     /// asked); a launcher's game is uninstalled by its launcher.
-    pub(super) fn remove_other_dialog(&mut self, ui: &mut egui::Ui, app: &App, delete_prefix: &mut bool, installed: &mut bool) -> Outcome {
+    pub(super) fn remove_other_dialog(&mut self, ui: &mut egui::Ui, app: &App, boxes: &mut Boxes) -> Outcome {
         let title = self.title_of(app);
         let Some(g) = app.other.as_ref() else { return Outcome::Close };
         if g.source == Source::Android {
-            return self.android_remove_dialog(ui, app);
+            return self.android_remove_dialog(ui, app, &mut boxes.ticked.saves);
         }
         if let Some(c) = crate::consoles::Console::of(g.source) {
-            return self.console_remove_dialog(ui, c, app, delete_prefix, installed);
+            return self.console_remove_dialog(ui, c, app, boxes);
         }
         if g.source != Source::Windows {
             ui.heading(t!("Uninstall {title}?", title));
@@ -1073,59 +1074,11 @@ impl Gui {
                 if ui.button(t!("Cancel")).clicked() { Outcome::Close } else { Outcome::Keep }
             }).inner;
         }
-        let Some(wg) = wingames::load(g.native_id()) else { return Outcome::Close };
         ui.heading(t!("Remove {title}?", title));
         ui.label(t!("Takes it out of the library, with its menu launcher and Steam shortcut."));
-        let prefix_ok = wg.created_prefix && self.deletable_prefix(app, &wg.prefix);
-        if prefix_ok {
-            let size = self.sizes.get(&wg.prefix).map(util::human_size).unwrap_or_else(|| t!("counting…").into());
-            super::check(ui, delete_prefix, t!("Also delete its Wine prefix, with what's installed in it and its saves ({size})", size));
-            ui.add(egui::Label::new(RichText::new(wg.prefix.display().to_string()).color(super::theme::dim(ui)).size(11.5)).truncate());
-        } else {
-            ui.dim(t!("Its prefix {prefix} is left alone.", prefix = wg.prefix.display()));
-        }
-        if !wg.exe.starts_with(&wg.prefix) {
-            ui.dim(t!("Its files in {folder} are left alone.", folder = wg.install_dir().display()));
-        }
+        self.removal_boxes(ui, &title, boxes, t!("Also delete its saves"));
         ui.add_space(8.0);
-        ui.horizontal(|ui| {
-            if ui.add_enabled(!self.is_running(app), egui::Button::new(RichText::new(t!("Remove")).color(super::theme::red(ui)))).clicked() {
-                self.remove_windows_game(app, wg.clone(), *delete_prefix && prefix_ok);
-                return Outcome::Close;
-            }
-            if ui.button(t!("Cancel")).clicked() { Outcome::Close } else { Outcome::Keep }
-        }).inner
-    }
-
-    fn remove_windows_game(&mut self, app: &App, g: WinGame, delete_prefix: bool) {
-        let title = self.title_of(app);
-        if self.steam_state(app) {
-            if let Err(e) = crate::steam::remove(app) {
-                self.banner(Level::Warning, t!("{title} is still in Steam: {e}", title, e));
-            }
-        }
-        crate::others::remove_launcher(&app.id());
-        g.remove();
-        // its disc's unpacked copy, unless another game uses that disc too
-        for image in wingames::cd_images(&g) {
-            crate::iso::forget_disc(&image);
-        }
-        self.state.renamed.remove(&app.name);
-        self.state.save();
-        self.settings.hidden.retain(|h| h != &app.id());
-        if delete_prefix {
-            let rt = self.rt.clone();
-            let id = app.id();
-            self.jobs.queue(t!("Deleting the prefix of {title}", title), move |ctx| {
-                ctx.step(t!("Deleting {folder}", folder = g.prefix.display()));
-                rt.kill_prefix(&g.prefix);
-                std::fs::remove_dir_all(&g.prefix).map_err(|e| t!("couldn't delete {folder}: {e}", folder = g.prefix.display(), e))?;
-                crate::runners::prefix::sweep();
-                let _ = std::fs::remove_file(paths::play_dir().join(format!("{id}.json")));
-                Ok(t!("{title} is removed", title))
-            });
-        }
-        self.scan_others();
+        self.remove_buttons(ui, app, boxes, t!("Remove"))
     }
 
     /// The Windows game set up here that is being edited: loaded again when another is shown. Its id.

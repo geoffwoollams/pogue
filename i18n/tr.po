@@ -581,17 +581,23 @@ msgstr "Ziyaretçiler için Windows oyunlarına izin veriliyor"
 msgid "Already here."
 msgstr "Zaten burada var."
 
-#: src/ui/windows.rs:1082
-msgid "Also delete its Wine prefix, with what's installed in it and its saves ({size})"
-msgstr "Wine prefix'ini de, içinde yüklü olanlar ve kayıtlarıyla birlikte sil ({size})"
+#: src/ui/android.rs:217
+#: src/ui/consoles.rs:224
+#: src/ui/windows.rs:1079
+msgid "Also delete its saves"
+msgstr "Kayıtlarını da sil"
 
 #: src/ui/dialogs.rs:761
 msgid "Also delete its saves and settings"
 msgstr "Kayıtlarını ve ayarlarını da sil"
 
-#: src/ui/dialogs.rs:764
-msgid "Also delete the game's own prefix, with its files ({size})"
-msgstr "Oyunun kendi prefix'ini de dosyalarıyla birlikte sil ({size})"
+#: src/ui/removal.rs:67
+msgid "Also delete the game's files"
+msgstr "Oyunun dosyalarını da sil"
+
+#: src/ui/removal.rs:68
+msgid "Also delete the game's files ({size})"
+msgstr "Oyunun dosyalarını da sil ({size})"
 
 #: src/ui/dialogs.rs:760
 msgid "Also delete the saves and settings of all {n} version"
@@ -1736,10 +1742,6 @@ msgstr "win32 oyunlarını varsayılan olarak GE-Proton çalıştırıcısıyla 
 msgid "Delete"
 msgstr "Delete"
 
-#: src/ui/consoles.rs:217
-msgid "Delete its saves too, and the copies of earlier ones (this can't be undone)"
-msgstr "Kayıtlarını ve önceki kayıtların yedeklerini de sil (bu geri alınamaz)"
-
 #: src/ui/consoles.rs:219
 msgid "Delete what the game installed too ({size})"
 msgstr "Oyunun yüklediklerini de sil ({size})"
@@ -1747,14 +1749,6 @@ msgstr "Oyunun yüklediklerini de sil ({size})"
 #: src/ui/consoles.rs:548
 msgid "Deletes Pogue's copy. Your own file stays."
 msgstr "Pogue'un kopyasını siler. Sizin dosyanız kalır."
-
-#: src/ui/mod.rs:2385
-msgid "Deleting the game's prefix {folder}"
-msgstr "Oyunun prefix'i siliniyor: {folder}"
-
-#: src/ui/windows.rs:1119
-msgid "Deleting the prefix of {title}"
-msgstr "Prefix siliniyor: {title}"
 
 #: src/ui/windows.rs:1120
 msgid "Deleting {folder}"
@@ -3119,6 +3113,10 @@ msgstr "Olmadı. Yeniden deneyin ya da görevliye başvurun."
 msgid "It goes in {folder}."
 msgstr "Şuraya yüklenir: {folder}."
 
+#: src/ui/removal.rs:44
+msgid "It is a link: only the link goes, not what it leads to."
+msgstr "Bu bir sembolik bağlantı: yalnızca bağlantı silinir, gösterdiği yer silinmez."
+
 #: src/ui/account.rs:197
 msgid "It is added to your account."
 msgstr "Hesabınıza eklendi."
@@ -3221,10 +3219,6 @@ msgstr "CD'si: başlattığınızda yeni bir sabit disk kalıbı oluşturulur, C
 msgid "Its ID is {id}. Once you accept, you'll get a code to type on that computer, so you know it's the computer you think."
 msgstr "Kimliği: {id}. Kabul ettiğinizde, onda yazmanız için bir kod alacaksınız; böylece düşündüğünüz bilgisayar olduğundan emin olursunuz."
 
-#: src/ui/family.rs:234
-msgid "The other computer's ID is {id}. Once you say yes, you'll get a code to type on it, so you know it's the computer you think."
-msgstr "Diğer bilgisayarın kimliği: {id}. Evet dediğinizde burada, o bilgisayarda yazılacak bir kod görürsünüz; böylece onun düşündüğünüz bilgisayar olduğunu bilirsiniz."
-
 #: src/ui/family.rs:334
 #: src/ui/family.rs:353
 msgid "Its Pogue needs an update to share games."
@@ -3254,11 +3248,6 @@ msgstr "Dosyaları yok"
 msgid "Its files aren't in their folder any more. Put them back to play it, or remove it from the library."
 msgstr "Dosyaları artık klasöründe değil. Oynamak için dosyaları yerine geri koyun ya da oyunu kütüphaneden kaldırın."
 
-#: src/ui/dialogs.rs:756
-#: src/ui/windows.rs:1088
-msgid "Its files in {folder} are left alone."
-msgstr "{folder} içindeki dosyalarına dokunulmaz."
-
 #: src/ui/windows.rs:242
 msgid "Its files stay where they are."
 msgstr "Dosyaları olduğu yerde kalır."
@@ -3266,6 +3255,10 @@ msgstr "Dosyaları olduğu yerde kalır."
 #: src/ui/library.rs:292
 msgid "Its folder is away"
 msgstr "Klasörüne ulaşılamıyor"
+
+#: src/removal.rs:150
+msgid "Its folder isn't only this game's, so it stays."
+msgstr "Klasörü yalnızca bu oyuna ait değil, bu yüzden kalır."
 
 #: src/ui/sidebar.rs:522
 msgid "Its manifest asks for nothing special."
@@ -3275,15 +3268,23 @@ msgstr "Manifest'i özel bir şey istemiyor."
 msgid "Its own install prefix"
 msgstr "Kendi yükleme prefix'i"
 
-#: src/ui/windows.rs:1085
-msgid "Its prefix {prefix} is left alone."
-msgstr "Prefix'ine ({prefix}) dokunulmaz."
+#: src/removal.rs:153
+msgid "Its saves are among its files and go with them."
+msgstr "Kayıtları dosyalarının arasındadır ve onlarla birlikte silinir."
+
+#: src/ui/android.rs:221
+msgid "Its saves are kept, and are there again once you install it again."
+msgstr "Kayıtları saklanır ve oyunu yeniden yüklediğinizde geri gelir."
 
 #: src/ui/windows.rs:538
 msgid "Its setup disk: its files are copied into one folder on a new C: drive, and its Setup runs from there in DOSBox-X when you start it, without swapping disks."
 msgid_plural "Its {n} setup disks: their files are copied into one folder on a new C: drive, and its Setup runs from there in DOSBox-X when you start it, without swapping disks."
 msgstr[0] "Kurulum disketi: dosyaları yeni bir C: sürücüsünde tek bir klasöre kopyalanır ve başlattığınızda Kurulum programı disket değiştirmeden oradan DOSBox-X'te çalışır."
 msgstr[1] "{n} kurulum disketi: dosyaları yeni bir C: sürücüsünde tek bir klasöre kopyalanır ve başlattığınızda Kurulum programı disket değiştirmeden oradan DOSBox-X'te çalışır."
+
+#: src/ui/removal.rs:79
+msgid "Its whole Wine prefix goes, with everything in it: {folder} ({size})"
+msgstr "Wine prefix'inin tamamı, içindeki her şeyle birlikte silinir: {folder} ({size})"
 
 #: src/ui/nearby.rs:526
 #: src/ui/nearby.rs:802
@@ -4141,6 +4142,10 @@ msgstr "~/Games veya Lutris'in prefix'lerinde başka UWP oyunu bulunamadı."
 msgid "No place of that name was found."
 msgstr "Bu adda bir yer bulunamadı."
 
+#: src/removal.rs:152
+msgid "No saves were found."
+msgstr "Kayıt bulunamadı."
+
 #: src/guestsetup.rs:854
 msgid "No screen saver"
 msgstr "Ekran koruyucu yok"
@@ -4199,10 +4204,6 @@ msgstr "Normal"
 #: src/ui/family.rs:357
 msgid "Not connected"
 msgstr "Bağlı değil"
-
-#: src/ui/mod.rs:2335
-msgid "Not deleting {folder}: it isn't only this game's prefix."
-msgstr "{folder} silinmiyor: yalnızca bu oyunun prefix'i değil."
 
 #: src/ui/ready.rs:371
 msgid "Not downloaded"
@@ -4283,6 +4284,14 @@ msgstr "Hiçbir şey kalmadı"
 #: src/runtime.rs:846
 msgid "Nothing to remove"
 msgstr "Kaldırılacak bir şey yok"
+
+#: src/removal.rs:776
+msgid "Nothing was removed. {why}"
+msgstr "Hiçbir şey kaldırılmadı. {why}"
+
+#: src/removal.rs:781
+msgid "Nothing was removed: the game's folders have changed since you were asked. Try it again."
+msgstr "Hiçbir şey kaldırılmadı: size sorulduğundan beri oyunun klasörleri değişti. Yeniden deneyin."
 
 #: src/knownapps_schema.rs:214
 msgid "Num Lock"
@@ -5033,9 +5042,9 @@ msgstr "Pogue konumunuzu bulamadı: {e}"
 msgid "Pogue couldn't reach the desktop to show it on"
 msgstr "Pogue, oyunu göstereceği masaüstüne ulaşamadı"
 
-#: src/ui/dialogs.rs:767
-msgid "Pogue didn't make this prefix (Lutris may have): anything else installed in it goes too."
-msgstr "Bu prefix'i Pogue oluşturmadı (Lutris oluşturmuş olabilir): içine yüklenmiş diğer her şey de silinir."
+#: src/removal.rs:154
+msgid "Pogue couldn't read all of its library, so this stays."
+msgstr "Pogue, kütüphanesinin tamamını okuyamadığı için bu kalır."
 
 #: src/ps2.rs:251
 msgid "Pogue found a PlayStation 2 BIOS in {folder} and made a copy of its own ({names})"
@@ -5535,10 +5544,6 @@ msgstr "Kaldırılıyor: {runner}"
 #: src/ui/mod.rs:2379
 msgid "Removing {title}"
 msgstr "Kaldırılıyor: {title}"
-
-#: src/ui/mod.rs:2347
-msgid "Removing {title} {version}"
-msgstr "Kaldırılıyor: {title} {version}"
 
 #: src/ui/dialogs.rs:371
 msgid "Rename"
@@ -6336,6 +6341,10 @@ msgstr "Bazı uygulamalar kutucuklarına yarım saatte bir veya daha seyrek gün
 msgid "Some downloads didn't finish"
 msgstr "Bazı indirmeler tamamlanmadı"
 
+#: src/ui/removal.rs:71
+msgid "Some games keep saves among their files: those go too."
+msgstr "Bazı oyunlar kayıtlarını dosyalarının arasında tutar: bu kayıtlar da silinir."
+
 #: src/standard.rs:224
 msgid "Some games only play at the right web address, and others only without one. Change it if this one says that it can't be played here, or waits forever."
 msgstr "Bazı oyunlar yalnızca doğru web adresinde, bazıları ise yalnızca adres olmadan çalışır. Bu oyun burada oynanamayacağını söylüyorsa veya sonsuza kadar bekliyorsa bunu değiştirin."
@@ -6849,9 +6858,9 @@ msgstr "Bulunduğu klasöre şu anda ulaşılamıyor. Oynamak için diskini veya
 msgid "The four buttons"
 msgstr "Dört düğme"
 
-#: src/ui/android.rs:210
-msgid "The game and its saves are deleted from this computer. This can't be undone."
-msgstr "Oyun ve kayıtları bu bilgisayardan silinir. Bu geri alınamaz."
+#: src/ui/android.rs:216
+msgid "The game is deleted from this computer."
+msgstr "Oyun bu bilgisayardan silinir."
 
 #: src/ui/nearby.rs:99
 msgid "The game isn't in your library"
@@ -6913,10 +6922,6 @@ msgstr "Oyunun dosyaları hâlâ şifreli: Windows, GDK oyunlarını sürücüde
 #: src/ui/consoles.rs:200
 msgid "The game's files stay where they are: keep them there to play it."
 msgstr "Oyunun dosyaları oldukları yerde kalır: oynamak için onları orada tutun."
-
-#: src/ui/consoles.rs:216
-msgid "The game's own files stay where they are, so you can add it again."
-msgstr "Oyunun kendi dosyaları oldukları yerde kalır, böylece onu yeniden ekleyebilirsiniz."
 
 #: src/ui/windows.rs:1519
 msgid "The game's own icon again"
@@ -7052,6 +7057,10 @@ msgstr "Gizledikleriniz veya yükledikleriniz ({n})"
 #: src/net/wire.rs:221
 msgid "The other computer sent something it shouldn't have"
 msgstr "Diğer bilgisayar göndermemesi gereken bir şey gönderdi"
+
+#: src/ui/family.rs:234
+msgid "The other computer's ID is {id}. Once you say yes, you'll get a code to type on it, so you know it's the computer you think."
+msgstr "Diğer bilgisayarın kimliği: {id}. Evet dediğinizde burada, o bilgisayarda yazılacak bir kod görürsünüz; böylece onun düşündüğünüz bilgisayar olduğunu bilirsiniz."
 
 #: src/net/wire.rs:82
 msgid "The other computer's Pogue is too new for this one: update Pogue"
@@ -7302,6 +7311,11 @@ msgstr "Birbirlerinin adlarını ve diğerlerinin ne oynadığını görür, bir
 msgid "This Pogue's ID: {id}"
 msgstr "Bu Pogue'un kimliği: {id}"
 
+#: src/ui/android.rs:219
+#: src/ui/removal.rs:82
+msgid "This can't be undone."
+msgstr "Bu geri alınamaz."
+
 #: src/ui/account.rs:79
 msgid "This code is for people with an account: log in first, then use it under “My account”."
 msgstr "Bu kod, hesabı olanlar içindir: önce giriş yapın, sonra kodu “Hesabım” altında kullanın."
@@ -7400,9 +7414,9 @@ msgstr "Bu yalnızca bir kez yapılır. Şimdi masaüstünüz parolanızı sorac
 msgid "This removes its menu entry, file associations and its copy in ~/.local/share/pogue/bin. Your games, their saves and wine-pogue stay; launchers made for games keep needing it, so remove those first if you won't reinstall. Starting Pogue again installs it again."
 msgstr "Bu, Pogue'un menü girdisini, dosya ilişkilendirmelerini ve ~/.local/share/pogue/bin içindeki kopyasını kaldırır. Oyunlarınız, kayıtları ve wine-pogue kalır; oyunlar için yapılan kısayollar ona ihtiyaç duymaya devam eder, bu yüzden yeniden yüklemeyecekseniz önce onları kaldırın. Pogue'u yeniden başlatmak onu yeniden yükler."
 
-#: src/ui/dialogs.rs:206
-msgid "This removes the copy of {title} {slot} that wine-pogue unpacked, if there is one. A folder you set it up from is left alone."
-msgstr "Bu, wine-pogue'un açtığı {title} {slot} kopyasını (varsa) kaldırır. Kurulduğu klasöre dokunulmaz."
+#: src/ui/dialogs.rs:202
+msgid "This removes the copy of {title} {slot} that wine-pogue unpacked, if there is one."
+msgstr "Bu, wine-pogue'un açtığı {title} {slot} kopyasını (varsa) kaldırır."
 
 #: src/wingames.rs:1440
 msgid "This wine-pogue ({version}) can't boot a whole Windows yet: update wine-pogue (Settings)."
@@ -8766,9 +8780,9 @@ msgstr "Windows'un kendi dosyalarının arasına gidecek bir oyun"
 msgid "a new package folder"
 msgstr "yeni bir paket klasörü"
 
-#: src/android.rs:532
-msgid "a newer version is installed: uninstall it first (its saves go too)"
-msgstr "daha yeni bir sürümü yüklü: önce onu kaldırın (kayıtları da silinir)"
+#: src/android.rs:616
+msgid "a newer version is installed: uninstall it first"
+msgstr "daha yeni bir sürümü yüklü: önce onu kaldırın"
 
 #: src/disc/udf.rs:390
 msgid "a partition map of a kind not known here ({other})"
@@ -9265,6 +9279,10 @@ msgstr "başlarken sonlandı ({status})"
 #: src/consoles.rs:619
 msgid "it gave no reason"
 msgstr "bir neden belirtilmedi"
+
+#: src/removal.rs:737
+msgid "it has changed meanwhile"
+msgstr "bu arada değişti"
 
 #: src/disc/udf.rs:307
 msgid "it has no UDF anchor"
@@ -9819,9 +9837,9 @@ msgstr "aktarım hâlâ sürüyor"
 msgid "the transfer was cancelled"
 msgstr "aktarım iptal edildi"
 
-#: src/android.rs:530
-msgid "the version installed is signed by somebody else: uninstall it first (its saves go too)"
-msgstr "yüklü sürüm başka biri tarafından imzalanmış: önce onu kaldırın (kayıtları da silinir)"
+#: src/android.rs:614
+msgid "the version installed is signed by somebody else: uninstall it first"
+msgstr "yüklü sürüm başka biri tarafından imzalanmış: önce onu kaldırın"
 
 #: src/instances.rs:747
 msgid "the windows of the players couldn't be opened"
@@ -11133,6 +11151,10 @@ msgstr "{title} kütüphanenizde"
 msgid "{title} is installed"
 msgstr "{title} yüklendi"
 
+#: src/android.rs:855
+msgid "{title} is installed, but its saves from before couldn't be put back: {e}. They are in {file}."
+msgstr "{title} yüklendi, ama önceki kayıtları geri yüklenemedi: {e}. Kayıtlar şurada: {file}."
+
 #: src/ui/mod.rs:792
 msgid "{title} is installed."
 msgstr "{title} yüklendi."
@@ -11144,6 +11166,10 @@ msgstr "{title} yüklendi."
 #: src/ui/windows.rs:1125
 msgid "{title} is removed"
 msgstr "{title} kaldırıldı"
+
+#: src/removal.rs:836
+msgid "{title} is removed, but not all of its files: {why}"
+msgstr "{title} kaldırıldı, ama dosyalarının tümü silinemedi: {why}"
 
 #: src/ui/arcade.rs:555
 msgid "{title} is running"
@@ -11249,9 +11275,17 @@ msgstr "{title}, {status} çıkış durumuyla durdu."
 msgid "{title} stopped: {e}."
 msgstr "{title} durdu: {e}."
 
+#: src/removal.rs:149
+msgid "{title} uses this too, so it stays."
+msgstr "Bunu {title} oyunu da kullanıyor, bu yüzden kalır."
+
 #: src/ui/folders.rs:140
 msgid "{title} was added from your folders"
 msgstr "{title} klasörlerinizden eklendi"
+
+#: src/android.rs:963
+msgid "{title} wasn't uninstalled, because its saves couldn't be kept: {e}"
+msgstr "{title} kaldırılmadı, çünkü kayıtları saklanamadı: {e}"
 
 #: src/ui/mod.rs:794
 msgid "{title} {version} is installed."

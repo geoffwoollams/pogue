@@ -141,7 +141,7 @@ impl Gui {
             }
             for v in a.versions.iter().filter(|v| !v.active) {
                 if item(ui, true, &t!("Remove version {version}…", version = v.slot)) {
-                    self.dialog = Some(Dialog::RemoveVersion { app: a.clone(), slot: v.slot.clone(), saves: false });
+                    self.dialog = Some(Dialog::RemoveVersion { boxes: super::removal::Boxes::new(self, a, Some(&v.slot)), app: a.clone(), slot: v.slot.clone() });
                     return true;
                 }
             }

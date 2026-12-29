@@ -573,17 +573,23 @@ msgstr "利用者向けに Windows ゲームを許可しています"
 msgid "Already here."
 msgstr "すでにあります。"
 
-#: src/ui/windows.rs:1082
-msgid "Also delete its Wine prefix, with what's installed in it and its saves ({size})"
-msgstr "Wine プレフィックスも削除する（インストールされているものとセーブデータを含む、{size}）"
+#: src/ui/android.rs:217
+#: src/ui/consoles.rs:224
+#: src/ui/windows.rs:1079
+msgid "Also delete its saves"
+msgstr "セーブデータも削除する"
 
 #: src/ui/dialogs.rs:761
 msgid "Also delete its saves and settings"
 msgstr "セーブデータと設定も削除する"
 
-#: src/ui/dialogs.rs:764
-msgid "Also delete the game's own prefix, with its files ({size})"
-msgstr "ゲーム専用のプレフィックスとそのファイルも削除する（{size}）"
+#: src/ui/removal.rs:67
+msgid "Also delete the game's files"
+msgstr "ゲームのファイルも削除する"
+
+#: src/ui/removal.rs:68
+msgid "Also delete the game's files ({size})"
+msgstr "ゲームのファイルも削除する（{size}）"
 
 #: src/ui/dialogs.rs:760
 msgid "Also delete the saves and settings of all {n} version"
@@ -1727,10 +1733,6 @@ msgstr "win32 ゲームは既定で GE-Proton ランナーを使う"
 msgid "Delete"
 msgstr "Delete"
 
-#: src/ui/consoles.rs:217
-msgid "Delete its saves too, and the copies of earlier ones (this can't be undone)"
-msgstr "セーブデータと、以前のセーブデータのバックアップも削除する（元に戻せません）"
-
 #: src/ui/consoles.rs:219
 msgid "Delete what the game installed too ({size})"
 msgstr "ゲームがインストールしたデータも削除する（{size}）"
@@ -1738,14 +1740,6 @@ msgstr "ゲームがインストールしたデータも削除する（{size}）
 #: src/ui/consoles.rs:548
 msgid "Deletes Pogue's copy. Your own file stays."
 msgstr "Pogue が作ったコピーを削除します。元のファイルは残ります。"
-
-#: src/ui/mod.rs:2385
-msgid "Deleting the game's prefix {folder}"
-msgstr "ゲームのプレフィックス {folder} を削除しています"
-
-#: src/ui/windows.rs:1119
-msgid "Deleting the prefix of {title}"
-msgstr "{title} のプレフィックスを削除しています"
 
 #: src/ui/windows.rs:1120
 msgid "Deleting {folder}"
@@ -3107,6 +3101,10 @@ msgstr "うまくいきませんでした。もう一度試すか、受付にお
 msgid "It goes in {folder}."
 msgstr "インストール先は {folder} です。"
 
+#: src/ui/removal.rs:44
+msgid "It is a link: only the link goes, not what it leads to."
+msgstr "これはシンボリックリンクです。削除されるのはリンクだけで、リンク先は残ります。"
+
 #: src/ui/account.rs:197
 msgid "It is added to your account."
 msgstr "アカウントに追加されました。"
@@ -3209,10 +3207,6 @@ msgstr "CD から：起動すると新しいハードディスクイメージが
 msgid "Its ID is {id}. Once you accept, you'll get a code to type on that computer, so you know it's the computer you think."
 msgstr "ID は {id} です。受け入れると、相手のコンピューターで入力するコードが表示されます。これで、正しい相手かどうかを確認できます。"
 
-#: src/ui/family.rs:234
-msgid "The other computer's ID is {id}. Once you say yes, you'll get a code to type on it, so you know it's the computer you think."
-msgstr "相手のコンピューターの ID は {id} です。承諾すると、相手のコンピューターで入力するコードが表示されます。これで、正しい相手かどうかを確認できます。"
-
 #: src/ui/family.rs:334
 #: src/ui/family.rs:353
 msgid "Its Pogue needs an update to share games."
@@ -3242,11 +3236,6 @@ msgstr "ファイルがなくなっています"
 msgid "Its files aren't in their folder any more. Put them back to play it, or remove it from the library."
 msgstr "ファイルが元のフォルダーからなくなっています。プレイするにはファイルを元の場所に戻してください。不要ならライブラリから削除できます。"
 
-#: src/ui/dialogs.rs:756
-#: src/ui/windows.rs:1088
-msgid "Its files in {folder} are left alone."
-msgstr "{folder} 内のファイルはそのまま残ります。"
-
 #: src/ui/windows.rs:242
 msgid "Its files stay where they are."
 msgstr "ファイルはその場所に残ります。"
@@ -3254,6 +3243,10 @@ msgstr "ファイルはその場所に残ります。"
 #: src/ui/library.rs:292
 msgid "Its folder is away"
 msgstr "フォルダーが見つかりません"
+
+#: src/removal.rs:150
+msgid "Its folder isn't only this game's, so it stays."
+msgstr "このフォルダーはこのゲーム専用ではないため、残ります。"
 
 #: src/ui/sidebar.rs:522
 msgid "Its manifest asks for nothing special."
@@ -3263,14 +3256,22 @@ msgstr "マニフェストに特別な要求はありません。"
 msgid "Its own install prefix"
 msgstr "専用のインストール用プレフィックス"
 
-#: src/ui/windows.rs:1085
-msgid "Its prefix {prefix} is left alone."
-msgstr "プレフィックス {prefix} はそのまま残ります。"
+#: src/removal.rs:153
+msgid "Its saves are among its files and go with them."
+msgstr "セーブデータはゲームのファイルの中にあり、一緒に削除されます。"
+
+#: src/ui/android.rs:221
+msgid "Its saves are kept, and are there again once you install it again."
+msgstr "セーブデータは保管され、もう一度インストールすると元に戻ります。"
 
 #: src/ui/windows.rs:538
 msgid "Its setup disk: its files are copied into one folder on a new C: drive, and its Setup runs from there in DOSBox-X when you start it, without swapping disks."
 msgid_plural "Its {n} setup disks: their files are copied into one folder on a new C: drive, and its Setup runs from there in DOSBox-X when you start it, without swapping disks."
 msgstr[0] "セットアップディスク {n} 枚から：ファイルは新しい C: ドライブ上の 1 つのフォルダーにコピーされ、起動すると DOSBox-X でそこからセットアップを実行します。ディスクを入れ替える必要はありません。"
+
+#: src/ui/removal.rs:79
+msgid "Its whole Wine prefix goes, with everything in it: {folder} ({size})"
+msgstr "Wine プレフィックス全体が、中身もすべて含めて削除されます：{folder}（{size}）"
 
 #: src/ui/nearby.rs:526
 #: src/ui/nearby.rs:802
@@ -4125,6 +4126,10 @@ msgstr "~/Games と Lutris のプレフィックスに他の UWP ゲームは見
 msgid "No place of that name was found."
 msgstr "その名前の場所は見つかりませんでした。"
 
+#: src/removal.rs:152
+msgid "No saves were found."
+msgstr "セーブデータは見つかりませんでした。"
+
 #: src/guestsetup.rs:854
 msgid "No screen saver"
 msgstr "スクリーンセーバーなし"
@@ -4183,10 +4188,6 @@ msgstr "標準"
 #: src/ui/family.rs:357
 msgid "Not connected"
 msgstr "未接続"
-
-#: src/ui/mod.rs:2335
-msgid "Not deleting {folder}: it isn't only this game's prefix."
-msgstr "{folder} は削除しません。このゲーム専用のプレフィックスではないためです。"
 
 #: src/ui/ready.rs:371
 msgid "Not downloaded"
@@ -4267,6 +4268,14 @@ msgstr "残っていません"
 #: src/runtime.rs:846
 msgid "Nothing to remove"
 msgstr "削除するものはありません"
+
+#: src/removal.rs:776
+msgid "Nothing was removed. {why}"
+msgstr "何も削除していません。{why}"
+
+#: src/removal.rs:781
+msgid "Nothing was removed: the game's folders have changed since you were asked. Try it again."
+msgstr "何も削除していません。確認画面を表示した後に、ゲームのフォルダーが変更されました。もう一度お試しください。"
 
 #: src/knownapps_schema.rs:214
 msgid "Num Lock"
@@ -5017,9 +5026,9 @@ msgstr "Pogue は現在地を見つけられませんでした：{e}"
 msgid "Pogue couldn't reach the desktop to show it on"
 msgstr "ゲームを表示するデスクトップに接続できませんでした"
 
-#: src/ui/dialogs.rs:767
-msgid "Pogue didn't make this prefix (Lutris may have): anything else installed in it goes too."
-msgstr "このプレフィックスは Pogue が作成したものではありません（Lutris かもしれません）。中にインストールされている他のものも削除されます。"
+#: src/removal.rs:154
+msgid "Pogue couldn't read all of its library, so this stays."
+msgstr "Pogue がライブラリの一部を読み込めなかったため、これは残ります。"
 
 #: src/ps2.rs:251
 msgid "Pogue found a PlayStation 2 BIOS in {folder} and made a copy of its own ({names})"
@@ -5517,10 +5526,6 @@ msgstr "{runner} を削除しています"
 #: src/ui/mod.rs:2379
 msgid "Removing {title}"
 msgstr "{title} を削除しています"
-
-#: src/ui/mod.rs:2347
-msgid "Removing {title} {version}"
-msgstr "{title} {version} を削除しています"
 
 #: src/ui/dialogs.rs:371
 msgid "Rename"
@@ -6315,6 +6320,10 @@ msgstr "一部のアプリは、タイルを更新するための Web アドレ�
 msgid "Some downloads didn't finish"
 msgstr "一部のダウンロードが完了しませんでした"
 
+#: src/ui/removal.rs:71
+msgid "Some games keep saves among their files: those go too."
+msgstr "ゲームによっては、セーブデータをゲームのファイルと一緒に保存しています。その場合はセーブデータも削除されます。"
+
 #: src/standard.rs:224
 msgid "Some games only play at the right web address, and others only without one. Change it if this one says that it can't be played here, or waits forever."
 msgstr "正しい Web アドレスでないと動かないゲームもあれば、アドレスがないときだけ動くゲームもあります。「ここではプレイできません」と表示されたり、いつまでも待機中のままになったりする場合に変更してください。"
@@ -6826,9 +6835,9 @@ msgstr "ゲームの入っているフォルダーが現在見つかりません
 msgid "The four buttons"
 msgstr "4 つのボタン"
 
-#: src/ui/android.rs:210
-msgid "The game and its saves are deleted from this computer. This can't be undone."
-msgstr "ゲームとそのセーブデータがこのコンピューターから削除されます。元に戻すことはできません。"
+#: src/ui/android.rs:216
+msgid "The game is deleted from this computer."
+msgstr "ゲームがこのコンピューターから削除されます。"
 
 #: src/ui/nearby.rs:99
 msgid "The game isn't in your library"
@@ -6890,10 +6899,6 @@ msgstr "ゲームのファイルがまだ暗号化されています。Windows �
 #: src/ui/consoles.rs:200
 msgid "The game's files stay where they are: keep them there to play it."
 msgstr "ゲームのファイルは今の場所に残ります。プレイするには、そのまま置いておいてください。"
-
-#: src/ui/consoles.rs:216
-msgid "The game's own files stay where they are, so you can add it again."
-msgstr "ゲーム自体のファイルは今の場所に残るので、後でもう一度追加できます。"
 
 #: src/ui/windows.rs:1519
 msgid "The game's own icon again"
@@ -7028,6 +7033,10 @@ msgstr "隠したもの、インストールしたもの（{n}）"
 #: src/net/wire.rs:221
 msgid "The other computer sent something it shouldn't have"
 msgstr "相手のコンピューターから想定外のデータが送られてきました"
+
+#: src/ui/family.rs:234
+msgid "The other computer's ID is {id}. Once you say yes, you'll get a code to type on it, so you know it's the computer you think."
+msgstr "相手のコンピューターの ID は {id} です。承諾すると、相手のコンピューターで入力するコードが表示されます。これで、正しい相手かどうかを確認できます。"
 
 #: src/net/wire.rs:82
 msgid "The other computer's Pogue is too new for this one: update Pogue"
@@ -7277,6 +7286,11 @@ msgstr "お互いの名前とプレイ中のゲームが見え、招待し合え
 msgid "This Pogue's ID: {id}"
 msgstr "この Pogue の ID：{id}"
 
+#: src/ui/android.rs:219
+#: src/ui/removal.rs:82
+msgid "This can't be undone."
+msgstr "元に戻すことはできません。"
+
 #: src/ui/account.rs:79
 msgid "This code is for people with an account: log in first, then use it under “My account”."
 msgstr "このコードはアカウントをお持ちの方専用です。先にログインしてから、「マイアカウント」で使ってください。"
@@ -7375,9 +7389,9 @@ msgstr "この作業は一度だけです。次にデスクトップがパスワ
 msgid "This removes its menu entry, file associations and its copy in ~/.local/share/pogue/bin. Your games, their saves and wine-pogue stay; launchers made for games keep needing it, so remove those first if you won't reinstall. Starting Pogue again installs it again."
 msgstr "メニュー項目、ファイルの関連付け、~/.local/share/pogue/bin 内のコピーを削除します。ゲームとそのセーブデータ、wine-pogue は残ります。ゲーム用に作ったランチャーは引き続き Pogue を必要とするため、再インストールしない場合は先にそれらを削除してください。Pogue を再び起動すると、再インストールされます。"
 
-#: src/ui/dialogs.rs:206
-msgid "This removes the copy of {title} {slot} that wine-pogue unpacked, if there is one. A folder you set it up from is left alone."
-msgstr "wine-pogue が展開した {title} {slot} のコピーがあれば削除します。セットアップ元のフォルダーはそのまま残ります。"
+#: src/ui/dialogs.rs:202
+msgid "This removes the copy of {title} {slot} that wine-pogue unpacked, if there is one."
+msgstr "wine-pogue が展開した {title} {slot} のコピーがあれば削除します。"
 
 #: src/wingames.rs:1440
 msgid "This wine-pogue ({version}) can't boot a whole Windows yet: update wine-pogue (Settings)."
@@ -8736,9 +8750,9 @@ msgstr "Windows のシステムファイルの中に置かれてしまうゲー�
 msgid "a new package folder"
 msgstr "新しいパッケージフォルダー"
 
-#: src/android.rs:532
-msgid "a newer version is installed: uninstall it first (its saves go too)"
-msgstr "より新しいバージョンがインストールされています。先にアンインストールしてください（セーブデータも消えます）"
+#: src/android.rs:616
+msgid "a newer version is installed: uninstall it first"
+msgstr "より新しいバージョンがインストールされています。先にアンインストールしてください"
 
 #: src/disc/udf.rs:390
 msgid "a partition map of a kind not known here ({other})"
@@ -9233,6 +9247,10 @@ msgstr "起動時に終了しました（{status}）"
 #: src/consoles.rs:619
 msgid "it gave no reason"
 msgstr "理由は示されませんでした"
+
+#: src/removal.rs:737
+msgid "it has changed meanwhile"
+msgstr "その間に変更されました"
 
 #: src/disc/udf.rs:307
 msgid "it has no UDF anchor"
@@ -9787,9 +9805,9 @@ msgstr "転送はまだ続いています"
 msgid "the transfer was cancelled"
 msgstr "転送はキャンセルされました"
 
-#: src/android.rs:530
-msgid "the version installed is signed by somebody else: uninstall it first (its saves go too)"
-msgstr "インストール済みのバージョンは別の人が署名したものです。先にアンインストールしてください（セーブデータも消えます）"
+#: src/android.rs:614
+msgid "the version installed is signed by somebody else: uninstall it first"
+msgstr "インストール済みのバージョンは別の人が署名したものです。先にアンインストールしてください"
 
 #: src/instances.rs:747
 msgid "the windows of the players couldn't be opened"
@@ -11076,6 +11094,10 @@ msgstr "{title} はライブラリにあります"
 msgid "{title} is installed"
 msgstr "{title} をインストールしました"
 
+#: src/android.rs:855
+msgid "{title} is installed, but its saves from before couldn't be put back: {e}. They are in {file}."
+msgstr "{title} をインストールしましたが、以前のセーブデータを元に戻せませんでした：{e}。セーブデータは {file} にあります。"
+
 #: src/ui/mod.rs:792
 msgid "{title} is installed."
 msgstr "{title} をインストールしました。"
@@ -11087,6 +11109,10 @@ msgstr "{title} をインストールしました。"
 #: src/ui/windows.rs:1125
 msgid "{title} is removed"
 msgstr "{title} を削除しました"
+
+#: src/removal.rs:836
+msgid "{title} is removed, but not all of its files: {why}"
+msgstr "{title} をライブラリから削除しましたが、一部のファイルが残っています：{why}"
 
 #: src/ui/arcade.rs:555
 msgid "{title} is running"
@@ -11190,9 +11216,17 @@ msgstr "{title} は終了ステータス {status} で停止しました。"
 msgid "{title} stopped: {e}."
 msgstr "{title} が停止しました：{e}。"
 
+#: src/removal.rs:149
+msgid "{title} uses this too, so it stays."
+msgstr "{title} もこれを使用しているため、残ります。"
+
 #: src/ui/folders.rs:140
 msgid "{title} was added from your folders"
 msgstr "フォルダーから {title} を追加しました"
+
+#: src/android.rs:963
+msgid "{title} wasn't uninstalled, because its saves couldn't be kept: {e}"
+msgstr "セーブデータを保管できなかったため、{title} をアンインストールしませんでした：{e}"
 
 #: src/ui/mod.rs:794
 msgid "{title} {version} is installed."

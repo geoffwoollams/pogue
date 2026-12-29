@@ -41,6 +41,8 @@ pub enum UiEvent {
     ExportedAppx(std::path::PathBuf),
     /// A Windows installer finished: which of what it installed is the game?
     WinInstalled(crate::wingames::Installed),
+    /// A game is out of the library: what is kept about it here goes.
+    Removed { id: String, name: String },
     /// A Store app's name in the library, as the player gave it (a .pogue bundle's).
     Renamed { name: String, title: String },
     /// Sending to another Pogue: the player is to type the code it shows (None back: cancelled).

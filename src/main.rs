@@ -56,6 +56,7 @@ mod play;
 mod playstation;
 mod procs;
 mod quiet;
+mod removal;
 mod ps2;
 mod ps3;
 mod psx;
@@ -421,9 +422,11 @@ fn main() {
             }
             "--test-android-remove" => {
                 // for testing: uninstall an Android game (android:<package>) as the library's Uninstall does
+                // (--keep: without its saves)
                 let Some(id) = args.next() else { std::process::exit(2) };
+                let saves = args.next().as_deref() != Some("--keep");
                 let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
-                jobs.queue("test", move |ctx| android::uninstall(ctx, &id, &id)); // not translated: a job run in the terminal (CLI), its title never shown
+                jobs.queue("test", move |ctx| android::uninstall(ctx, &id, &id, saves)); // not translated: a job run in the terminal (CLI), its title never shown
                 std::process::exit(job_in_terminal(jobs));
             }
             a if test_console(a, "setup").is_some() => {
@@ -745,6 +748,29 @@ fn main() {
                 let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
                 jobs.queue("remove", move |ctx| uwp::remove(ctx, &rt, &uwp::Data::main(), &name, data, false)); // not translated: a job run in the terminal (CLI), its title never shown
                 std::process::exit(job_in_terminal(jobs));
+            }
+            "--test-remove-game" => {
+                // for testing: what the window for removing a game offers, and with --go, what its Remove does with these boxes
+                // ticked (files, saves, installed)
+                let Some(id) = args.next() else { std::process::exit(2) };
+                let on: Vec<String> = args.by_ref().collect();
+                let rt = runtime::Runtime::current(&settings::Settings::load());
+                let app = others::find(&id).map(|g| others::to_app(&g)).or_else(|| apps::load(&rt).ok()?.into_iter().find(|a| a.id() == id));
+                let Some(app) = app else { std::process::exit(3) };
+                let offer = removal::offer(&app, None);
+                println!("{offer:?}"); // not translated: a testing command's output
+                if on.iter().any(|a| a == "--go") {
+                    let is = |what: &str| on.iter().any(|a| a == what);
+                    if is("--wait") {
+                        // (as a window that is open for a while)
+                        let _ = std::io::stdin().read_line(&mut String::new());
+                    }
+                    let ticked = removal::Ticked { files: is("files"), saves: is("saves"), installed: is("installed") };
+                    let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
+                    jobs.queue("test", move |ctx| removal::run(ctx, &rt, &app, None, app.title(), ticked, &offer, false)); // not translated: a job run in the terminal (CLI), its title never shown
+                    std::process::exit(job_in_terminal(jobs));
+                }
+                return;
             }
             "--test-assets" => {
                 // for testing (scripts/package-release.sh): the files of the releases this Pogue updates itself and wine-pogue from

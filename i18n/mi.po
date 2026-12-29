@@ -581,17 +581,23 @@ msgstr "E whakaae ana ki ngā kēmu Windows mā ngā manuhiri"
 msgid "Already here."
 msgstr "Kei konei kē."
 
-#: src/ui/windows.rs:1082
-msgid "Also delete its Wine prefix, with what's installed in it and its saves ({size})"
-msgstr "Mukua hoki tōna kuhimua Wine, me ngā mea kua tāutahia ki roto, me ōna tiakinga ({size})"
+#: src/ui/android.rs:217
+#: src/ui/consoles.rs:224
+#: src/ui/windows.rs:1079
+msgid "Also delete its saves"
+msgstr "Mukua hoki ōna tiakinga"
 
 #: src/ui/dialogs.rs:761
 msgid "Also delete its saves and settings"
 msgstr "Mukua hoki ōna tiakinga me ōna tautuhinga"
 
-#: src/ui/dialogs.rs:764
-msgid "Also delete the game's own prefix, with its files ({size})"
-msgstr "Mukua hoki te kuhimua ake o te kēmu, me ōna kōnae ({size})"
+#: src/ui/removal.rs:67
+msgid "Also delete the game's files"
+msgstr "Mukua hoki ngā kōnae o te kēmu"
+
+#: src/ui/removal.rs:68
+msgid "Also delete the game's files ({size})"
+msgstr "Mukua hoki ngā kōnae o te kēmu ({size})"
 
 #: src/ui/dialogs.rs:760
 msgid "Also delete the saves and settings of all {n} version"
@@ -1736,10 +1742,6 @@ msgstr "Whakamahia te pūwhakahaere GE-Proton hei taunoa mō ngā kēmu win32"
 msgid "Delete"
 msgstr "Delete"
 
-#: src/ui/consoles.rs:217
-msgid "Delete its saves too, and the copies of earlier ones (this can't be undone)"
-msgstr "Mukua hoki ōna tiakinga, me ngā tārua o ngā tiakinga o mua (kāore e taea te whakahoki mai)"
-
 #: src/ui/consoles.rs:219
 msgid "Delete what the game installed too ({size})"
 msgstr "Mukua hoki ngā mea i tāutahia e te kēmu ({size})"
@@ -1747,14 +1749,6 @@ msgstr "Mukua hoki ngā mea i tāutahia e te kēmu ({size})"
 #: src/ui/consoles.rs:548
 msgid "Deletes Pogue's copy. Your own file stays."
 msgstr "Ka mukua te tārua a Pogue. Ka noho tonu tāu ake kōnae."
-
-#: src/ui/mod.rs:2385
-msgid "Deleting the game's prefix {folder}"
-msgstr "E muku ana i te kuhimua o te kēmu, {folder}"
-
-#: src/ui/windows.rs:1119
-msgid "Deleting the prefix of {title}"
-msgstr "E muku ana i te kuhimua o {title}"
 
 #: src/ui/windows.rs:1120
 msgid "Deleting {folder}"
@@ -3119,6 +3113,10 @@ msgstr "Kāore i tutuki. Ngana anō, kōrero rānei ki ngā kaimahi."
 msgid "It goes in {folder}."
 msgstr "Ka noho ki te kōpaki {folder}."
 
+#: src/ui/removal.rs:44
+msgid "It is a link: only the link goes, not what it leads to."
+msgstr "He hononga tohu (symlink) tēnei: ko te hononga anake ka mukua, kāore e mukua te mea e honoa ana e ia."
+
 #: src/ui/account.rs:197
 msgid "It is added to your account."
 msgstr "Kua tāpirihia ki tō pūkete."
@@ -3221,10 +3219,6 @@ msgstr "Tōna CD: ina whakarewaina e koe, ka hangaia he atahanga kōpae mārō h
 msgid "Its ID is {id}. Once you accept, you'll get a code to type on that computer, so you know it's the computer you think."
 msgstr "Ko {id} tōna ID. Ina whakaae koe, ka puta he waehere hei patopato ki taua rorohiko, kia mōhio ai koe ko te rorohiko tika tēnā."
 
-#: src/ui/family.rs:234
-msgid "The other computer's ID is {id}. Once you say yes, you'll get a code to type on it, so you know it's the computer you think."
-msgstr "Ko {id} te ID o tērā atu rorohiko. Ina whakaae koe, ka puta he waehere hei patopato ki taua rorohiko, kia mōhio ai koe ko te rorohiko tika tēnā."
-
 #: src/ui/family.rs:334
 #: src/ui/family.rs:353
 msgid "Its Pogue needs an update to share games."
@@ -3254,11 +3248,6 @@ msgstr "Kua ngaro ōna kōnae"
 msgid "Its files aren't in their folder any more. Put them back to play it, or remove it from the library."
 msgstr "Kua kore ōna kōnae i tō rātou kōpaki. Whakahokia ki reira kia taea ai te tākaro, tangohia rānei te kēmu i te puna."
 
-#: src/ui/dialogs.rs:756
-#: src/ui/windows.rs:1088
-msgid "Its files in {folder} are left alone."
-msgstr "Ka waiho noa ōna kōnae i te kōpaki {folder}."
-
 #: src/ui/windows.rs:242
 msgid "Its files stay where they are."
 msgstr "Ka noho tonu ōna kōnae ki tō rātou wāhi."
@@ -3266,6 +3255,10 @@ msgstr "Ka noho tonu ōna kōnae ki tō rātou wāhi."
 #: src/ui/library.rs:292
 msgid "Its folder is away"
 msgstr "Kāore tōna kōpaki i reira"
+
+#: src/removal.rs:150
+msgid "Its folder isn't only this game's, so it stays."
+msgstr "Ehara i te mea nō tēnei kēmu anake tōna kōpaki, nō reira ka noho tonu."
 
 #: src/ui/sidebar.rs:522
 msgid "Its manifest asks for nothing special."
@@ -3275,15 +3268,23 @@ msgstr "Kāore tōna whakaaturanga e tono i tētahi mea motuhake."
 msgid "Its own install prefix"
 msgstr "Tōna ake kuhimua tāuta"
 
-#: src/ui/windows.rs:1085
-msgid "Its prefix {prefix} is left alone."
-msgstr "Ka waiho noa tōna kuhimua {prefix}."
+#: src/removal.rs:153
+msgid "Its saves are among its files and go with them."
+msgstr "Kei waenga ōna tiakinga i ōna kōnae, ā, ka mukua tahitia me aua kōnae."
+
+#: src/ui/android.rs:221
+msgid "Its saves are kept, and are there again once you install it again."
+msgstr "Ka puritia ōna tiakinga, ā, ka hoki mai ina tāuta anō koe i te kēmu."
 
 #: src/ui/windows.rs:538
 msgid "Its setup disk: its files are copied into one folder on a new C: drive, and its Setup runs from there in DOSBox-X when you start it, without swapping disks."
 msgid_plural "Its {n} setup disks: their files are copied into one folder on a new C: drive, and its Setup runs from there in DOSBox-X when you start it, without swapping disks."
 msgstr[0] "Tōna kōpae tāuta: ka tāruatia ōna kōnae ki te kōpaki kotahi i runga i tētahi puku C: hou, ā, ka whakahaere tōna Setup i reira, i roto i a DOSBox-X, ina whakarewaina e koe, me te kore e whakawhiti kōpae."
 msgstr[1] "Ōna kōpae tāuta e {n}: ka tāruatia ō rātou kōnae ki te kōpaki kotahi i runga i tētahi puku C: hou, ā, ka whakahaere tōna Setup i reira, i roto i a DOSBox-X, ina whakarewaina e koe, me te kore e whakawhiti kōpae."
+
+#: src/ui/removal.rs:79
+msgid "Its whole Wine prefix goes, with everything in it: {folder} ({size})"
+msgstr "Ka mukua katoatia tōna kuhimua Wine, me ngā mea katoa o roto: te kōpaki {folder} ({size})"
 
 #: src/ui/nearby.rs:526
 #: src/ui/nearby.rs:802
@@ -4141,6 +4142,10 @@ msgstr "Kāore i kitea ētahi atu kēmu UWP i ~/Games, i ngā kuhimua o Lutris r
 msgid "No place of that name was found."
 msgstr "Kāore i kitea he wāhi e pērā ana te ingoa."
 
+#: src/removal.rs:152
+msgid "No saves were found."
+msgstr "Kāore i kitea he tiakinga."
+
 #: src/guestsetup.rs:854
 msgid "No screen saver"
 msgstr "Kāore he tiaki mata"
@@ -4199,10 +4204,6 @@ msgstr "Paerewa"
 #: src/ui/family.rs:357
 msgid "Not connected"
 msgstr "Kāore i honoa"
-
-#: src/ui/mod.rs:2335
-msgid "Not deleting {folder}: it isn't only this game's prefix."
-msgstr "Kāore e mukua te kōpaki {folder}: ehara i te kuhimua o tēnei kēmu anake."
 
 #: src/ui/ready.rs:371
 msgid "Not downloaded"
@@ -4283,6 +4284,14 @@ msgstr "Kāore he mea e toe ana"
 #: src/runtime.rs:846
 msgid "Nothing to remove"
 msgstr "Kāore he mea hei tango"
+
+#: src/removal.rs:776
+msgid "Nothing was removed. {why}"
+msgstr "Kāore he mea i tangohia. {why}"
+
+#: src/removal.rs:781
+msgid "Nothing was removed: the game's folders have changed since you were asked. Try it again."
+msgstr "Kāore he mea i tangohia: kua huri ngā kōpaki o te kēmu mai i te wā i pātaihia ai koe. Ngana anō."
 
 #: src/knownapps_schema.rs:214
 msgid "Num Lock"
@@ -5033,9 +5042,9 @@ msgstr "Kāore i taea e Pogue te kimi i tō tauwāhi: {e}"
 msgid "Pogue couldn't reach the desktop to show it on"
 msgstr "kāore i taea e Pogue te hono ki te papamahi hei whakaatu i te kēmu"
 
-#: src/ui/dialogs.rs:767
-msgid "Pogue didn't make this prefix (Lutris may have): anything else installed in it goes too."
-msgstr "Ehara nā Pogue tēnei kuhimua i hanga (nā Lutris pea): ka ngaro hoki ngā mea katoa kua tāutahia ki roto."
+#: src/removal.rs:154
+msgid "Pogue couldn't read all of its library, so this stays."
+msgstr "Kāore i taea e Pogue te pānui i te katoa o tōna puna, nō reira ka noho tonu tēnei."
 
 #: src/ps2.rs:251
 msgid "Pogue found a PlayStation 2 BIOS in {folder} and made a copy of its own ({names})"
@@ -5535,10 +5544,6 @@ msgstr "E tango ana i a {runner}"
 #: src/ui/mod.rs:2379
 msgid "Removing {title}"
 msgstr "E tango ana i a {title}"
-
-#: src/ui/mod.rs:2347
-msgid "Removing {title} {version}"
-msgstr "E tango ana i a {title} {version}"
 
 #: src/ui/dialogs.rs:371
 msgid "Rename"
@@ -6336,6 +6341,10 @@ msgstr "Ka hoatu ētahi taupānga ki ō rātou tāpa he wāhitau tukutuku hei wh
 msgid "Some downloads didn't finish"
 msgstr "Kāore i oti ētahi tikiakenga"
 
+#: src/ui/removal.rs:71
+msgid "Some games keep saves among their files: those go too."
+msgstr "Ka noho ngā tiakinga o ētahi kēmu ki waenga i ō rātou kōnae: ka mukua hoki aua tiakinga."
+
 #: src/standard.rs:224
 msgid "Some games only play at the right web address, and others only without one. Change it if this one says that it can't be played here, or waits forever."
 msgstr "Ko ētahi kēmu ka mahi anake i te wāhitau tukutuku tika, ko ētahi atu ka mahi anake ki te kore he wāhitau tukutuku. Hurihia tēnei mēnā ka kī mai te kēmu kāore e taea te tākaro i konei, mēnā rānei ka tatari mutunga kore."
@@ -6849,9 +6858,9 @@ msgstr "Kāore te kōpaki o te kēmu i reira i tēnei wā. Honoa mai tōna kōpa
 msgid "The four buttons"
 msgstr "Ngā pātene e whā"
 
-#: src/ui/android.rs:210
-msgid "The game and its saves are deleted from this computer. This can't be undone."
-msgstr "Ka mukua te kēmu me ōna tiakinga i tēnei rorohiko. Kāore e taea te whakahoki mai."
+#: src/ui/android.rs:216
+msgid "The game is deleted from this computer."
+msgstr "Ka mukua te kēmu i tēnei rorohiko."
 
 #: src/ui/nearby.rs:99
 msgid "The game isn't in your library"
@@ -6913,10 +6922,6 @@ msgstr "Kei te whakamunatia tonu ngā kōnae o te kēmu: ka puritia e Windows ng
 #: src/ui/consoles.rs:200
 msgid "The game's files stay where they are: keep them there to play it."
 msgstr "Ka noho tonu ngā kōnae o te kēmu ki tō rātou wāhi: waiho ki reira kia taea ai te tākaro."
-
-#: src/ui/consoles.rs:216
-msgid "The game's own files stay where they are, so you can add it again."
-msgstr "Ka noho tonu ngā kōnae ake o te kēmu ki tō rātou wāhi, nō reira ka taea e koe te tāpiri anō i te kēmu."
 
 #: src/ui/windows.rs:1519
 msgid "The game's own icon again"
@@ -7052,6 +7057,10 @@ msgstr "Ngā kēmu i hunaia, i tāutahia rānei e koe ({n})"
 #: src/net/wire.rs:221
 msgid "The other computer sent something it shouldn't have"
 msgstr "I tukuna mai e te rorohiko kē tētahi mea kāore i tika kia tukuna"
+
+#: src/ui/family.rs:234
+msgid "The other computer's ID is {id}. Once you say yes, you'll get a code to type on it, so you know it's the computer you think."
+msgstr "Ko {id} te ID o tērā atu rorohiko. Ina whakaae koe, ka puta he waehere hei patopato ki taua rorohiko, kia mōhio ai koe ko te rorohiko tika tēnā."
 
 #: src/net/wire.rs:82
 msgid "The other computer's Pogue is too new for this one: update Pogue"
@@ -7302,6 +7311,11 @@ msgstr "Ka kite rātou i te ingoa o tētahi, o tētahi, me ngā kēmu e tākaroh
 msgid "This Pogue's ID: {id}"
 msgstr "Te ID o tēnei Pogue: {id}"
 
+#: src/ui/android.rs:219
+#: src/ui/removal.rs:82
+msgid "This can't be undone."
+msgstr "Kāore e taea te whakahoki mai."
+
 #: src/ui/account.rs:79
 msgid "This code is for people with an account: log in first, then use it under “My account”."
 msgstr "Mō te hunga whai pūkete tēnei waehere: takiuru i te tuatahi, kātahi ka whakamahi ai i raro i a “Taku pūkete”."
@@ -7400,9 +7414,9 @@ msgstr "Kotahi noa te wā ka mahia tēnei. Ā muri ake nei ka tonoa tō kupuhipa
 msgid "This removes its menu entry, file associations and its copy in ~/.local/share/pogue/bin. Your games, their saves and wine-pogue stay; launchers made for games keep needing it, so remove those first if you won't reinstall. Starting Pogue again installs it again."
 msgstr "Ka tangohia e tēnei tōna tāurunga tahua, ōna hononga momo kōnae me tōna tārua i ~/.local/share/pogue/bin. Ka noho tonu āu kēmu, ō rātou tiakinga me wine-pogue; ka hiahiatia tonutia a Pogue e ngā pokatata i hangaia mō ngā kēmu, nō reira tangohia ērā i te tuatahi mēnā kāore koe e tāuta anō. Mā te whakarewa anō i a Pogue ka tāutahia anō."
 
-#: src/ui/dialogs.rs:206
-msgid "This removes the copy of {title} {slot} that wine-pogue unpacked, if there is one. A folder you set it up from is left alone."
-msgstr "Ka tangohia e tēnei te tārua o {title} {slot} i wetekina e wine-pogue, mēnā he tārua. Ka waiho noa te kōpaki i whakaritea ai e koe."
+#: src/ui/dialogs.rs:202
+msgid "This removes the copy of {title} {slot} that wine-pogue unpacked, if there is one."
+msgstr "Ka tangohia e tēnei te tārua o {title} {slot} i wetekina e wine-pogue, mēnā he tārua."
 
 #: src/wingames.rs:1440
 msgid "This wine-pogue ({version}) can't boot a whole Windows yet: update wine-pogue (Settings)."
@@ -8766,9 +8780,9 @@ msgstr "he kēmu ka uru ki waenga i ngā kōnae ake o Windows"
 msgid "a new package folder"
 msgstr "he kōpaki mōkihi hou"
 
-#: src/android.rs:532
-msgid "a newer version is installed: uninstall it first (its saves go too)"
-msgstr "kua tāutahia kētia he putanga hou ake: wetetāutahia i te tuatahi (ka mukua hoki ōna tiakinga)"
+#: src/android.rs:616
+msgid "a newer version is installed: uninstall it first"
+msgstr "kua tāutahia kētia he putanga hou ake: wetetāutahia i te tuatahi"
 
 #: src/disc/udf.rs:390
 msgid "a partition map of a kind not known here ({other})"
@@ -9265,6 +9279,10 @@ msgstr "i mutu i te tīmatanga tonu ({status})"
 #: src/consoles.rs:619
 msgid "it gave no reason"
 msgstr "kāore i homai he take"
+
+#: src/removal.rs:737
+msgid "it has changed meanwhile"
+msgstr "kua rerekē mai i te wā i pātaihia ai koe"
 
 #: src/disc/udf.rs:307
 msgid "it has no UDF anchor"
@@ -9819,9 +9837,9 @@ msgstr "kei te haere tonu te whakawhitinga"
 msgid "the transfer was cancelled"
 msgstr "kua whakakorea te whakawhitinga"
 
-#: src/android.rs:530
-msgid "the version installed is signed by somebody else: uninstall it first (its saves go too)"
-msgstr "nā tētahi atu te haina o te putanga kua tāutahia: wetetāutahia i te tuatahi (ka mukua hoki ōna tiakinga)"
+#: src/android.rs:614
+msgid "the version installed is signed by somebody else: uninstall it first"
+msgstr "nā tētahi atu te haina o te putanga kua tāutahia: wetetāutahia i te tuatahi"
 
 #: src/instances.rs:747
 msgid "the windows of the players couldn't be opened"
@@ -11133,6 +11151,10 @@ msgstr "Kei tō puna a {title}"
 msgid "{title} is installed"
 msgstr "Kua tāutahia a {title}"
 
+#: src/android.rs:855
+msgid "{title} is installed, but its saves from before couldn't be put back: {e}. They are in {file}."
+msgstr "Kua tāutahia a {title}, engari kāore i taea te whakahoki i ōna tiakinga o mua: {e}. Kei te kōnae {file} aua tiakinga."
+
 #: src/ui/mod.rs:792
 msgid "{title} is installed."
 msgstr "Kua tāutahia a {title}."
@@ -11144,6 +11166,10 @@ msgstr "Kua tāutahia a {title}."
 #: src/ui/windows.rs:1125
 msgid "{title} is removed"
 msgstr "kua tangohia a {title}"
+
+#: src/removal.rs:836
+msgid "{title} is removed, but not all of its files: {why}"
+msgstr "kua tangohia a {title}, engari e toe ana ētahi o ōna kōnae: {why}"
 
 #: src/ui/arcade.rs:555
 msgid "{title} is running"
@@ -11249,9 +11275,17 @@ msgstr "I mutu a {title} me te waehere mutunga {status}."
 msgid "{title} stopped: {e}."
 msgstr "Kua mutu a {title}: {e}."
 
+#: src/removal.rs:149
+msgid "{title} uses this too, so it stays."
+msgstr "E whakamahia ana hoki tēnei e {title}, nō reira ka noho tonu."
+
 #: src/ui/folders.rs:140
 msgid "{title} was added from your folders"
 msgstr "Kua tāpirihia a {title} mai i ō kōpaki"
+
+#: src/android.rs:963
+msgid "{title} wasn't uninstalled, because its saves couldn't be kept: {e}"
+msgstr "kāore i wetetāutahia a {title}, nā te mea kāore i taea te pupuri i ōna tiakinga: {e}"
 
 #: src/ui/mod.rs:794
 msgid "{title} {version} is installed."

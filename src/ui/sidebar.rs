@@ -240,7 +240,7 @@ impl Gui {
                     ui.dim(t!("Remove:"));
                     for s in others {
                         if ui.small_button(&s).on_hover_text(t!("Remove version {version}", version = s)).clicked() {
-                            self.dialog = Some(super::dialogs::Dialog::RemoveVersion { app: app.clone(), slot: s.clone(), saves: false });
+                            self.dialog = Some(super::dialogs::Dialog::RemoveVersion { boxes: super::removal::Boxes::new(self, app, Some(&s)), app: app.clone(), slot: s.clone() });
                         }
                     }
                 });

@@ -573,17 +573,23 @@ msgstr "正在为访客启用 Windows 游戏"
 msgid "Already here."
 msgstr "这里已有。"
 
-#: src/ui/windows.rs:1082
-msgid "Also delete its Wine prefix, with what's installed in it and its saves ({size})"
-msgstr "同时删除它的 Wine 前缀，包括其中安装的内容和存档（{size}）"
+#: src/ui/android.rs:217
+#: src/ui/consoles.rs:224
+#: src/ui/windows.rs:1079
+msgid "Also delete its saves"
+msgstr "同时删除它的存档"
 
 #: src/ui/dialogs.rs:761
 msgid "Also delete its saves and settings"
 msgstr "同时删除它的存档和设置"
 
-#: src/ui/dialogs.rs:764
-msgid "Also delete the game's own prefix, with its files ({size})"
-msgstr "同时删除游戏自己的前缀及其文件（{size}）"
+#: src/ui/removal.rs:67
+msgid "Also delete the game's files"
+msgstr "同时删除游戏文件"
+
+#: src/ui/removal.rs:68
+msgid "Also delete the game's files ({size})"
+msgstr "同时删除游戏文件（{size}）"
 
 #: src/ui/dialogs.rs:760
 msgid "Also delete the saves and settings of all {n} version"
@@ -1727,10 +1733,6 @@ msgstr "win32 游戏默认使用 GE-Proton 运行器"
 msgid "Delete"
 msgstr "Delete"
 
-#: src/ui/consoles.rs:217
-msgid "Delete its saves too, and the copies of earlier ones (this can't be undone)"
-msgstr "同时删除其存档和早期存档的备份（无法撤销）"
-
 #: src/ui/consoles.rs:219
 msgid "Delete what the game installed too ({size})"
 msgstr "同时删除游戏安装的数据（{size}）"
@@ -1738,14 +1740,6 @@ msgstr "同时删除游戏安装的数据（{size}）"
 #: src/ui/consoles.rs:548
 msgid "Deletes Pogue's copy. Your own file stays."
 msgstr "删除 Pogue 的副本。你自己的文件会保留。"
-
-#: src/ui/mod.rs:2385
-msgid "Deleting the game's prefix {folder}"
-msgstr "正在删除游戏的前缀 {folder}"
-
-#: src/ui/windows.rs:1119
-msgid "Deleting the prefix of {title}"
-msgstr "正在删除 {title} 的前缀"
 
 #: src/ui/windows.rs:1120
 msgid "Deleting {folder}"
@@ -3107,6 +3101,10 @@ msgstr "操作失败。请重试，或咨询前台。"
 msgid "It goes in {folder}."
 msgstr "它会放在 {folder}。"
 
+#: src/ui/removal.rs:44
+msgid "It is a link: only the link goes, not what it leads to."
+msgstr "这是一个符号链接：只删除链接本身，不删除它指向的内容。"
+
 #: src/ui/account.rs:197
 msgid "It is added to your account."
 msgstr "已计入你的账户。"
@@ -3209,10 +3207,6 @@ msgstr "它的 CD：启动时会新建一个硬盘镜像，把 CD 的安装文�
 msgid "Its ID is {id}. Once you accept, you'll get a code to type on that computer, so you know it's the computer you think."
 msgstr "它的 ID 是 {id}。接受后，你会得到一个配对码，需要在那台电脑上输入，以确认它就是你所想的那台电脑。"
 
-#: src/ui/family.rs:234
-msgid "The other computer's ID is {id}. Once you say yes, you'll get a code to type on it, so you know it's the computer you think."
-msgstr "对方电脑的 ID 是 {id}。同意后，你会得到一个配对码，需要在那台电脑上输入，以确认它就是你所想的那台电脑。"
-
 #: src/ui/family.rs:334
 #: src/ui/family.rs:353
 msgid "Its Pogue needs an update to share games."
@@ -3242,11 +3236,6 @@ msgstr "游戏文件已不存在"
 msgid "Its files aren't in their folder any more. Put them back to play it, or remove it from the library."
 msgstr "游戏文件已不在原来的文件夹中。要继续游玩，请将文件放回原处；也可以从游戏库中移除此游戏。"
 
-#: src/ui/dialogs.rs:756
-#: src/ui/windows.rs:1088
-msgid "Its files in {folder} are left alone."
-msgstr "它在 {folder} 中的文件不会被改动。"
-
 #: src/ui/windows.rs:242
 msgid "Its files stay where they are."
 msgstr "它的文件保留在原处。"
@@ -3254,6 +3243,10 @@ msgstr "它的文件保留在原处。"
 #: src/ui/library.rs:292
 msgid "Its folder is away"
 msgstr "找不到所在文件夹"
+
+#: src/removal.rs:150
+msgid "Its folder isn't only this game's, so it stays."
+msgstr "它的文件夹并非此游戏专用，因此会保留。"
 
 #: src/ui/sidebar.rs:522
 msgid "Its manifest asks for nothing special."
@@ -3263,14 +3256,22 @@ msgstr "它的清单没有特殊要求。"
 msgid "Its own install prefix"
 msgstr "它自己的安装前缀"
 
-#: src/ui/windows.rs:1085
-msgid "Its prefix {prefix} is left alone."
-msgstr "它的前缀 {prefix} 不会被改动。"
+#: src/removal.rs:153
+msgid "Its saves are among its files and go with them."
+msgstr "它的存档在游戏文件之中，会随文件一并删除。"
+
+#: src/ui/android.rs:221
+msgid "Its saves are kept, and are there again once you install it again."
+msgstr "它的存档会保留，再次安装游戏后即可恢复。"
 
 #: src/ui/windows.rs:538
 msgid "Its setup disk: its files are copied into one folder on a new C: drive, and its Setup runs from there in DOSBox-X when you start it, without swapping disks."
 msgid_plural "Its {n} setup disks: their files are copied into one folder on a new C: drive, and its Setup runs from there in DOSBox-X when you start it, without swapping disks."
 msgstr[0] "它的 {n} 张安装盘：文件会被复制到新 C: 盘上的同一个文件夹中，启动时在 DOSBox-X 里从那里运行安装程序，无需换盘。"
+
+#: src/ui/removal.rs:79
+msgid "Its whole Wine prefix goes, with everything in it: {folder} ({size})"
+msgstr "它的整个 Wine 前缀将被删除，包括其中的所有内容：{folder}（{size}）"
 
 #: src/ui/nearby.rs:526
 #: src/ui/nearby.rs:802
@@ -4125,6 +4126,10 @@ msgstr "在 ~/Games 或 Lutris 的前缀中未找到其他 UWP 游戏。"
 msgid "No place of that name was found."
 msgstr "未找到该名称的地点。"
 
+#: src/removal.rs:152
+msgid "No saves were found."
+msgstr "未找到存档。"
+
 #: src/guestsetup.rs:854
 msgid "No screen saver"
 msgstr "不使用屏幕保护程序"
@@ -4183,10 +4188,6 @@ msgstr "标准"
 #: src/ui/family.rs:357
 msgid "Not connected"
 msgstr "未连接"
-
-#: src/ui/mod.rs:2335
-msgid "Not deleting {folder}: it isn't only this game's prefix."
-msgstr "不删除 {folder}：它不只是此游戏的前缀。"
 
 #: src/ui/ready.rs:371
 msgid "Not downloaded"
@@ -4267,6 +4268,14 @@ msgstr "没有可用的了"
 #: src/runtime.rs:846
 msgid "Nothing to remove"
 msgstr "没有可移除的内容"
+
+#: src/removal.rs:776
+msgid "Nothing was removed. {why}"
+msgstr "未移除任何内容。{why}"
+
+#: src/removal.rs:781
+msgid "Nothing was removed: the game's folders have changed since you were asked. Try it again."
+msgstr "未移除任何内容：询问你之后，游戏的文件夹发生了变化。请重试。"
 
 #: src/knownapps_schema.rs:214
 msgid "Num Lock"
@@ -5017,9 +5026,9 @@ msgstr "Pogue 无法找到你的位置：{e}"
 msgid "Pogue couldn't reach the desktop to show it on"
 msgstr "Pogue 无法连接到用来显示游戏的桌面"
 
-#: src/ui/dialogs.rs:767
-msgid "Pogue didn't make this prefix (Lutris may have): anything else installed in it goes too."
-msgstr "这个前缀不是 Pogue 创建的（可能是 Lutris）：其中安装的其他内容也会一并删除。"
+#: src/removal.rs:154
+msgid "Pogue couldn't read all of its library, so this stays."
+msgstr "Pogue 无法读取完整的游戏库，因此会保留此项。"
 
 #: src/ps2.rs:251
 msgid "Pogue found a PlayStation 2 BIOS in {folder} and made a copy of its own ({names})"
@@ -5517,10 +5526,6 @@ msgstr "正在移除 {runner}"
 #: src/ui/mod.rs:2379
 msgid "Removing {title}"
 msgstr "正在移除 {title}"
-
-#: src/ui/mod.rs:2347
-msgid "Removing {title} {version}"
-msgstr "正在移除 {title} {version}"
 
 #: src/ui/dialogs.rs:371
 msgid "Rename"
@@ -6315,6 +6320,10 @@ msgstr "有些应用会为磁贴提供一个网址用于更新，每半小时或
 msgid "Some downloads didn't finish"
 msgstr "有些下载未完成"
 
+#: src/ui/removal.rs:71
+msgid "Some games keep saves among their files: those go too."
+msgstr "有些游戏把存档放在游戏文件之中：这些存档也会一并删除。"
+
 #: src/standard.rs:224
 msgid "Some games only play at the right web address, and others only without one. Change it if this one says that it can't be played here, or waits forever."
 msgstr "有些游戏只能在正确的网址上运行，另一些则只能在没有网址时运行。如果这个游戏提示不能在此处游玩，或一直停在等待状态，请更改此项。"
@@ -6826,9 +6835,9 @@ msgstr "目前找不到游戏所在的文件夹。要游玩，请连接它所在
 msgid "The four buttons"
 msgstr "四个按钮"
 
-#: src/ui/android.rs:210
-msgid "The game and its saves are deleted from this computer. This can't be undone."
-msgstr "游戏及其存档将从这台电脑上删除。此操作无法撤销。"
+#: src/ui/android.rs:216
+msgid "The game is deleted from this computer."
+msgstr "游戏将从这台电脑上删除。"
 
 #: src/ui/nearby.rs:99
 msgid "The game isn't in your library"
@@ -6890,10 +6899,6 @@ msgstr "游戏文件仍处于加密状态：Windows 会在磁盘上加密 GDK �
 #: src/ui/consoles.rs:200
 msgid "The game's files stay where they are: keep them there to play it."
 msgstr "游戏文件保留在原处：要玩这个游戏，请不要移动它们。"
-
-#: src/ui/consoles.rs:216
-msgid "The game's own files stay where they are, so you can add it again."
-msgstr "游戏本身的文件保留在原处，因此可以再次添加。"
 
 #: src/ui/windows.rs:1519
 msgid "The game's own icon again"
@@ -7028,6 +7033,10 @@ msgstr "已隐藏或已安装的游戏（{n}）"
 #: src/net/wire.rs:221
 msgid "The other computer sent something it shouldn't have"
 msgstr "对方电脑发送了不该发送的内容"
+
+#: src/ui/family.rs:234
+msgid "The other computer's ID is {id}. Once you say yes, you'll get a code to type on it, so you know it's the computer you think."
+msgstr "对方电脑的 ID 是 {id}。同意后，你会得到一个配对码，需要在那台电脑上输入，以确认它就是你所想的那台电脑。"
 
 #: src/net/wire.rs:82
 msgid "The other computer's Pogue is too new for this one: update Pogue"
@@ -7277,6 +7286,11 @@ msgstr "他们能看到彼此的名字和正在玩的游戏，也可以互相邀
 msgid "This Pogue's ID: {id}"
 msgstr "此 Pogue 的 ID：{id}"
 
+#: src/ui/android.rs:219
+#: src/ui/removal.rs:82
+msgid "This can't be undone."
+msgstr "此操作无法撤销。"
+
 #: src/ui/account.rs:79
 msgid "This code is for people with an account: log in first, then use it under “My account”."
 msgstr "此上机码仅供有账户的人使用：请先登录，再到“我的账户”中使用它。"
@@ -7375,9 +7389,9 @@ msgstr "只需进行一次。接下来桌面会要求输入密码；Pogue 不会
 msgid "This removes its menu entry, file associations and its copy in ~/.local/share/pogue/bin. Your games, their saves and wine-pogue stay; launchers made for games keep needing it, so remove those first if you won't reinstall. Starting Pogue again installs it again."
 msgstr "这会移除它的菜单项、文件关联以及它在 ~/.local/share/pogue/bin 中的副本。你的游戏及其存档和 wine-pogue 会保留；为游戏创建的启动器仍需要它，所以如果不打算重新安装，请先移除这些启动器。以后再启动 Pogue 时，它会重新安装自己。"
 
-#: src/ui/dialogs.rs:206
-msgid "This removes the copy of {title} {slot} that wine-pogue unpacked, if there is one. A folder you set it up from is left alone."
-msgstr "这会移除 wine-pogue 解包出的 {title} {slot} 副本（如果有）。设置它所用的文件夹不会被改动。"
+#: src/ui/dialogs.rs:202
+msgid "This removes the copy of {title} {slot} that wine-pogue unpacked, if there is one."
+msgstr "这会移除 wine-pogue 解包出的 {title} {slot} 副本（如果有）。"
 
 #: src/wingames.rs:1440
 msgid "This wine-pogue ({version}) can't boot a whole Windows yet: update wine-pogue (Settings)."
@@ -8736,9 +8750,9 @@ msgstr "一个会放进 Windows 系统文件中的游戏"
 msgid "a new package folder"
 msgstr "新的应用包文件夹"
 
-#: src/android.rs:532
-msgid "a newer version is installed: uninstall it first (its saves go too)"
-msgstr "已安装较新的版本：请先将其卸载（存档也会一并删除）"
+#: src/android.rs:616
+msgid "a newer version is installed: uninstall it first"
+msgstr "已安装较新的版本：请先将其卸载"
 
 #: src/disc/udf.rs:390
 msgid "a partition map of a kind not known here ({other})"
@@ -9233,6 +9247,10 @@ msgstr "它在启动时退出了（{status}）"
 #: src/consoles.rs:619
 msgid "it gave no reason"
 msgstr "没有给出原因"
+
+#: src/removal.rs:737
+msgid "it has changed meanwhile"
+msgstr "它在此期间发生了变化"
 
 #: src/disc/udf.rs:307
 msgid "it has no UDF anchor"
@@ -9787,9 +9805,9 @@ msgstr "传输仍在进行"
 msgid "the transfer was cancelled"
 msgstr "传输已被取消"
 
-#: src/android.rs:530
-msgid "the version installed is signed by somebody else: uninstall it first (its saves go too)"
-msgstr "已安装的版本由其他人签名：请先将其卸载（存档也会一并删除）"
+#: src/android.rs:614
+msgid "the version installed is signed by somebody else: uninstall it first"
+msgstr "已安装的版本由其他人签名：请先将其卸载"
 
 #: src/instances.rs:747
 msgid "the windows of the players couldn't be opened"
@@ -11076,6 +11094,10 @@ msgstr "{title} 已在游戏库中"
 msgid "{title} is installed"
 msgstr "{title} 已安装"
 
+#: src/android.rs:855
+msgid "{title} is installed, but its saves from before couldn't be put back: {e}. They are in {file}."
+msgstr "{title} 已安装，但无法恢复以前的存档：{e}。存档位于 {file}。"
+
 #: src/ui/mod.rs:792
 msgid "{title} is installed."
 msgstr "{title} 已安装。"
@@ -11087,6 +11109,10 @@ msgstr "{title} 已安装。"
 #: src/ui/windows.rs:1125
 msgid "{title} is removed"
 msgstr "已移除 {title}"
+
+#: src/removal.rs:836
+msgid "{title} is removed, but not all of its files: {why}"
+msgstr "已移除 {title}，但未能删除它的全部文件：{why}"
 
 #: src/ui/arcade.rs:555
 msgid "{title} is running"
@@ -11190,9 +11216,17 @@ msgstr "{title} 已停止，退出状态为 {status}。"
 msgid "{title} stopped: {e}."
 msgstr "{title} 已停止：{e}。"
 
+#: src/removal.rs:149
+msgid "{title} uses this too, so it stays."
+msgstr "{title} 也在使用此项，因此会保留。"
+
 #: src/ui/folders.rs:140
 msgid "{title} was added from your folders"
 msgstr "已从你的文件夹添加 {title}"
+
+#: src/android.rs:963
+msgid "{title} wasn't uninstalled, because its saves couldn't be kept: {e}"
+msgstr "未卸载 {title}，因为无法保留它的存档：{e}"
 
 #: src/ui/mod.rs:794
 msgid "{title} {version} is installed."

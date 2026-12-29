@@ -2,6 +2,7 @@
 use super::Dim;
 use super::Roomy;
 use super::fonts::Weight;
+use super::removal::Boxes;
 use super::{Gui, Level, Pick};
 use crate::apps::App;
 use crate::install::{self, Found, PackageInfo, SameName};
@@ -16,8 +17,8 @@ pub enum Dialog {
     Found { items: Vec<(Found, bool)>, launcher: bool },
     IsoChoose { insp: iso::Inspection, choice: usize, prefix: String, title: String, launcher: bool },
     IsoPick { installed: iso::Installed, choice: usize },
-    Uninstall { app: App, saves: bool, prefix: Option<(PathBuf, bool)>, delete_prefix: bool },
-    RemoveVersion { app: App, slot: String, saves: bool },
+    Uninstall { app: App, boxes: Boxes },
+    RemoveVersion { app: App, slot: String, boxes: Boxes },
     /// "Submit the last log to the developer": for a run that went wrong without a crash notice, with what the player
     /// says happened.
     SubmitLog { app: App, log: PathBuf, note: String },
@@ -74,7 +75,7 @@ pub enum Dialog {
     /// Removing a game that isn't a UWP app: a Windows game set up here, or a launcher's game.
     /// A console's game for several players at this computer.
     Several(super::consoles::Several),
-    RemoveOther { app: App, delete_prefix: bool, installed: bool },
+    RemoveOther { app: App, boxes: Boxes },
     /// The players on the network, and the lobby; `game` (its id): one is opened for it (nearby.rs).
     Nearby { game: Option<String> },
     /// The computers connected with this one, and their games (family.rs).
@@ -100,15 +101,8 @@ pub fn export_appx(app: &App) -> Dialog {
 }
 
 pub fn uninstall(gui: &Gui, app: &App) -> Dialog {
-    if !app.is_uwp() {
-        return Dialog::RemoveOther { app: app.clone(), delete_prefix: false, installed: false };
-    }
-    // the game's own prefix: one the GUI made for an ISO install, or the Lutris-style one its files are in
-    let created = gui.state.created_prefixes.get(&app.name).cloned()
-        .or_else(|| app.prefix.starts_with(paths::app_prefixes()).then(|| app.prefix.clone()));
-    let prefix = created.clone().map(|p| (p, true)).or_else(|| app.source_prefix().map(|p| (p, false)))
-        .filter(|(p, _)| gui.deletable_prefix(app, p));
-    Dialog::Uninstall { app: app.clone(), saves: false, prefix, delete_prefix: false }
+    let (app, boxes) = (app.clone(), Boxes::new(gui, app, None));
+    if app.is_uwp() { Dialog::Uninstall { app, boxes } } else { Dialog::RemoveOther { app, boxes } }
 }
 
 pub(super) enum Outcome {
@@ -196,22 +190,21 @@ impl Gui {
                 let inst = installed.clone();
                 modal(ctx, "isopick", 520.0, |ui| self.iso_pick_dialog(ui, &inst, choice))
             }
-            Dialog::Uninstall { app, saves, prefix, delete_prefix } => {
+            Dialog::Uninstall { app, boxes } => {
                 let app = app.clone();
-                let prefix = prefix.clone();
-                modal(ctx, "uninstall", 500.0, |ui| self.uninstall_dialog(ui, &app, saves, prefix, delete_prefix))
+                modal(ctx, "uninstall", 500.0, |ui| self.uninstall_dialog(ui, &app, boxes))
             }
-            Dialog::RemoveVersion { app, slot, saves } => {
+            Dialog::RemoveVersion { app, slot, boxes } => {
                 let (app, slot) = (app.clone(), slot.clone());
                 modal(ctx, "rmver", 440.0, |ui| {
                     ui.heading(t!("Remove version {slot}?", slot));
-                    ui.label(t!("This removes the copy of {title} {slot} that wine-pogue unpacked, if there is one. A folder you set it up from is left alone.",
-                                title = self.title_of(&app), slot));
-                    super::check(ui, saves, t!("Also delete the saves and settings of version {slot}", slot));
+                    let title = self.title_of(&app);
+                    ui.label(t!("This removes the copy of {title} {slot} that wine-pogue unpacked, if there is one.", title, slot));
+                    self.removal_boxes(ui, &title, boxes, &t!("Also delete the saves and settings of version {slot}", slot));
                     ui.add_space(8.0);
                     ui.horizontal(|ui| {
                         if ui.button(RichText::new(t!("Remove")).color(super::theme::red(ui))).clicked() {
-                            self.remove_version(&app, slot.clone(), *saves);
+                            self.remove_game(&app, Some(&slot), boxes);
                             return Outcome::Close;
                         }
                         if ui.button(t!("Cancel")).clicked() { Outcome::Close } else { Outcome::Keep }
@@ -345,9 +338,9 @@ impl Gui {
                 modal(ctx, "tuneos", 520.0, |ui| self.tune_os_dialog(ui, &id))
             }
             Dialog::WinPick { found, choice } => modal(ctx, "winpick", 540.0, |ui| self.win_pick_dialog(ui, found, choice)),
-            Dialog::RemoveOther { app, delete_prefix, installed } => {
+            Dialog::RemoveOther { app, boxes } => {
                 let app = app.clone();
-                modal(ctx, "removeother", 500.0, |ui| self.remove_other_dialog(ui, &app, delete_prefix, installed))
+                modal(ctx, "removeother", 500.0, |ui| self.remove_other_dialog(ui, &app, boxes))
             }
             Dialog::AddVersionChoice => {
                 modal(ctx, "addver", 420.0, |ui| {
@@ -753,35 +746,27 @@ impl Gui {
         }).inner
     }
 
-    fn uninstall_dialog(&mut self, ui: &mut egui::Ui, app: &App, saves: &mut bool, prefix: Option<(PathBuf, bool)>, delete_prefix: &mut bool) -> Outcome {
+    fn uninstall_dialog(&mut self, ui: &mut egui::Ui, app: &App, boxes: &mut Boxes) -> Outcome {
         let title = self.title_of(app);
         ui.heading(t!("Uninstall {title}?", title));
         ui.label(t!("Removes what wine-pogue set up for it: its links in the prefix, its registrations, launchers, settings, and the copies it unpacked from package files."));
-        if let Some(src) = &app.source {
-            if prefix.is_none() && !src.starts_with(paths::uwp_data()) {
-                ui.label(RichText::new(t!("Its files in {folder} are left alone.", folder = src.display())).color(super::theme::dim(ui)));
-            }
-        }
         let versions = if app.home.is_some() { 1 } else { app.versions.len() };
-        super::check(ui, saves, if versions > 1 { tn!(versions, "Also delete the saves and settings of all {n} version", "Also delete the saves and settings of all {n} versions") }
-                               else { t!("Also delete its saves and settings").to_string() });
-        if let Some((p, created)) = &prefix {
-            let size = self.sizes.get(p).map(util::human_size).unwrap_or_else(|| t!("counting…").into());
-            super::check(ui, delete_prefix, t!("Also delete the game's own prefix, with its files ({size})", size));
-            ui.add(egui::Label::new(RichText::new(p.display().to_string()).color(super::theme::dim(ui)).size(11.5)).truncate());
-            if !created && *delete_prefix {
-                ui.colored_label(super::theme::warn(ui), t!("Pogue didn't make this prefix (Lutris may have): anything else installed in it goes too."));
-            }
-        }
-        let in_steam = self.steam_state(app);
-        if in_steam {
+        let saves = if versions > 1 { tn!(versions, "Also delete the saves and settings of all {n} version", "Also delete the saves and settings of all {n} versions") }
+                    else { t!("Also delete its saves and settings").to_string() };
+        self.removal_boxes(ui, &title, boxes, &saves);
+        if self.steam_state(app) {
             ui.label(t!("Its Steam shortcut is removed too (Steam must be closed)."));
         }
         ui.add_space(8.0);
+        self.remove_buttons(ui, app, boxes, t!("Uninstall"))
+    }
+
+    /// The buttons of the windows that remove a whole game.
+    pub(super) fn remove_buttons(&mut self, ui: &mut egui::Ui, app: &App, boxes: &Boxes, remove: &str) -> Outcome {
         ui.horizontal(|ui| {
-            if ui.add_enabled(!self.is_running(app), egui::Button::new(RichText::new(t!("Uninstall")).color(super::theme::red(ui)))).clicked() {
-                let p = if *delete_prefix { prefix.as_ref().map(|(p, _)| p.clone()) } else { None };
-                self.uninstall(app.clone(), *saves, p, in_steam);
+            if ui.add_enabled(!self.is_running(app), egui::Button::new(RichText::new(remove).color(super::theme::red(ui))))
+                .on_disabled_hover_text(t!("Close the game first")).clicked() {
+                self.remove_game(app, None, boxes);
                 return Outcome::Close;
             }
             if ui.button(t!("Cancel")).clicked() { Outcome::Close } else { Outcome::Keep }

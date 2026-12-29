@@ -581,17 +581,23 @@ msgstr "Windows-Spiele für Gäste werden erlaubt"
 msgid "Already here."
 msgstr "Schon vorhanden."
 
-#: src/ui/windows.rs:1082
-msgid "Also delete its Wine prefix, with what's installed in it and its saves ({size})"
-msgstr "Auch das Wine-Präfix löschen, samt allem darin Installierten und den Spielständen ({size})"
+#: src/ui/android.rs:217
+#: src/ui/consoles.rs:224
+#: src/ui/windows.rs:1079
+msgid "Also delete its saves"
+msgstr "Auch die Spielstände löschen"
 
 #: src/ui/dialogs.rs:761
 msgid "Also delete its saves and settings"
 msgstr "Auch die Spielstände und Einstellungen löschen"
 
-#: src/ui/dialogs.rs:764
-msgid "Also delete the game's own prefix, with its files ({size})"
-msgstr "Auch das eigene Präfix des Spiels samt seinen Dateien löschen ({size})"
+#: src/ui/removal.rs:67
+msgid "Also delete the game's files"
+msgstr "Auch die Dateien des Spiels löschen"
+
+#: src/ui/removal.rs:68
+msgid "Also delete the game's files ({size})"
+msgstr "Auch die Dateien des Spiels löschen ({size})"
 
 #: src/ui/dialogs.rs:760
 msgid "Also delete the saves and settings of all {n} version"
@@ -1736,10 +1742,6 @@ msgstr "win32-Spiele standardmäßig mit dem Runner GE-Proton starten"
 msgid "Delete"
 msgstr "Entf"
 
-#: src/ui/consoles.rs:217
-msgid "Delete its saves too, and the copies of earlier ones (this can't be undone)"
-msgstr "Auch die Spielstände löschen, samt den Kopien der früheren (kann nicht rückgängig gemacht werden)"
-
 #: src/ui/consoles.rs:219
 msgid "Delete what the game installed too ({size})"
 msgstr "Auch löschen, was das Spiel installiert hat ({size})"
@@ -1747,14 +1749,6 @@ msgstr "Auch löschen, was das Spiel installiert hat ({size})"
 #: src/ui/consoles.rs:548
 msgid "Deletes Pogue's copy. Your own file stays."
 msgstr "Löscht Pogues Kopie. Ihre eigene Datei bleibt."
-
-#: src/ui/mod.rs:2385
-msgid "Deleting the game's prefix {folder}"
-msgstr "Präfix des Spiels wird gelöscht: {folder}"
-
-#: src/ui/windows.rs:1119
-msgid "Deleting the prefix of {title}"
-msgstr "Präfix von {title} wird gelöscht"
 
 #: src/ui/windows.rs:1120
 msgid "Deleting {folder}"
@@ -3119,6 +3113,10 @@ msgstr "Das hat nicht funktioniert. Versuchen Sie es noch einmal oder fragen Sie
 msgid "It goes in {folder}."
 msgstr "Es wird in {folder} abgelegt."
 
+#: src/ui/removal.rs:44
+msgid "It is a link: only the link goes, not what it leads to."
+msgstr "Das ist ein symbolischer Link: Nur der Link wird gelöscht, nicht das, worauf er verweist."
+
 #: src/ui/account.rs:197
 msgid "It is added to your account."
 msgstr "Es wurde Ihrem Konto hinzugefügt."
@@ -3221,10 +3219,6 @@ msgstr "Seine CD: Beim Start wird ein neues Festplatten-Image angelegt, die Setu
 msgid "Its ID is {id}. Once you accept, you'll get a code to type on that computer, so you know it's the computer you think."
 msgstr "Seine ID lautet {id}. Wenn Sie annehmen, erhalten Sie einen Code, den Sie dort eingeben – so wissen Sie, dass es wirklich der Computer ist, den Sie meinen."
 
-#: src/ui/family.rs:234
-msgid "The other computer's ID is {id}. Once you say yes, you'll get a code to type on it, so you know it's the computer you think."
-msgstr "Der andere Computer hat die ID {id}. Wenn Sie zustimmen, erhalten Sie einen Code, der dort eingegeben wird. So wissen Sie, dass es der Computer ist, den Sie meinen."
-
 #: src/ui/family.rs:334
 #: src/ui/family.rs:353
 msgid "Its Pogue needs an update to share games."
@@ -3254,11 +3248,6 @@ msgstr "Dateien fehlen"
 msgid "Its files aren't in their folder any more. Put them back to play it, or remove it from the library."
 msgstr "Die Dateien des Spiels sind nicht mehr in ihrem Ordner. Legen Sie sie zurück, um es zu spielen, oder entfernen Sie es aus der Bibliothek."
 
-#: src/ui/dialogs.rs:756
-#: src/ui/windows.rs:1088
-msgid "Its files in {folder} are left alone."
-msgstr "Seine Dateien in {folder} bleiben unangetastet."
-
 #: src/ui/windows.rs:242
 msgid "Its files stay where they are."
 msgstr "Seine Dateien bleiben, wo sie sind."
@@ -3266,6 +3255,10 @@ msgstr "Seine Dateien bleiben, wo sie sind."
 #: src/ui/library.rs:292
 msgid "Its folder is away"
 msgstr "Ordner nicht erreichbar"
+
+#: src/removal.rs:150
+msgid "Its folder isn't only this game's, so it stays."
+msgstr "Der Ordner gehört nicht nur zu diesem Spiel, deshalb bleibt er."
 
 #: src/ui/sidebar.rs:522
 msgid "Its manifest asks for nothing special."
@@ -3275,15 +3268,23 @@ msgstr "Sein Manifest verlangt nichts Besonderes."
 msgid "Its own install prefix"
 msgstr "Eigenes Installationspräfix"
 
-#: src/ui/windows.rs:1085
-msgid "Its prefix {prefix} is left alone."
-msgstr "Sein Präfix {prefix} bleibt unangetastet."
+#: src/removal.rs:153
+msgid "Its saves are among its files and go with them."
+msgstr "Die Spielstände liegen bei den Dateien des Spiels und werden mit ihnen gelöscht."
+
+#: src/ui/android.rs:221
+msgid "Its saves are kept, and are there again once you install it again."
+msgstr "Die Spielstände bleiben erhalten und sind wieder da, sobald Sie das Spiel erneut installieren."
 
 #: src/ui/windows.rs:538
 msgid "Its setup disk: its files are copied into one folder on a new C: drive, and its Setup runs from there in DOSBox-X when you start it, without swapping disks."
 msgid_plural "Its {n} setup disks: their files are copied into one folder on a new C: drive, and its Setup runs from there in DOSBox-X when you start it, without swapping disks."
 msgstr[0] "Seine Setup-Diskette: Deren Dateien werden in einen Ordner auf einem neuen Laufwerk C: kopiert, und das Setup läuft beim Start von dort in DOSBox-X, ganz ohne Diskettenwechsel."
 msgstr[1] "Seine {n} Setup-Disketten: Deren Dateien werden in einen Ordner auf einem neuen Laufwerk C: kopiert, und das Setup läuft beim Start von dort in DOSBox-X, ganz ohne Diskettenwechsel."
+
+#: src/ui/removal.rs:79
+msgid "Its whole Wine prefix goes, with everything in it: {folder} ({size})"
+msgstr "Das ganze Wine-Präfix wird gelöscht, mit allem darin: {folder} ({size})"
 
 #: src/ui/nearby.rs:526
 #: src/ui/nearby.rs:802
@@ -4141,6 +4142,10 @@ msgstr "Keine weiteren UWP-Spiele in ~/Games oder den Präfixen von Lutris gefun
 msgid "No place of that name was found."
 msgstr "Kein Ort mit diesem Namen gefunden."
 
+#: src/removal.rs:152
+msgid "No saves were found."
+msgstr "Es wurden keine Spielstände gefunden."
+
 #: src/guestsetup.rs:854
 msgid "No screen saver"
 msgstr "Kein Bildschirmschoner"
@@ -4199,10 +4204,6 @@ msgstr "Normal"
 #: src/ui/family.rs:357
 msgid "Not connected"
 msgstr "Nicht verbunden"
-
-#: src/ui/mod.rs:2335
-msgid "Not deleting {folder}: it isn't only this game's prefix."
-msgstr "{folder} wird nicht gelöscht: Es ist nicht nur das Präfix dieses Spiels."
 
 #: src/ui/ready.rs:371
 msgid "Not downloaded"
@@ -4283,6 +4284,14 @@ msgstr "Nichts mehr übrig"
 #: src/runtime.rs:846
 msgid "Nothing to remove"
 msgstr "Nichts zu entfernen"
+
+#: src/removal.rs:776
+msgid "Nothing was removed. {why}"
+msgstr "Es wurde nichts entfernt. {why}"
+
+#: src/removal.rs:781
+msgid "Nothing was removed: the game's folders have changed since you were asked. Try it again."
+msgstr "Es wurde nichts entfernt: Die Ordner des Spiels haben sich seit der Frage geändert. Versuchen Sie es noch einmal."
 
 #: src/knownapps_schema.rs:214
 msgid "Num Lock"
@@ -5033,9 +5042,9 @@ msgstr "Pogue konnte Ihren Standort nicht ermitteln: {e}"
 msgid "Pogue couldn't reach the desktop to show it on"
 msgstr "Pogue konnte den Desktop nicht erreichen, auf dem das Spiel erscheinen soll"
 
-#: src/ui/dialogs.rs:767
-msgid "Pogue didn't make this prefix (Lutris may have): anything else installed in it goes too."
-msgstr "Pogue hat dieses Präfix nicht erstellt (vielleicht Lutris): Alles andere, was darin installiert ist, wird ebenfalls gelöscht."
+#: src/removal.rs:154
+msgid "Pogue couldn't read all of its library, so this stays."
+msgstr "Pogue konnte seine Bibliothek nicht vollständig lesen, deshalb bleibt dies erhalten."
 
 #: src/ps2.rs:251
 msgid "Pogue found a PlayStation 2 BIOS in {folder} and made a copy of its own ({names})"
@@ -5535,10 +5544,6 @@ msgstr "{runner} wird entfernt"
 #: src/ui/mod.rs:2379
 msgid "Removing {title}"
 msgstr "{title} wird entfernt"
-
-#: src/ui/mod.rs:2347
-msgid "Removing {title} {version}"
-msgstr "{title} {version} wird entfernt"
 
 #: src/ui/dialogs.rs:371
 msgid "Rename"
@@ -6336,6 +6341,10 @@ msgstr "Manche Apps geben ihren Kacheln eine Webadresse für Updates, alle halbe
 msgid "Some downloads didn't finish"
 msgstr "Einige Downloads wurden nicht fertig"
 
+#: src/ui/removal.rs:71
+msgid "Some games keep saves among their files: those go too."
+msgstr "Manche Spiele legen Spielstände bei ihren Dateien ab: Auch diese Spielstände werden gelöscht."
+
 #: src/standard.rs:224
 msgid "Some games only play at the right web address, and others only without one. Change it if this one says that it can't be played here, or waits forever."
 msgstr "Manche Spiele laufen nur unter der richtigen Webadresse, andere nur ganz ohne. Ändern Sie das, wenn dieses Spiel meldet, dass es hier nicht gespielt werden kann, oder wenn es endlos lädt."
@@ -6849,9 +6858,9 @@ msgstr "Der Ordner des Spiels ist derzeit nicht erreichbar. Verbinden Sie das La
 msgid "The four buttons"
 msgstr "Die vier Knöpfe"
 
-#: src/ui/android.rs:210
-msgid "The game and its saves are deleted from this computer. This can't be undone."
-msgstr "Das Spiel und seine Spielstände werden von diesem Computer gelöscht. Das kann nicht rückgängig gemacht werden."
+#: src/ui/android.rs:216
+msgid "The game is deleted from this computer."
+msgstr "Das Spiel wird von diesem Computer gelöscht."
 
 #: src/ui/nearby.rs:99
 msgid "The game isn't in your library"
@@ -6913,10 +6922,6 @@ msgstr "Die Dateien des Spiels sind noch verschlüsselt: Windows speichert GDK-S
 #: src/ui/consoles.rs:200
 msgid "The game's files stay where they are: keep them there to play it."
 msgstr "Die Dateien des Spiels bleiben, wo sie sind: Lassen Sie sie dort, um es zu spielen."
-
-#: src/ui/consoles.rs:216
-msgid "The game's own files stay where they are, so you can add it again."
-msgstr "Die Dateien des Spiels bleiben, wo sie sind, sodass Sie es wieder hinzufügen können."
 
 #: src/ui/windows.rs:1519
 msgid "The game's own icon again"
@@ -7052,6 +7057,10 @@ msgstr "Ausgeblendete und installierte ({n})"
 #: src/net/wire.rs:221
 msgid "The other computer sent something it shouldn't have"
 msgstr "Der andere Computer hat etwas Unzulässiges gesendet"
+
+#: src/ui/family.rs:234
+msgid "The other computer's ID is {id}. Once you say yes, you'll get a code to type on it, so you know it's the computer you think."
+msgstr "Der andere Computer hat die ID {id}. Wenn Sie zustimmen, erhalten Sie einen Code, der dort eingegeben wird. So wissen Sie, dass es der Computer ist, den Sie meinen."
 
 #: src/net/wire.rs:82
 msgid "The other computer's Pogue is too new for this one: update Pogue"
@@ -7302,6 +7311,11 @@ msgstr "Sie sehen gegenseitig ihre Namen und was die anderen spielen, und könne
 msgid "This Pogue's ID: {id}"
 msgstr "ID dieses Pogue: {id}"
 
+#: src/ui/android.rs:219
+#: src/ui/removal.rs:82
+msgid "This can't be undone."
+msgstr "Das kann nicht rückgängig gemacht werden."
+
 #: src/ui/account.rs:79
 msgid "This code is for people with an account: log in first, then use it under “My account”."
 msgstr "Dieser Code ist für Leute mit einem Konto: Melden Sie sich zuerst an und verwenden Sie ihn dann unter „Mein Konto“."
@@ -7400,9 +7414,9 @@ msgstr "Das ist nur einmal nötig. Als Nächstes fragt Ihr Desktop nach Ihrem Pa
 msgid "This removes its menu entry, file associations and its copy in ~/.local/share/pogue/bin. Your games, their saves and wine-pogue stay; launchers made for games keep needing it, so remove those first if you won't reinstall. Starting Pogue again installs it again."
 msgstr "Damit werden der Menüeintrag, die Dateizuordnungen und die Kopie in ~/.local/share/pogue/bin entfernt. Ihre Spiele, deren Spielstände und wine-pogue bleiben; für Spiele angelegte Verknüpfungen brauchen Pogue weiterhin, entfernen Sie diese also zuerst, wenn Sie es nicht neu installieren. Wenn Sie Pogue wieder starten, installiert es sich erneut."
 
-#: src/ui/dialogs.rs:206
-msgid "This removes the copy of {title} {slot} that wine-pogue unpacked, if there is one. A folder you set it up from is left alone."
-msgstr "Damit wird die von wine-pogue entpackte Kopie von {title} {slot} entfernt, falls vorhanden. Ein Ordner, aus dem Sie es eingerichtet haben, bleibt unangetastet."
+#: src/ui/dialogs.rs:202
+msgid "This removes the copy of {title} {slot} that wine-pogue unpacked, if there is one."
+msgstr "Damit wird die von wine-pogue entpackte Kopie von {title} {slot} entfernt, falls vorhanden."
 
 #: src/wingames.rs:1440
 msgid "This wine-pogue ({version}) can't boot a whole Windows yet: update wine-pogue (Settings)."
@@ -8766,9 +8780,9 @@ msgstr "ein Spiel, das zwischen die Dateien von Windows selbst käme"
 msgid "a new package folder"
 msgstr "ein neuer Paketordner"
 
-#: src/android.rs:532
-msgid "a newer version is installed: uninstall it first (its saves go too)"
-msgstr "eine neuere Version ist installiert: Deinstallieren Sie sie zuerst (auch die Spielstände werden dabei gelöscht)"
+#: src/android.rs:616
+msgid "a newer version is installed: uninstall it first"
+msgstr "eine neuere Version ist installiert: Deinstallieren Sie sie zuerst"
 
 #: src/disc/udf.rs:390
 msgid "a partition map of a kind not known here ({other})"
@@ -9265,6 +9279,10 @@ msgstr "es hat sich beim Start beendet ({status})"
 #: src/consoles.rs:619
 msgid "it gave no reason"
 msgstr "es wurde kein Grund angegeben"
+
+#: src/removal.rs:737
+msgid "it has changed meanwhile"
+msgstr "es hat sich inzwischen geändert"
 
 #: src/disc/udf.rs:307
 msgid "it has no UDF anchor"
@@ -9819,9 +9837,9 @@ msgstr "die Übertragung läuft noch"
 msgid "the transfer was cancelled"
 msgstr "die Übertragung wurde abgebrochen"
 
-#: src/android.rs:530
-msgid "the version installed is signed by somebody else: uninstall it first (its saves go too)"
-msgstr "die installierte Version ist von jemand anderem signiert: Deinstallieren Sie sie zuerst (auch die Spielstände werden dabei gelöscht)"
+#: src/android.rs:614
+msgid "the version installed is signed by somebody else: uninstall it first"
+msgstr "die installierte Version ist von jemand anderem signiert: Deinstallieren Sie sie zuerst"
 
 #: src/instances.rs:747
 msgid "the windows of the players couldn't be opened"
@@ -11133,6 +11151,10 @@ msgstr "{title} ist in Ihrer Bibliothek"
 msgid "{title} is installed"
 msgstr "{title} ist installiert"
 
+#: src/android.rs:855
+msgid "{title} is installed, but its saves from before couldn't be put back: {e}. They are in {file}."
+msgstr "{title} ist installiert, aber die früheren Spielstände konnten nicht wiederhergestellt werden: {e}. Sie liegen in {file}."
+
 #: src/ui/mod.rs:792
 msgid "{title} is installed."
 msgstr "{title} ist installiert."
@@ -11144,6 +11166,10 @@ msgstr "{title} ist installiert."
 #: src/ui/windows.rs:1125
 msgid "{title} is removed"
 msgstr "{title} ist entfernt"
+
+#: src/removal.rs:836
+msgid "{title} is removed, but not all of its files: {why}"
+msgstr "{title} ist entfernt, aber nicht alle Dateien des Spiels: {why}"
 
 #: src/ui/arcade.rs:555
 msgid "{title} is running"
@@ -11249,9 +11275,17 @@ msgstr "{title} wurde mit Exit-Status {status} beendet."
 msgid "{title} stopped: {e}."
 msgstr "{title} wurde beendet: {e}."
 
+#: src/removal.rs:149
+msgid "{title} uses this too, so it stays."
+msgstr "{title} verwendet das auch, deshalb bleibt es."
+
 #: src/ui/folders.rs:140
 msgid "{title} was added from your folders"
 msgstr "{title} wurde aus Ihren Ordnern hinzugefügt"
+
+#: src/android.rs:963
+msgid "{title} wasn't uninstalled, because its saves couldn't be kept: {e}"
+msgstr "{title} wurde nicht deinstalliert, weil die Spielstände nicht aufbewahrt werden konnten: {e}"
 
 #: src/ui/mod.rs:794
 msgid "{title} {version} is installed."

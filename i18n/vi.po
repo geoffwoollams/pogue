@@ -573,17 +573,23 @@ msgstr "Đang cho phép game Windows cho khách"
 msgid "Already here."
 msgstr "Đã có ở đây."
 
-#: src/ui/windows.rs:1082
-msgid "Also delete its Wine prefix, with what's installed in it and its saves ({size})"
-msgstr "Xóa cả prefix Wine, cùng những gì đã cài đặt trong đó và các bản lưu ({size})"
+#: src/ui/android.rs:217
+#: src/ui/consoles.rs:224
+#: src/ui/windows.rs:1079
+msgid "Also delete its saves"
+msgstr "Xóa cả bản lưu"
 
 #: src/ui/dialogs.rs:761
 msgid "Also delete its saves and settings"
 msgstr "Xóa cả bản lưu và thiết lập"
 
-#: src/ui/dialogs.rs:764
-msgid "Also delete the game's own prefix, with its files ({size})"
-msgstr "Xóa cả prefix riêng của game, cùng các tệp trong đó ({size})"
+#: src/ui/removal.rs:67
+msgid "Also delete the game's files"
+msgstr "Xóa cả các tệp của game"
+
+#: src/ui/removal.rs:68
+msgid "Also delete the game's files ({size})"
+msgstr "Xóa cả các tệp của game ({size})"
 
 #: src/ui/dialogs.rs:760
 msgid "Also delete the saves and settings of all {n} version"
@@ -1727,10 +1733,6 @@ msgstr "Mặc định dùng trình chạy GE-Proton cho game win32"
 msgid "Delete"
 msgstr "Delete"
 
-#: src/ui/consoles.rs:217
-msgid "Delete its saves too, and the copies of earlier ones (this can't be undone)"
-msgstr "Xóa cả bản lưu, và các bản sao của những lần lưu trước (không thể hoàn tác)"
-
 #: src/ui/consoles.rs:219
 msgid "Delete what the game installed too ({size})"
 msgstr "Xóa cả những gì game đã cài đặt ({size})"
@@ -1738,14 +1740,6 @@ msgstr "Xóa cả những gì game đã cài đặt ({size})"
 #: src/ui/consoles.rs:548
 msgid "Deletes Pogue's copy. Your own file stays."
 msgstr "Xóa bản sao của Pogue. Tệp của bạn vẫn còn."
-
-#: src/ui/mod.rs:2385
-msgid "Deleting the game's prefix {folder}"
-msgstr "Đang xóa prefix của game {folder}"
-
-#: src/ui/windows.rs:1119
-msgid "Deleting the prefix of {title}"
-msgstr "Đang xóa prefix của {title}"
 
 #: src/ui/windows.rs:1120
 msgid "Deleting {folder}"
@@ -3107,6 +3101,10 @@ msgstr "Không thực hiện được. Hãy thử lại, hoặc hỏi tại qu�
 msgid "It goes in {folder}."
 msgstr "Được để trong {folder}."
 
+#: src/ui/removal.rs:44
+msgid "It is a link: only the link goes, not what it leads to."
+msgstr "Đây là một liên kết tượng trưng: chỉ liên kết bị xóa, còn thứ mà nó trỏ đến thì không."
+
 #: src/ui/account.rs:197
 msgid "It is added to your account."
 msgstr "Đã được thêm vào tài khoản của bạn."
@@ -3209,10 +3207,6 @@ msgstr "CD của Windows này: khi bạn khởi động, một ảnh ổ cứng 
 msgid "Its ID is {id}. Once you accept, you'll get a code to type on that computer, so you know it's the computer you think."
 msgstr "ID của máy là {id}. Khi chấp nhận, bạn sẽ nhận được một mã để nhập trên máy đó, nhờ vậy bạn biết đó đúng là máy tính mình nghĩ."
 
-#: src/ui/family.rs:234
-msgid "The other computer's ID is {id}. Once you say yes, you'll get a code to type on it, so you know it's the computer you think."
-msgstr "ID của máy tính kia là {id}. Khi bạn đồng ý, bạn sẽ nhận được một mã để nhập trên máy tính đó, nhờ vậy bạn biết đó đúng là máy tính bạn nghĩ."
-
 #: src/ui/family.rs:334
 #: src/ui/family.rs:353
 msgid "Its Pogue needs an update to share games."
@@ -3242,11 +3236,6 @@ msgstr "Tệp của game không còn"
 msgid "Its files aren't in their folder any more. Put them back to play it, or remove it from the library."
 msgstr "Tệp của game không còn trong thư mục. Hãy để lại chỗ cũ để chơi, hoặc gỡ game khỏi thư viện."
 
-#: src/ui/dialogs.rs:756
-#: src/ui/windows.rs:1088
-msgid "Its files in {folder} are left alone."
-msgstr "Các tệp trong {folder} được giữ nguyên."
-
 #: src/ui/windows.rs:242
 msgid "Its files stay where they are."
 msgstr "Các tệp vẫn ở nguyên chỗ cũ."
@@ -3254,6 +3243,10 @@ msgstr "Các tệp vẫn ở nguyên chỗ cũ."
 #: src/ui/library.rs:292
 msgid "Its folder is away"
 msgstr "Thư mục hiện không có"
+
+#: src/removal.rs:150
+msgid "Its folder isn't only this game's, so it stays."
+msgstr "Thư mục này không phải của riêng game này, nên được giữ lại."
 
 #: src/ui/sidebar.rs:522
 msgid "Its manifest asks for nothing special."
@@ -3263,14 +3256,22 @@ msgstr "Manifest không yêu cầu gì đặc biệt."
 msgid "Its own install prefix"
 msgstr "Prefix cài đặt riêng"
 
-#: src/ui/windows.rs:1085
-msgid "Its prefix {prefix} is left alone."
-msgstr "Prefix {prefix} được giữ nguyên."
+#: src/removal.rs:153
+msgid "Its saves are among its files and go with them."
+msgstr "Các bản lưu nằm lẫn trong các tệp của game và bị xóa cùng chúng."
+
+#: src/ui/android.rs:221
+msgid "Its saves are kept, and are there again once you install it again."
+msgstr "Các bản lưu được giữ lại, và sẽ có lại khi bạn cài đặt lại game."
 
 #: src/ui/windows.rs:538
 msgid "Its setup disk: its files are copied into one folder on a new C: drive, and its Setup runs from there in DOSBox-X when you start it, without swapping disks."
 msgid_plural "Its {n} setup disks: their files are copied into one folder on a new C: drive, and its Setup runs from there in DOSBox-X when you start it, without swapping disks."
 msgstr[0] "{n} đĩa cài đặt: các tệp được chép vào một thư mục trên ổ C: mới, và trình cài đặt chạy từ đó trong DOSBox-X khi bạn khởi động, không phải đổi đĩa."
+
+#: src/ui/removal.rs:79
+msgid "Its whole Wine prefix goes, with everything in it: {folder} ({size})"
+msgstr "Toàn bộ prefix Wine của game bị xóa, cùng mọi thứ trong đó: {folder} ({size})"
 
 #: src/ui/nearby.rs:526
 #: src/ui/nearby.rs:802
@@ -4125,6 +4126,10 @@ msgstr "Không tìm thấy game UWP nào khác trong ~/Games hoặc các prefix 
 msgid "No place of that name was found."
 msgstr "Không tìm thấy nơi nào tên đó."
 
+#: src/removal.rs:152
+msgid "No saves were found."
+msgstr "Không tìm thấy bản lưu nào."
+
 #: src/guestsetup.rs:854
 msgid "No screen saver"
 msgstr "Không có trình bảo vệ màn hình"
@@ -4183,10 +4188,6 @@ msgstr "Bình thường"
 #: src/ui/family.rs:357
 msgid "Not connected"
 msgstr "Chưa kết nối"
-
-#: src/ui/mod.rs:2335
-msgid "Not deleting {folder}: it isn't only this game's prefix."
-msgstr "Không xóa {folder}: đây không phải prefix của riêng game này."
 
 #: src/ui/ready.rs:371
 msgid "Not downloaded"
@@ -4267,6 +4268,14 @@ msgstr "Không còn gì"
 #: src/runtime.rs:846
 msgid "Nothing to remove"
 msgstr "Không có gì để gỡ"
+
+#: src/removal.rs:776
+msgid "Nothing was removed. {why}"
+msgstr "Chưa gỡ gì cả. {why}"
+
+#: src/removal.rs:781
+msgid "Nothing was removed: the game's folders have changed since you were asked. Try it again."
+msgstr "Chưa gỡ gì cả: các thư mục của game đã thay đổi từ lúc bạn được hỏi. Hãy thử lại."
 
 #: src/knownapps_schema.rs:214
 msgid "Num Lock"
@@ -5017,9 +5026,9 @@ msgstr "Pogue không tìm được vị trí của bạn: {e}"
 msgid "Pogue couldn't reach the desktop to show it on"
 msgstr "Pogue không kết nối được với desktop để hiện game"
 
-#: src/ui/dialogs.rs:767
-msgid "Pogue didn't make this prefix (Lutris may have): anything else installed in it goes too."
-msgstr "Prefix này không do Pogue tạo (có thể là Lutris): những thứ khác đã cài đặt trong đó cũng mất."
+#: src/removal.rs:154
+msgid "Pogue couldn't read all of its library, so this stays."
+msgstr "Pogue không thể đọc hết thư viện, nên mục này được giữ lại."
 
 #: src/ps2.rs:251
 msgid "Pogue found a PlayStation 2 BIOS in {folder} and made a copy of its own ({names})"
@@ -5517,10 +5526,6 @@ msgstr "Đang gỡ {runner}"
 #: src/ui/mod.rs:2379
 msgid "Removing {title}"
 msgstr "Đang gỡ {title}"
-
-#: src/ui/mod.rs:2347
-msgid "Removing {title} {version}"
-msgstr "Đang gỡ {title} {version}"
 
 #: src/ui/dialogs.rs:371
 msgid "Rename"
@@ -6315,6 +6320,10 @@ msgstr "Một số ứng dụng cho các ô của mình một địa chỉ web �
 msgid "Some downloads didn't finish"
 msgstr "Một số mục tải xuống chưa xong"
 
+#: src/ui/removal.rs:71
+msgid "Some games keep saves among their files: those go too."
+msgstr "Một số game để bản lưu lẫn trong các tệp của mình: những bản lưu đó cũng bị xóa."
+
 #: src/standard.rs:224
 msgid "Some games only play at the right web address, and others only without one. Change it if this one says that it can't be played here, or waits forever."
 msgstr "Một số game chỉ chơi được ở đúng địa chỉ web, một số khác chỉ khi không có địa chỉ nào. Hãy đổi nếu game này báo rằng không chơi được ở đây, hoặc cứ chờ mãi."
@@ -6826,9 +6835,9 @@ msgstr "Thư mục chứa game hiện không có. Hãy kết nối ổ đĩa ho�
 msgid "The four buttons"
 msgstr "Bốn nút"
 
-#: src/ui/android.rs:210
-msgid "The game and its saves are deleted from this computer. This can't be undone."
-msgstr "Game và các bản lưu bị xóa khỏi máy tính này. Không thể hoàn tác việc này."
+#: src/ui/android.rs:216
+msgid "The game is deleted from this computer."
+msgstr "Game bị xóa khỏi máy tính này."
 
 #: src/ui/nearby.rs:99
 msgid "The game isn't in your library"
@@ -6890,10 +6899,6 @@ msgstr "Các tệp của game vẫn còn bị mã hóa: Windows giữ game GDK �
 #: src/ui/consoles.rs:200
 msgid "The game's files stay where they are: keep them there to play it."
 msgstr "Các tệp của game vẫn ở nguyên chỗ cũ: hãy để ở đó để chơi."
-
-#: src/ui/consoles.rs:216
-msgid "The game's own files stay where they are, so you can add it again."
-msgstr "Các tệp gốc của game vẫn ở nguyên chỗ cũ, nên bạn có thể thêm lại."
 
 #: src/ui/windows.rs:1519
 msgid "The game's own icon again"
@@ -7028,6 +7033,10 @@ msgstr "Những game bạn đã ẩn hoặc cài đặt ({n})"
 #: src/net/wire.rs:221
 msgid "The other computer sent something it shouldn't have"
 msgstr "Máy tính kia đã gửi thứ không nên gửi"
+
+#: src/ui/family.rs:234
+msgid "The other computer's ID is {id}. Once you say yes, you'll get a code to type on it, so you know it's the computer you think."
+msgstr "ID của máy tính kia là {id}. Khi bạn đồng ý, bạn sẽ nhận được một mã để nhập trên máy tính đó, nhờ vậy bạn biết đó đúng là máy tính bạn nghĩ."
 
 #: src/net/wire.rs:82
 msgid "The other computer's Pogue is too new for this one: update Pogue"
@@ -7277,6 +7286,11 @@ msgstr "Họ thấy tên của nhau và game người khác đang chơi, và có
 msgid "This Pogue's ID: {id}"
 msgstr "ID của Pogue này: {id}"
 
+#: src/ui/android.rs:219
+#: src/ui/removal.rs:82
+msgid "This can't be undone."
+msgstr "Không thể hoàn tác việc này."
+
 #: src/ui/account.rs:79
 msgid "This code is for people with an account: log in first, then use it under “My account”."
 msgstr "Mã này dành cho người có tài khoản: hãy đăng nhập trước, rồi dùng mã trong “Tài khoản của tôi”."
@@ -7375,9 +7389,9 @@ msgstr "Việc này chỉ làm một lần. Tiếp theo desktop sẽ hỏi mật
 msgid "This removes its menu entry, file associations and its copy in ~/.local/share/pogue/bin. Your games, their saves and wine-pogue stay; launchers made for games keep needing it, so remove those first if you won't reinstall. Starting Pogue again installs it again."
 msgstr "Việc này gỡ mục trong menu, các liên kết loại tệp và bản sao của Pogue trong ~/.local/share/pogue/bin. Các game, bản lưu và wine-pogue vẫn còn; lối tắt tạo cho game vẫn cần Pogue, nên hãy gỡ chúng trước nếu bạn không định cài đặt lại. Nếu sau này bạn mở lại Pogue, Pogue sẽ được cài đặt lại."
 
-#: src/ui/dialogs.rs:206
-msgid "This removes the copy of {title} {slot} that wine-pogue unpacked, if there is one. A folder you set it up from is left alone."
-msgstr "Việc này gỡ bản sao của {title} {slot} mà wine-pogue đã giải nén, nếu có. Thư mục bạn dùng để thiết lập được giữ nguyên."
+#: src/ui/dialogs.rs:202
+msgid "This removes the copy of {title} {slot} that wine-pogue unpacked, if there is one."
+msgstr "Việc này gỡ bản sao của {title} {slot} mà wine-pogue đã giải nén, nếu có."
 
 #: src/wingames.rs:1440
 msgid "This wine-pogue ({version}) can't boot a whole Windows yet: update wine-pogue (Settings)."
@@ -8736,9 +8750,9 @@ msgstr "một game sẽ nằm lẫn với các tệp của chính Windows"
 msgid "a new package folder"
 msgstr "thư mục gói mới"
 
-#: src/android.rs:532
-msgid "a newer version is installed: uninstall it first (its saves go too)"
-msgstr "đã cài đặt phiên bản mới hơn: hãy gỡ cài đặt trước (bản lưu cũng mất)"
+#: src/android.rs:616
+msgid "a newer version is installed: uninstall it first"
+msgstr "đã cài đặt phiên bản mới hơn: hãy gỡ cài đặt trước"
 
 #: src/disc/udf.rs:390
 msgid "a partition map of a kind not known here ({other})"
@@ -9233,6 +9247,10 @@ msgstr "kết thúc ngay khi khởi động ({status})"
 #: src/consoles.rs:619
 msgid "it gave no reason"
 msgstr "không nêu lý do"
+
+#: src/removal.rs:737
+msgid "it has changed meanwhile"
+msgstr "nó đã thay đổi trong lúc đó"
 
 #: src/disc/udf.rs:307
 msgid "it has no UDF anchor"
@@ -9787,9 +9805,9 @@ msgstr "vẫn đang chuyển"
 msgid "the transfer was cancelled"
 msgstr "việc chuyển đã bị hủy"
 
-#: src/android.rs:530
-msgid "the version installed is signed by somebody else: uninstall it first (its saves go too)"
-msgstr "phiên bản đã cài đặt do người khác ký: hãy gỡ cài đặt trước (bản lưu cũng mất)"
+#: src/android.rs:614
+msgid "the version installed is signed by somebody else: uninstall it first"
+msgstr "phiên bản đã cài đặt do người khác ký: hãy gỡ cài đặt trước"
 
 #: src/instances.rs:747
 msgid "the windows of the players couldn't be opened"
@@ -11076,6 +11094,10 @@ msgstr "{title} đã vào thư viện của bạn"
 msgid "{title} is installed"
 msgstr "Đã cài đặt {title}"
 
+#: src/android.rs:855
+msgid "{title} is installed, but its saves from before couldn't be put back: {e}. They are in {file}."
+msgstr "Đã cài đặt {title}, nhưng không thể đưa lại các bản lưu trước đây: {e}. Chúng nằm trong {file}."
+
 #: src/ui/mod.rs:792
 msgid "{title} is installed."
 msgstr "Đã cài đặt {title}."
@@ -11087,6 +11109,10 @@ msgstr "Đã cài đặt {title}."
 #: src/ui/windows.rs:1125
 msgid "{title} is removed"
 msgstr "Đã gỡ {title}"
+
+#: src/removal.rs:836
+msgid "{title} is removed, but not all of its files: {why}"
+msgstr "Đã gỡ {title}, nhưng không xóa được hết các tệp của game: {why}"
 
 #: src/ui/arcade.rs:555
 msgid "{title} is running"
@@ -11190,9 +11216,17 @@ msgstr "{title} dừng với mã thoát {status}."
 msgid "{title} stopped: {e}."
 msgstr "{title} đã dừng: {e}."
 
+#: src/removal.rs:149
+msgid "{title} uses this too, so it stays."
+msgstr "{title} cũng dùng mục này, nên nó được giữ lại."
+
 #: src/ui/folders.rs:140
 msgid "{title} was added from your folders"
 msgstr "Đã thêm {title} từ các thư mục của bạn"
+
+#: src/android.rs:963
+msgid "{title} wasn't uninstalled, because its saves couldn't be kept: {e}"
+msgstr "Chưa gỡ cài đặt {title}, vì không thể giữ lại các bản lưu: {e}"
 
 #: src/ui/mod.rs:794
 msgid "{title} {version} is installed."

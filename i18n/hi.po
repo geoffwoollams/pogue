@@ -581,17 +581,23 @@ msgstr "मेहमानों के लिए Windows गेमों की
 msgid "Already here."
 msgstr "पहले से यहाँ है."
 
-#: src/ui/windows.rs:1082
-msgid "Also delete its Wine prefix, with what's installed in it and its saves ({size})"
-msgstr "इसका Wine प्रीफ़िक्स भी मिटाएँ, उसमें इंस्टॉल की गई चीज़ों और सेव फ़ाइलों समेत ({size})"
+#: src/ui/android.rs:217
+#: src/ui/consoles.rs:224
+#: src/ui/windows.rs:1079
+msgid "Also delete its saves"
+msgstr "इसकी सेव फ़ाइलें भी मिटाएँ"
 
 #: src/ui/dialogs.rs:761
 msgid "Also delete its saves and settings"
 msgstr "इसकी सेव फ़ाइलें और सेटिंग भी मिटाएँ"
 
-#: src/ui/dialogs.rs:764
-msgid "Also delete the game's own prefix, with its files ({size})"
-msgstr "गेम का अपना प्रीफ़िक्स भी मिटाएँ, उसकी फ़ाइलों समेत ({size})"
+#: src/ui/removal.rs:67
+msgid "Also delete the game's files"
+msgstr "गेम की फ़ाइलें भी मिटाएँ"
+
+#: src/ui/removal.rs:68
+msgid "Also delete the game's files ({size})"
+msgstr "गेम की फ़ाइलें भी मिटाएँ ({size})"
 
 #: src/ui/dialogs.rs:760
 msgid "Also delete the saves and settings of all {n} version"
@@ -1736,10 +1742,6 @@ msgstr "win32 गेमों के लिए GE-Proton रनर को डि
 msgid "Delete"
 msgstr "Delete"
 
-#: src/ui/consoles.rs:217
-msgid "Delete its saves too, and the copies of earlier ones (this can't be undone)"
-msgstr "इसकी सेव फ़ाइलें और उनकी पुरानी कॉपियाँ भी मिटाएँ (इन्हें वापस नहीं लाया जा सकता)"
-
 #: src/ui/consoles.rs:219
 msgid "Delete what the game installed too ({size})"
 msgstr "गेम ने जो इंस्टॉल किया, वह भी मिटाएँ ({size})"
@@ -1747,14 +1749,6 @@ msgstr "गेम ने जो इंस्टॉल किया, वह भ�
 #: src/ui/consoles.rs:548
 msgid "Deletes Pogue's copy. Your own file stays."
 msgstr "Pogue की कॉपी मिटाता है. आपकी अपनी फ़ाइल बनी रहती है."
-
-#: src/ui/mod.rs:2385
-msgid "Deleting the game's prefix {folder}"
-msgstr "गेम का प्रीफ़िक्स {folder} मिटाया जा रहा है"
-
-#: src/ui/windows.rs:1119
-msgid "Deleting the prefix of {title}"
-msgstr "{title} का प्रीफ़िक्स मिटाया जा रहा है"
 
 #: src/ui/windows.rs:1120
 msgid "Deleting {folder}"
@@ -3119,6 +3113,10 @@ msgstr "यह नहीं हो सका. दोबारा कोशिश
 msgid "It goes in {folder}."
 msgstr "यह {folder} में रखा जाता है."
 
+#: src/ui/removal.rs:44
+msgid "It is a link: only the link goes, not what it leads to."
+msgstr "यह एक सिंबॉलिक लिंक है: सिर्फ़ लिंक मिटाया जाता है, जिस चीज़ पर यह ले जाता है वह नहीं."
+
 #: src/ui/account.rs:197
 msgid "It is added to your account."
 msgstr "इसे आपके खाते में जोड़ दिया गया है."
@@ -3221,10 +3219,6 @@ msgstr "इसकी CD: जब आप इसे शुरू करते ह�
 msgid "Its ID is {id}. Once you accept, you'll get a code to type on that computer, so you know it's the computer you think."
 msgstr "इसकी ID {id} है. आपके स्वीकार करने पर उस पर डालने के लिए एक कोड मिलेगा, ताकि आपको पक्का पता रहे कि यह वही कंप्यूटर है जो आप समझ रहे हैं."
 
-#: src/ui/family.rs:234
-msgid "The other computer's ID is {id}. Once you say yes, you'll get a code to type on it, so you know it's the computer you think."
-msgstr "दूसरे कंप्यूटर का ID {id} है. आपके हाँ कहने पर आपको एक कोड मिलेगा, जिसे उस कंप्यूटर पर टाइप करना है. इससे आपको पता चलता है कि यह वही कंप्यूटर है जो आप समझ रहे हैं."
-
 #: src/ui/family.rs:334
 #: src/ui/family.rs:353
 msgid "Its Pogue needs an update to share games."
@@ -3254,11 +3248,6 @@ msgstr "इसकी फ़ाइलें नहीं रहीं"
 msgid "Its files aren't in their folder any more. Put them back to play it, or remove it from the library."
 msgstr "इसकी फ़ाइलें अब अपने फ़ोल्डर में नहीं हैं. खेलने के लिए उन्हें वापस रखें या गेम को लाइब्रेरी से हटाएँ."
 
-#: src/ui/dialogs.rs:756
-#: src/ui/windows.rs:1088
-msgid "Its files in {folder} are left alone."
-msgstr "{folder} में इसकी फ़ाइलों को नहीं छेड़ा जाता."
-
 #: src/ui/windows.rs:242
 msgid "Its files stay where they are."
 msgstr "इसकी फ़ाइलें जहाँ हैं, वहीं रहती हैं."
@@ -3266,6 +3255,10 @@ msgstr "इसकी फ़ाइलें जहाँ हैं, वहीं 
 #: src/ui/library.rs:292
 msgid "Its folder is away"
 msgstr "इसका फ़ोल्डर अभी मौजूद नहीं"
+
+#: src/removal.rs:150
+msgid "Its folder isn't only this game's, so it stays."
+msgstr "यह फ़ोल्डर सिर्फ़ इसी गेम का नहीं है, इसलिए यह बना रहता है."
 
 #: src/ui/sidebar.rs:522
 msgid "Its manifest asks for nothing special."
@@ -3275,15 +3268,23 @@ msgstr "इसका मैनिफ़ेस्ट कुछ खास नह�
 msgid "Its own install prefix"
 msgstr "इसका अपना इंस्टॉल प्रीफ़िक्स"
 
-#: src/ui/windows.rs:1085
-msgid "Its prefix {prefix} is left alone."
-msgstr "इसके प्रीफ़िक्स {prefix} को नहीं छेड़ा जाता."
+#: src/removal.rs:153
+msgid "Its saves are among its files and go with them."
+msgstr "इसकी सेव फ़ाइलें इसकी फ़ाइलों के बीच हैं और उन्हीं के साथ मिट जाती हैं."
+
+#: src/ui/android.rs:221
+msgid "Its saves are kept, and are there again once you install it again."
+msgstr "इसकी सेव फ़ाइलें रखी जाती हैं, और गेम को फिर से इंस्टॉल करने पर वापस मिल जाती हैं."
 
 #: src/ui/windows.rs:538
 msgid "Its setup disk: its files are copied into one folder on a new C: drive, and its Setup runs from there in DOSBox-X when you start it, without swapping disks."
 msgid_plural "Its {n} setup disks: their files are copied into one folder on a new C: drive, and its Setup runs from there in DOSBox-X when you start it, without swapping disks."
 msgstr[0] "इसकी सेटअप डिस्क: उसकी फ़ाइलें नई C: ड्राइव के एक फ़ोल्डर में कॉपी होती हैं और आपके शुरू करने पर इसका सेटअप DOSBox-X में वहीं से चलता है, डिस्क बदले बिना."
 msgstr[1] "इसकी {n} सेटअप डिस्क: उनकी फ़ाइलें नई C: ड्राइव के एक फ़ोल्डर में कॉपी होती हैं और आपके शुरू करने पर इसका सेटअप DOSBox-X में वहीं से चलता है, डिस्क बदले बिना."
+
+#: src/ui/removal.rs:79
+msgid "Its whole Wine prefix goes, with everything in it: {folder} ({size})"
+msgstr "इसका पूरा Wine प्रीफ़िक्स मिटाया जाता है, उसमें मौजूद हर चीज़ समेत: {folder} ({size})"
 
 #: src/ui/nearby.rs:526
 #: src/ui/nearby.rs:802
@@ -4141,6 +4142,10 @@ msgstr "~/Games या Lutris के प्रीफ़िक्स में �
 msgid "No place of that name was found."
 msgstr "इस नाम की कोई जगह नहीं मिली."
 
+#: src/removal.rs:152
+msgid "No saves were found."
+msgstr "कोई सेव फ़ाइल नहीं मिली."
+
 #: src/guestsetup.rs:854
 msgid "No screen saver"
 msgstr "स्क्रीन सेवर नहीं"
@@ -4199,10 +4204,6 @@ msgstr "सामान्य"
 #: src/ui/family.rs:357
 msgid "Not connected"
 msgstr "कनेक्ट नहीं है"
-
-#: src/ui/mod.rs:2335
-msgid "Not deleting {folder}: it isn't only this game's prefix."
-msgstr "{folder} नहीं मिटाया जा रहा: यह सिर्फ़ इसी गेम का प्रीफ़िक्स नहीं है."
 
 #: src/ui/ready.rs:371
 msgid "Not downloaded"
@@ -4283,6 +4284,14 @@ msgstr "कुछ नहीं बचा"
 #: src/runtime.rs:846
 msgid "Nothing to remove"
 msgstr "हटाने के लिए कुछ नहीं है"
+
+#: src/removal.rs:776
+msgid "Nothing was removed. {why}"
+msgstr "कुछ नहीं हटाया गया. {why}"
+
+#: src/removal.rs:781
+msgid "Nothing was removed: the game's folders have changed since you were asked. Try it again."
+msgstr "कुछ नहीं हटाया गया: आपसे पूछे जाने के बाद गेम के फ़ोल्डर बदल गए हैं. दोबारा कोशिश करें."
 
 #: src/knownapps_schema.rs:214
 msgid "Num Lock"
@@ -5033,9 +5042,9 @@ msgstr "Pogue आपकी लोकेशन पता नहीं कर स�
 msgid "Pogue couldn't reach the desktop to show it on"
 msgstr "Pogue को इसे दिखाने के लिए डेस्कटॉप नहीं मिल सका"
 
-#: src/ui/dialogs.rs:767
-msgid "Pogue didn't make this prefix (Lutris may have): anything else installed in it goes too."
-msgstr "यह प्रीफ़िक्स Pogue ने नहीं बनाया (शायद Lutris ने बनाया हो): इसमें और जो कुछ इंस्टॉल है, वह भी चला जाएगा."
+#: src/removal.rs:154
+msgid "Pogue couldn't read all of its library, so this stays."
+msgstr "Pogue अपनी पूरी लाइब्रेरी नहीं पढ़ सका, इसलिए यह बना रहता है."
 
 #: src/ps2.rs:251
 msgid "Pogue found a PlayStation 2 BIOS in {folder} and made a copy of its own ({names})"
@@ -5535,10 +5544,6 @@ msgstr "{runner} हटाया जा रहा है"
 #: src/ui/mod.rs:2379
 msgid "Removing {title}"
 msgstr "{title} हटाया जा रहा है"
-
-#: src/ui/mod.rs:2347
-msgid "Removing {title} {version}"
-msgstr "{title} {version} हटाया जा रहा है"
 
 #: src/ui/dialogs.rs:371
 msgid "Rename"
@@ -6336,6 +6341,10 @@ msgstr "कुछ ऐप अपनी टाइल को अपडेट के
 msgid "Some downloads didn't finish"
 msgstr "कुछ डाउनलोड पूरे नहीं हुए"
 
+#: src/ui/removal.rs:71
+msgid "Some games keep saves among their files: those go too."
+msgstr "कुछ गेम अपनी फ़ाइलों के बीच सेव फ़ाइलें रखते हैं: वे भी मिट जाती हैं."
+
 #: src/standard.rs:224
 msgid "Some games only play at the right web address, and others only without one. Change it if this one says that it can't be played here, or waits forever."
 msgstr "कुछ गेम सिर्फ़ सही वेब पते पर चलते हैं और कुछ सिर्फ़ उसके बिना. अगर यह गेम कहे कि इसे यहाँ नहीं खेला जा सकता, या हमेशा इंतज़ार करता रहे, तो इसे बदलें."
@@ -6849,9 +6858,9 @@ msgstr "यह जिस फ़ोल्डर में है, वह अभ�
 msgid "The four buttons"
 msgstr "चारों बटन"
 
-#: src/ui/android.rs:210
-msgid "The game and its saves are deleted from this computer. This can't be undone."
-msgstr "गेम और उसकी सेव फ़ाइलें इस कंप्यूटर से मिटा दी जाती हैं. इन्हें वापस नहीं लाया जा सकता."
+#: src/ui/android.rs:216
+msgid "The game is deleted from this computer."
+msgstr "गेम इस कंप्यूटर से मिटा दिया जाता है."
 
 #: src/ui/nearby.rs:99
 msgid "The game isn't in your library"
@@ -6913,10 +6922,6 @@ msgstr "गेम की फ़ाइलें अब भी एन्क्र�
 #: src/ui/consoles.rs:200
 msgid "The game's files stay where they are: keep them there to play it."
 msgstr "गेम की फ़ाइलें जहाँ हैं, वहीं रहती हैं: इसे खेलने के लिए उन्हें वहीं रखें."
-
-#: src/ui/consoles.rs:216
-msgid "The game's own files stay where they are, so you can add it again."
-msgstr "गेम की अपनी फ़ाइलें जहाँ हैं, वहीं रहती हैं, इसलिए आप इसे फिर जोड़ सकते हैं."
 
 #: src/ui/windows.rs:1519
 msgid "The game's own icon again"
@@ -7052,6 +7057,10 @@ msgstr "जिन्हें आपने छिपाया या इंस�
 #: src/net/wire.rs:221
 msgid "The other computer sent something it shouldn't have"
 msgstr "दूसरे कंप्यूटर ने कुछ ऐसा भेजा जो उसे नहीं भेजना चाहिए था"
+
+#: src/ui/family.rs:234
+msgid "The other computer's ID is {id}. Once you say yes, you'll get a code to type on it, so you know it's the computer you think."
+msgstr "दूसरे कंप्यूटर का ID {id} है. आपके हाँ कहने पर आपको एक कोड मिलेगा, जिसे उस कंप्यूटर पर टाइप करना है. इससे आपको पता चलता है कि यह वही कंप्यूटर है जो आप समझ रहे हैं."
 
 #: src/net/wire.rs:82
 msgid "The other computer's Pogue is too new for this one: update Pogue"
@@ -7302,6 +7311,11 @@ msgstr "उन्हें एक-दूसरे के नाम और बा
 msgid "This Pogue's ID: {id}"
 msgstr "इस Pogue की ID: {id}"
 
+#: src/ui/android.rs:219
+#: src/ui/removal.rs:82
+msgid "This can't be undone."
+msgstr "इसे पहले जैसा नहीं किया जा सकता."
+
 #: src/ui/account.rs:79
 msgid "This code is for people with an account: log in first, then use it under “My account”."
 msgstr "यह कोड उनके लिए है जिनका खाता है: पहले लॉग इन करें, फिर इसे “मेरा खाता” में इस्तेमाल करें."
@@ -7400,9 +7414,9 @@ msgstr "यह एक बार किया जाता है. अब आप�
 msgid "This removes its menu entry, file associations and its copy in ~/.local/share/pogue/bin. Your games, their saves and wine-pogue stay; launchers made for games keep needing it, so remove those first if you won't reinstall. Starting Pogue again installs it again."
 msgstr "इससे इसकी मेन्यू एंट्री, फ़ाइल असोसिएशन और ~/.local/share/pogue/bin में इसकी कॉपी हट जाती है. आपके गेम, उनकी सेव फ़ाइलें और wine-pogue बने रहते हैं; गेमों के लिए बनाए गए लॉन्चर को इसकी ज़रूरत रहती है, इसलिए अगर आप इसे फिर इंस्टॉल नहीं करेंगे, तो पहले उन्हें हटाएँ. Pogue को फिर शुरू करने पर वह फिर इंस्टॉल हो जाता है."
 
-#: src/ui/dialogs.rs:206
-msgid "This removes the copy of {title} {slot} that wine-pogue unpacked, if there is one. A folder you set it up from is left alone."
-msgstr "इससे {title} {slot} की वह कॉपी हटती है जो wine-pogue ने अनपैक की थी, अगर हो. जिस फ़ोल्डर से आपने इसे सेट अप किया, उसे नहीं छेड़ा जाता."
+#: src/ui/dialogs.rs:202
+msgid "This removes the copy of {title} {slot} that wine-pogue unpacked, if there is one."
+msgstr "इससे {title} {slot} की वह कॉपी हटती है जो wine-pogue ने अनपैक की थी, अगर ऐसी कोई कॉपी हो."
 
 #: src/wingames.rs:1440
 msgid "This wine-pogue ({version}) can't boot a whole Windows yet: update wine-pogue (Settings)."
@@ -8766,9 +8780,9 @@ msgstr "एक गेम जो Windows की अपनी फ़ाइलो�
 msgid "a new package folder"
 msgstr "नया पैकेज फ़ोल्डर"
 
-#: src/android.rs:532
-msgid "a newer version is installed: uninstall it first (its saves go too)"
-msgstr "इससे नया वर्शन इंस्टॉल है: पहले उसे अनइंस्टॉल करें (उसकी सेव फ़ाइलें भी चली जाएँगी)"
+#: src/android.rs:616
+msgid "a newer version is installed: uninstall it first"
+msgstr "इससे ज़्यादा नया वर्शन इंस्टॉल है: पहले उसे अनइंस्टॉल करें"
 
 #: src/disc/udf.rs:390
 msgid "a partition map of a kind not known here ({other})"
@@ -9265,6 +9279,10 @@ msgstr "यह शुरू होते ही बंद हो गया ({sta
 #: src/consoles.rs:619
 msgid "it gave no reason"
 msgstr "इसने कोई वजह नहीं बताई"
+
+#: src/removal.rs:737
+msgid "it has changed meanwhile"
+msgstr "इस बीच यह बदल गया है"
 
 #: src/disc/udf.rs:307
 msgid "it has no UDF anchor"
@@ -9819,9 +9837,9 @@ msgstr "भेजना अभी जारी है"
 msgid "the transfer was cancelled"
 msgstr "भेजना रद्द किया गया"
 
-#: src/android.rs:530
-msgid "the version installed is signed by somebody else: uninstall it first (its saves go too)"
-msgstr "इंस्टॉल किए गए वर्शन पर किसी और के हस्ताक्षर हैं: पहले उसे अनइंस्टॉल करें (उसकी सेव फ़ाइलें भी चली जाएँगी)"
+#: src/android.rs:614
+msgid "the version installed is signed by somebody else: uninstall it first"
+msgstr "इंस्टॉल किए गए वर्शन पर किसी और के हस्ताक्षर हैं: पहले उसे अनइंस्टॉल करें"
 
 #: src/instances.rs:747
 msgid "the windows of the players couldn't be opened"
@@ -11133,6 +11151,10 @@ msgstr "{title} आपकी लाइब्रेरी में है"
 msgid "{title} is installed"
 msgstr "{title} इंस्टॉल हो गया"
 
+#: src/android.rs:855
+msgid "{title} is installed, but its saves from before couldn't be put back: {e}. They are in {file}."
+msgstr "{title} इंस्टॉल हो गया, लेकिन इसकी पहले की सेव फ़ाइलें वापस नहीं रखी जा सकीं: {e}. वे {file} में हैं."
+
 #: src/ui/mod.rs:792
 msgid "{title} is installed."
 msgstr "{title} इंस्टॉल हो गया."
@@ -11144,6 +11166,10 @@ msgstr "{title} इंस्टॉल हो गया."
 #: src/ui/windows.rs:1125
 msgid "{title} is removed"
 msgstr "{title} हटा दिया गया"
+
+#: src/removal.rs:836
+msgid "{title} is removed, but not all of its files: {why}"
+msgstr "{title} हटा दिया गया, लेकिन इसकी कुछ फ़ाइलें नहीं मिटाई जा सकीं: {why}"
 
 #: src/ui/arcade.rs:555
 msgid "{title} is running"
@@ -11249,9 +11275,17 @@ msgstr "{title} एग्ज़िट स्टेटस {status} के सा�
 msgid "{title} stopped: {e}."
 msgstr "{title} बंद हो गया: {e}."
 
+#: src/removal.rs:149
+msgid "{title} uses this too, so it stays."
+msgstr "{title} भी इसका इस्तेमाल करता है, इसलिए यह बना रहता है."
+
 #: src/ui/folders.rs:140
 msgid "{title} was added from your folders"
 msgstr "{title} आपके फ़ोल्डरों से जोड़ा गया"
+
+#: src/android.rs:963
+msgid "{title} wasn't uninstalled, because its saves couldn't be kept: {e}"
+msgstr "{title} अनइंस्टॉल नहीं किया गया, क्योंकि इसकी सेव फ़ाइलें रखी नहीं जा सकीं: {e}"
 
 #: src/ui/mod.rs:794
 msgid "{title} {version} is installed."

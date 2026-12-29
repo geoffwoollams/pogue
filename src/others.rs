@@ -746,16 +746,27 @@ pub fn from_wingame(g: &wingames::WinGame) -> Game {
 
 /// Every game of these sources (the launchers switched on in Settings, and Pogue's own Windows games).
 pub fn scan(shown: &[String]) -> Vec<Game> {
-    let on = |s: Source| shown.iter().any(|o| o == s.key());
     let mut todo = Vec::new();
     let mut out: Vec<Game> = wingames::load_all().iter().map(from_wingame).collect();
     out.extend(crate::android::scan());
     out.extend(crate::consoles::Console::ALL.into_iter().flat_map(|c| c.scan()));
+    out.extend(launchers_games(shown, &mut todo));
+    fetch_art(todo);
+    out
+}
+
+/// The other launchers' games alone, with no picture fetched.
+pub fn scan_launchers(shown: &[String]) -> Vec<Game> {
+    launchers_games(shown, &mut Vec::new())
+}
+
+fn launchers_games(shown: &[String], todo: &mut Vec<(String, PathBuf)>) -> Vec<Game> {
+    let on = |s: Source| shown.iter().any(|o| o == s.key());
+    let mut out = Vec::new();
     if on(Source::Steam) { out.extend(scan_steam()) }
     if on(Source::Lutris) { out.extend(scan_lutris()) }
-    if on(Source::Heroic) { out.extend(scan_heroic(&mut todo)) }
+    if on(Source::Heroic) { out.extend(scan_heroic(todo)) }
     if on(Source::Bottles) { out.extend(scan_bottles()) }
-    fetch_art(todo);
     out
 }
 

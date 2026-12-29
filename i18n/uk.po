@@ -589,17 +589,23 @@ msgstr "Дозволяємо відвідувачам ігри для Windows"
 msgid "Already here."
 msgstr "Уже є тут."
 
-#: src/ui/windows.rs:1082
-msgid "Also delete its Wine prefix, with what's installed in it and its saves ({size})"
-msgstr "Також видалити її префікс Wine з усім, що в ньому встановлено, і збереженнями ({size})"
+#: src/ui/android.rs:217
+#: src/ui/consoles.rs:224
+#: src/ui/windows.rs:1079
+msgid "Also delete its saves"
+msgstr "Також видалити її збереження"
 
 #: src/ui/dialogs.rs:761
 msgid "Also delete its saves and settings"
 msgstr "Також видалити її збереження й налаштування"
 
-#: src/ui/dialogs.rs:764
-msgid "Also delete the game's own prefix, with its files ({size})"
-msgstr "Також видалити власний префікс гри з її файлами ({size})"
+#: src/ui/removal.rs:67
+msgid "Also delete the game's files"
+msgstr "Також видалити файли гри"
+
+#: src/ui/removal.rs:68
+msgid "Also delete the game's files ({size})"
+msgstr "Також видалити файли гри ({size})"
 
 #: src/ui/dialogs.rs:760
 msgid "Also delete the saves and settings of all {n} version"
@@ -1745,10 +1751,6 @@ msgstr "Типово запускати ігри win32 через раннер G
 msgid "Delete"
 msgstr "Delete"
 
-#: src/ui/consoles.rs:217
-msgid "Delete its saves too, and the copies of earlier ones (this can't be undone)"
-msgstr "Видалити і збереження, і копії попередніх (це не можна скасувати)"
-
 #: src/ui/consoles.rs:219
 msgid "Delete what the game installed too ({size})"
 msgstr "Видалити й те, що встановила гра ({size})"
@@ -1756,14 +1758,6 @@ msgstr "Видалити й те, що встановила гра ({size})"
 #: src/ui/consoles.rs:548
 msgid "Deletes Pogue's copy. Your own file stays."
 msgstr "Видаляє копію Pogue. Ваш власний файл залишається."
-
-#: src/ui/mod.rs:2385
-msgid "Deleting the game's prefix {folder}"
-msgstr "Видаляємо префікс гри {folder}"
-
-#: src/ui/windows.rs:1119
-msgid "Deleting the prefix of {title}"
-msgstr "Видаляємо префікс {title}"
 
 #: src/ui/windows.rs:1120
 msgid "Deleting {folder}"
@@ -3131,6 +3125,10 @@ msgstr "Не вийшло. Спробуйте знову або зверніть
 msgid "It goes in {folder}."
 msgstr "Місце встановлення: {folder}."
 
+#: src/ui/removal.rs:44
+msgid "It is a link: only the link goes, not what it leads to."
+msgstr "Це символічне посилання: видалено буде лише його, а не те, на що воно вказує."
+
 #: src/ui/account.rs:197
 msgid "It is added to your account."
 msgstr "Додано до вашого облікового запису."
@@ -3233,10 +3231,6 @@ msgstr "Її CD: під час запуску створюється новий 
 msgid "Its ID is {id}. Once you accept, you'll get a code to type on that computer, so you know it's the computer you think."
 msgstr "Його ID: {id}. Щойно ви приймете, з'явиться код, який треба ввести на ньому: так ви переконаєтеся, що це саме той комп'ютер."
 
-#: src/ui/family.rs:234
-msgid "The other computer's ID is {id}. Once you say yes, you'll get a code to type on it, so you know it's the computer you think."
-msgstr "ID іншого комп'ютера: {id}. Коли ви погодитеся, тут з'явиться код, який треба ввести на тому комп'ютері: так ви знатимете, що це саме він."
-
 #: src/ui/family.rs:334
 #: src/ui/family.rs:353
 msgid "Its Pogue needs an update to share games."
@@ -3266,11 +3260,6 @@ msgstr "Файли зникли"
 msgid "Its files aren't in their folder any more. Put them back to play it, or remove it from the library."
 msgstr "Файлів гри більше немає в їхній теці. Поверніть їх на місце, щоб грати, або вилучіть гру з бібліотеки."
 
-#: src/ui/dialogs.rs:756
-#: src/ui/windows.rs:1088
-msgid "Its files in {folder} are left alone."
-msgstr "Її файли в {folder} лишаться без змін."
-
 #: src/ui/windows.rs:242
 msgid "Its files stay where they are."
 msgstr "Її файли лишаються на місці."
@@ -3278,6 +3267,10 @@ msgstr "Її файли лишаються на місці."
 #: src/ui/library.rs:292
 msgid "Its folder is away"
 msgstr "Тека недоступна"
+
+#: src/removal.rs:150
+msgid "Its folder isn't only this game's, so it stays."
+msgstr "Її тека належить не лише цій грі, тож вона лишається."
 
 #: src/ui/sidebar.rs:522
 msgid "Its manifest asks for nothing special."
@@ -3287,9 +3280,13 @@ msgstr "Її маніфест не просить нічого особливо�
 msgid "Its own install prefix"
 msgstr "Власний префікс встановлення"
 
-#: src/ui/windows.rs:1085
-msgid "Its prefix {prefix} is left alone."
-msgstr "Її префікс {prefix} лишиться без змін."
+#: src/removal.rs:153
+msgid "Its saves are among its files and go with them."
+msgstr "Її збереження лежать серед її файлів і будуть видалені разом із ними."
+
+#: src/ui/android.rs:221
+msgid "Its saves are kept, and are there again once you install it again."
+msgstr "Її збереження лишаються й повернуться на місце, коли ви встановите гру знову."
 
 #: src/ui/windows.rs:538
 msgid "Its setup disk: its files are copied into one folder on a new C: drive, and its Setup runs from there in DOSBox-X when you start it, without swapping disks."
@@ -3297,6 +3294,10 @@ msgid_plural "Its {n} setup disks: their files are copied into one folder on a n
 msgstr[0] "{n} інсталяційна дискета: її файли копіюються в одну теку на новому диску C:, а програма встановлення під час запуску виконується звідти в DOSBox-X — без заміни дискет."
 msgstr[1] "{n} інсталяційні дискети: їхні файли копіюються в одну теку на новому диску C:, а програма встановлення під час запуску виконується звідти в DOSBox-X — без заміни дискет."
 msgstr[2] "{n} інсталяційних дискет: їхні файли копіюються в одну теку на новому диску C:, а програма встановлення під час запуску виконується звідти в DOSBox-X — без заміни дискет."
+
+#: src/ui/removal.rs:79
+msgid "Its whole Wine prefix goes, with everything in it: {folder} ({size})"
+msgstr "Буде видалено весь її префікс Wine з усім, що в ньому є: {folder} ({size})"
 
 #: src/ui/nearby.rs:526
 #: src/ui/nearby.rs:802
@@ -4157,6 +4158,10 @@ msgstr "Інших ігор UWP у ~/Games чи префіксах Lutris не �
 msgid "No place of that name was found."
 msgstr "Місця з такою назвою не знайдено."
 
+#: src/removal.rs:152
+msgid "No saves were found."
+msgstr "Збережень не знайдено."
+
 #: src/guestsetup.rs:854
 msgid "No screen saver"
 msgstr "Без заставки"
@@ -4215,10 +4220,6 @@ msgstr "Звичайна"
 #: src/ui/family.rs:357
 msgid "Not connected"
 msgstr "Не під'єднано"
-
-#: src/ui/mod.rs:2335
-msgid "Not deleting {folder}: it isn't only this game's prefix."
-msgstr "{folder} не видалено: це не лише префікс цієї гри."
 
 #: src/ui/ready.rs:371
 msgid "Not downloaded"
@@ -4299,6 +4300,14 @@ msgstr "Нічого не лишилося"
 #: src/runtime.rs:846
 msgid "Nothing to remove"
 msgstr "Нічого вилучати"
+
+#: src/removal.rs:776
+msgid "Nothing was removed. {why}"
+msgstr "Нічого не вилучено. {why}"
+
+#: src/removal.rs:781
+msgid "Nothing was removed: the game's folders have changed since you were asked. Try it again."
+msgstr "Нічого не вилучено: теки гри змінилися, відколи вас запитали. Спробуйте знову."
 
 #: src/knownapps_schema.rs:214
 msgid "Num Lock"
@@ -5049,9 +5058,9 @@ msgstr "Pogue не вдалося визначити ваше розташува
 msgid "Pogue couldn't reach the desktop to show it on"
 msgstr "Pogue не вдалося під'єднатися до стільниці, щоб показати на ній гру"
 
-#: src/ui/dialogs.rs:767
-msgid "Pogue didn't make this prefix (Lutris may have): anything else installed in it goes too."
-msgstr "Цей префікс створив не Pogue (можливо, Lutris): усе інше, що в ньому встановлено, теж буде видалено."
+#: src/removal.rs:154
+msgid "Pogue couldn't read all of its library, so this stays."
+msgstr "Pogue не вдалося прочитати всю бібліотеку, тож це лишається."
 
 #: src/ps2.rs:251
 msgid "Pogue found a PlayStation 2 BIOS in {folder} and made a copy of its own ({names})"
@@ -5553,10 +5562,6 @@ msgstr "Вилучаємо {runner}"
 #: src/ui/mod.rs:2379
 msgid "Removing {title}"
 msgstr "Вилучаємо {title}"
-
-#: src/ui/mod.rs:2347
-msgid "Removing {title} {version}"
-msgstr "Вилучаємо {title} {version}"
 
 #: src/ui/dialogs.rs:371
 msgid "Rename"
@@ -6357,6 +6362,10 @@ msgstr "Деякі застосунки дають своїм плиткам в�
 msgid "Some downloads didn't finish"
 msgstr "Деякі завантаження не завершилися"
 
+#: src/ui/removal.rs:71
+msgid "Some games keep saves among their files: those go too."
+msgstr "Деякі ігри тримають збереження серед своїх файлів: ці збереження теж буде видалено."
+
 #: src/standard.rs:224
 msgid "Some games only play at the right web address, and others only without one. Change it if this one says that it can't be played here, or waits forever."
 msgstr "Одні ігри працюють лише за правильною вебадресою, інші — лише без неї. Змініть це, якщо гра повідомляє, що тут у неї грати не можна, або завантажується без кінця."
@@ -6872,9 +6881,9 @@ msgstr "Тека з цією грою зараз недоступна. Під'є
 msgid "The four buttons"
 msgstr "Чотири кнопки"
 
-#: src/ui/android.rs:210
-msgid "The game and its saves are deleted from this computer. This can't be undone."
-msgstr "Гру та її збереження буде видалено з цього комп'ютера. Скасувати це неможливо."
+#: src/ui/android.rs:216
+msgid "The game is deleted from this computer."
+msgstr "Гру буде видалено з цього комп'ютера."
 
 #: src/ui/nearby.rs:99
 msgid "The game isn't in your library"
@@ -6936,10 +6945,6 @@ msgstr "Файли гри все ще зашифровані: Windows збері
 #: src/ui/consoles.rs:200
 msgid "The game's files stay where they are: keep them there to play it."
 msgstr "Файли гри лишаються на місці: не переміщуйте їх, щоб у неї грати."
-
-#: src/ui/consoles.rs:216
-msgid "The game's own files stay where they are, so you can add it again."
-msgstr "Власні файли гри лишаються на місці, тож її можна додати знову."
 
 #: src/ui/windows.rs:1519
 msgid "The game's own icon again"
@@ -7076,6 +7081,10 @@ msgstr "Приховані та встановлені ({n})"
 #: src/net/wire.rs:221
 msgid "The other computer sent something it shouldn't have"
 msgstr "Інший комп'ютер надіслав те, чого не мав"
+
+#: src/ui/family.rs:234
+msgid "The other computer's ID is {id}. Once you say yes, you'll get a code to type on it, so you know it's the computer you think."
+msgstr "ID іншого комп'ютера: {id}. Коли ви погодитеся, тут з'явиться код, який треба ввести на тому комп'ютері: так ви знатимете, що це саме він."
 
 #: src/net/wire.rs:82
 msgid "The other computer's Pogue is too new for this one: update Pogue"
@@ -7327,6 +7336,11 @@ msgstr "Вони бачать імена одне одного й хто в що
 msgid "This Pogue's ID: {id}"
 msgstr "ID цього Pogue: {id}"
 
+#: src/ui/android.rs:219
+#: src/ui/removal.rs:82
+msgid "This can't be undone."
+msgstr "Скасувати це неможливо."
+
 #: src/ui/account.rs:79
 msgid "This code is for people with an account: log in first, then use it under “My account”."
 msgstr "Цей код — для тих, хто має обліковий запис: спершу ввійдіть, а потім скористайтеся ним у розділі «Мій обліковий запис»."
@@ -7425,9 +7439,9 @@ msgstr "Це робиться один раз. Зараз стільниця з�
 msgid "This removes its menu entry, file associations and its copy in ~/.local/share/pogue/bin. Your games, their saves and wine-pogue stay; launchers made for games keep needing it, so remove those first if you won't reinstall. Starting Pogue again installs it again."
 msgstr "Це вилучає його пункт меню, асоціації файлів і його копію в ~/.local/share/pogue/bin. Ваші ігри, їхні збереження й wine-pogue лишаються; ярликам, створеним для ігор, він і далі потрібен, тож спершу вилучіть їх, якщо не збираєтеся перевстановлювати. Якщо знову запустити Pogue, він встановиться знову."
 
-#: src/ui/dialogs.rs:206
-msgid "This removes the copy of {title} {slot} that wine-pogue unpacked, if there is one. A folder you set it up from is left alone."
-msgstr "Це вилучає копію {title} {slot}, яку розпакував wine-pogue, якщо така є. Теку, з якої ви її налаштували, не буде змінено."
+#: src/ui/dialogs.rs:202
+msgid "This removes the copy of {title} {slot} that wine-pogue unpacked, if there is one."
+msgstr "Це вилучає копію {title} {slot}, яку розпакував wine-pogue, якщо така є."
 
 #: src/wingames.rs:1440
 msgid "This wine-pogue ({version}) can't boot a whole Windows yet: update wine-pogue (Settings)."
@@ -8796,9 +8810,9 @@ msgstr "гра, яка потрапила б до власних файлів Wi
 msgid "a new package folder"
 msgstr "нова тека пакета"
 
-#: src/android.rs:532
-msgid "a newer version is installed: uninstall it first (its saves go too)"
-msgstr "встановлено новішу версію: спершу видаліть її (разом зі збереженнями)"
+#: src/android.rs:616
+msgid "a newer version is installed: uninstall it first"
+msgstr "встановлено новішу версію: спершу видаліть її"
 
 #: src/disc/udf.rs:390
 msgid "a partition map of a kind not known here ({other})"
@@ -9297,6 +9311,10 @@ msgstr "завершився під час запуску ({status})"
 #: src/consoles.rs:619
 msgid "it gave no reason"
 msgstr "причину не вказано"
+
+#: src/removal.rs:737
+msgid "it has changed meanwhile"
+msgstr "тим часом це змінилося"
 
 #: src/disc/udf.rs:307
 msgid "it has no UDF anchor"
@@ -9851,9 +9869,9 @@ msgstr "передача ще триває"
 msgid "the transfer was cancelled"
 msgstr "передачу скасовано"
 
-#: src/android.rs:530
-msgid "the version installed is signed by somebody else: uninstall it first (its saves go too)"
-msgstr "встановлену версію підписав хтось інший: спершу видаліть її (разом зі збереженнями)"
+#: src/android.rs:614
+msgid "the version installed is signed by somebody else: uninstall it first"
+msgstr "встановлену версію підписав хтось інший: спершу видаліть її"
 
 #: src/instances.rs:747
 msgid "the windows of the players couldn't be opened"
@@ -11190,6 +11208,10 @@ msgstr "{title} тепер у вашій бібліотеці"
 msgid "{title} is installed"
 msgstr "{title}: встановлено"
 
+#: src/android.rs:855
+msgid "{title} is installed, but its saves from before couldn't be put back: {e}. They are in {file}."
+msgstr "{title} встановлено, але попередні збереження не вдалося повернути: {e}. Вони тут: {file}."
+
 #: src/ui/mod.rs:792
 msgid "{title} is installed."
 msgstr "{title} встановлено."
@@ -11201,6 +11223,10 @@ msgstr "{title} встановлено."
 #: src/ui/windows.rs:1125
 msgid "{title} is removed"
 msgstr "{title} вилучено"
+
+#: src/removal.rs:836
+msgid "{title} is removed, but not all of its files: {why}"
+msgstr "{title} вилучено, але не всі файли гри видалено: {why}"
 
 #: src/ui/arcade.rs:555
 msgid "{title} is running"
@@ -11308,9 +11334,17 @@ msgstr "Роботу {title} завершено з кодом виходу {stat
 msgid "{title} stopped: {e}."
 msgstr "Гра {title} зупинилася: {e}."
 
+#: src/removal.rs:149
+msgid "{title} uses this too, so it stays."
+msgstr "{title} теж це використовує, тож воно лишається."
+
 #: src/ui/folders.rs:140
 msgid "{title} was added from your folders"
 msgstr "{title} додано з ваших тек"
+
+#: src/android.rs:963
+msgid "{title} wasn't uninstalled, because its saves couldn't be kept: {e}"
+msgstr "{title} не видалено, бо не вдалося вберегти збереження гри: {e}"
 
 #: src/ui/mod.rs:794
 msgid "{title} {version} is installed."

@@ -18,7 +18,17 @@ case "$1" in
   install) f=$2; case "$f" in *bad*) echo "waydroid-pogue: installing $f: install failed: Failure [INSTALL_FAILED_NO_MATCHING_ABIS: x]" >&2; exit 1;; esac
            p=com.test.$(basename "${f%.*}"); basename "${f%.*}" > "$H/games/$p"; echo "[$(game "$p")]" ;;
   apps) [ "$2" = --refresh ] && touch "$H/apps.json"; s=; printf '['; for g in "$H"/games/*; do [ -f "$g" ] || continue; printf '%s' "$s"; game "$(basename "$g")"; s=,; done; echo ']' ;;
-  uninstall) rm "$H/games/$2" ;;
+  uninstall) rm "$H/games/$2"; rm -rf "$H/saves/$2" ;;
+  backup) [ -f "$H/backup-fails" ] && { echo "waydroid-pogue: no room" >&2; exit 1; }
+          python3 -Ic 'import sys, os, zipfile
+h, p, to = sys.argv[1:]; z = zipfile.ZipFile(to, "x"); z.writestr("backup.json", "{\"package\":\"%s\"}" % p)
+z.writestr("apk/base.apk", open(h + "/games/" + p).read()); z.writestr("obb/main.obb", "large"); s = h + "/saves/" + p
+if os.path.exists(s): z.write(s, "data/files/save")' "$H" "$2" "$3" || exit 1; echo "$3" ;;
+  restore) [ -f "$H/restore-fails" ] && { echo "waydroid-pogue: no way" >&2; exit 1; }
+          python3 -Ic 'import sys, os, json, zipfile
+h, f = sys.argv[1:]; z = zipfile.ZipFile(f); p = json.loads(z.read("backup.json"))["package"]; assert z.read("obb/main.obb") == b"large"
+open(h + "/restored", "w").write(" ".join(sorted(z.namelist()))); assert z.read("apk/base.apk").decode() == open(h + "/games/" + p).read()
+os.makedirs(h + "/saves", exist_ok=True); open(h + "/saves/" + p, "wb").write(z.read("data/files/save"))' "$H" "$2" || exit 1; echo '[]' ;;
   launch) env | grep '^POGUE_OVERLAY_' | sort > "$H/menu"
           case "$2" in *broken*) echo "waydroid-pogue: it went wrong" >&2; exit 1;; esac
           touch "$H/running"; case "$2" in *crash*) sleep "$(cat "$H/crash-after" 2>/dev/null || echo 1)"
@@ -256,6 +266,57 @@ fn set_up_play_and_uninstall() {
     assert!(!h.games().contains("com.test.Kye"));
     assert!(!h.data("applications/pogue-android-com-test-kye.desktop").exists() && !h.data("pogue/play/android:com.test.Kye.json").exists());
     assert!(!std::fs::read_to_string(&options).unwrap().contains("Kye"));
+}
+
+/// Uninstalled without its saves, a game has them again once it is installed again, whatever version that is.
+#[test]
+fn saves_are_kept_for_the_next_time() {
+    let h = Home::new("saves", "");
+    assert!(h.setup().status.success());
+    let kye = h.game_file("Kye.apk");
+    let (save, kept) = (h.data("waydroid-pogue/saves/com.test.Kye"), h.data("pogue/android/kept"));
+    let install = || run(&mut h.pogue(&["--test-android-install", &kye]));
+    let play = |what: &str| {
+        std::fs::create_dir_all(save.parent().unwrap()).unwrap();
+        std::fs::write(&save, what).unwrap();
+    };
+    let kept_files = || {
+        let mut all: Vec<String> = std::fs::read_dir(&kept).into_iter().flatten().flatten().map(|e| e.file_name().to_string_lossy().to_string()).collect();
+        all.sort();
+        all
+    };
+    install();
+    play("level 9");
+    // they can't be kept: nothing is uninstalled
+    std::fs::write(h.data("waydroid-pogue/backup-fails"), "").unwrap();
+    let o = h.pogue(&["--test-android-remove", "android:com.test.Kye", "--keep"]).output().unwrap();
+    assert!(!o.status.success() && text(&o).contains("wasn't uninstalled") && h.games().contains("Kye") && kept_files().is_empty(), "{}", text(&o));
+    std::fs::remove_file(h.data("waydroid-pogue/backup-fails")).unwrap();
+
+    run(&mut h.pogue(&["--test-android-remove", "android:com.test.Kye", "--keep"]));
+    assert!(!h.games().contains("Kye") && !save.exists() && kept_files() == ["com.test.Kye.zip"]);
+    install();
+    assert_eq!(std::fs::read_to_string(&save).unwrap(), "level 9");
+    assert_eq!(std::fs::read_to_string(h.data("waydroid-pogue/restored")).unwrap(), "apk/base.apk backup.json data/files/save obb/main.obb");
+    assert!(kept_files().is_empty());
+    // an update of a game that is there doesn't touch them
+    play("level 10");
+    install();
+    assert_eq!(std::fs::read_to_string(&save).unwrap(), "level 10");
+
+    // those that couldn't be put back stay, and never come over newer ones
+    run(&mut h.pogue(&["--test-android-remove", "android:com.test.Kye", "--keep"]));
+    std::fs::write(h.data("waydroid-pogue/restore-fails"), "").unwrap();
+    let said = text(&install());
+    assert!(said.contains("couldn't be put back") && kept_files() == ["com.test.Kye-2.zip"], "{said} {:?}", kept_files());
+    std::fs::remove_file(h.data("waydroid-pogue/restore-fails")).unwrap();
+    play("level 1");
+    install();
+    assert_eq!(std::fs::read_to_string(&save).unwrap(), "level 1");
+    // and with them: nothing is kept
+    run(&mut h.pogue(&["--test-android-remove", "android:com.test.Kye"]));
+    install();
+    assert!(!save.exists() && kept_files() == ["com.test.Kye-2.zip"]);
 }
 
 #[test]

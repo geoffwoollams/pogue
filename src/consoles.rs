@@ -757,7 +757,7 @@ fn is_zero(n: &u32) -> bool {
 
 impl Known {
     /// The folder of a game that isn't in one file.
-    fn folder(&self) -> Option<&Path> {
+    pub(crate) fn folder(&self) -> Option<&Path> {
         if self.path.is_dir() {
             return Some(&self.path);
         }
@@ -879,6 +879,14 @@ impl Console {
     }
 
     /// The games, to change and write them again.
+    /// The same for who has to know whether that is all of them: an error if the list can't be read.
+    pub(crate) fn games_read(self) -> Result<BTreeMap<String, Known>, ()> {
+        match std::fs::read(self.games_file()) {
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(BTreeMap::new()),
+            d => serde_json::from_slice(&d.map_err(|_| ())?).map_err(|_| ()),
+        }
+    }
+
     fn games_to_change(self) -> Result<BTreeMap<String, Known>, String> {
         util::json_to_change(&self.games_file())
     }

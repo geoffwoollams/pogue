@@ -611,9 +611,9 @@ fn explain(e: &str) -> String {
     } else if e == CRASHED {
         t!("it crashed").into()
     } else if has("INSTALL_FAILED_UPDATE_INCOMPATIBLE") {
-        t!("the version installed is signed by somebody else: uninstall it first (its saves go too)").into()
+        t!("the version installed is signed by somebody else: uninstall it first").into()
     } else if has("INSTALL_FAILED_VERSION_DOWNGRADE") {
-        t!("a newer version is installed: uninstall it first (its saves go too)").into()
+        t!("a newer version is installed: uninstall it first").into()
     } else if has("INSTALL_FAILED_NO_MATCHING_ABIS") {
         t!("it isn't made for this kind of processor").into()
     } else if has("INSTALL_FAILED_OLDER_SDK") {
@@ -833,6 +833,7 @@ pub fn find(id: &str) -> Option<Game> {
 pub fn install(ctx: &Ctx, files: &[PathBuf], launcher: bool) -> Result<String, String> {
     let _lock = lock_waiting(ctx)?;
     stop_android(); // one left by a Pogue that was killed
+    let before: Vec<String> = scan().into_iter().map(|g| g.id).collect();
     let (mut games, mut failed): (Vec<Game>, Vec<String>) = (Vec::new(), Vec::new());
     for (i, f) in files.iter().enumerate() {
         let name = f.file_name().unwrap_or_default().to_string_lossy().to_string();
@@ -844,6 +845,14 @@ pub fn install(ctx: &Ctx, files: &[PathBuf], launcher: bool) -> Result<String, S
         }
         if ctx.cancelled() {
             break;
+        }
+    }
+    // (not over those of a game that was there, and only once: later ones would be lost)
+    for g in games.iter().filter(|g| !before.contains(&g.id)) {
+        let kept = kept_saves(g.native_id());
+        if let Err(e) = put_saves_back(ctx, g.native_id(), &g.title) {
+            let file = set_aside(&kept).unwrap_or(kept);
+            ctx.warning(t!("{title} is installed, but its saves from before couldn't be put back: {e}. They are in {file}.", title = g.title, e, file = file.display()));
         }
     }
     stop_android();
@@ -867,15 +876,102 @@ pub fn install(ctx: &Ctx, files: &[PathBuf], launcher: bool) -> Result<String, S
     Ok(tn!(games.len(), "{titles} is installed.", "{titles} are installed.", titles))
 }
 
-/// Uninstall a game, its saves with it, and what Pogue kept of it.
-pub fn uninstall(ctx: &Ctx, id: &str, title: &str) -> Result<String, String> {
+/// Where the saves of a game are that was uninstalled without them.
+fn kept_saves(package: &str) -> PathBuf {
+    dir().join("kept").join(format!("{package}.zip"))
+}
+
+/// Kept saves that aren't put back by themselves any more, under another name.
+fn set_aside(kept: &Path) -> Result<PathBuf, String> {
+    let name = kept.file_stem().unwrap_or_default().to_string_lossy().to_string();
+    let to = (2..).map(|n| kept.with_file_name(format!("{name}-{n}.zip"))).find(|p| !p.exists()).unwrap_or_default();
+    std::fs::rename(kept, &to).map_err(|e| format!("{}: {e}", to.display()))?;
+    Ok(to)
+}
+
+/// Of a backup (`waydroid-pogue backup`): the game itself, which any copy of it has, rather than something of the player's.
+fn is_the_games(name: &str) -> bool {
+    name.starts_with("apk/") || name.starts_with("obb/")
+}
+
+/// A backup made of parts of others: from each file what `which` says. It is there whole, or not at all.
+fn join_backups(from: &[(&Path, fn(&str) -> bool)], to: &Path) -> Result<(), String> {
+    let part = to.with_extension("part");
+    let r = (|| -> Result<(), Box<dyn std::error::Error>> {
+        let mut out = zip::ZipWriter::new(std::fs::File::create(&part)?);
+        for (file, which) in from {
+            let mut zip = zip::ZipArchive::new(std::io::BufReader::new(std::fs::File::open(file)?))?;
+            for i in 0..zip.len() {
+                let e = zip.by_index_raw(i)?;
+                if which(&e.name()?) {
+                    out.raw_copy_file(e)?;
+                }
+            }
+        }
+        out.finish()?.sync_all()?;
+        Ok(std::fs::rename(&part, to)?)
+    })();
+    r.map_err(|e| {
+        let _ = std::fs::remove_file(&part);
+        format!("{}: {e}", to.display())
+    })
+}
+
+/// Before a game is uninstalled: its saves, for when it is installed again.
+fn keep_saves(ctx: &Ctx, package: &str) -> Result<(), String> {
+    let kept = kept_saves(package);
+    std::fs::create_dir_all(kept.parent().unwrap_or(Path::new("/"))).map_err(|e| format!("{}: {e}", kept.display()))?;
+    let whole = kept.with_extension("whole");
+    let _ = std::fs::remove_file(&whole);
+    let r = call(ctx, &["backup".as_ref(), package.as_ref(), whole.as_os_str()], false).and_then(|_| {
+        if kept.exists() {
+            set_aside(&kept)?;
+        }
+        join_backups(&[(&whole, |n| !is_the_games(n))], &kept)
+    });
+    let _ = std::fs::remove_file(&whole);
+    r
+}
+
+/// After a game was installed: the saves that were kept when it was uninstalled. The runtime takes them with the game, so
+/// they go to it with the one that is there now.
+fn put_saves_back(ctx: &Ctx, package: &str, title: &str) -> Result<(), String> {
+    let kept = kept_saves(package);
+    if !safe_package(package) || !kept.is_file() {
+        return Ok(());
+    }
+    ctx.step(t!("Putting back {title}'s saves", title));
+    let (whole, both) = (kept.with_extension("whole"), kept.with_extension("both"));
+    let clean = || [&whole, &both].into_iter().for_each(|f| drop(std::fs::remove_file(f)));
+    clean();
+    let r = call(ctx, &["backup".as_ref(), package.as_ref(), whole.as_os_str()], true)
+        .and_then(|_| join_backups(&[(&kept, |n| !is_the_games(n)), (&whole, is_the_games)], &both))
+        .and_then(|_| call(ctx, &["restore".as_ref(), both.as_os_str()], true));
+    clean();
+    r?;
+    let _ = std::fs::remove_file(&kept);
+    Ok(())
+}
+
+/// Uninstall a game, and what Pogue kept of it. `saves`: they go too, else they are kept for when it is installed again.
+pub fn uninstall(ctx: &Ctx, id: &str, title: &str, saves: bool) -> Result<String, String> {
     let _lock = lock_waiting(ctx)?;
     stop_android();
     let package = id.split_once(':').map(|x| x.1).filter(|p| safe_package(p)).ok_or_else(|| id.to_string())?;
     ctx.step(t!("Removing {title}", title));
+    if !saves {
+        keep_saves(ctx, package).map_err(|e| t!("{title} wasn't uninstalled, because its saves couldn't be kept: {e}", title, e))?;
+        if ctx.cancelled() {
+            return Err(t!("cancelled").into());
+        }
+    }
     let r = call(ctx, &["uninstall".as_ref(), package.as_ref()], true);
     stop_android();
     r?;
+    ctx.ui(crate::jobs::UiEvent::Removed { id: id.into(), name: id.into() });
+    if saves {
+        let _ = std::fs::remove_file(kept_saves(package));
+    }
     drop_images();
     crate::others::remove_launcher(id);
     let _ = std::fs::remove_file(paths::play_dir().join(format!("{id}.json")));

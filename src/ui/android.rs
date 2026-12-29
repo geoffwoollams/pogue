@@ -21,6 +21,12 @@ pub(super) struct AndroidUi {
     edit: Option<(String, Options)>,
 }
 
+impl AndroidUi {
+    pub(super) fn forget(&mut self) {
+        self.edit = None;
+    }
+}
+
 #[derive(Clone, Copy, PartialEq)]
 enum Doing {
     /// Downloading what games run on (the first time, an update).
@@ -203,35 +209,39 @@ impl Gui {
         }).inner
     }
 
-    /// Uninstall's question: its saves go with it.
-    pub(super) fn android_remove_dialog(&mut self, ui: &mut egui::Ui, app: &App) -> Outcome {
+    /// Uninstall's question: the game always goes, its saves if the player wants that.
+    pub(super) fn android_remove_dialog(&mut self, ui: &mut egui::Ui, app: &App, saves: &mut bool) -> Outcome {
         let title = self.title_of(app);
         ui.heading(t!("Uninstall {title}?", title));
-        ui.label(t!("The game and its saves are deleted from this computer. This can't be undone."));
+        ui.label(t!("The game is deleted from this computer."));
+        super::check(ui, saves, t!("Also delete its saves"));
+        if *saves {
+            ui.colored_label(super::theme::warn(ui), t!("This can't be undone."));
+        } else {
+            ui.dim(t!("Its saves are kept, and are there again once you install it again."));
+        }
         ui.add_space(8.0);
         ui.horizontal(|ui| {
             let running = self.is_running(app);
             if ui.add_enabled(!running, egui::Button::new(RichText::new(t!("Uninstall")).color(super::theme::red(ui))))
                 .on_disabled_hover_text(t!("Close the game first")).clicked() {
-                self.remove_android(app);
+                self.remove_android(app, *saves);
                 return Outcome::Close;
             }
             if ui.button(t!("Cancel")).clicked() { Outcome::Close } else { Outcome::Keep }
         }).inner
     }
 
-    fn remove_android(&mut self, app: &App) {
+    fn remove_android(&mut self, app: &App, saves: bool) {
         let (id, title) = (app.id(), self.title_of(app));
-        let steam = if self.steam_state(app) { crate::steam::remove(app).err() } else { None };
-        if let Some(e) = steam {
-            self.banner(Level::Warning, t!("{title} is still in Steam: {e}", title, e));
-        }
-        self.state.renamed.remove(&app.name);
-        self.state.save();
-        self.settings.hidden.retain(|h| h != &id);
-        self.settings.save();
-        self.android.edit = None;
-        self.jobs.spawn_cancellable(t!("Removing {title}", title), move |ctx| android::uninstall(ctx, &id, &title));
+        let steam = self.steam_state(app).then(|| app.clone());
+        self.jobs.spawn_cancellable(t!("Removing {title}", title), move |ctx| {
+            let done = android::uninstall(ctx, &id, &title, saves)?;
+            if let Some(e) = steam.and_then(|a| crate::steam::remove(&a).err()) {
+                ctx.warning(t!("{title} is still in Steam: {e}", title, e));
+            }
+            Ok(done)
+        });
     }
 
     /// An Android game's options (the sidebar's, and the game menu's): saved as they change.

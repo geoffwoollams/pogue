@@ -4,6 +4,7 @@ mod android;
 mod account;
 mod arcade;
 mod ready;
+mod removal;
 mod consoles;
 mod runners;
 mod folders;
@@ -1392,6 +1393,7 @@ impl Gui {
                     };
                     self.banner_with(Level::Info, text, vec![(t!("Open folder").into(), BannerAction::OpenFolder(folder))]);
                 }
+                UiEvent::Removed { id, name } => self.game_removed(&id, &name),
                 UiEvent::Renamed { name, title } => {
                     self.state.renamed.insert(name, title);
                     self.state.save();
@@ -2323,119 +2325,6 @@ impl Gui {
             self.options = Some((a.settings_file.clone(), o.clone(), o));
         }
         self.options.as_mut().unwrap()
-    }
-
-    /// Is it safe to offer deleting this prefix? Only a game's own prefix, never the shared one or one another app uses.
-    pub fn deletable_prefix(&self, app: &App, p: &Path) -> bool {
-        let canon = |p: &Path| std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
-        let p = canon(p);
-        let home = canon(&paths::home());
-        let shared = canon(&paths::uwp_data().join("prefix"));
-        if !p.starts_with(&home) || p == home || p == canon(&paths::games_root()) || p == canon(&paths::games_dir()) || !p.join("drive_c").is_dir() {
-            return false;
-        }
-        if shared.starts_with(&p) || p.starts_with(canon(&paths::uwp_data())) {
-            return false;
-        }
-        // Pogue's shared prefixes (and anything holding them) are never a game's own
-        for kept in [paths::default_prefix(), paths::retro_prefix(), paths::uwp_prefix()] {
-            if canon(&kept).starts_with(&p) {
-                return false;
-            }
-        }
-        !self.apps.iter().filter(|o| o.id() != app.id()).any(|o| {
-            canon(&o.prefix).starts_with(&p) || o.source.as_ref().map(|s| canon(s).starts_with(&p)).unwrap_or(false)
-        })
-    }
-
-    pub fn uninstall(&mut self, app: App, saves: bool, delete_prefix: Option<PathBuf>, from_steam: bool) {
-        let rt = self.rt.clone();
-        let title = self.title_of(&app);
-        if from_steam && self.steam_state(&app) {
-            if let Err(e) = steam::remove(&app) {
-                self.banner(Level::Warning, t!("{title} is still in Steam: {e}", title, e));
-            }
-        }
-        if let Some(p) = &delete_prefix {
-            if !self.deletable_prefix(&app, p) {
-                self.banner(Level::Error, t!("Not deleting {folder}: it isn't only this game's prefix.", folder = p.display()));
-                return;
-            }
-        }
-        let others = self.apps.iter().any(|o| o.name == app.name && o.id() != app.id());
-        if !others {
-            self.state.created_prefixes.remove(&app.name);
-            self.state.renamed.remove(&app.name);
-            self.state.save();
-        }
-        if let Some(home) = app.home.clone() {
-            // a version kept ready beside the first: its data folder is its own, nothing else shares it
-            self.jobs.queue(t!("Removing {title} {version}", title, version = app.version.clone().unwrap_or_default()), move |ctx| {
-                if play::running(&app.play_key()).is_some() {
-                    return Err(t!("{title} is running: close it first", title));
-                }
-                ctx.step(t!("Removing its prefix"));
-                rt.kill_prefix(&app.prefix);
-                let rm = |p: PathBuf| match std::fs::remove_dir_all(&p) {
-                    Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(t!("couldn't delete {folder}: {e}", folder = p.display(), e)),
-                    _ => Ok(()),
-                };
-                if saves {
-                    rm(home.clone())?;
-                    let _ = std::fs::remove_file(paths::play_dir().join(format!("{}.json", app.play_key())));
-                    crate::history::History::of(&app.play_key(), 1).forget();
-                } else {
-                    // everything but its saves, which stay in versions/<package>/<slot>/data for a later install
-                    for d in ["prefix", "apps", "packages"] {
-                        rm(home.join(d))?;
-                    }
-                    for link in ["frameworks", "logs"] {
-                        let _ = std::fs::remove_file(home.join(link));
-                    }
-                    if let Some(slot) = &app.slot {
-                        rm(home.join("versions").join(&app.name).join(slot).join(&app.name))?;
-                    }
-                }
-                ctx.ui(UiEvent::RefreshApps { select: None });
-                Ok(t!("{title} is removed", title))
-            });
-            return;
-        }
-        let keys: Vec<String> = std::iter::once(app.play_key()).chain(app.versions.iter().map(|v| format!("{}@{}", app.name, v.slot))).chain(std::iter::once(app.name.clone())).collect();
-        self.jobs.queue(t!("Removing {title}", title), move |ctx| {
-            if play::running(&app.play_key()).is_some() {
-                return Err(t!("{title} is running: close it first", title));
-            }
-            ctx.line(crate::uwp::remove(ctx, &rt, &crate::uwp::Data::main(), &app.name, saves, false)?);
-            if let Some(p) = delete_prefix {
-                ctx.step(t!("Deleting the game's prefix {folder}", folder = p.display()));
-                rt.kill_prefix(&p);
-                std::fs::remove_dir_all(&p).map_err(|e| t!("couldn't delete {folder}: {e}", folder = p.display(), e))?;
-            }
-            if saves {
-                for k in keys {
-                    let _ = std::fs::remove_file(paths::play_dir().join(format!("{k}.json")));
-                    crate::history::History::of(&k, 1).forget();
-                }
-            }
-            ctx.ui(UiEvent::RefreshApps { select: None });
-            Ok(t!("{title} is removed", title))
-        });
-    }
-
-    pub fn remove_version(&mut self, app: &App, slot: String, saves: bool) {
-        let rt = self.rt.clone();
-        let name = app.name.clone();
-        self.jobs.queue(t!("Removing version {slot} of {title}", slot, title = self.title_of(app)), move |ctx| {
-            let _ = &rt;
-            if saves {
-                let _ = std::fs::remove_file(paths::play_dir().join(format!("{name}@{slot}.json")));
-                crate::history::History::of(&format!("{name}@{slot}"), 1).forget();
-            }
-            ctx.line(crate::uwp::remove_slot(ctx, &crate::uwp::Data::main(), &name, &slot, saves)?);
-            ctx.ui(UiEvent::RefreshApps { select: Some(name.clone()) });
-            Ok(t!("version {slot} is removed", slot))
-        });
     }
 
     pub fn scan_existing(&mut self) {

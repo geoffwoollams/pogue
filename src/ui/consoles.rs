@@ -30,6 +30,13 @@ pub(super) struct ConsoleUi {
     controllers: Arc<Mutex<Looked>>,
 }
 
+impl ConsoleUi {
+    /// A game is gone: what was read of it is too.
+    pub(super) fn forget(&mut self) {
+        (self.edit, self.facts) = (None, None);
+    }
+}
+
 /// A game about to be started for several players.
 pub struct Several {
     app: App,
@@ -209,48 +216,18 @@ impl Gui {
         }).inner
     }
 
-    /// Removing a game: its files are the player's own, and stay. `saves`: delete those too.
-    pub(super) fn console_remove_dialog(&mut self, ui: &mut egui::Ui, c: Console, app: &App, saves: &mut bool, installed: &mut bool) -> Outcome {
+    /// Removing a game: with what it installed on the console's hard disk, if the player wants that.
+    pub(super) fn console_remove_dialog(&mut self, ui: &mut egui::Ui, c: Console, app: &App, boxes: &mut super::removal::Boxes) -> Outcome {
         let title = self.title_of(app);
         ui.heading(t!("Remove {title} from the library?", title));
-        ui.label(t!("The game's own files stay where they are, so you can add it again."));
-        super::check(ui, saves, t!("Delete its saves too, and the copies of earlier ones (this can't be undone)"));
+        ui.label(t!("Takes it out of the library, with its menu launcher and Steam shortcut."));
+        self.removal_boxes(ui, &title, boxes, t!("Also delete its saves"));
         if let Some(size) = app.other.as_ref().and_then(|g| self.console_facts(c, g.native_id()).1) {
-            super::check(ui, installed, t!("Delete what the game installed too ({size})", size = util::human_size(size)))
+            super::check(ui, &mut boxes.ticked.installed, t!("Delete what the game installed too ({size})", size = util::human_size(size)))
                 .on_hover_text(t!("The game makes it again when it's next started, and its updates and extra content have to be installed again. A few games keep their progress there."));
         }
         ui.add_space(8.0);
-        ui.horizontal(|ui| {
-            let running = self.is_running(app);
-            if ui.add_enabled(!running, egui::Button::new(RichText::new(t!("Remove")).color(super::theme::red(ui))))
-                .on_disabled_hover_text(t!("Close the game first")).clicked() {
-                self.remove_console_game(c, app, *saves, *installed);
-                return Outcome::Close;
-            }
-            if ui.button(t!("Cancel")).clicked() { Outcome::Close } else { Outcome::Keep }
-        }).inner
-    }
-
-    fn remove_console_game(&mut self, c: Console, app: &App, saves: bool, installed: bool) {
-        let (id, title) = (app.id(), self.title_of(app));
-        if self.steam_state(app) {
-            if let Err(e) = crate::steam::remove(app) {
-                self.banner(Level::Warning, t!("{title} is still in Steam: {e}", title, e));
-            }
-        }
-        let native = app.other.as_ref().map(|g| g.native_id().to_string()).unwrap_or_default();
-        match c.remove(&native, saves, installed) {
-            Ok(()) => self.banner(Level::Success, t!("{title} is removed", title)),
-            Err(e) => self.banner(Level::Error, t!("Couldn't remove {title}: {e}", title, e)),
-        }
-        self.folders_reread();
-        self.state.renamed.remove(&app.name);
-        self.state.save();
-        self.settings.hidden.retain(|h| h != &id);
-        self.settings.save();
-        self.consoles[c as usize].edit = None;
-        self.consoles[c as usize].facts = None;
-        self.reload_apps(None);
+        self.remove_buttons(ui, app, boxes, t!("Remove"))
     }
 
     /// A game's options (the sidebar's, and the game menu's): saved as they change, for its next start.
@@ -450,7 +427,10 @@ impl Gui {
                 self.ask(Dialog::Export { app, saves: true, net, appimage: false });
             }
             ("play", Some(app)) => self.play(&app),
-            ("remove", Some(app)) => self.ask(Dialog::RemoveOther { app, delete_prefix: false, installed: false }),
+            ("remove", Some(app)) => self.ask(match app.is_uwp() {
+                true => Dialog::Uninstall { boxes: self.boxes_for_test(&app), app },
+                false => Dialog::RemoveOther { boxes: self.boxes_for_test(&app), app },
+            }),
             _ => for c in [Console::Ps2, Console::Ps3] {
                 self.ask(Dialog::ConsoleFirst { console: c, places: vec!["/games/A game.iso".into()], size: c.download_size() });
             },

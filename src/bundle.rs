@@ -241,12 +241,12 @@ pub(crate) fn console_game(a: &App) -> Option<(crate::consoles::Console, crate::
 }
 
 /// Whether a game is on the console's own hard disk.
-fn is_inside(c: crate::consoles::Console, k: &crate::consoles::Known) -> bool {
+pub(crate) fn is_inside(c: crate::consoles::Console, k: &crate::consoles::Known) -> bool {
     std::fs::canonicalize(c.own_data()).ok().is_some_and(|d| std::fs::canonicalize(&k.path).is_ok_and(|p| p.starts_with(d)))
 }
 
 /// The folder of a Linux game that isn't one file: the one that was added, if that can only be the game's.
-fn linux_folder(c: crate::consoles::Console, k: &crate::consoles::Known) -> Option<PathBuf> {
+pub(crate) fn linux_folder(c: crate::consoles::Console, k: &crate::consoles::Known) -> Option<PathBuf> {
     if c != crate::consoles::Console::Linux || k.kind == "appimage" {
         return None;
     }
@@ -826,7 +826,7 @@ fn plan_system(plan: &mut Plan, g: &WinGame) -> Result<(), String> {
 
 /// The files of a game that isn't a folder, with their names: all of its discs, and what a disc's file names or has beside
 /// it under the same name. Never one from another folder, nor one with a key.
-fn game_files(k: &crate::consoles::Known) -> Vec<(PathBuf, String)> {
+pub(crate) fn game_files(k: &crate::consoles::Known) -> Vec<(PathBuf, String)> {
     use crate::consoles::detect::cue_files;
     let mut todo: Vec<PathBuf> = if k.discs.is_empty() { vec![k.path.clone()] } else { k.discs.clone() };
     let home = k.path.parent().map(Path::to_path_buf).unwrap_or_default();

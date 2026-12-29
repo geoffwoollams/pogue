@@ -573,17 +573,23 @@ msgstr "손님에게 Windows 게임 허용 중"
 msgid "Already here."
 msgstr "이미 있습니다."
 
-#: src/ui/windows.rs:1082
-msgid "Also delete its Wine prefix, with what's installed in it and its saves ({size})"
-msgstr "Wine 프리픽스도 삭제(설치된 항목과 저장 데이터 포함, {size})"
+#: src/ui/android.rs:217
+#: src/ui/consoles.rs:224
+#: src/ui/windows.rs:1079
+msgid "Also delete its saves"
+msgstr "저장 데이터도 삭제"
 
 #: src/ui/dialogs.rs:761
 msgid "Also delete its saves and settings"
 msgstr "저장 데이터와 설정도 삭제"
 
-#: src/ui/dialogs.rs:764
-msgid "Also delete the game's own prefix, with its files ({size})"
-msgstr "게임 전용 프리픽스와 그 파일도 삭제({size})"
+#: src/ui/removal.rs:67
+msgid "Also delete the game's files"
+msgstr "게임 파일도 삭제"
+
+#: src/ui/removal.rs:68
+msgid "Also delete the game's files ({size})"
+msgstr "게임 파일도 삭제({size})"
 
 #: src/ui/dialogs.rs:760
 msgid "Also delete the saves and settings of all {n} version"
@@ -1727,10 +1733,6 @@ msgstr "win32 게임에 기본으로 GE-Proton 러너 사용"
 msgid "Delete"
 msgstr "삭제"
 
-#: src/ui/consoles.rs:217
-msgid "Delete its saves too, and the copies of earlier ones (this can't be undone)"
-msgstr "저장 데이터와 이전 저장 데이터의 백업도 삭제(되돌릴 수 없음)"
-
 #: src/ui/consoles.rs:219
 msgid "Delete what the game installed too ({size})"
 msgstr "게임이 설치한 데이터도 삭제({size})"
@@ -1738,14 +1740,6 @@ msgstr "게임이 설치한 데이터도 삭제({size})"
 #: src/ui/consoles.rs:548
 msgid "Deletes Pogue's copy. Your own file stays."
 msgstr "Pogue의 사본을 삭제합니다. 원래 파일은 그대로 남습니다."
-
-#: src/ui/mod.rs:2385
-msgid "Deleting the game's prefix {folder}"
-msgstr "게임 프리픽스 {folder}을(를) 삭제하는 중"
-
-#: src/ui/windows.rs:1119
-msgid "Deleting the prefix of {title}"
-msgstr "{title}의 프리픽스를 삭제하는 중"
 
 #: src/ui/windows.rs:1120
 msgid "Deleting {folder}"
@@ -3107,6 +3101,10 @@ msgstr "처리하지 못했습니다. 다시 시도하거나 카운터에 문의
 msgid "It goes in {folder}."
 msgstr "{folder}에 설치됩니다."
 
+#: src/ui/removal.rs:44
+msgid "It is a link: only the link goes, not what it leads to."
+msgstr "심볼릭 링크입니다. 링크만 삭제되고 링크가 가리키는 대상은 남습니다."
+
 #: src/ui/account.rs:197
 msgid "It is added to your account."
 msgstr "계정에 추가되었습니다."
@@ -3209,10 +3207,6 @@ msgstr "CD로 설치: 시작하면 새 하드 디스크 이미지를 만들고 C
 msgid "Its ID is {id}. Once you accept, you'll get a code to type on that computer, so you know it's the computer you think."
 msgstr "ID는 {id}입니다. 수락하면 그 컴퓨터에 입력할 코드가 표시되어, 생각한 그 컴퓨터가 맞는지 확인할 수 있습니다."
 
-#: src/ui/family.rs:234
-msgid "The other computer's ID is {id}. Once you say yes, you'll get a code to type on it, so you know it's the computer you think."
-msgstr "상대 컴퓨터의 ID는 {id}입니다. 승낙하면 그 컴퓨터에 입력할 코드가 표시되어, 생각한 그 컴퓨터가 맞는지 확인할 수 있습니다."
-
 #: src/ui/family.rs:334
 #: src/ui/family.rs:353
 msgid "Its Pogue needs an update to share games."
@@ -3242,11 +3236,6 @@ msgstr "파일이 없습니다"
 msgid "Its files aren't in their folder any more. Put them back to play it, or remove it from the library."
 msgstr "파일이 더 이상 폴더에 없습니다. 플레이하려면 파일을 제자리에 다시 넣고, 아니면 라이브러리에서 제거하세요."
 
-#: src/ui/dialogs.rs:756
-#: src/ui/windows.rs:1088
-msgid "Its files in {folder} are left alone."
-msgstr "{folder}의 파일은 그대로 둡니다."
-
 #: src/ui/windows.rs:242
 msgid "Its files stay where they are."
 msgstr "파일은 그 자리에 그대로 둡니다."
@@ -3254,6 +3243,10 @@ msgstr "파일은 그 자리에 그대로 둡니다."
 #: src/ui/library.rs:292
 msgid "Its folder is away"
 msgstr "폴더를 찾을 수 없습니다"
+
+#: src/removal.rs:150
+msgid "Its folder isn't only this game's, so it stays."
+msgstr "이 게임만 쓰는 폴더가 아니므로 그대로 둡니다."
 
 #: src/ui/sidebar.rs:522
 msgid "Its manifest asks for nothing special."
@@ -3263,14 +3256,22 @@ msgstr "매니페스트에 특별한 요청이 없습니다."
 msgid "Its own install prefix"
 msgstr "전용 설치 프리픽스"
 
-#: src/ui/windows.rs:1085
-msgid "Its prefix {prefix} is left alone."
-msgstr "프리픽스 {prefix}은(는) 그대로 둡니다."
+#: src/removal.rs:153
+msgid "Its saves are among its files and go with them."
+msgstr "저장 데이터가 게임 파일과 함께 있어 같이 삭제됩니다."
+
+#: src/ui/android.rs:221
+msgid "Its saves are kept, and are there again once you install it again."
+msgstr "저장 데이터는 보관되며, 게임을 다시 설치하면 돌아옵니다."
 
 #: src/ui/windows.rs:538
 msgid "Its setup disk: its files are copied into one folder on a new C: drive, and its Setup runs from there in DOSBox-X when you start it, without swapping disks."
 msgid_plural "Its {n} setup disks: their files are copied into one folder on a new C: drive, and its Setup runs from there in DOSBox-X when you start it, without swapping disks."
 msgstr[0] "설치 디스크 {n}장으로 설치: 파일을 새 C: 드라이브의 한 폴더에 복사하고, 시작하면 DOSBox-X가 그 폴더에서 설치 프로그램을 실행하므로 디스크를 바꿔 넣을 필요가 없습니다."
+
+#: src/ui/removal.rs:79
+msgid "Its whole Wine prefix goes, with everything in it: {folder} ({size})"
+msgstr "Wine 프리픽스 전체가 안에 든 모든 것과 함께 삭제됩니다: {folder} ({size})"
 
 #: src/ui/nearby.rs:526
 #: src/ui/nearby.rs:802
@@ -4125,6 +4126,10 @@ msgstr "~/Games나 Lutris 프리픽스에서 다른 UWP 게임을 찾지 못했�
 msgid "No place of that name was found."
 msgstr "그런 이름의 장소를 찾지 못했습니다."
 
+#: src/removal.rs:152
+msgid "No saves were found."
+msgstr "저장 데이터를 찾지 못했습니다."
+
 #: src/guestsetup.rs:854
 msgid "No screen saver"
 msgstr "화면 보호기 없음"
@@ -4183,10 +4188,6 @@ msgstr "보통"
 #: src/ui/family.rs:357
 msgid "Not connected"
 msgstr "연결되지 않음"
-
-#: src/ui/mod.rs:2335
-msgid "Not deleting {folder}: it isn't only this game's prefix."
-msgstr "{folder}은(는) 이 게임만의 프리픽스가 아니므로 삭제하지 않습니다."
 
 #: src/ui/ready.rs:371
 msgid "Not downloaded"
@@ -4267,6 +4268,14 @@ msgstr "남은 것이 없음"
 #: src/runtime.rs:846
 msgid "Nothing to remove"
 msgstr "제거할 항목이 없습니다"
+
+#: src/removal.rs:776
+msgid "Nothing was removed. {why}"
+msgstr "아무것도 제거하지 않았습니다. {why}"
+
+#: src/removal.rs:781
+msgid "Nothing was removed: the game's folders have changed since you were asked. Try it again."
+msgstr "아무것도 제거하지 않았습니다. 확인을 요청한 뒤에 게임 폴더가 바뀌었습니다. 다시 시도하세요."
 
 #: src/knownapps_schema.rs:214
 msgid "Num Lock"
@@ -5017,9 +5026,9 @@ msgstr "Pogue가 위치를 찾지 못했습니다: {e}"
 msgid "Pogue couldn't reach the desktop to show it on"
 msgstr "게임을 표시할 데스크톱에 연결할 수 없습니다"
 
-#: src/ui/dialogs.rs:767
-msgid "Pogue didn't make this prefix (Lutris may have): anything else installed in it goes too."
-msgstr "이 프리픽스는 Pogue가 만든 것이 아닙니다(Lutris가 만들었을 수 있음). 이 안에 설치된 다른 것도 함께 삭제됩니다."
+#: src/removal.rs:154
+msgid "Pogue couldn't read all of its library, so this stays."
+msgstr "Pogue가 라이브러리를 모두 읽지 못했으므로 그대로 둡니다."
 
 #: src/ps2.rs:251
 msgid "Pogue found a PlayStation 2 BIOS in {folder} and made a copy of its own ({names})"
@@ -5517,10 +5526,6 @@ msgstr "{runner} 제거 중"
 #: src/ui/mod.rs:2379
 msgid "Removing {title}"
 msgstr "{title} 제거 중"
-
-#: src/ui/mod.rs:2347
-msgid "Removing {title} {version}"
-msgstr "{title} {version} 제거 중"
 
 #: src/ui/dialogs.rs:371
 msgid "Rename"
@@ -6315,6 +6320,10 @@ msgstr "일부 앱은 타일을 30분 이상 간격으로 업데이트할 웹 �
 msgid "Some downloads didn't finish"
 msgstr "일부 다운로드가 끝나지 않았습니다"
 
+#: src/ui/removal.rs:71
+msgid "Some games keep saves among their files: those go too."
+msgstr "일부 게임은 저장 데이터를 게임 파일과 함께 둡니다. 그 데이터도 삭제됩니다."
+
 #: src/standard.rs:224
 msgid "Some games only play at the right web address, and others only without one. Change it if this one says that it can't be played here, or waits forever."
 msgstr "올바른 웹 주소에서만 실행되는 게임도 있고, 웹 주소가 없어야만 실행되는 게임도 있습니다. 게임이 여기에서는 플레이할 수 없다고 하거나 끝없이 기다리기만 하면 바꿔 보세요."
@@ -6826,9 +6835,9 @@ msgstr "게임이 있는 폴더를 지금 찾을 수 없습니다. 플레이하�
 msgid "The four buttons"
 msgstr "버튼 네 개"
 
-#: src/ui/android.rs:210
-msgid "The game and its saves are deleted from this computer. This can't be undone."
-msgstr "게임과 저장 데이터가 이 컴퓨터에서 삭제됩니다. 되돌릴 수 없습니다."
+#: src/ui/android.rs:216
+msgid "The game is deleted from this computer."
+msgstr "게임이 이 컴퓨터에서 삭제됩니다."
 
 #: src/ui/nearby.rs:99
 msgid "The game isn't in your library"
@@ -6890,10 +6899,6 @@ msgstr "게임 파일이 아직 암호화되어 있습니다. Windows는 GDK 게
 #: src/ui/consoles.rs:200
 msgid "The game's files stay where they are: keep them there to play it."
 msgstr "게임 파일은 지금 위치에 그대로 있습니다. 플레이하려면 그 자리에 두세요."
-
-#: src/ui/consoles.rs:216
-msgid "The game's own files stay where they are, so you can add it again."
-msgstr "게임 자체의 파일은 그대로 남으므로 다시 추가할 수 있습니다."
 
 #: src/ui/windows.rs:1519
 msgid "The game's own icon again"
@@ -7028,6 +7033,10 @@ msgstr "숨겼거나 설치한 게임({n})"
 #: src/net/wire.rs:221
 msgid "The other computer sent something it shouldn't have"
 msgstr "상대 컴퓨터가 잘못된 데이터를 보냈습니다"
+
+#: src/ui/family.rs:234
+msgid "The other computer's ID is {id}. Once you say yes, you'll get a code to type on it, so you know it's the computer you think."
+msgstr "상대 컴퓨터의 ID는 {id}입니다. 승낙하면 그 컴퓨터에 입력할 코드가 표시되어, 생각한 그 컴퓨터가 맞는지 확인할 수 있습니다."
 
 #: src/net/wire.rs:82
 msgid "The other computer's Pogue is too new for this one: update Pogue"
@@ -7277,6 +7286,11 @@ msgstr "서로의 이름과 무엇을 플레이하는지 볼 수 있고, 서로 
 msgid "This Pogue's ID: {id}"
 msgstr "이 Pogue의 ID: {id}"
 
+#: src/ui/android.rs:219
+#: src/ui/removal.rs:82
+msgid "This can't be undone."
+msgstr "되돌릴 수 없습니다."
+
 #: src/ui/account.rs:79
 msgid "This code is for people with an account: log in first, then use it under “My account”."
 msgstr "계정이 있는 사람만 쓸 수 있는 코드입니다. 먼저 로그인한 다음 “내 계정”에서 사용하세요."
@@ -7375,9 +7389,9 @@ msgstr "이 작업은 한 번만 합니다. 이어서 데스크톱이 암호를 
 msgid "This removes its menu entry, file associations and its copy in ~/.local/share/pogue/bin. Your games, their saves and wine-pogue stay; launchers made for games keep needing it, so remove those first if you won't reinstall. Starting Pogue again installs it again."
 msgstr "메뉴 항목, 파일 연결, ~/.local/share/pogue/bin의 사본을 제거합니다. 게임과 저장 데이터, wine-pogue는 남습니다. 게임용으로 만든 바로 가기는 계속 Pogue가 필요하므로, 다시 설치하지 않을 거라면 먼저 제거하세요. 나중에 Pogue를 다시 실행하면 다시 설치됩니다."
 
-#: src/ui/dialogs.rs:206
-msgid "This removes the copy of {title} {slot} that wine-pogue unpacked, if there is one. A folder you set it up from is left alone."
-msgstr "wine-pogue가 풀어 놓은 {title} {slot}의 사본이 있으면 제거합니다. 설정에 쓴 폴더는 그대로 둡니다."
+#: src/ui/dialogs.rs:202
+msgid "This removes the copy of {title} {slot} that wine-pogue unpacked, if there is one."
+msgstr "wine-pogue가 풀어 놓은 {title} {slot}의 사본이 있으면 제거합니다."
 
 #: src/wingames.rs:1440
 msgid "This wine-pogue ({version}) can't boot a whole Windows yet: update wine-pogue (Settings)."
@@ -8736,9 +8750,9 @@ msgstr "Windows 시스템 파일 사이에 들어가게 될 게임"
 msgid "a new package folder"
 msgstr "새 패키지 폴더"
 
-#: src/android.rs:532
-msgid "a newer version is installed: uninstall it first (its saves go too)"
-msgstr "더 새로운 버전이 설치되어 있습니다. 먼저 제거하세요(저장 데이터도 삭제됩니다)"
+#: src/android.rs:616
+msgid "a newer version is installed: uninstall it first"
+msgstr "더 새로운 버전이 설치되어 있습니다. 먼저 제거하세요"
 
 #: src/disc/udf.rs:390
 msgid "a partition map of a kind not known here ({other})"
@@ -9233,6 +9247,10 @@ msgstr "시작할 때 종료되었습니다({status})"
 #: src/consoles.rs:619
 msgid "it gave no reason"
 msgstr "이유가 표시되지 않았습니다"
+
+#: src/removal.rs:737
+msgid "it has changed meanwhile"
+msgstr "그사이에 바뀌었습니다"
 
 #: src/disc/udf.rs:307
 msgid "it has no UDF anchor"
@@ -9787,9 +9805,9 @@ msgstr "전송이 아직 진행 중입니다"
 msgid "the transfer was cancelled"
 msgstr "전송이 취소되었습니다"
 
-#: src/android.rs:530
-msgid "the version installed is signed by somebody else: uninstall it first (its saves go too)"
-msgstr "설치된 버전은 다른 사람이 서명한 것입니다. 먼저 제거하세요(저장 데이터도 삭제됩니다)"
+#: src/android.rs:614
+msgid "the version installed is signed by somebody else: uninstall it first"
+msgstr "설치된 버전은 다른 사람이 서명한 것입니다. 먼저 제거하세요"
 
 #: src/instances.rs:747
 msgid "the windows of the players couldn't be opened"
@@ -11076,6 +11094,10 @@ msgstr "{title}이(가) 라이브러리에 있습니다"
 msgid "{title} is installed"
 msgstr "{title}이(가) 설치되었습니다"
 
+#: src/android.rs:855
+msgid "{title} is installed, but its saves from before couldn't be put back: {e}. They are in {file}."
+msgstr "{title}이(가) 설치되었지만 이전 저장 데이터를 되돌리지 못했습니다: {e}. 저장 데이터는 {file}에 있습니다."
+
 #: src/ui/mod.rs:792
 msgid "{title} is installed."
 msgstr "{title}이(가) 설치되었습니다."
@@ -11087,6 +11109,10 @@ msgstr "{title}이(가) 설치되었습니다."
 #: src/ui/windows.rs:1125
 msgid "{title} is removed"
 msgstr "{title}이(가) 제거되었습니다"
+
+#: src/removal.rs:836
+msgid "{title} is removed, but not all of its files: {why}"
+msgstr "{title}이(가) 제거되었지만 일부 파일이 남아 있습니다: {why}"
 
 #: src/ui/arcade.rs:555
 msgid "{title} is running"
@@ -11190,9 +11216,17 @@ msgstr "{title}이(가) 종료되었습니다(종료 코드 {status})."
 msgid "{title} stopped: {e}."
 msgstr "{title}이(가) 중지되었습니다: {e}."
 
+#: src/removal.rs:149
+msgid "{title} uses this too, so it stays."
+msgstr "{title}도 이것을 사용하므로 그대로 둡니다."
+
 #: src/ui/folders.rs:140
 msgid "{title} was added from your folders"
 msgstr "폴더에서 {title}을(를) 추가했습니다"
+
+#: src/android.rs:963
+msgid "{title} wasn't uninstalled, because its saves couldn't be kept: {e}"
+msgstr "저장 데이터를 보관하지 못해 {title}을(를) 제거하지 않았습니다: {e}"
 
 #: src/ui/mod.rs:794
 msgid "{title} {version} is installed."
