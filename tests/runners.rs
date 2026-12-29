@@ -241,3 +241,40 @@ fn a_linux_game_in_a_folder_goes_along() {
     let said: serde_json::Value = serde_json::from_str(&run(&mut h.pogue(&["--games-for-stations"]))).unwrap();
     assert!(said[0]["why"].as_str().unwrap().contains("whole folder"), "{said}");
 }
+
+/// Games that come go into the folder chosen for them. When that isn't there, nothing is put anywhere else.
+#[test]
+fn new_games_go_into_the_folder_chosen() {
+    let h = Home::new("games-folder");
+    h.game("nds", "nds", "");
+    let bundle = h.0.join("a.pogue").display().to_string();
+    run(&mut h.pogue(&["--bundle", &bundle, "nds:id-1"]));
+    let choose = |s: serde_json::Value| {
+        std::fs::create_dir_all(h.0.join(".config/pogue")).unwrap();
+        std::fs::write(h.0.join(".config/pogue/settings.json"), s.to_string()).unwrap();
+    };
+    let there = |d: &str| files_below(&h.0.join(d));
+    let disk = h.0.join("disk/My games");
+    choose(serde_json::json!({ "games_folder": disk }));
+    let said = fails(&mut h.pogue(&["--test-unbundle", &bundle]));
+    assert!(said.contains("isn't there at the moment") && !disk.exists() && !h.0.join("Games").exists(), "{said}");
+    std::fs::create_dir_all(&disk).unwrap();
+    // the empty folder a disk is put in, without the disk
+    choose(serde_json::json!({ "games_folder": disk, "games_folder_disk": h.0.join("disk") }));
+    assert!(fails(&mut h.pogue(&["--test-unbundle", &bundle])).contains("isn't there at the moment") && there("disk").is_empty());
+    choose(serde_json::json!({ "games_folder": disk }));
+    run(&mut h.pogue(&["--test-unbundle", &bundle]));
+    assert!(there("disk/My games").len() == 1 && !h.0.join("Games").exists(), "{:?}", there("disk"));
+    // one that can't be written to is an error of that game's too
+    use std::os::unix::fs::PermissionsExt;
+    let shut = h.0.join("shut");
+    std::fs::create_dir_all(&shut).unwrap();
+    std::fs::set_permissions(&shut, std::fs::Permissions::from_mode(0o555)).unwrap();
+    choose(serde_json::json!({ "games_folder": shut }));
+    assert!(fails(&mut h.pogue(&["--test-unbundle", &bundle])).contains("shut") && !h.0.join("Games").exists());
+    std::fs::set_permissions(&shut, std::fs::Permissions::from_mode(0o755)).unwrap();
+}
+
+fn files_below(d: &Path) -> Vec<PathBuf> {
+    std::fs::read_dir(d).into_iter().flatten().flatten().flat_map(|e| if e.path().is_dir() { files_below(&e.path()) } else { vec![e.path()] }).collect()
+}

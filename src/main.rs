@@ -29,6 +29,7 @@ mod netlimit;
 mod focus;
 mod folders;
 mod gamepad;
+mod gamesdir;
 mod github;
 mod given;
 mod icon;

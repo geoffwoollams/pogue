@@ -116,9 +116,12 @@ pub fn is_shared_prefix(p: &Path) -> bool {
     let p = canon(p);
     [default_prefix(), retro_prefix(), uwp_prefix()].iter().any(|k| canon(k) == p)
 }
-/// Where Pogue puts the games it installs (a game's own prefix or folder): ~/Games/Pogue, apart from the
-/// ~/Games/<game> folders of other launchers (Lutris, Heroic). Games set up earlier in ~/Games stay where they are.
+/// Where Pogue puts new games (a game's own prefix or folder): the folder chosen in Settings, or the default one.
 pub fn games_dir() -> PathBuf {
+    crate::settings::Settings::load().games_dir()
+}
+/// The default for it: ~/Games/Pogue, apart from the ~/Games/<game> folders of other launchers (Lutris, Heroic).
+pub fn default_games_dir() -> PathBuf {
     games_root().join("Pogue")
 }
 /// ~/Games, where launchers keep their games: searched for games already on this PC.

@@ -207,9 +207,9 @@ impl World {
         let named = std::fs::read_to_string(paths::config_home().join("user-dirs.dirs")).unwrap_or_default();
         let named = named.lines().filter_map(|l| Some(l.trim().strip_prefix("XDG_")?.split_once("_DIR=")?.1.trim_matches('"').replace("$HOME", &home.to_string_lossy())));
         for p in named.map(PathBuf::from).chain(["Desktop", "Downloads", "Documents", "Music", "Pictures", "Videos", "Public", "Templates"].map(|d| home.join(d)))
-            .chain([home.clone(), paths::downloads(), paths::games_root(), paths::games_dir(), paths::data_home(), paths::config_home(), paths::cache_home(),
+            .chain([home.clone(), paths::downloads(), paths::games_root(), paths::data_home(), paths::config_home(), paths::cache_home(),
                     paths::default_prefix(), paths::retro_prefix(), paths::uwp_prefix(), paths::app_prefixes(), crate::guestsetup::systems_dir(), paths::runners()])
-            .chain(settings.library_folders.iter().cloned()).chain(settings.custom_runtime.iter().cloned()) {
+            .chain(crate::gamesdir::all_of(settings)).chain(settings.library_folders.iter().cloned()).chain(settings.custom_runtime.iter().cloned()) {
             w.never(p);
         }
         for d in ["bin", "src", "code", "Code", "dev", "work", "projects", "Projects", "Nextcloud", "Dropbox", "OneDrive", "Sync", "snap"] {
@@ -222,10 +222,7 @@ impl World {
             w.inside.push(trail(&p).1);
         }
         // every drive's top
-        let mounts = std::fs::read_to_string("/proc/self/mountinfo").unwrap_or_default();
-        for m in mounts.lines().filter_map(|l| l.split(' ').nth(4)) {
-            w.never.push(PathBuf::from(m.replace("\\040", " ").replace("\\011", "\t").replace("\\012", "\n").replace("\\134", "\\")));
-        }
+        w.never.extend(crate::gamesdir::mounts());
         w
     }
 

@@ -56,7 +56,7 @@ fn hex(b: &[u8]) -> String {
 /// The keys of Pogue's settings never sent: the window, what was open, and what is personal.
 const PRIVATE_SETTINGS: &[&str] = &["window_size", "window_pos", "window_ppp", "maximized", "last_selected", "gamertag", "gamerpic",
     "mc_skin", "mc_skin_model",
-    "location", "location_cleared", "lan_peers", "net_anyway", "library_folders", "network_name", "skipped_self_version", "options_open", "launchers_open", "permissions_open", "addons_open",
+    "location", "location_cleared", "lan_peers", "net_anyway", "library_folders", "games_folder", "games_folder_disk", "games_folders_before", "network_name", "skipped_self_version", "options_open", "launchers_open", "permissions_open", "addons_open",
     "dos_open", "controls_open", "players_open", "sidebar_hidden", "hidden"];
 
 /// `v`'s keys whose values differ from `default`'s (both objects), less `skip`.
@@ -269,7 +269,7 @@ mod tests {
         leave_out_places(&mut v);
         assert!(!v.to_string().contains("SECRET"));
         assert_eq!((&v["dos"]["ipx"], &v["dos"]["windowed"]), (&json!(true), &json!(true)));
-        let s = crate::settings::Settings { library_folders: vec!["/SECRET".into()], network_name: "SECRET".into(), lan_peers: "SECRET".into(), gamertag: "SECRET".into(), ..Default::default() };
+        let s = crate::settings::Settings { library_folders: vec!["/SECRET".into()], games_folder: Some("/SECRET".into()), games_folder_disk: Some("/SECRET".into()), games_folders_before: vec!["/SECRET".into()], network_name: "SECRET".into(), lan_peers: "SECRET".into(), gamertag: "SECRET".into(), ..Default::default() };
         let v = changed(&serde_json::to_value(&s).unwrap(), &serde_json::to_value(crate::settings::Settings::default()).unwrap(), PRIVATE_SETTINGS);
         assert_eq!(v, json!({}));
     }

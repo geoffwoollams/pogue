@@ -597,7 +597,7 @@ impl Gui {
                 }
             }
             for (d, info) in &insp.folders {
-                if ui.button(t!("Copy {name} {version} to ~/Games/Pogue and install it", name = info.display_name, version = info.version)).clicked() {
+                if ui.button(t!("Copy {name} {version} to your folder of games and install it", name = info.display_name, version = info.version)).clicked() {
                     self.iso_install_package(insp, d.clone(), info.clone(), true, *launcher);
                     return Outcome::Close;
                 }
@@ -659,6 +659,7 @@ impl Gui {
             let r = (|| -> Result<String, String> {
                 let path = if copy {
                     let dest = paths::games_dir().join(util::slug(&info.display_name)).join(format!("{}_{}", info.name, info.version));
+                    crate::gamesdir::ready(&paths::games_dir())?;
                     ctx.step(t!("Copying the package to {folder}", folder = dest.display()));
                     install::copy_dir(ctx, &src, &dest)?;
                     dest

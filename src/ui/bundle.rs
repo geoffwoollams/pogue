@@ -64,10 +64,11 @@ impl Gui {
         let name = path.file_name().unwrap_or_default().to_string_lossy().to_string();
         ui.heading(t!("Add the games in {name}", name));
         ui.label(t!("Each comes with its name, pictures, options and controller layout as it was set up. Games installed in Wine \
-                  go back into Pogue's own prefix; the others into a folder of their own in ~/Games/Pogue."));
+                  go back into Pogue's own prefix; the others into a folder of their own in {folder}.", folder = util::short(&self.settings.games_dir())));
         if !m.made_by.is_empty() {
             ui.dim(t!("Made by {who}.", who = m.made_by));
         }
+        let games = self.settings.games_dir();
         let set_up: Vec<String> = self.apps.iter().filter(|a| a.is_uwp()).map(|a| a.name.clone()).collect();
         egui::ScrollArea::vertical().drag_to_scroll(false).max_height(380.0).show(ui, |ui| super::in_view(ui, |ui| {
             for (i, (g, (on, title))) in m.games.iter().zip(rows.iter_mut()).enumerate() {
@@ -88,7 +89,7 @@ impl Gui {
                         } else {
                             match g.folder.and_then(|f| m.folders.get(f)).map(|f| (&f.drive_c, &f.name)) {
                                 Some((Some(c), _)) => t!("{kind}, {size}, into {folder}", kind, size, folder = format!("C:\\{}", c.replace('/', "\\"))),
-                                Some((None, name)) => t!("{kind}, {size}, into {folder}", kind, size, folder = format!("~/Games/Pogue/{name}")),
+                                Some((None, name)) => t!("{kind}, {size}, into {folder}", kind, size, folder = util::short(&games.join(name))),
                                 None => t!("{kind}, {size}", kind, size),
                             }
                         };

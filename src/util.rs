@@ -192,6 +192,15 @@ pub fn alone(what: &str) -> Option<Alone> {
     })
 }
 
+/// A place as the player is shown it: the home folder is ~.
+pub fn short(p: &Path) -> String {
+    match p.strip_prefix(crate::paths::home()) {
+        Ok(rest) if rest.as_os_str().is_empty() => "~".into(),
+        Ok(rest) => format!("~/{}", rest.display()),
+        Err(_) => p.display().to_string(),
+    }
+}
+
 /// Write a file through a temporary file and a rename, so a reader never sees half of it.
 pub fn write_atomic(path: &Path, data: &[u8]) -> std::io::Result<()> {
     if let Some(parent) = path.parent() {

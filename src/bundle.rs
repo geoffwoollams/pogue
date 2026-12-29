@@ -18,7 +18,7 @@
 //! store/<package>/addons.json is what the Store said about a Store app's add-ons.
 //!
 //! A game installed into a prefix (C:\Program Files\<Game>) goes back to the same place in Pogue's prefix on the other
-//! computer (Windows 3.x and DOS games: the one they share); a game in a folder of its own goes into ~/Games/Pogue. Nothing
+//! computer (Windows 3.x and DOS games: the one they share); a game in a folder of its own goes into the folder of games. Nothing
 //! is replaced there: a folder already taken gets a number. Only the game's own folder travels, not the rest of its
 //! prefix (the registry, other programs).
 use crate::apps::App;
@@ -72,7 +72,7 @@ pub struct Part {
 pub struct Folder {
     /// Where it is in the bundle ("folders/0/").
     pub dir: String,
-    /// Its name (the folder made for it in ~/Games/Pogue).
+    /// Its name (the folder made for it in the folder of games).
     pub name: String,
     /// Its place inside a prefix's C: drive ("Program Files/Game"), for a game installed in one.
     pub drive_c: Option<String>,
@@ -252,8 +252,9 @@ pub(crate) fn linux_folder(c: crate::consoles::Console, k: &crate::consoles::Kno
     }
     let d = k.within.clone().filter(|d| k.path.starts_with(d) && d.components().count() > 2)?;
     let home = paths::home();
-    let shared = [home.clone(), home.join("Desktop"), paths::downloads(), paths::games_root(), paths::games_dir()].into_iter()
-        .chain(crate::settings::Settings::load().library_folders);
+    let settings = crate::settings::Settings::load();
+    let shared = [home.clone(), home.join("Desktop"), paths::downloads(), paths::games_root()].into_iter()
+        .chain(crate::gamesdir::all_of(&settings)).chain(settings.library_folders);
     let real = |p: &Path| std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
     let (d, home) = (real(&d), real(&home));
     let too_wide = home.starts_with(&d) || shared.into_iter().any(|s| real(&s) == d);
@@ -322,8 +323,9 @@ pub(crate) fn game_root(g: &WinGame) -> PathBuf {
             }
         }
     }
-    // never more than the game: not the home folder, ~/Games, ~/Games/Pogue or the file system's top
-    let too_wide = |p: &Path| p.components().count() < 3 || p == paths::home() || p == paths::games_root() || p == paths::games_dir();
+    // never more than the game: not the home folder, ~/Games, the folder of games or the file system's top
+    let shared = crate::gamesdir::all();
+    let too_wide = |p: &Path| p.components().count() < 3 || p == paths::home() || p == paths::games_root() || shared.iter().any(|s| s.starts_with(p));
     if too_wide(&root) { g.install_dir() } else { root }
 }
 
@@ -898,7 +900,7 @@ fn put_console(ctx: &Ctx, src: &mut dyn Source, m: &Manifest, item: &Item, title
         c.add(ctx, std::slice::from_ref(&place), launcher)?;
         return settle(src, c, item, title, &place, None);
     };
-    let to = new_folder(target.base.join(util::slug(title)))?;
+    let to = new_folder(&target.base, target.base.join(util::slug(title)))?;
     target.made(item, &to, true);
     src.unpack(ctx, &folder.dir, &to, Put::All, done, total)?;
     if c == crate::consoles::Console::Linux {
@@ -1042,7 +1044,7 @@ fn package_folder(base: &Path, title: &str, name: &str, version: &str) -> Result
     if !crate::uwp::safe_name(name) {
         return Err(t!("not a package name: '{name}'", name));
     }
-    new_folder(base.join(util::slug(title)).join(format!("{name}_{}", crate::install::slot_for(version))))
+    new_folder(base, base.join(util::slug(title)).join(format!("{name}_{}", crate::install::slot_for(version))))
 }
 
 /// A folder that isn't there yet: `want`, else "<want> (2)" and so on.
@@ -1056,7 +1058,8 @@ fn free_folder(want: PathBuf) -> PathBuf {
 }
 
 /// The same, and made at once: another copy of Pogue that adds a game at this moment takes another one.
-fn new_folder(want: PathBuf) -> Result<PathBuf, String> {
+fn new_folder(base: &Path, want: PathBuf) -> Result<PathBuf, String> {
+    crate::gamesdir::ready(base)?;
     let bad = |e: std::io::Error| format!("{}: {e}", want.display());
     std::fs::create_dir_all(want.parent().unwrap_or(Path::new("/"))).map_err(bad)?;
     let name = want.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
@@ -1238,7 +1241,7 @@ pub struct Import {
 /// Where and how a bundle's games are set up.
 #[derive(Clone, Debug)]
 pub(crate) struct Target {
-    /// Where games in a folder of their own (and Store apps' packages, and prefixes of their own) go: ~/Games/Pogue.
+    /// Where games in a folder of their own (and Store apps' packages, and prefixes of their own) go: the folder of games.
     pub base: PathBuf,
     /// What to do with saves where the game has some already.
     pub saves: SavesPolicy,
@@ -1533,11 +1536,11 @@ pub(crate) fn import_from(ctx: &Ctx, rt: &Runtime, m: &Manifest, src: &mut dyn S
             }
             None => {
                 let root = if folder.prefix {
-                    new_folder(target.base.join(&name))?
+                    new_folder(&target.base, target.base.join(&name))?
                 } else {
                     let root = match folder.drive_c.as_deref().and_then(safe_relative) {
                         Some(rel) => free_folder(shared.join("drive_c").join(for_this_user(&rel))),
-                        None => new_folder(target.base.join(&name))?,
+                        None => new_folder(&target.base, target.base.join(&name))?,
                     };
                     if g.runner.on_ours() || wingames::umu().is_none() {
                         wingames::ensure_prefix(ctx, rt, &shared, Runner::WinePogue)?;

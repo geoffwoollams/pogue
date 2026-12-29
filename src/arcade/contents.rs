@@ -12,7 +12,7 @@ use crate::runtime::Runtime;
 use crate::settings::{Settings, State, Theme, PRIVILEGES};
 use pogue_arcade_protocol::contents::{Contents, Got, Holding};
 use pogue_arcade_protocol::message::{Game, Setting, Takes, Value};
-use crate::{others, paths, play, util, wingames};
+use crate::{gamesdir, others, paths, play, util, wingames};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -337,7 +337,7 @@ pub fn install(file: &Path, busy: &dyn Fn() -> bool, stop: &dyn Fn() -> bool) ->
         return Got::Later;
     }
     let _ = std::fs::remove_dir_all(unpacked());
-    let room = bundle::unpacked_size(file).and_then(|n| std::fs::create_dir_all(paths::games_dir()).map(|_| n).map_err(|e| e.to_string()));
+    let room = bundle::unpacked_size(file).and_then(|n| gamesdir::ready(&paths::games_dir()).and_then(|_| std::fs::create_dir_all(paths::games_dir()).map_err(|e| e.to_string())).map(|_| n));
     match room {
         // (and some to live on)
         Ok(n) if bundle::free_space(&paths::games_dir()).is_some_and(|f| f < n.saturating_add(1 << 30)) => return Got::NoRoom,
@@ -378,7 +378,7 @@ pub fn install(file: &Path, busy: &dyn Fn() -> bool, stop: &dyn Fn() -> bool) ->
         for f in &made.folders {
             let _ = std::fs::remove_dir_all(f);
             // (a Store app's is in one with its title, which may hold others)
-            if f.parent() != Some(&*paths::games_dir()) && f.starts_with(paths::games_dir()) {
+            if f.parent().is_some_and(gamesdir::is_in_one) {
                 let _ = f.parent().map(std::fs::remove_dir);
             }
         }
@@ -435,12 +435,7 @@ impl Roots {
 
     /// The folder that was made for a game: what goes with it when it is removed.
     fn folder(&self, a: &App, g: &bundle::Item) -> Option<PathBuf> {
-        let top = |p: &Path| {
-            let games = paths::games_dir();
-            let canon = games.canonicalize().unwrap_or_else(|_| games.clone());
-            let first = p.strip_prefix(&games).or_else(|_| p.strip_prefix(&canon)).ok()?.components().next()?;
-            Some(games.join(first))
-        };
+        let top = gamesdir::game_folder;
         let Some(o) = &a.other else { return a.source.as_deref().and_then(top) };
         if let Some(c) = Console::of(o.source) {
             return top(&c.known(o.native_id())?.path);
@@ -482,7 +477,7 @@ pub fn remove(id: &str) -> Result<(), String> {
     let mine = !s.folder.as_os_str().is_empty() && !sent.values().any(|o| o.folder.starts_with(&s.folder) || s.folder.starts_with(&o.folder) && !o.folder.as_os_str().is_empty());
     let real = s.folder.canonicalize().unwrap_or_default();
     let deep = |top: PathBuf, n: usize| top.canonicalize().ok().and_then(|t| real.strip_prefix(t).ok().map(|r| r.components().count() >= n)).unwrap_or(false);
-    if mine && (deep(paths::games_dir(), 1) || deep(paths::default_prefix().parent().map(Path::to_path_buf).unwrap_or_default(), 3)) {
+    if mine && (gamesdir::is_in_one(&real) || deep(paths::default_prefix().parent().map(Path::to_path_buf).unwrap_or_default(), 3)) {
         std::fs::remove_dir_all(&real).map_err(|e| format!("{}: {e}", real.display()))?;
     }
     let mut c = Config::load();

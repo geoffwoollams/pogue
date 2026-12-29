@@ -257,7 +257,37 @@ impl Gui {
         if ui.button(t!("Close")).clicked() { Outcome::Close } else { Outcome::Keep }
     }
 
+    /// The folder for new games (None: the default one).
+    pub(super) fn games_folder_chosen(&mut self, p: Option<PathBuf>) {
+        crate::gamesdir::choose(&mut self.settings, p);
+        self.settings.save();
+    }
+
+    fn games_folder_settings(&mut self, ui: &mut egui::Ui) {
+        ui.label(RichText::new(t!("Folder for new games")).bold());
+        ui.dim(t!("Games you receive from other computers go here. Changing it doesn't move the ones you have."));
+        let dir = self.settings.games_dir();
+        ui.horizontal(|ui| {
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                if self.settings.games_folder.is_some() && ui.button(t!("Reset")).on_hover_text(util::short(&crate::paths::default_games_dir())).clicked() {
+                    self.games_folder_chosen(None);
+                }
+                if ui.button(t!("Change…")).clicked() {
+                    self.pick(Pick::GamesFolder);
+                }
+                if ui.add_enabled(dir.is_dir(), egui::Button::new(t!("Open"))).clicked() {
+                    util::open_path(&dir);
+                }
+                ui.with_layout(egui::Layout::top_down(egui::Align::Min), |ui| {
+                    ui.add(egui::Label::new(RichText::new(util::short(&dir)).strong()).truncate());
+                });
+            });
+        });
+        ui.add_space(10.0);
+    }
+
     pub(super) fn library_settings(&mut self, ui: &mut egui::Ui) {
+        self.games_folder_settings(ui);
         ui.label(RichText::new(t!("Folders with games")).bold());
         ui.dim(t!("Pogue looks through these folders when it starts and while it's open. Games that can be played at once are added to the library, and the others are offered for installing. The files stay where they are."));
         let mut remove = None;

@@ -200,11 +200,11 @@ fn a_link_goes_itself_and_nothing_is_followed_out() {
 fn general_folders_stay() {
     let h = Home::new("general");
     h.prefix("p");
-    h.settings(json!({ "library_folders": [h.p("disk/My library"), h.p("disk/Linked")] }));
+    h.settings(json!({ "library_folders": [h.p("disk/My library"), h.p("disk/Linked")], "games_folder": h.p("disk/New"), "games_folders_before": [h.p("disk/Before")] }));
     std::fs::create_dir_all(h.p("disk/Real")).unwrap();
     symlink(h.p("disk/Real"), h.p("disk/Linked")).unwrap();
     std::fs::write(h.file(".config/user-dirs.dirs"), "XDG_DESKTOP_DIR=\"$HOME/Bureau\"\n").unwrap();
-    for (i, d) in [".", "Games", "Games/Pogue", "Desktop", "Bureau", "Downloads", "Documents", "disk/My library", "disk/Linked", "disk/Real", "disk", "disk/ROMs", "disk/PlayStation 2",
+    for (i, d) in [".", "Games", "Games/Pogue", "Desktop", "Bureau", "Downloads", "Documents", "disk/My library", "disk/Linked", "disk/Real", "disk", "disk/New", "disk/Before", "disk/ROMs", "disk/PlayStation 2",
         ".local/share/pogue", ".local/share/pogue/prefixes/apps", ".local/share/wine-pogue", ".local/share/wine-pogue/frameworks", ".local/share", ".config", ".cache/pogue/x",
         "p", "p/drive_c", "p/drive_c/windows", "p/drive_c/windows/system32", "p/drive_c/Program Files", "p/drive_c/users/kim", "p/drive_c/users/kim/AppData/Local", "bin", ".things"].into_iter().enumerate() {
         let exe = format!("{d}/kites.exe");

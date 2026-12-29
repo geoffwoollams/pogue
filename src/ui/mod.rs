@@ -208,6 +208,8 @@ pub enum Pick {
     Iso,
     /// A folder whose games are in the library by themselves.
     LibraryFolder,
+    /// Where new games go.
+    GamesFolder,
     /// An Android game (or several).
     Android,
     /// A console's game: a disc image, or its folder.
@@ -1846,6 +1848,7 @@ impl Gui {
                 Pick::FrameworkFile(_) => rfd::FileDialog::new().add_filter(t!("Framework packages and DLLs"), &["appx", "msix", "dll"])
                     .set_title(t!("Choose a framework package or mrt100.dll")).set_directory(&home).pick_file(),
                 Pick::LibraryFolder => rfd::FileDialog::new().set_title(t!("Choose a folder with games")).set_directory(&home).pick_folder(),
+                Pick::GamesFolder => rfd::FileDialog::new().set_title(t!("Choose where the games go")).set_directory(&home).pick_folder(),
                 Pick::Android => rfd::FileDialog::new().add_filter(t!("Android games"), &["apk", "APK", "xapk", "XAPK", "apks", "APKS", "apkm", "APKM"])
                     .set_title(t!("Choose an Android game")).set_directory(&home).pick_file(),
                 Pick::ConsoleFile => rfd::FileDialog::new().set_title(t!("Choose a console game")).set_directory(&home).pick_file(),
@@ -1909,6 +1912,7 @@ impl Gui {
         match pick {
             Pick::Package | Pick::Folder | Pick::Iso | Pick::Android | Pick::ConsoleFile | Pick::ConsoleFolder => self.open_path(path),
             Pick::LibraryFolder => self.folder_chosen(path),
+            Pick::GamesFolder => self.games_folder_chosen(Some(path)),
             Pick::OsFolder | Pick::OsFile => {
                 let found = (path.is_dir() && crate::guestos::detect_folder(&path).is_some())
                     || (crate::guestos::maybe_disk_image(&path) && crate::guestos::detect_image(&path).is_some())

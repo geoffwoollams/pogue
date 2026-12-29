@@ -133,6 +133,11 @@ pub struct Settings {
     pub sources_on: Vec<String>,
     /// Folders whose games are in the library by themselves (folders.rs).
     pub library_folders: Vec<PathBuf>,
+    /// Where new games go (gamesdir.rs), if not into the default folder; the disk it is on, by its place; and the folders
+    /// used before.
+    pub games_folder: Option<PathBuf>,
+    pub games_folder_disk: Option<PathBuf>,
+    pub games_folders_before: Vec<PathBuf>,
     /// The player name games see (WINE_UWP_GAMERTAG): empty for wine-pogue's own (the first name of the account).
     pub gamertag: String,
     /// The gamer picture games see (WINE_UWP_GAMERPIC): Pogue's copy of the picture chosen, or None for Pogue's logo.
@@ -341,6 +346,9 @@ impl Default for Settings {
             sidebar_hidden: false,
             sources_on: Vec::new(),
             library_folders: Vec::new(),
+            games_folder: None,
+            games_folder_disk: None,
+            games_folders_before: Vec::new(),
             gamertag: String::new(),
             gamerpic: None,
             mc_skin: None,
@@ -373,6 +381,10 @@ impl Default for Settings {
 }
 
 impl Settings {
+    /// The folder new games go into.
+    pub fn games_dir(&self) -> PathBuf {
+        self.games_folder.clone().filter(|d| d.is_absolute()).unwrap_or_else(paths::default_games_dir)
+    }
     fn path() -> PathBuf {
         paths::gui_config().join("settings.json")
     }

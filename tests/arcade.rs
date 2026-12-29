@@ -576,10 +576,20 @@ fn a_desk_sends_games() {
     game.wait().unwrap();
     assert_eq!(s.order("hide nds:id-1"), "Ok(())");
     assert_eq!(games(&mut s)[0][4], false);
-    // and goes with its files; only what came from a desk does
+    // and goes with its files, also when new games go elsewhere by now; only what came from a desk does
+    std::fs::create_dir_all(other.0.join("elsewhere/mine")).unwrap();
+    let to = |s: serde_json::Value| std::fs::write(other.0.join(".config/pogue/settings.json"), s.to_string()).unwrap();
+    std::fs::create_dir_all(other.0.join(".config/pogue")).unwrap();
+    to(serde_json::json!({ "games_folder": other.0.join("elsewhere") }));
     assert_eq!(s.order("remove nds:id-1"), "Ok(())");
     assert!(there().is_empty() && games(&mut s) == serde_json::json!([]), "{:?}", there());
     assert!(s.order("remove nds:id-1").starts_with("Err"));
+    // one that came into a folder used before goes too, and nothing beside it
+    assert_eq!(s.order(&install), got);
+    assert_eq!(std::fs::read_dir(other.0.join("elsewhere")).unwrap().count(), 2);
+    to(serde_json::json!({ "games_folders_before": [other.0.join("elsewhere")] }));
+    assert_eq!(s.order("remove nds:id-1"), "Ok(())");
+    assert!(other.0.join("elsewhere/mine").is_dir() && std::fs::read_dir(other.0.join("elsewhere")).unwrap().count() == 1);
     // one that would write beside its folder is refused whole
     let bad = h.0.join("bad.pogue");
     std::fs::copy(&bundle, &bad).unwrap();
