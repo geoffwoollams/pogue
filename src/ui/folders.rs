@@ -36,12 +36,14 @@ pub(super) struct Folders {
     new: Vec<String>,
     refreshed: Option<Instant>,
     looked: Option<Instant>,
+    /// The player asked for a look.
+    asked: Option<Instant>,
 }
 
 impl Default for Folders {
     fn default() -> Self {
         let (tx, rx) = channel();
-        Folders { list: Vec::new(), tx, rx, kept: Kept::load(), adding: false, given: HashSet::new(), new: Vec::new(), refreshed: None, looked: None }
+        Folders { list: Vec::new(), tx, rx, kept: Kept::load(), adding: false, given: HashSet::new(), new: Vec::new(), refreshed: None, looked: None, asked: None }
     }
 }
 
@@ -70,7 +72,8 @@ fn fits(new: &Path, list: &[PathBuf]) -> Result<Vec<PathBuf>, PathBuf> {
 impl Gui {
     /// Follow the folders the settings name.
     pub(super) fn folders_follow(&mut self) {
-        let wanted = self.settings.library_folders.clone();
+        let mut wanted = self.settings.library_folders.clone();
+        wanted.extend(self.games_folder_watched());
         self.folders.list.retain(|w| wanted.contains(&w.root));
         for root in wanted {
             if self.folders.list.iter().any(|w| w.root == root) {
@@ -88,8 +91,25 @@ impl Gui {
         }
     }
 
+    /// The folder for new games, if it has to be looked through beside those the player named. (A station's games are what
+    /// its desk sends.)
+    fn games_folder_watched(&self) -> Option<PathBuf> {
+        let dir = self.settings.games_dir();
+        let watched = self.settings.watch_games_folder && !crate::arcade::is_on() && fits(&dir, &self.settings.library_folders).is_ok();
+        watched.then_some(dir)
+    }
+
+    /// Its folders for the consoles are made, in the background.
+    pub(super) fn games_folder_at_start(&self) {
+        if !crate::arcade::is_on() {
+            let dir = self.settings.games_dir();
+            std::thread::spawn(move || crate::gamesdir::make(&dir));
+        }
+    }
+
     pub(super) fn folder_chosen(&mut self, p: PathBuf) {
-        match fits(&p, &self.settings.library_folders) {
+        let in_games = self.games_folder_watched().filter(|g| fits(&p, std::slice::from_ref(g)).is_err());
+        match in_games.map_or_else(|| fits(&p, &self.settings.library_folders), Err) {
             Err(outer) if outer == p => self.banner(Level::Info, t!("{folder} is looked through already.", folder = p.display())),
             Err(outer) => self.banner(Level::Info, t!("{folder} is looked through already, with {outer}.", folder = p.display(), outer = outer.display())),
             Ok(inner) => {
@@ -261,11 +281,13 @@ impl Gui {
     pub(super) fn games_folder_chosen(&mut self, p: Option<PathBuf>) {
         crate::gamesdir::choose(&mut self.settings, p);
         self.settings.save();
+        self.games_folder_at_start();
+        self.folders_follow();
     }
 
     fn games_folder_settings(&mut self, ui: &mut egui::Ui) {
         ui.label(RichText::new(t!("Folder for new games")).bold());
-        ui.dim(t!("Games you receive from other computers go here. Changing it doesn't move the ones you have."));
+        ui.dim(t!("Games you receive go here. It has a folder for each console: games you put there are added to the library. Changing it doesn't move anything."));
         let dir = self.settings.games_dir();
         ui.horizontal(|ui| {
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -279,10 +301,21 @@ impl Gui {
                     util::open_path(&dir);
                 }
                 ui.with_layout(egui::Layout::top_down(egui::Align::Min), |ui| {
+                    ui.spacing_mut().item_spacing.y = 1.0;
                     ui.add(egui::Label::new(RichText::new(util::short(&dir)).strong()).truncate());
+                    if let Some(w) = self.folders.list.iter().find(|w| w.root == dir) {
+                        how_it_is(ui, &w.status);
+                    }
                 });
             });
         });
+        if let Some(w) = self.folders.list.iter().find(|w| w.root == dir) {
+            what_is_wrong(ui, &w.status);
+        }
+        if super::check(ui, &mut self.settings.watch_games_folder, t!("Add the games I put in it")).changed() {
+            self.settings.save();
+            self.folders_follow();
+        }
         ui.add_space(10.0);
     }
 
@@ -291,7 +324,7 @@ impl Gui {
         ui.label(RichText::new(t!("Folders with games")).bold());
         ui.dim(t!("Pogue looks through these folders when it starts and while it's open. Games that can be played at once are added to the library, and the others are offered for installing. The files stay where they are."));
         let mut remove = None;
-        for w in &self.folders.list {
+        for w in self.folders.list.iter().filter(|w| self.settings.library_folders.contains(&w.root)) {
             let s = &w.status;
             ui.push_id(&w.root, |ui| {
                 ui.horizontal(|ui| {
@@ -308,24 +341,11 @@ impl Gui {
                         ui.with_layout(egui::Layout::top_down(egui::Align::Min), |ui| {
                             ui.spacing_mut().item_spacing.y = 1.0;
                             ui.add(egui::Label::new(RichText::new(w.root.display().to_string()).strong()).truncate());
-                            ui.dim(match s.here {
-                                None => t!("Being looked through").to_string(),
-                                Some(false) => t!("Not there at the moment. Its games stay in the library.").to_string(),
-                                Some(true) => tn!(s.count, "{n} game", "{n} games").to_string(),
-                            });
+                            how_it_is(ui, s);
                         });
                     });
                 });
-                if s.more {
-                    ui.dim(t!("This folder has more in it than Pogue looks through. Choose the folders in it that have games instead."));
-                }
-                if !s.failed.is_empty() {
-                    egui::CollapsingHeader::new(tn!(s.failed.len(), "{n} file couldn't be added", "{n} files couldn't be added")).id_salt("failed").show(ui, |ui| {
-                        for (p, why) in s.failed.iter().take(100) {
-                            ui.add(egui::Label::new(t!("{name}: {message}", name = name_of(p), message = why)).wrap()).on_hover_text(p.display().to_string());
-                        }
-                    });
-                }
+                what_is_wrong(ui, s);
             });
         }
         if let Some(r) = remove {
@@ -352,8 +372,21 @@ impl Gui {
         self.sources_settings(ui);
     }
 
-    pub(super) fn folders_look(&self) {
+    /// Every folder is looked through now, because the player asked.
+    pub(super) fn folders_look(&mut self) {
         self.folders.list.iter().for_each(|w| w.look());
+        self.folders.asked = (!self.folders.list.is_empty()).then(Instant::now);
+    }
+
+    /// The same without a word: something in one of them isn't as the library has it.
+    pub(super) fn folders_glance(&self) {
+        self.folders.list.iter().for_each(|w| w.look());
+    }
+
+    /// Whether to show that the folders are being looked through. (Long enough to be seen; a network share that doesn't
+    /// answer isn't waited for.)
+    pub(super) fn folders_looking(&self) -> bool {
+        self.folders.asked.is_some_and(|a| a.elapsed() < Duration::from_millis(600) || a.elapsed() < Duration::from_secs(120) && self.folders.list.iter().any(|w| w.is_looking()))
     }
 
     /// The library has changed by the player's hand.
@@ -368,6 +401,27 @@ impl Gui {
         } else {
             t!("Its files aren't in their folder any more. Put them back to play it, or remove it from the library.")
         })
+    }
+}
+
+fn how_it_is(ui: &mut egui::Ui, s: &Status) {
+    ui.dim(match s.here {
+        None => t!("Being looked through").to_string(),
+        Some(false) => t!("Not there at the moment. Its games stay in the library.").to_string(),
+        Some(true) => tn!(s.count, "{n} game", "{n} games").to_string(),
+    });
+}
+
+fn what_is_wrong(ui: &mut egui::Ui, s: &Status) {
+    if s.more {
+        ui.dim(t!("This folder has more in it than Pogue looks through. Choose the folders in it that have games instead."));
+    }
+    if !s.failed.is_empty() {
+        egui::CollapsingHeader::new(tn!(s.failed.len(), "{n} file couldn't be added", "{n} files couldn't be added")).id_salt("failed").show(ui, |ui| {
+            for (p, why) in s.failed.iter().take(100) {
+                ui.add(egui::Label::new(t!("{name}: {message}", name = name_of(p), message = why)).wrap()).on_hover_text(p.display().to_string());
+            }
+        });
     }
 }
 

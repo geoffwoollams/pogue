@@ -121,6 +121,9 @@ pub struct Item {
     pub console: Option<String>,
     #[serde(skip_serializing_if = "String::is_empty")]
     pub file: String,
+    /// What it was made for, as its runner says it ("wii"), when the console plays the games of several.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub system: String,
     /// `file` is on the console's own hard disk (games/<n>/disk/).
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub on_disk: bool,
@@ -138,6 +141,19 @@ impl Item {
     /// The console whose game it is, if Pogue knows it.
     pub fn console(&self) -> Option<crate::consoles::Console> {
         self.console.as_deref().and_then(crate::others::Source::from_key).and_then(crate::consoles::Console::of)
+    }
+
+    /// The console's folder it goes into (gamesdir.rs). `g`: a Windows game's settings, if they were read.
+    pub fn place(&self, g: Option<&WinGame>) -> Option<&'static str> {
+        use crate::gamesdir;
+        match self.kind.as_str() {
+            "console" => gamesdir::of_console(self.console()?, &self.system, &self.file),
+            "store" => Some(gamesdir::STORE),
+            "win3x" => Some(gamesdir::WINDOWS_3X),
+            "dos" => Some(gamesdir::DOS),
+            "system" => g.map(|g| gamesdir::of_windows(g.kind())),
+            _ => Some(gamesdir::WINDOWS),
+        }
     }
 
     pub fn kind_label(&self) -> &'static str {
@@ -254,7 +270,7 @@ pub(crate) fn linux_folder(c: crate::consoles::Console, k: &crate::consoles::Kno
     let home = paths::home();
     let settings = crate::settings::Settings::load();
     let shared = [home.clone(), home.join("Desktop"), paths::downloads(), paths::games_root()].into_iter()
-        .chain(crate::gamesdir::all_of(&settings)).chain(settings.library_folders);
+        .chain(crate::gamesdir::shared_of(&settings)).chain(settings.library_folders);
     let real = |p: &Path| std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
     let (d, home) = (real(&d), real(&home));
     let too_wide = home.starts_with(&d) || shared.into_iter().any(|s| real(&s) == d);
@@ -324,7 +340,7 @@ pub(crate) fn game_root(g: &WinGame) -> PathBuf {
         }
     }
     // never more than the game: not the home folder, ~/Games, the folder of games or the file system's top
-    let shared = crate::gamesdir::all();
+    let shared = crate::gamesdir::shared_of(&crate::settings::Settings::load());
     let too_wide = |p: &Path| p.components().count() < 3 || p == paths::home() || p == paths::games_root() || shared.iter().any(|s| s.starts_with(p));
     if too_wide(&root) { g.install_dir() } else { root }
 }
@@ -749,7 +765,7 @@ fn plan_console(plan: &mut Plan, a: &App, c: crate::consoles::Console, k: &crate
     let slug = util::slug(a.title());
     let title = crate::settings::State::load().renamed.remove(&a.name);
     let mut item = Item { kind: "console".into(), title: title.clone().unwrap_or_else(|| a.title().to_string()), renamed: title.is_some(),
-                          console: Some(c.source().key().into()), ..Default::default() };
+                          console: Some(c.source().key().into()), system: k.system.clone(), ..Default::default() };
     let n = plan.manifest.games.len();
     item.dir = format!("games/{n}/");
     item.id = if plan.manifest.games.iter().any(|g| g.id == slug) { format!("{slug}-{n}") } else { slug };
@@ -900,7 +916,7 @@ fn put_console(ctx: &Ctx, src: &mut dyn Source, m: &Manifest, item: &Item, title
         c.add(ctx, std::slice::from_ref(&place), launcher)?;
         return settle(src, c, item, title, &place, None);
     };
-    let to = new_folder(&target.base, target.base.join(util::slug(title)))?;
+    let to = new_folder(&target.base, target.place(item, None).join(util::slug(title)))?;
     target.made(item, &to, true);
     src.unpack(ctx, &folder.dir, &to, Put::All, done, total)?;
     if c == crate::consoles::Console::Linux {
@@ -1040,11 +1056,11 @@ pub fn read(path: &Path) -> Result<Manifest, String> {
 }
 
 /// Where a Store app of a bundle goes.
-fn package_folder(base: &Path, title: &str, name: &str, version: &str) -> Result<PathBuf, String> {
+fn package_folder(base: &Path, folder: &Path, title: &str, name: &str, version: &str) -> Result<PathBuf, String> {
     if !crate::uwp::safe_name(name) {
         return Err(t!("not a package name: '{name}'", name));
     }
-    new_folder(base, base.join(util::slug(title)).join(format!("{name}_{}", crate::install::slot_for(version))))
+    new_folder(base, folder.join(util::slug(title)).join(format!("{name}_{}", crate::install::slot_for(version))))
 }
 
 /// A folder that isn't there yet: `want`, else "<want> (2)" and so on.
@@ -1262,6 +1278,11 @@ pub(crate) struct Made {
 }
 
 impl Target {
+    /// Where the folder for this game is made.
+    fn place(&self, item: &Item, g: Option<&WinGame>) -> PathBuf {
+        crate::gamesdir::place(&self.base, item.place(g))
+    }
+
     fn made(&self, item: &Item, folder: &Path, new: bool) {
         let mut m = self.made.borrow_mut();
         if new {
@@ -1443,6 +1464,7 @@ pub(crate) fn import_from(ctx: &Ctx, rt: &Runtime, m: &Manifest, src: &mut dyn S
         .filter_map(|(id, title)| m.games.iter().find(|g| &g.id == id).map(|g| (g, title))).collect();
     let total: u64 = chosen.iter().map(|(g, _)| g.size).sum();
     let mut done = 0u64;
+    let _putting = crate::gamesdir::putting();
     // a folder several games share is unpacked once
     let own_prefixes = target.own_prefixes || crate::settings::Settings::load().own_prefixes;
     let mut own_of = std::collections::HashMap::new();
@@ -1476,7 +1498,7 @@ pub(crate) fn import_from(ctx: &Ctx, rt: &Runtime, m: &Manifest, src: &mut dyn S
                 ctx.warning(t!("{title} is set up here already: left as it is", title));
                 continue;
             }
-            let pkg = package_folder(&target.base, title, &name, item.version.as_deref().unwrap_or("0"))?;
+            let pkg = package_folder(&target.base, &target.place(item, None), title, &name, item.version.as_deref().unwrap_or("0"))?;
             target.made(item, &pkg, true);
             ctx.step(t!("Unpacking {title}", title));
             src.unpack(ctx, &format!("{}package/", item.dir), &pkg, Put::All, &mut done, total)?;
@@ -1536,11 +1558,11 @@ pub(crate) fn import_from(ctx: &Ctx, rt: &Runtime, m: &Manifest, src: &mut dyn S
             }
             None => {
                 let root = if folder.prefix {
-                    new_folder(&target.base, target.base.join(&name))?
+                    new_folder(&target.base, target.place(item, Some(&g)).join(&name))?
                 } else {
                     let root = match folder.drive_c.as_deref().and_then(safe_relative) {
                         Some(rel) => free_folder(shared.join("drive_c").join(for_this_user(&rel))),
-                        None => new_folder(&target.base, target.base.join(&name))?,
+                        None => new_folder(&target.base, target.place(item, Some(&g)).join(&name))?,
                     };
                     if g.runner.on_ours() || wingames::umu().is_none() {
                         wingames::ensure_prefix(ctx, rt, &shared, Runner::WinePogue)?;
@@ -1657,12 +1679,13 @@ mod tests {
     #[test]
     fn a_store_apps_folder_is_in_the_games_folder() {
         let base = std::env::temp_dir().join(format!("pogue-bundle-names-{}", std::process::id()));
-        assert_eq!(package_folder(&base, "My Game", "Some.Game", "1.2.3.4").unwrap(), base.join(util::slug("My Game")).join("Some.Game_1.2.3.4"));
+        std::fs::create_dir_all(&base).unwrap();
+        assert_eq!(package_folder(&base, &base, "My Game", "Some.Game", "1.2.3.4").unwrap(), base.join(util::slug("My Game")).join("Some.Game_1.2.3.4"));
         for name in ["../../x", "/x", "", ".", "..", "a/b"] {
-            assert!(package_folder(&base, "My Game", name, "1").is_err(), "{name}");
+            assert!(package_folder(&base, &base, "My Game", name, "1").is_err(), "{name}");
         }
         for version in ["/../../x", "../x", "..", ""] {
-            let p = package_folder(&base, "My Game", "Some.Game", version).unwrap();
+            let p = package_folder(&base, &base, "My Game", "Some.Game", version).unwrap();
             assert_eq!(p.parent(), Some(base.join(util::slug("My Game")).as_path()), "{version}");
         }
     }

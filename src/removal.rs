@@ -209,7 +209,7 @@ impl World {
         for p in named.map(PathBuf::from).chain(["Desktop", "Downloads", "Documents", "Music", "Pictures", "Videos", "Public", "Templates"].map(|d| home.join(d)))
             .chain([home.clone(), paths::downloads(), paths::games_root(), paths::data_home(), paths::config_home(), paths::cache_home(),
                     paths::default_prefix(), paths::retro_prefix(), paths::uwp_prefix(), paths::app_prefixes(), crate::guestsetup::systems_dir(), paths::runners()])
-            .chain(crate::gamesdir::all_of(settings)).chain(settings.library_folders.iter().cloned()).chain(settings.custom_runtime.iter().cloned()) {
+            .chain(crate::gamesdir::shared_of(settings)).chain(settings.library_folders.iter().cloned()).chain(settings.custom_runtime.iter().cloned()) {
             w.never(p);
         }
         for d in ["bin", "src", "code", "Code", "dev", "work", "projects", "Projects", "Nextcloud", "Dropbox", "OneDrive", "Sync", "snap"] {

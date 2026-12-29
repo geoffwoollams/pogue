@@ -562,7 +562,7 @@ fn a_desk_sends_games() {
     assert_eq!(got, r#"Games(["nds:id-1"])"#);
     let g = games(&mut s);
     assert_eq!((g[0][0].as_str(), g[0][1].as_str(), g[0][2].as_str(), g[0][4].as_bool()), (Some("nds:id-1"), Some("A game"), Some("nds"), Some(true)), "{g}");
-    let folder = other.0.join("Games/Pogue");
+    let folder = other.0.join("Games/Pogue/Nintendo DS");
     let there = || std::fs::read_dir(&folder).unwrap().flatten().map(|e| e.file_name().to_string_lossy().to_string()).collect::<Vec<_>>();
     assert_eq!(there().len(), 1, "{:?}", there());
     // the same one again changes nothing
@@ -577,7 +577,7 @@ fn a_desk_sends_games() {
     assert_eq!(s.order("hide nds:id-1"), "Ok(())");
     assert_eq!(games(&mut s)[0][4], false);
     // and goes with its files, also when new games go elsewhere by now; only what came from a desk does
-    std::fs::create_dir_all(other.0.join("elsewhere/mine")).unwrap();
+    std::fs::create_dir_all(other.0.join("elsewhere/Nintendo DS/mine")).unwrap();
     let to = |s: serde_json::Value| std::fs::write(other.0.join(".config/pogue/settings.json"), s.to_string()).unwrap();
     std::fs::create_dir_all(other.0.join(".config/pogue")).unwrap();
     to(serde_json::json!({ "games_folder": other.0.join("elsewhere") }));
@@ -586,10 +586,10 @@ fn a_desk_sends_games() {
     assert!(s.order("remove nds:id-1").starts_with("Err"));
     // one that came into a folder used before goes too, and nothing beside it
     assert_eq!(s.order(&install), got);
-    assert_eq!(std::fs::read_dir(other.0.join("elsewhere")).unwrap().count(), 2);
+    assert_eq!(std::fs::read_dir(other.0.join("elsewhere/Nintendo DS")).unwrap().count(), 2);
     to(serde_json::json!({ "games_folders_before": [other.0.join("elsewhere")] }));
     assert_eq!(s.order("remove nds:id-1"), "Ok(())");
-    assert!(other.0.join("elsewhere/mine").is_dir() && std::fs::read_dir(other.0.join("elsewhere")).unwrap().count() == 1);
+    assert!(other.0.join("elsewhere/Nintendo DS/mine").is_dir() && std::fs::read_dir(other.0.join("elsewhere/Nintendo DS")).unwrap().count() == 1);
     // one that would write beside its folder is refused whole
     let bad = h.0.join("bad.pogue");
     std::fs::copy(&bundle, &bad).unwrap();
@@ -693,7 +693,7 @@ fn a_new_station_sets_itself_up() {
     wait("it is hidden", || view().games.is_some_and(|g| !g[0].shown));
     assert!(desk.change(&key, Change::Remove { games: vec!["nds:id-1".into()] }));
     wait("it is gone", || view().games.is_some_and(|g| g.is_empty()));
-    assert!(std::fs::read_dir(h.0.join("Games/Pogue")).unwrap().next().is_none());
+    assert!(std::fs::read_dir(h.0.join("Games/Pogue/Nintendo DS")).unwrap().next().is_none());
     // another desk doesn't get it, until its owner says so there
     drop(s);
     assert_eq!((setup(&[&file]).0, setup(&[&others]).0), (0, 3));
@@ -2572,7 +2572,7 @@ fn a_failed_take_leaves_what_the_owner_adds() {
     wait("the second game", || h.0.join("waits").exists());
     let games = || std::fs::read_to_string(h.data("nds/games.json")).unwrap_or_default();
     assert!(games().contains("first"), "{}", games());
-    let mine = h.0.join("Games/Pogue/mine");
+    let mine = h.0.join("Games/Pogue/Nintendo DS/mine");
     std::fs::create_dir_all(&mine).unwrap();
     std::fs::write(mine.join("game"), "the owner's").unwrap();
     h.says(&["--test-nds-add", mine.to_str().unwrap()]);
@@ -2580,7 +2580,7 @@ fn a_failed_take_leaves_what_the_owner_adds() {
     let o = take.wait_with_output().unwrap();
     assert!(String::from_utf8_lossy(&o.stdout).contains("\"failed\""), "{o:?}");
     assert!(mine.join("game").is_file() && games().contains("mine") && !games().contains("first"), "{}", games());
-    let left: Vec<_> = std::fs::read_dir(h.0.join("Games/Pogue")).unwrap().flatten().map(|e| e.file_name()).collect();
+    let left: Vec<_> = std::fs::read_dir(h.0.join("Games/Pogue/Nintendo DS")).unwrap().flatten().map(|e| e.file_name()).collect();
     assert_eq!(left, ["mine"]);
 }
 

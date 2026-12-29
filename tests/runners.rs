@@ -228,7 +228,7 @@ fn a_linux_game_in_a_folder_goes_along() {
     run(&mut h.pogue(&["--bundle", &bundle, "linux:id-1"]));
     run(&mut to.pogue(&["--test-linux-setup"]));
     run(&mut to.pogue(&["--test-unbundle", &bundle]));
-    let there = std::fs::read_dir(to.0.join("Games/Pogue")).unwrap().next().unwrap().unwrap().path();
+    let there = std::fs::read_dir(to.0.join("Games/Pogue/Linux")).unwrap().next().unwrap().unwrap().path();
     assert_eq!((read(there.join("game")), read(there.join("lib/libx.so"))), (text, "\x7fELF".to_string()));
     let mode = |f: &str| std::fs::metadata(there.join(f)).unwrap().permissions().mode() & 0o111;
     assert_eq!((mode("run"), mode("lib/helper")), (0, 0));
@@ -264,7 +264,7 @@ fn new_games_go_into_the_folder_chosen() {
     assert!(fails(&mut h.pogue(&["--test-unbundle", &bundle])).contains("isn't there at the moment") && there("disk").is_empty());
     choose(serde_json::json!({ "games_folder": disk }));
     run(&mut h.pogue(&["--test-unbundle", &bundle]));
-    assert!(there("disk/My games").len() == 1 && !h.0.join("Games").exists(), "{:?}", there("disk"));
+    assert!(there("disk/My games/Nintendo DS").len() == 1 && !h.0.join("Games").exists(), "{:?}", there("disk"));
     // one that can't be written to is an error of that game's too
     use std::os::unix::fs::PermissionsExt;
     let shut = h.0.join("shut");

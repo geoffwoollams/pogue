@@ -4,8 +4,14 @@
 //! A look goes over names, sizes and dates. A file is opened only when it is new or has changed, and what it turned out to
 //! be is remembered. What just runs is added; what has to be installed first is listed for the player to choose. Nothing
 //! is ever taken out of the library here: a folder that is away, or a file that is gone, is only said to be.
+//!
+//! The folder new games go into is looked through the same way (gamesdir.rs): the consoles' folders in it are as many
+//! library folders, and what Pogue itself is putting there is left alone until it is done.
+//!
+//! A copy under way isn't taken for a game: what belongs together (a disc's files, an unpacked game's folder) has to have
+//! been quiet for a while, and nobody may have it open to write to it.
 use crate::consoles::{self, detect, read_json, write_json, Console};
-use crate::{install, paths, wingames};
+use crate::{gamesdir, install, paths, play, wingames};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::io::{Read, Write};
@@ -13,6 +19,7 @@ use std::os::fd::AsRawFd;
 use std::os::unix::fs::MetadataExt;
 use std::os::unix::net::UnixStream;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::Ordering::SeqCst;
 use std::sync::mpsc::{channel, Receiver, Sender};
 use std::sync::Mutex;
 use std::time::{Duration, Instant, SystemTime};
@@ -24,17 +31,26 @@ pub const MOST: u32 = 50_000;
 /// find it the same.
 const SETTLED: i64 = 60;
 const AGAIN: Duration = Duration::from_secs(10);
+/// A file that a program is still writing to is asked for again after this long at most.
+const ASK: i64 = 120;
+/// What a download that isn't finished is called. One this old that nobody writes to has been given up.
+const PARTIAL: [&str; 11] = ["part", "partial", "crdownload", "tmp", "temp", "download", "opdownload", "filepart", "aria2", "!ut", "!qb"];
+const GIVEN_UP: i64 = 15 * 60;
+/// At how many files is looked for whether a folder has arrived.
+const WHOLE: usize = 5000;
 /// How often is looked whether the folder is there, and again at what a network folder has: the system says nothing of
 /// changes another computer makes.
 const THERE: Duration = Duration::from_secs(15);
 /// The same for one that is away: it should be there soon after its disk is.
 const BACK: Duration = Duration::from_secs(4);
 const NETWORK: Duration = Duration::from_secs(600);
+/// And at every other one: a change may have been missed.
+const SELDOM: Duration = Duration::from_secs(1800);
 /// After the last change that was told of, before looking: files come in many.
 const QUIET: Duration = Duration::from_secs(2);
 /// What is remembered is from another way of telling games apart: looked at again. Raise it with every kind of game that
 /// is recognised newly.
-const EDITION: u32 = 2;
+const EDITION: u32 = 3;
 
 /// ... and by what is here to be asked.
 fn edition() -> u32 {
@@ -87,6 +103,10 @@ struct Memory {
     /// The disk it was on: an empty folder on another one is where a disk would be.
     device: u64,
     places: BTreeMap<PathBuf, Place>,
+    /// What is arriving: how it was, and since when it has been so.
+    arriving: BTreeMap<PathBuf, (u64, i64)>,
+    /// Folders with programs that have arrived, and their dates then.
+    whole: BTreeMap<PathBuf, (u64, i64)>,
     /// What can be installed, as the list shows it.
     install: Vec<PathBuf>,
     more: bool,
@@ -128,8 +148,8 @@ enum Say {
 
 // ------------------------------------------------------------------------------------------------------------ a look
 
-/// What a file or a game's folder is. This is the only place where one is opened.
-fn judge(p: &Path) -> What {
+/// What a file or a game's folder is. This is the only place where one is opened. `console`: the console's folder it is in.
+fn judge(p: &Path, console: Option<&str>) -> What {
     let of_name = |f: fn(&Path) -> bool| f(p) && p.is_file();
     if of_name(crate::android::is_game_file) || of_name(install::is_package_file) || of_name(crate::bundle::is_bundle) {
         return What::Install;
@@ -144,7 +164,7 @@ fn judge(p: &Path) -> What {
         detect::Seen::Other if is_pc_disc(p) => What::Install,
         detect::Seen::Other if p.is_dir() || has_ext(p, "7z") => match consoles::who_knows(p, true) {
             // (any program is one of Linux's: what isn't surely a game is only offered)
-            Some((Console::Linux, k)) if k.engine.is_empty() => What::Install,
+            Some((Console::Linux, k)) if k.engine.is_empty() && console != Some(gamesdir::LINUX) => What::Install,
             Some((c, _)) => What::Game(c.source().key().into()),
             None => What::Nothing,
         },
@@ -176,6 +196,69 @@ fn stamp(m: &std::fs::Metadata) -> (u64, i64) {
     (m.len(), m.mtime())
 }
 
+/// When a file last changed in any way. Copying programs give a copy the date of what they copied, but can't this one.
+fn touched(m: &std::fs::Metadata) -> i64 {
+    m.mtime().max(m.ctime())
+}
+
+fn is_partial(name: &str) -> bool {
+    PARTIAL.iter().any(|e| has_ext(Path::new(name), e))
+}
+
+/// Whether a program has this file open to write to it. (Where that can't be asked, as on a network's or for somebody else's
+/// file: no.)
+fn is_written_to(p: &Path) -> bool {
+    use std::os::unix::fs::OpenOptionsExt;
+    let Ok(f) = std::fs::File::options().read(true).custom_flags(libc::O_NONBLOCK | libc::O_CLOEXEC | libc::O_NOATIME).open(p)
+        .or_else(|_| std::fs::File::options().read(true).custom_flags(libc::O_NONBLOCK | libc::O_CLOEXEC).open(p)) else { return false };
+    let fd = f.as_raw_fd();
+    const F_SETSIG: libc::c_int = 10;
+    unsafe {
+        // (somebody may want to write in the moment it is held: the signal that says so is one that is ignored)
+        if libc::fcntl(fd, F_SETSIG, libc::SIGURG) != 0 {
+            return false;
+        }
+        if libc::fcntl(fd, libc::F_SETLEASE, libc::F_RDLCK) == 0 {
+            libc::fcntl(fd, libc::F_SETLEASE, libc::F_UNLCK);
+            return false;
+        }
+    }
+    std::io::Error::last_os_error().raw_os_error() == Some(libc::EAGAIN)
+}
+
+/// The start of a name that the files of one game share: "Kites (Disc 1).cue" and "Kites (Track 2).bin".
+fn kin(name: &str) -> String {
+    let n = name.to_lowercase();
+    let cut = ["(", "[", ".", " disc", " disk", " cd", " track"].iter().filter_map(|c| n.find(c)).filter(|i| *i > 0).min().unwrap_or(n.len());
+    n[..cut].trim_end_matches([' ', '_', '-']).to_string()
+}
+
+/// The files in a folder and those below it, without following links.
+fn tree(dir: &Path) -> Vec<PathBuf> {
+    let (mut todo, mut all) = (vec![dir.to_path_buf()], Vec::new());
+    while let Some(d) = todo.pop() {
+        for e in std::fs::read_dir(d).into_iter().flatten().flatten() {
+            match e.file_type() {
+                Ok(t) if t.is_dir() => todo.push(e.path()),
+                Ok(_) => all.push(e.path()),
+                _ => {}
+            }
+            if all.len() + todo.len() > WHOLE {
+                return all;
+            }
+        }
+    }
+    all
+}
+
+/// The folder new games go into, and what in the watched ones isn't looked at.
+#[derive(Default)]
+struct Scope {
+    games: Option<PathBuf>,
+    /// Other watched folders, and those of games the library has.
+    skip: HashSet<PathBuf>,
+}
+
 /// The files that name others come first, so that those are known to belong to them.
 fn rank(p: &Path) -> u8 {
     match p.extension().map(|e| e.to_string_lossy().to_lowercase()).as_deref() {
@@ -186,15 +269,22 @@ fn rank(p: &Path) -> u8 {
 }
 
 struct Walk<'a> {
-    old: &'a BTreeMap<PathBuf, Place>,
-    judge: &'a mut dyn FnMut(&Path) -> What,
+    old: &'a Memory,
+    judge: &'a mut dyn FnMut(&Path, Option<&str>) -> What,
+    scope: &'a Scope,
     now: i64,
     places: BTreeMap<PathBuf, Place>,
     dirs: Vec<PathBuf>,
     left: u32,
     more: bool,
-    /// Something may still be being written.
-    fresh: bool,
+    /// Something may still be being written: look again after so many seconds.
+    again: Option<i64>,
+    arriving: BTreeMap<PathBuf, (u64, i64)>,
+    whole: BTreeMap<PathBuf, (u64, i64)>,
+    /// The folder's files that are being looked at, whether it is one of many games, and the console's folder it is in.
+    beside: Vec<PathBuf>,
+    many: bool,
+    console: Option<&'static str>,
     /// There is something to ask about folders.
     asks: bool,
     /// Folders of Pogue's own, which are nobody's games.
@@ -209,13 +299,65 @@ struct Below {
 }
 
 impl Walk<'_> {
+    fn look_again(&mut self, after: i64) {
+        self.again = Some(self.again.map_or(after, |a| a.min(after)));
+    }
+
+    /// Whether files that belong together are all there and done being written. `what`: what they are.
+    fn arrived(&mut self, what: &Path, files: &[PathBuf]) -> bool {
+        use std::hash::{Hash, Hasher};
+        let mut all: Vec<(&PathBuf, std::fs::Metadata)> = files.iter().filter_map(|p| Some((p, p.metadata().ok()?))).collect();
+        all.sort_by_key(|(p, m)| (std::cmp::Reverse(touched(m)), p.as_path().to_path_buf()));
+        let mut sum = std::hash::DefaultHasher::new();
+        all.iter().for_each(|(p, m)| (p, stamp(m), touched(m)).hash(&mut sum));
+        let sum = sum.finish();
+        // (one that hasn't changed since the look before is done being written, whatever its clock says)
+        let since = self.old.arriving.get(what).filter(|a| a.0 == sum).map_or(self.now, |a| a.1);
+        let same_for = self.now.abs_diff(since) as i64;
+        let quiet = all.first().is_none_or(|(_, m)| self.now - touched(m) > SETTLED) || same_for >= AGAIN.as_secs() as i64;
+        let coming = |(p, m): &(&PathBuf, std::fs::Metadata)| {
+            let partial = p.file_name().is_some_and(|n| is_partial(&n.to_string_lossy()));
+            partial && self.now - touched(m) < GIVEN_UP
+        };
+        // (a copy that is slow, or waits, is the one that was written last)
+        let done = quiet && !all.iter().any(coming) && !all.iter().take(20).any(|(p, _)| is_written_to(p));
+        if !done {
+            self.arriving.insert(what.to_path_buf(), (sum, since));
+            self.look_again((same_for / 2).clamp(AGAIN.as_secs() as i64, ASK));
+        }
+        done
+    }
+
+    /// The files that belong to one that was found, or to a folder.
+    fn belonging(&self, p: &Path) -> Vec<PathBuf> {
+        let name = |p: &Path| p.file_name().unwrap_or_default().to_string_lossy().to_string();
+        if p.is_dir() {
+            return tree(p);
+        }
+        if detect::is_program_name(&name(p)) {
+            return tree(p.parent().unwrap_or(p));
+        }
+        let mine = kin(&name(p));
+        self.beside.iter().filter(|b| b.as_path() == p || !self.many || kin(&name(b)) == mine).cloned().collect()
+    }
+
+    /// The same for a game's folder, asked for only until it has.
+    fn has_arrived(&mut self, dir: &Path) -> bool {
+        let Ok(m) = dir.metadata() else { return false };
+        let done = self.old.whole.get(dir) == Some(&stamp(&m)) || self.arrived(dir, &tree(dir));
+        if done {
+            self.whole.insert(dir.to_path_buf(), stamp(&m));
+        }
+        done
+    }
+
     /// What a place is, opened only if it isn't what it was.
     fn place(&mut self, p: &Path, own: (u64, i64)) -> &Place {
         // (asked for already, on this same look)
         if self.places.get(p).is_some_and(|x| x.own == own) {
             return &self.places[p];
         }
-        let before = self.old.get(p);
+        let before = self.old.places.get(p);
         let (parts, missing) = match before {
             Some(b) if b.own == own && !b.missing => (b.parts.clone(), false),
             _ if rank(p) < 2 => detect::parts(p),
@@ -225,10 +367,9 @@ impl Walk<'_> {
         let new = match before {
             Some(b) if b.whole == whole && b.parts == parts && b.missing == missing && b.what != What::Fresh => b.clone(),
             _ => {
-                // (one that hasn't changed since the look before is done being written, whatever its clock says)
-                let settled = (0..).contains(&(self.now - whole.1 - SETTLED)) || before.is_some_and(|b| b.what == What::Fresh && b.whole == whole);
-                self.fresh |= !settled;
-                let what = if settled { (self.judge)(p) } else { What::Fresh };
+                let mut all = self.belonging(p);
+                all.extend(parts.iter().cloned());
+                let what = if self.arrived(p, &all) { (self.judge)(p, self.console) } else { What::Fresh };
                 Place { what, own, whole, parts, missing, done: false, ids: Vec::new(), failed: None }
             }
         };
@@ -239,6 +380,13 @@ impl Walk<'_> {
     fn folder(&mut self, dir: &Path, depth: u32, top: bool) -> Below {
         let mut below = Below::default();
         let Ok(list) = std::fs::read_dir(dir) else { return below };
+        // a folder of many games, one of which this isn't
+        let is_games = self.scope.games.as_deref() == Some(dir);
+        let of_games = dir.parent().is_some_and(|up| self.scope.games.as_deref() == Some(up));
+        if let Some(c) = dir.file_name().filter(|_| of_games).and_then(gamesdir::named) {
+            self.console = Some(c);
+        }
+        let top = top || is_games || of_games && self.console.is_some();
         self.dirs.push(dir.to_path_buf());
         let (mut folders, mut files): (Vec<PathBuf>, Vec<PathBuf>) = Default::default();
         for e in list.flatten() {
@@ -254,6 +402,8 @@ impl Walk<'_> {
             }
             match e.file_type() {
                 Ok(t) if t.is_dir() => folders.push(e.path()),
+                // (a console's folder may be a link to where there is room for it)
+                Ok(t) if t.is_symlink() && is_games && gamesdir::named(&e.file_name()).is_some() && self.leads_elsewhere(&e.path()) => folders.push(e.path()),
                 Ok(_) => files.push(e.path()),
                 _ => {}
             }
@@ -273,6 +423,8 @@ impl Walk<'_> {
                 return below;
             }
         }
+        self.many = top || self.old.places.iter().any(|(p, x)| matches!(x.what, What::Game(_)) && p.parent() == Some(dir));
+        self.beside = files.clone();
         files.sort_by_key(|p| (rank(p), !detect::is_program_name(&name(p)), p.clone()));
         // an Xbox game's folder: the rest in it is its own
         for p in files.iter().filter(|p| detect::is_program_name(&name(p))) {
@@ -323,23 +475,35 @@ impl Walk<'_> {
         }
         // (a track looked at before its .cue came belongs to it now)
         self.places.retain(|p, _| !owned.contains(p));
+        let console = self.console;
         for f in folders.iter().filter(|f| !has_ext(f, "data")) {
             if depth == 0 {
                 self.more = true;
                 break;
             }
-            if self.own.contains(f) {
+            if self.own.contains(f) || self.scope.skip.contains(f) {
                 continue;
             }
             let b = self.folder(f, depth - 1, false);
-            below.games |= b.games;
+            self.console = console;
+            // (what is in one console's folder says nothing about what is beside it)
+            below.games |= b.games && !(is_games && f.file_name().and_then(gamesdir::named).is_some());
             below.install.extend(b.install);
         }
         let mut programs: Vec<&PathBuf> = files.iter().filter(|p| is_exe(&name(p)) && !name(p).starts_with("unins")).collect();
-        let now = self.now;
-        let written = |p: &Path| p.metadata().is_ok_and(|m| (0..SETTLED).contains(&(now - m.mtime())));
-        if programs.iter().any(|p| written(p)) {
-            self.fresh = true;
+        if top || below.games {
+            // (each for itself)
+            self.many = true;
+            self.beside = files.clone();
+            programs.retain(|p| {
+                let known = p.metadata().ok().map(|m| stamp(&m));
+                let done = known.is_some() && self.old.whole.get(*p) == known.as_ref() || self.arrived(p, &self.belonging(p));
+                if let Some(k) = known.filter(|_| done) {
+                    self.whole.insert(p.to_path_buf(), k);
+                }
+                done
+            });
+        } else if !programs.is_empty() && !self.has_arrived(dir) {
             programs.clear();
         }
         let installers: Vec<&PathBuf> = programs.iter().copied().filter(|p| wingames::looks_like_installer(p)).collect();
@@ -359,15 +523,24 @@ impl Walk<'_> {
     }
 }
 
+impl Walk<'_> {
+    /// Whether a link leads out of the folder of games, to one that isn't looked through already.
+    fn leads_elsewhere(&self, link: &Path) -> bool {
+        let (Ok(to), Some(games)) = (link.canonicalize(), &self.scope.games) else { return false };
+        to.is_dir() && !to.starts_with(games) && !games.starts_with(&to) && !self.scope.skip.iter().any(|s| to.starts_with(s) || s.starts_with(&to)) && !self.dirs.contains(&to)
+    }
+}
+
 /// The folder can't be read, or is where a disk would be.
 struct Away;
 
 struct Looked {
     dirs: Vec<PathBuf>,
-    fresh: bool,
+    /// Something is still arriving: look again after so many seconds.
+    again: Option<i64>,
 }
 
-fn look(mem: &mut Memory, root: &Path, now: i64, judge: &mut dyn FnMut(&Path) -> What) -> Result<Looked, Away> {
+fn look(mem: &mut Memory, root: &Path, now: i64, scope: &Scope, judge: &mut dyn FnMut(&Path, Option<&str>) -> What) -> Result<Looked, Away> {
     let real = root.canonicalize().map_err(|_| Away)?;
     let device = real.metadata().map_err(|_| Away)?.dev();
     let empty = std::fs::read_dir(&real).map_err(|_| Away)?.next().is_none();
@@ -380,15 +553,16 @@ fn look(mem: &mut Memory, root: &Path, now: i64, judge: &mut dyn FnMut(&Path) ->
         mem.edition = edition();
     }
     let own = [paths::gui_data(), paths::uwp_data()].iter().filter_map(|p| p.canonicalize().ok()).collect();
-    let mut w = Walk { old: &mem.places, judge, now, places: BTreeMap::new(), dirs: Vec::new(), left: MOST, more: false, fresh: false, asks: edition() & 3 != 0, own };
+    let mut w = Walk { old: mem, judge, scope, now, places: BTreeMap::new(), dirs: Vec::new(), left: MOST, more: false, again: None, arriving: BTreeMap::new(),
+                       whole: BTreeMap::new(), beside: Vec::new(), many: true, console: None, asks: edition() & 3 != 0, own };
     let below = w.folder(&real, DEEPEST, true);
-    let (places, dirs, fresh, more) = (w.places, w.dirs, w.fresh, w.more);
+    let (places, dirs, again, more, arriving, whole) = (w.places, w.dirs, w.again, w.more, w.arriving, w.whole);
     // (a disk that went away in the middle of it)
     if real.metadata().map_or(true, |m| m.dev() != device) {
         return Err(Away);
     }
-    *mem = Memory { edition: edition(), root: real, device, places, install: below.install, more };
-    Ok(Looked { dirs, fresh })
+    *mem = Memory { edition: edition(), root: real, device, places, arriving, whole, install: below.install, more };
+    Ok(Looked { dirs, again })
 }
 
 // ------------------------------------------------------------------------------------------------- the player's choices
@@ -450,6 +624,8 @@ pub fn is_there(id: &str, path: &Path) -> bool {
 /// A folder that is being kept an eye on. Letting go of it ends that.
 pub struct Watched {
     pub root: PathBuf,
+    /// It is being looked through because the player asked.
+    looking: std::sync::Arc<std::sync::atomic::AtomicBool>,
     say: Sender<Say>,
     wake: UnixStream,
     pub status: Status,
@@ -457,14 +633,17 @@ pub struct Watched {
 
 impl Watched {
     /// `tell` gets this folder and its status after each look that changed it.
+    /// `asked`: also of each look that was asked for.
     pub fn new(root: PathBuf, tell: impl Fn(PathBuf, Status) + Send + 'static) -> std::io::Result<Watched> {
         let (say, heard) = channel();
         let (wake, woken) = UnixStream::pair()?;
         wake.set_nonblocking(true)?;
         woken.set_nonblocking(true)?;
         let at = root.clone();
-        std::thread::Builder::new().name("folder".into()).spawn(move || Eye::new(at, heard, woken).watch(tell))?;
-        Ok(Watched { root, say, wake, status: Status::default() })
+        let looking = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let l = looking.clone();
+        std::thread::Builder::new().name("folder".into()).spawn(move || Eye::new(at, heard, woken, l).watch(tell))?;
+        Ok(Watched { root, looking, say, wake, status: Status::default() })
     }
     fn say(&self, what: Say) {
         let _ = self.say.send(what);
@@ -472,7 +651,11 @@ impl Watched {
         let _ = (&self.wake).write(&[1]);
     }
     pub fn look(&self) {
+        self.looking.store(true, SeqCst);
         self.say(Say::Look);
+    }
+    pub fn is_looking(&self) -> bool {
+        self.looking.load(SeqCst)
     }
     pub fn took(&self, t: Took) {
         self.say(Say::Took(t));
@@ -490,6 +673,7 @@ struct Eye {
     mem: Memory,
     changes: Option<Changes>,
     network: bool,
+    looking: std::sync::Arc<std::sync::atomic::AtomicBool>,
 }
 
 fn memory_file(root: &Path) -> PathBuf {
@@ -503,6 +687,50 @@ pub fn forget(root: &Path) {
     let _ = std::fs::remove_file(memory_file(root));
 }
 
+/// What the library's Windows games and Store apps are made of: their programs, discs and packages.
+fn used() -> Vec<PathBuf> {
+    let mut all = Vec::new();
+    for g in wingames::load_all() {
+        all.extend(wingames::cd_images(&g));
+        all.extend(g.os.iter().map(|o| o.disk.clone()));
+        all.push(g.exe);
+    }
+    if !cfg!(test) {
+        for home in std::iter::once(None).chain(crate::apps::version_homes().into_iter().map(Some)) {
+            let d = crate::uwp::Data::of(home.as_deref());
+            all.extend(d.list().iter().filter_map(|n| d.read_source(n)).map(|s| s.pkg_dir));
+        }
+        all.extend(crate::apps::Cached::load().uwp.into_iter().flat_map(|a| a.source.into_iter().chain(a.versions.into_iter().map(|v| v.source))));
+    }
+    let real: Vec<PathBuf> = all.iter().filter_map(|p| p.canonicalize().ok()).filter(|p| !all.contains(p)).collect();
+    all.into_iter().chain(real).filter(|p| p.is_absolute()).collect()
+}
+
+/// What is looked at in a folder, as it is now.
+fn scope(root: &Path) -> Scope {
+    if cfg!(test) {
+        return Scope::default();
+    }
+    let s = crate::settings::Settings::load();
+    let real = |p: &Path| p.canonicalize().ok();
+    let me = real(root);
+    let mut skip: HashSet<PathBuf> = s.library_folders.iter().filter_map(|p| real(p)).filter(|p| Some(p) != me.as_ref()).collect();
+    // (a game's own folder has thousands of files)
+    skip.extend(used().into_iter().filter_map(|p| if p.is_dir() { Some(p) } else { p.parent().map(Path::to_path_buf) }));
+    for d in gamesdir::shared_of(&s).iter().filter_map(|p| real(p)).chain(me) {
+        skip.remove(&d);
+    }
+    Scope { games: real(&s.games_dir()), skip }
+}
+
+fn is_playing() -> bool {
+    !cfg!(test) && !play::all_alive().is_empty()
+}
+
+fn is_being_put() -> bool {
+    !cfg!(test) && gamesdir::is_being_put()
+}
+
 /// The library's own games whose files the player keeps: their ids and where they are.
 fn library() -> Vec<(String, PathBuf)> {
     let consoles = Console::ALL.into_iter().flat_map(|c| c.places());
@@ -510,9 +738,9 @@ fn library() -> Vec<(String, PathBuf)> {
 }
 
 impl Eye {
-    fn new(root: PathBuf, heard: Receiver<Say>, woken: UnixStream) -> Eye {
+    fn new(root: PathBuf, heard: Receiver<Say>, woken: UnixStream, looking: std::sync::Arc<std::sync::atomic::AtomicBool>) -> Eye {
         let mem: Memory = read_json(&memory_file(&root));
-        Eye { root, heard, woken, mem, changes: Changes::new(), network: false }
+        Eye { root, heard, woken, mem, changes: Changes::new(), network: false, looking }
     }
 
     fn watch(mut self, tell: impl Fn(PathBuf, Status)) {
@@ -522,13 +750,37 @@ impl Eye {
             let before = self.mem.clone();
             let now = SystemTime::now().duration_since(SystemTime::UNIX_EPOCH).map_or(0, |d| d.as_secs() as i64);
             // (a damaged file must not end the thread)
-            let mut careful = |p: &Path| std::panic::catch_unwind(|| judge(p)).unwrap_or(What::Nothing);
-            let looked = look(&mut self.mem, &self.root, now, &mut careful);
+            let mut careful = |p: &Path, console: Option<&str>| std::panic::catch_unwind(|| judge(p, console)).unwrap_or(What::Nothing);
+            let asked = self.looking.load(SeqCst);
+            // what Pogue puts there itself is added by what puts it there
+            let looked = if is_being_put() {
+                None
+            } else {
+                let looked = look(&mut self.mem, &self.root, now, &scope(&self.root), &mut careful);
+                if is_being_put() {
+                    self.mem = before.clone();
+                    None
+                } else {
+                    Some(looked)
+                }
+            };
+            let Some(looked) = looked else {
+                // (its orders wait in their channel)
+                if !self.wait_for_others() {
+                    return;
+                }
+                unread = true;
+                continue;
+            };
             let mut again = None;
             match &looked {
                 Ok(l) => {
                     self.network = is_network(&self.mem.root) || !self.changes.as_mut().is_some_and(|c| c.follow(&l.dirs));
-                    again = if l.fresh { Some(AGAIN) } else { self.network.then_some(NETWORK) };
+                    again = Some(match l.again {
+                        Some(s) => Duration::from_secs(s as u64),
+                        None if self.network => NETWORK,
+                        None => SELDOM,
+                    });
                 }
                 Err(Away) => {
                     if let Some(c) = &mut self.changes {
@@ -536,15 +788,23 @@ impl Eye {
                     }
                 }
             }
-            let again = again.map(|a| Instant::now() + a);
+            let mut again = again.map(|a| Instant::now() + a);
+            if asked {
+                self.looking.store(false, SeqCst);
+                told = None;
+            }
             let mut here = looked.is_ok();
             // (written first: what was told of is known after a crash too)
             if self.mem != before {
                 self.save();
             }
             self.tell(here, &mut told, &tell);
-            // until something changes
+            // until something changes (not while a game is played: that has the computer to itself)
+            let mut due = false;
             loop {
+                if due && !is_playing() {
+                    break;
+                }
                 let wait = {
                     let most = if here { THERE } else { BACK };
                     again.map_or(most, |a| a.saturating_duration_since(Instant::now()).min(most))
@@ -592,10 +852,12 @@ impl Eye {
                             break;
                         }
                     }
-                    break;
+                    (due, again) = (true, None);
+                    continue;
                 }
                 if again.is_some_and(|a| a <= Instant::now()) {
-                    break;
+                    (due, again) = (true, None);
+                    continue;
                 }
                 let device = self.root.metadata().ok().map(|m| m.dev());
                 if here && device != Some(self.mem.device) || !here && device.is_some_and(|d| d == self.mem.device || self.has_something()) {
@@ -603,6 +865,20 @@ impl Eye {
                 }
                 here = here && device.is_some();
             }
+        }
+    }
+
+    /// Until nobody puts games into the folders any more. False: the window has let go of this one.
+    fn wait_for_others(&mut self) -> bool {
+        loop {
+            // (whoever let go of it has closed the other end)
+            if matches!((&self.woken).read(&mut [0u8; 1]), Ok(0)) {
+                return false;
+            }
+            if !is_being_put() {
+                return true;
+            }
+            self.wait(BACK);
         }
     }
 
@@ -657,7 +933,7 @@ impl Eye {
             _ => None,
         };
         // (what is in the library already isn't offered)
-        let there: Vec<&PathBuf> = library.iter().filter(|g| g.0.starts_with("win:")).map(|g| &g.1).collect();
+        let there = used();
         Status {
             here: Some(here),
             games: self.mem.places.iter().filter(|(_, p)| here && !p.done).filter_map(|(f, p)| Some((f.clone(), is(p)?))).collect(),
@@ -784,11 +1060,11 @@ mod tests {
     /// A look, `later` seconds from now, and the files it opened.
     fn looked(mem: &mut Memory, d: &Path, later: i64) -> Result<(bool, Vec<PathBuf>), Away> {
         let opened = RefCell::new(Vec::new());
-        let l = look(mem, d, now() + later, &mut |p| {
+        let l = look(mem, d, now() + later, &Scope::default(), &mut |p, c| {
             opened.borrow_mut().push(p.to_path_buf());
-            judge(p)
+            judge(p, c)
         })?;
-        Ok((l.fresh, opened.into_inner()))
+        Ok((l.again.is_some(), opened.into_inner()))
     }
 
     fn games(m: &Memory) -> Vec<(&Path, &str)> {
@@ -846,22 +1122,119 @@ mod tests {
     }
 
     #[test]
+    fn a_copy_under_way() {
+        let d = Dir::new("copy");
+        let mut m = Memory::default();
+        // as long as somebody has it open to write to it, however long nothing came
+        let p = d.write("Slow/a.chd", PS1);
+        let open = std::fs::File::options().append(true).open(&p).unwrap();
+        for later in [0, 20, 1000, 5000] {
+            assert_eq!(looked(&mut m, &d.0, later).ok().unwrap(), (true, vec![]), "{later}");
+        }
+        drop(open);
+        assert_eq!(looked(&mut m, &d.0, 5020).ok().unwrap(), (false, vec![p.clone()]));
+        // two looks one after the other say nothing yet: the player asks for them
+        let q = d.write("b.chd", PS2);
+        for later in [0, 1, 2, 3] {
+            assert_eq!(looked(&mut m, &d.0, later).ok().unwrap(), (true, vec![]), "{later}");
+        }
+        assert_eq!(looked(&mut m, &d.0, 12).ok().unwrap(), (false, vec![q]));
+        // a copy with the date of what it was copied from
+        let old = d.write("c.chd", PS2);
+        std::fs::File::options().write(true).open(&old).unwrap().set_modified(SystemTime::UNIX_EPOCH + Duration::from_secs(1_000_000_000)).unwrap();
+        assert_eq!(looked(&mut m, &d.0, 0).ok().unwrap(), (true, vec![]));
+        assert_eq!(looked(&mut m, &d.0, 10).ok().unwrap().1, [old]);
+        // a download's own name, and the file it will be
+        d.write("d.chd", PS2);
+        let part = d.write("d.chd.part", b"");
+        assert_eq!(looked(&mut m, &d.0, 100).ok().unwrap(), (true, vec![]));
+        std::fs::remove_file(&part).unwrap();
+        assert_eq!(looked(&mut m, &d.0, 200).ok().unwrap().1.len(), 1);
+        // one given up long ago keeps nothing waiting
+        d.write("e.chd.part", b"");
+        d.write("e.chd", PS1);
+        assert_eq!(looked(&mut m, &d.0, 2000).ok().unwrap().1.len(), 1);
+    }
+
+    /// What belongs together comes together.
+    #[test]
+    fn a_folder_arrives_as_a_whole() {
+        let d = Dir::new("whole");
+        let mut m = Memory::default();
+        let xbe = d.write("Kites/default.xbe", b"XBEH and the rest");
+        let slow = d.write("Kites/media/deep/a.bin", b"1");
+        let track = d.write("Discs/Boats (Track 1).chd", PS1);
+        let other = d.write("Discs/Boats.cue", b"");
+        let (a, b) = (std::fs::File::options().append(true).open(&slow).unwrap(), std::fs::File::options().append(true).open(&other).unwrap());
+        assert_eq!(looked(&mut m, &d.0, 1000).ok().unwrap(), (true, vec![]));
+        drop(b);
+        assert_eq!(looked(&mut m, &d.0, 1000).ok().unwrap(), (true, vec![other, track]));
+        drop(a);
+        assert_eq!(looked(&mut m, &d.0, 1000).ok().unwrap(), (false, vec![xbe]));
+        // a program's folder is no game to install before
+        let exe = d.write("Shop/Game/game.exe", b"MZ");
+        let open = std::fs::File::options().append(true).open(d.write("Shop/Game/data/big.pak", b"1")).unwrap();
+        assert!(looked(&mut m, &d.0, 1000).ok().unwrap().0 && m.install.is_empty());
+        drop(open);
+        assert!(!looked(&mut m, &d.0, 1000).ok().unwrap().0 && m.install == [exe.parent().unwrap()]);
+        assert_eq!((kin("Kites (Disc 1).cue"), kin("Kites disc 2.bin"), kin("KITES.iso.part")), ("kites".into(), "kites".into(), "kites".into()));
+    }
+
+    /// The folder for new games, with one for each console in it.
+    #[test]
+    fn the_consoles_folders() {
+        let d = Dir::new("consoles");
+        let elsewhere = Dir::new("consoles-elsewhere");
+        let scope = Scope { games: Some(d.0.clone()), skip: [d.0.join("Windows/Mine")].into() };
+        let right = d.write("PlayStation/a.chd", PS1);
+        // in the wrong one, and in none
+        let wrong = d.write("Wii/Kites/b.chd", PS2);
+        let loose = d.write("c.chd", PS2);
+        let linked = elsewhere.write("d.chd", PS1);
+        std::os::unix::fs::symlink(&elsewhere.0, d.0.join("psp")).unwrap();
+        // (no console's, so it isn't gone into)
+        std::os::unix::fs::symlink(&elsewhere.0, d.0.join("others")).unwrap();
+        d.write("Windows/Mine/mine.exe", b"MZ");
+        d.write("Windows/Loose.exe", b"MZ");
+        d.write("Boats/boats.exe", b"MZ");
+        d.write("Some.exe", b"MZ");
+        let mut m = Memory::default();
+        let mut asked = Vec::new();
+        look(&mut m, &d.0, now() + 1000, &scope, &mut |p, c| {
+            // (what plays adventures may be here, and is asked about any folder)
+            if !p.ends_with("Boats") {
+                asked.push((p.to_path_buf(), c.unwrap_or_default().to_string()));
+            }
+            judge(p, c)
+        }).ok().unwrap();
+        let through = d.0.join("psp/d.chd");
+        assert!(linked.exists());
+        asked.sort();
+        let of = |p: &PathBuf, c: &str| (p.clone(), c.to_string());
+        assert_eq!(asked, [of(&right, "PlayStation"), of(&wrong, "Wii"), of(&loose, ""), of(&through, "PSP")]);
+        assert_eq!(games(&m), [(right.as_path(), "psx"), (wrong.as_path(), "ps2"), (loose.as_path(), "ps2"), (through.as_path(), "psx")]);
+        let mut install = m.install.clone();
+        install.sort();
+        assert_eq!(install, [d.0.join("Boats"), d.0.join("Windows/Loose.exe")]);
+    }
+
+    #[test]
     fn a_cds_tracks_are_the_cds() {
         let d = Dir::new("tracks");
         let bin = d.write("G (Track 1).bin", &[0; 4000]);
         let cue = d.write("G.cue", b"FILE \"G (Track 1).bin\" BINARY\n TRACK 01 MODE2/2352\n INDEX 01 00:00:00\nFILE \"G (Track 2).bin\" BINARY\n TRACK 02 AUDIO\n INDEX 01 00:00:00\n");
         let mut m = Memory::default();
-        let mut game = |p: &Path| if p == cue { What::Game("psx".into()) } else { panic!("{p:?} was opened") };
-        look(&mut m, &d.0, now() + 1000, &mut game).ok().unwrap();
+        let mut game = |p: &Path, _: Option<&str>| if p == cue { What::Game("psx".into()) } else { panic!("{p:?} was opened") };
+        look(&mut m, &d.0, now() + 1000, &Scope::default(), &mut game).ok().unwrap();
         assert!(m.places[&cue].missing && !m.places.contains_key(&bin));
         // its second track comes later: looked at again then
         d.write("G (Track 2).bin", &[0; 100]);
         let mut n = 0;
-        look(&mut m, &d.0, now() + 2000, &mut |_| { n += 1; What::Game("psx".into()) }).ok().unwrap();
+        look(&mut m, &d.0, now() + 2000, &Scope::default(), &mut |_, _| { n += 1; What::Game("psx".into()) }).ok().unwrap();
         assert_eq!((n, m.places.len(), m.places[&cue].missing, m.places[&cue].parts.len()), (1, 1, false, 2));
         // a list of discs has them all, and can't name files elsewhere
         let list = d.write("G.m3u", b"#x\nG.cue\n../../etc/passwd\n/etc/passwd\n");
-        look(&mut m, &d.0, now() + 3000, &mut |_| What::Game("psx".into())).ok().unwrap();
+        look(&mut m, &d.0, now() + 3000, &Scope::default(), &mut |_, _| What::Game("psx".into())).ok().unwrap();
         assert_eq!(m.places.keys().collect::<Vec<_>>(), [&list]);
         assert_eq!(m.places[&list].parts.len(), 3);
     }
@@ -939,6 +1312,7 @@ mod tests {
         // (it was just written: it is taken at the next look, which a new file brings forward)
         let old = std::fs::File::options().write(true).open(d.0.join("a.chd")).unwrap();
         old.set_modified(SystemTime::now() - Duration::from_secs(500)).unwrap();
+        drop(old);
         d.write("notes.txt", b"");
         let got = rx.recv_timeout(Duration::from_secs(20)).unwrap();
         assert_eq!(got.games, [(d.0.join("a.chd"), "psx".to_string())]);

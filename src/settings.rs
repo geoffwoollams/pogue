@@ -138,6 +138,8 @@ pub struct Settings {
     pub games_folder: Option<PathBuf>,
     pub games_folder_disk: Option<PathBuf>,
     pub games_folders_before: Vec<PathBuf>,
+    /// What is put into it by hand is added to the library, as from the folders above.
+    pub watch_games_folder: bool,
     /// The player name games see (WINE_UWP_GAMERTAG): empty for wine-pogue's own (the first name of the account).
     pub gamertag: String,
     /// The gamer picture games see (WINE_UWP_GAMERPIC): Pogue's copy of the picture chosen, or None for Pogue's logo.
@@ -349,6 +351,7 @@ impl Default for Settings {
             games_folder: None,
             games_folder_disk: None,
             games_folders_before: Vec::new(),
+            watch_games_folder: true,
             gamertag: String::new(),
             gamerpic: None,
             mc_skin: None,

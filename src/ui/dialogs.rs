@@ -658,8 +658,9 @@ impl Gui {
         self.jobs.queue(t!("Installing {title} from its disc", title = info.display_name), move |ctx| {
             let r = (|| -> Result<String, String> {
                 let path = if copy {
-                    let dest = paths::games_dir().join(util::slug(&info.display_name)).join(format!("{}_{}", info.name, info.version));
+                    let dest = crate::gamesdir::place(&paths::games_dir(), Some(crate::gamesdir::STORE)).join(util::slug(&info.display_name)).join(format!("{}_{}", info.name, info.version));
                     crate::gamesdir::ready(&paths::games_dir())?;
+                    let _putting = crate::gamesdir::putting();
                     ctx.step(t!("Copying the package to {folder}", folder = dest.display()));
                     install::copy_dir(ctx, &src, &dest)?;
                     dest

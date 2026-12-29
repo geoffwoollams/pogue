@@ -102,7 +102,7 @@ fn canon(p: &Path) -> PathBuf {
 
 /// Whether a folder is one of the user's own, which a game's program lying in it mustn't take along.
 fn personal(dir: &Path, home: &Path) -> bool {
-    home.starts_with(dir) || ["Desktop", "Documents", "Downloads", "Games", "Music", "Pictures", "Videos"].iter().any(|d| dir == home.join(d))
+    home.starts_with(dir) || crate::gamesdir::shared_of(&crate::settings::Settings::load()).iter().any(|d| d == dir) || ["Desktop", "Documents", "Downloads", "Games", "Music", "Pictures", "Videos"].iter().any(|d| dir == home.join(d))
 }
 
 /// The files a .cue sheet names, beside it.

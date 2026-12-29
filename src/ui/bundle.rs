@@ -89,7 +89,7 @@ impl Gui {
                         } else {
                             match g.folder.and_then(|f| m.folders.get(f)).map(|f| (&f.drive_c, &f.name)) {
                                 Some((Some(c), _)) => t!("{kind}, {size}, into {folder}", kind, size, folder = format!("C:\\{}", c.replace('/', "\\"))),
-                                Some((None, name)) => t!("{kind}, {size}, into {folder}", kind, size, folder = util::short(&games.join(name))),
+                                Some((None, name)) => t!("{kind}, {size}, into {folder}", kind, size, folder = util::short(&crate::gamesdir::place(&games, g.place(None)).join(name))),
                                 None => t!("{kind}, {size}", kind, size),
                             }
                         };

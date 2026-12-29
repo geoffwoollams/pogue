@@ -182,7 +182,7 @@ impl Gui {
             if c.installed() {
                 self.console_go_on(c);
                 // (it may know what nothing else did)
-                self.folders_look();
+                self.folders_glance();
             } else {
                 ui.places.clear();
             }

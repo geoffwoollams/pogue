@@ -678,6 +678,7 @@ impl Gui {
         };
         gui.arcade_at_start();
         gui.location_at_start();
+        gui.games_folder_at_start();
         gui.folders_follow();
         // the installed copy keeps its menu entry current (a self-update may change it)
         if selfinstall::running_installed_copy() {
@@ -1241,6 +1242,12 @@ impl Gui {
             self.apps_changed = true;
             self.reload_apps(None);
         }
+    }
+
+    /// What the player asks for: the library, and every folder with games, network ones too.
+    pub(super) fn read_again(&mut self) {
+        self.reload_apps(None);
+        self.folders_look();
     }
 
     /// Read the games of the other launchers (and the Windows games set up here) again, in the background.
@@ -1814,7 +1821,7 @@ impl Gui {
             return;
         }
         if let Some(why) = self.missing_text(&a.id()) {
-            self.folders_look();
+            self.folders_glance();
             self.banner(Level::Warning, why);
             return;
         }
@@ -2692,11 +2699,16 @@ impl Gui {
                         self.dialog = Some(Dialog::Settings { section: 0 });
                     }
                     if show[3] {
-                        let r = ui.button("⟳").on_hover_text(t!("Read the library again"));
+                        let r = if self.folders_looking() {
+                            shade::turning(ui, None).on_hover_text(t!("Looking for new games"))
+                        } else {
+                            let r = ui.button("⟳").on_hover_text(t!("Read the library again, and look for new games in your folders (F5)"));
+                            measured[3] = Some(r.rect.width() + ui.spacing().item_spacing.x);
+                            r
+                        };
                         item(&r);
-                        measured[3] = Some(r.rect.width() + ui.spacing().item_spacing.x);
                         if r.clicked() {
-                            self.reload_apps(None);
+                            self.read_again();
                         }
                     }
                     let can_install = self.rt.installed();

@@ -1063,7 +1063,9 @@ impl Console {
                 failed = Some(e);
                 Vec::new()
             });
+            let alone = found.len() == 1 && self == Console::Linux && place.is_dir();
             for mut k in found {
+                k.within = alone.then(|| place.clone());
                 if k.name.trim().is_empty() {
                     k.name = p.file_stem().unwrap_or_default().to_string_lossy().to_string();
                 }
@@ -1254,7 +1256,8 @@ impl Console {
         write_json(&self.games_file(), &all)?;
         drop(one);
         // (a library folder that has it doesn't bring it back)
-        if !crate::settings::Settings::load().library_folders.is_empty() {
+        let settings = crate::settings::Settings::load();
+        if settings.watch_games_folder || !settings.library_folders.is_empty() {
             crate::folders::Kept::change(|kept| {
                 kept.removed.insert((self.source().key().into(), self.base(&k), k.name.clone()));
             });

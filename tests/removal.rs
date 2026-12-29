@@ -204,7 +204,7 @@ fn general_folders_stay() {
     std::fs::create_dir_all(h.p("disk/Real")).unwrap();
     symlink(h.p("disk/Real"), h.p("disk/Linked")).unwrap();
     std::fs::write(h.file(".config/user-dirs.dirs"), "XDG_DESKTOP_DIR=\"$HOME/Bureau\"\n").unwrap();
-    for (i, d) in [".", "Games", "Games/Pogue", "Desktop", "Bureau", "Downloads", "Documents", "disk/My library", "disk/Linked", "disk/Real", "disk", "disk/New", "disk/Before", "disk/ROMs", "disk/PlayStation 2",
+    for (i, d) in [".", "Games", "Games/Pogue", "Desktop", "Bureau", "Downloads", "Documents", "disk/My library", "disk/Linked", "disk/Real", "disk", "disk/New", "disk/New/Wii", "disk/Before", "disk/Before/dos", "Games/Pogue/Windows", "Games/Pogue/PSP", "disk/ROMs", "disk/PlayStation 2",
         ".local/share/pogue", ".local/share/pogue/prefixes/apps", ".local/share/wine-pogue", ".local/share/wine-pogue/frameworks", ".local/share", ".config", ".cache/pogue/x",
         "p", "p/drive_c", "p/drive_c/windows", "p/drive_c/windows/system32", "p/drive_c/Program Files", "p/drive_c/users/kim", "p/drive_c/users/kim/AppData/Local", "bin", ".things"].into_iter().enumerate() {
         let exe = format!("{d}/kites.exe");
@@ -214,7 +214,7 @@ fn general_folders_stay() {
         assert!(h.cant("win:kites", &["files"]).contains("Nothing was removed") && h.there(&exe) && h.is_in_library("kites"));
     }
     // and what isn't
-    for d in ["disk/My library/Kites", "disk/Real/Kites", "Games/Kites", "p/drive_c/Kites", "p/drive_c/users/kim/AppData/Local/Kites", "p/drive_c/Program Files/Maker/Kites"] {
+    for d in ["Games/Pogue/Windows/Kites", "disk/Before/dos/Kites", "disk/My library/Kites", "disk/Real/Kites", "Games/Kites", "p/drive_c/Kites", "p/drive_c/users/kim/AppData/Local/Kites", "p/drive_c/Program Files/Maker/Kites"] {
         let exe = format!("{d}/kites.exe");
         h.file(&exe);
         h.file("p/drive_c/Program Files/Maker/Boats/boats.exe");
