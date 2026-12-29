@@ -308,7 +308,7 @@ impl FontImage {
     pub fn srgba_pixels(&self, gamma: Option<f32>) -> impl ExactSizeIterator<Item = Color32> + '_ {
         // TODO(emilk): this default coverage gamma is a magic constant, chosen by eye. I don't even know why we need it.
         // Maybe we need to implement the ideas in https://hikogui.org/2022/10/24/the-trouble-with-anti-aliasing.html
-        let gamma = gamma.unwrap_or(0.55);
+        let gamma = gamma.unwrap_or_else(text_gamma);
         self.pixels.iter().map(move |coverage| {
             let alpha = coverage.powf(gamma);
             // We want to multiply with `vec4(alpha)` in the fragment shader:
@@ -415,4 +415,16 @@ impl ImageDelta {
     pub fn is_whole(&self) -> bool {
         self.pos.is_none()
     }
+}
+
+static TEXT_GAMMA: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0.55_f32.to_bits());
+
+/// Added to epaint 0.31.1: how much of a letter's edge is drawn, for the theme in use. 1: as much as the letter covers;
+/// below that, more. With another value than before, all letters are drawn again at the start of the next pass.
+pub fn set_text_gamma(gamma: f32) {
+    TEXT_GAMMA.store(gamma.to_bits(), std::sync::atomic::Ordering::Relaxed);
+}
+
+pub fn text_gamma() -> f32 {
+    f32::from_bits(TEXT_GAMMA.load(std::sync::atomic::Ordering::Relaxed))
 }

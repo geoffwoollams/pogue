@@ -448,7 +448,8 @@ impl Fonts {
         let max_texture_side_changed = fonts_and_cache.fonts.max_texture_side != max_texture_side;
         let font_atlas_almost_full = fonts_and_cache.fonts.atlas.lock().fill_ratio() > 0.8;
         let needs_recreate =
-            pixels_per_point_changed || max_texture_side_changed || font_atlas_almost_full;
+            pixels_per_point_changed || max_texture_side_changed || font_atlas_almost_full
+                || fonts_and_cache.fonts.text_gamma != crate::image::text_gamma();
 
         if needs_recreate {
             let definitions = fonts_and_cache.fonts.definitions.clone();
@@ -625,6 +626,8 @@ pub struct FontsImpl {
     max_texture_side: usize,
     definitions: FontDefinitions,
     atlas: Arc<Mutex<TextureAtlas>>,
+    /// What its letters are drawn with.
+    text_gamma: f32,
     font_impl_cache: FontImplCache,
     sized_family: ahash::HashMap<(OrderedFloat<f32>, FontFamily), Font>,
 }
@@ -656,6 +659,7 @@ impl FontsImpl {
             max_texture_side,
             definitions,
             atlas,
+            text_gamma: crate::image::text_gamma(),
             font_impl_cache,
             sized_family: Default::default(),
         }

@@ -1,5 +1,5 @@
 # epaint 0.31.1 (https://github.com/emilk/egui), changed to shape text and order it right to left where the script asks for it:
-# src/text/shaping.rs, and what calls it.
+# src/text/shaping.rs, and what calls it; and to draw the edges of letters as the theme needs it: set_text_gamma in src/image.rs.
 
 [package]
 edition = "2021"
