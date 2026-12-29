@@ -20,7 +20,11 @@ fn has_own() -> bool {
 }
 
 pub fn home() -> PathBuf {
-    std::env::var_os("HOME").map(PathBuf::from).unwrap_or_else(|| PathBuf::from("/tmp"))
+    let home = std::env::var_os("HOME").map(PathBuf::from).unwrap_or_else(|| PathBuf::from("/tmp"));
+    // (a unit test makes nothing in the real one: PogueDev would find folders there that it didn't make)
+    #[cfg(all(test, feature = "dev"))]
+    let home = if home == Path::new("/home/player") { home } else { std::env::temp_dir().join("pogue-dev-unit-tests") };
+    home
 }
 
 fn xdg(var: &str, fallback: &str) -> PathBuf {
