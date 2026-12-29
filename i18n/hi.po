@@ -557,6 +557,10 @@ msgstr "एडवेंचर और Flash"
 msgid "After a restart"
 msgstr "रीस्टार्ट के बाद"
 
+#: src/ui/dialogs.rs:1039
+msgid "After a wine-pogue update, each game's prefix is updated the next time you start that game, so that start takes longer."
+msgstr "wine-pogue के अपडेट के बाद, हर गेम का प्रीफ़िक्स उस गेम को अगली बार शुरू करने पर अपडेट होता है, इसलिए उस बार शुरू होने में ज़्यादा समय लगता है."
+
 #: src/ui/dialogs.rs:1245
 msgid "After wine-pogue is updated, update every game's prefix at once"
 msgstr "wine-pogue अपडेट होने के बाद सभी गेमों के प्रीफ़िक्स एक साथ अपडेट करें"
@@ -8288,6 +8292,10 @@ msgstr "ये फ़ाइलें कौन-सा वर्शन खोल�
 #: src/ui/windows.rs:1370
 msgid "While the game reads the joystick itself, the controller is its joystick instead."
 msgstr "जब गेम खुद जॉयस्टिक पढ़ता हो, तब कंट्रोलर उसकी जॉयस्टिक का काम करता है."
+
+#: src/ui/dialogs.rs:1247
+msgid "While this is off and \"Each app gets its own prefix\" is on, only the prefixes that games share are updated without a game starting."
+msgstr "जब यह बंद हो और “हर ऐप को अपना अलग प्रीफ़िक्स मिलता है” चालू हो, तब कोई गेम शुरू किए बिना सिर्फ़ वे प्रीफ़िक्स अपडेट होते हैं जिन्हें गेम साझा करते हैं."
 
 #: src/bundle.rs:149
 msgid "Whole Windows installation"

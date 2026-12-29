@@ -33,6 +33,8 @@ if [ "$me $1" = "wineboot -u" ]; then
 fi
 case "$me" in wineserver|wineboot) exit 0 ;; esac
 [ "$1" = cmd ] && shift 2
+# (Wine sees to a prefix that is behind as a program starts in it)
+[ "$(cat "$WINEPREFIX/.update-timestamp")" = "$(stat -c %Y "$(dirname "$0")/../share/wine/wine.inf")" ] || WINEBOOT_HIDE_DIALOG=1 "$(dirname "$0")/wineboot" -u
 exec bash "$@"
 "#;
 const GAME: &str = "echo \"game $(cat \"$WINEPREFIX/.update-timestamp\")\" >> \"$HOME/updates\"\ntrap 'exit 0' TERM\nwhile [ ! -e \"$HOME/over\" ]; do sleep 0.05; done\n";
@@ -309,6 +311,11 @@ impl World {
         std::fs::write(to.join("lib/wine/x86_64-windows/wineboot.exe"), word).unwrap();
     }
 
+    /// Where a game is: "shared" in the prefix for all of them, each other one in its own.
+    fn prefix(&self, name: &str) -> PathBuf {
+        self.data(if name == "shared" { "prefixes" } else { "prefixes/apps" }).join(if name == "shared" { "default" } else { name })
+    }
+
     /// wine-pogue is here, with a game in each of these prefixes, all up to date.
     fn wine(&self, names: &[&str]) {
         let to = self.data("runners/wine-pogue");
@@ -316,7 +323,7 @@ impl World {
         std::fs::write(to.join("INSTALLED_TAG"), "12.0-pogue1\n").unwrap();
         std::fs::create_dir_all(self.data("windows")).unwrap();
         for n in names {
-            let prefix = self.data("prefixes/apps").join(n);
+            let prefix = self.prefix(n);
             let exe = prefix.join("drive_c/game.bat");
             std::fs::create_dir_all(prefix.join("drive_c/windows")).unwrap();
             std::fs::write(prefix.join("system.reg"), "").unwrap();
@@ -345,7 +352,7 @@ impl World {
     }
 
     fn current(&self, name: &str) -> bool {
-        let p = self.data("prefixes/apps").join(name);
+        let p = self.prefix(name);
         std::fs::read_to_string(p.join(".update-timestamp")).is_ok_and(|t| t.trim() == "1500000000") && !p.join(".pogue-updating").exists()
     }
 
@@ -668,6 +675,38 @@ fn wine_pogue_and_the_prefixes_are_updated() {
     assert!(w.news().contains("wine-12.0-pogue2") && w.there());
     assert!(!std::fs::read_dir(w.dir.join(ours(".cache/pogue"))).unwrap().flatten().any(|e| e.file_name().to_string_lossy().starts_with("runner-download")));
     w.eye.nothing();
+}
+
+/// With a prefix for each game, only the ones they share are updated beforehand; the others as their game starts, or all where
+/// Settings asks for that.
+#[test]
+#[cfg_attr(feature = "dev", ignore = "PogueDev never updates by itself")]
+fn a_games_own_prefix_waits_for_its_game() {
+    let Some(mut w) = World::new("own") else { return };
+    w.wine(&["shared", "kites", "boats"]);
+    let saves = ["kites", "boats"].map(|n| (n, w.prefix(n).join("drive_c/save")));
+    saves.iter().for_each(|(n, save)| std::fs::write(save, n).unwrap());
+    w.settings(r#","own_prefixes":true"#);
+    w.new_wine("12.0-pogue2");
+    w.first = Some(w.pogue(&["--background"]).spawn().unwrap());
+    wait("the shared one", || w.current("shared"));
+    w.later();
+    w.later();
+    let begun = || w.updates().iter().filter(|l| l.starts_with("begin ")).count();
+    assert!(begun() == 1 && !w.current("kites") && !w.current("boats"), "{:?}", w.updates());
+    // one of them starts: that one is brought up to date first, and nothing else
+    let mut game = w.play("kites");
+    wait("the game runs", || w.updates().last().is_some_and(|l| l == "game 1500000000"));
+    std::fs::write(w.dir.join("over"), "").unwrap();
+    game.wait().unwrap();
+    w.later();
+    assert!(begun() == 2 && w.current("kites") && !w.current("boats"), "{:?}", w.updates());
+    // all at once is asked for: also after the shared ones were gone through
+    w.settings(r#","own_prefixes":true,"update_prefixes_now":true"#);
+    wait("the last one", || w.current("boats"));
+    assert_eq!(begun(), 3);
+    assert!(saves.iter().all(|(n, save)| std::fs::read_to_string(save).unwrap() == *n));
+    assert!(!w.updates().iter().any(|l| l == "a window"));
 }
 
 #[test]

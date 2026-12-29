@@ -557,6 +557,10 @@ msgstr "Kēmu mātātoa me Flash"
 msgid "After a restart"
 msgstr "I muri i te tīmatanga anō"
 
+#: src/ui/dialogs.rs:1039
+msgid "After a wine-pogue update, each game's prefix is updated the next time you start that game, so that start takes longer."
+msgstr "I muri i te whakahoutanga o wine-pogue, ka whakahoungia te kuhimua o ia kēmu ā te wā e whai ake nei ka whakarewaina e koe taua kēmu, nō reira ka roa ake taua tīmatanga."
+
 #: src/ui/dialogs.rs:1245
 msgid "After wine-pogue is updated, update every game's prefix at once"
 msgstr "Ina whakahoungia a wine-pogue, whakahoungia ngā kuhimua o ngā kēmu katoa i te wā kotahi"
@@ -8288,6 +8292,10 @@ msgstr "Mā tēhea putanga e huaki ēnei kōnae?"
 #: src/ui/windows.rs:1370
 msgid "While the game reads the joystick itself, the controller is its joystick instead."
 msgstr "I te wā e pānui ana te kēmu tonu i te kakautohu, ko te pūmana kēmu kē tōna kakautohu."
+
+#: src/ui/dialogs.rs:1247
+msgid "While this is off and \"Each app gets its own prefix\" is on, only the prefixes that games share are updated without a game starting."
+msgstr "I te wā e weto ana tēnei, e kā ana hoki te \"Ka whiwhi ia taupānga i tōna ake kuhimua\", ko ngā kuhimua anake e tiritiria ana e ngā kēmu ka whakahoungia me te kore e whakarewaina tētahi kēmu."
 
 #: src/bundle.rs:149
 msgid "Whole Windows installation"

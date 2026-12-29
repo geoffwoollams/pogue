@@ -589,6 +589,10 @@ msgstr "المغامرات وFlash"
 msgid "After a restart"
 msgstr "بعد إعادة التشغيل"
 
+#: src/ui/dialogs.rs:1039
+msgid "After a wine-pogue update, each game's prefix is updated the next time you start that game, so that start takes longer."
+msgstr "بعد تحديث wine-pogue، تُحدّث بادئة كل لعبة عند بدئها في المرة التالية، فيستغرق ذلك البدء وقتاً أطول."
+
 #: src/ui/dialogs.rs:1245
 msgid "After wine-pogue is updated, update every game's prefix at once"
 msgstr "تحديث بادئات كل الألعاب دفعة واحدة بعد تحديث wine-pogue"
@@ -8400,6 +8404,10 @@ msgstr "أي إصدار يفتح هذه الملفات؟"
 #: src/ui/windows.rs:1370
 msgid "While the game reads the joystick itself, the controller is its joystick instead."
 msgstr "عندما تقرأ اللعبة عصا التحكم بنفسها، تصبح وحدة التحكم هي عصا التحكم."
+
+#: src/ui/dialogs.rs:1247
+msgid "While this is off and \"Each app gets its own prefix\" is on, only the prefixes that games share are updated without a game starting."
+msgstr "عند تعطيل هذا وتفعيل \"بادئة خاصة لكل تطبيق\"، لا تُحدّث من دون بدء لعبة إلا البادئات التي تتشاركها الألعاب."
 
 #: src/bundle.rs:149
 msgid "Whole Windows installation"

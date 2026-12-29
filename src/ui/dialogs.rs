@@ -1035,6 +1035,9 @@ impl Gui {
             .on_hover_text(t!("The choice the install dialog starts with"));
         super::check(ui, &mut self.settings.own_prefixes, t!("Each app gets its own prefix"))
             .on_hover_text(t!("Games and apps added from now on each get a Wine prefix of their own, rather than sharing one. Each takes a few hundred MB more, and exports of them are cleaner."));
+        if !self.settings.update_prefixes_now {
+            ui.dim(t!("After a wine-pogue update, each game's prefix is updated the next time you start that game, so that start takes longer."));
+        }
         super::check(ui, &mut self.settings.minimize_while_playing, t!("Minimise while a game runs"))
             .on_hover_text(t!("Off, Pogue stays behind the game, with no glimpse of the desktop while it starts or closes. \
                             Either way it comes to the front again when the game closes."));
@@ -1240,7 +1243,8 @@ impl Gui {
         super::check(ui, &mut self.settings.auto_update_runtime, t!("Install wine-pogue updates automatically"))
             .on_hover_text(t!("New releases download in the background and are put in place once no game is running."));
         super::check(ui, &mut self.settings.update_prefixes_now, t!("After wine-pogue is updated, update every game's prefix at once"))
-            .on_hover_text(t!("Off: each game's prefix is updated as it next starts, which makes that start slower once. On: all of them are updated right after the update. While only Pogue's icon is there they always are, one after the other, with everything else going first."));
+            .on_hover_text(format!("{}\n\n{}", t!("Off: each game's prefix is updated as it next starts, which makes that start slower once. On: all of them are updated right after the update. While only Pogue's icon is there they always are, one after the other, with everything else going first."),
+                                   t!("While this is off and \"Each app gets its own prefix\" is on, only the prefixes that games share are updated without a game starting.")));
         ui.add_space(6.0);
         ui.label(RichText::new(t!("Pre-releases")).bold());
         let before = self.settings.prereleases;

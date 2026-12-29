@@ -557,6 +557,10 @@ msgstr "Aventure et Flash"
 msgid "After a restart"
 msgstr "Après un redémarrage"
 
+#: src/ui/dialogs.rs:1039
+msgid "After a wine-pogue update, each game's prefix is updated the next time you start that game, so that start takes longer."
+msgstr "Après une mise à jour de wine-pogue, le préfixe de chaque jeu est mis à jour au prochain lancement de ce jeu, qui prend alors plus de temps."
+
 #: src/ui/dialogs.rs:1245
 msgid "After wine-pogue is updated, update every game's prefix at once"
 msgstr "Après une mise à jour de wine-pogue, mettre à jour le préfixe de tous les jeux en une fois"
@@ -8288,6 +8292,10 @@ msgstr "Quelle version ouvre ces fichiers ?"
 #: src/ui/windows.rs:1370
 msgid "While the game reads the joystick itself, the controller is its joystick instead."
 msgstr "Quand le jeu lit lui-même le joystick, la manette devient son joystick."
+
+#: src/ui/dialogs.rs:1247
+msgid "While this is off and \"Each app gets its own prefix\" is on, only the prefixes that games share are updated without a game starting."
+msgstr "Tant que ceci est désactivé et que « Chaque application a son propre préfixe » est activé, seuls les préfixes partagés par des jeux sont mis à jour sans qu'un jeu soit lancé."
 
 #: src/bundle.rs:149
 msgid "Whole Windows installation"

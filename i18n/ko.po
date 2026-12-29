@@ -549,6 +549,10 @@ msgstr "어드벤처와 Flash"
 msgid "After a restart"
 msgstr "다시 시작한 뒤"
 
+#: src/ui/dialogs.rs:1039
+msgid "After a wine-pogue update, each game's prefix is updated the next time you start that game, so that start takes longer."
+msgstr "wine-pogue가 업데이트되면 각 게임의 프리픽스는 그 게임을 다음에 시작할 때 업데이트되므로, 그때는 시작하는 데 시간이 더 걸립니다."
+
 #: src/ui/dialogs.rs:1245
 msgid "After wine-pogue is updated, update every game's prefix at once"
 msgstr "wine-pogue가 업데이트되면 모든 게임의 프리픽스를 한 번에 업데이트"
@@ -8260,6 +8264,10 @@ msgstr "이 파일을 어느 버전으로 열까요?"
 #: src/ui/windows.rs:1370
 msgid "While the game reads the joystick itself, the controller is its joystick instead."
 msgstr "게임이 조이스틱을 직접 읽는 동안에는 컨트롤러가 대신 조이스틱이 됩니다."
+
+#: src/ui/dialogs.rs:1247
+msgid "While this is off and \"Each app gets its own prefix\" is on, only the prefixes that games share are updated without a game starting."
+msgstr "이 설정이 꺼져 있고 “앱마다 전용 프리픽스 사용”이 켜져 있는 동안에는, 게임을 시작하지 않아도 업데이트되는 것은 게임들이 함께 쓰는 프리픽스뿐입니다."
 
 #: src/bundle.rs:149
 msgid "Whole Windows installation"

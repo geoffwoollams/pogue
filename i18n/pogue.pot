@@ -142,7 +142,7 @@ msgstr ""
 msgid "A PIN has 4 to 12 digits."
 msgstr ""
 
-#: src/ui/dialogs.rs:1202
+#: src/ui/dialogs.rs:1205
 msgid "A PNG of 64×64, 64×32 or 128×128 pixels."
 msgstr ""
 
@@ -334,7 +334,7 @@ msgstr ""
 msgid "About keeping saves"
 msgstr ""
 
-#: src/ui/dialogs.rs:1110
+#: src/ui/dialogs.rs:1113
 msgid "Accented letters and other alphabets take more room, so fewer of them fit."
 msgstr ""
 
@@ -556,7 +556,11 @@ msgstr ""
 msgid "After a restart"
 msgstr ""
 
-#: src/ui/dialogs.rs:1242
+#: src/ui/dialogs.rs:1039
+msgid "After a wine-pogue update, each game's prefix is updated the next time you start that game, so that start takes longer."
+msgstr ""
+
+#: src/ui/dialogs.rs:1245
 msgid "After wine-pogue is updated, update every game's prefix at once"
 msgstr ""
 
@@ -564,7 +568,7 @@ msgstr ""
 msgid "All"
 msgstr ""
 
-#: src/ui/dialogs.rs:1154
+#: src/ui/dialogs.rs:1157
 msgid "Allow everything"
 msgstr ""
 
@@ -572,7 +576,7 @@ msgstr ""
 msgid "Allow it…"
 msgstr ""
 
-#: src/ui/dialogs.rs:1158
+#: src/ui/dialogs.rs:1161
 msgid "Allow nothing"
 msgstr ""
 
@@ -612,7 +616,7 @@ msgstr[1] ""
 msgid "Also delete the saves and settings of version {slot}"
 msgstr ""
 
-#: src/ui/dialogs.rs:1042
+#: src/ui/dialogs.rs:1045
 msgid "Also games with \"Start in a window\" ticked. Menu launchers and Steam still use the game's own setting."
 msgstr ""
 
@@ -770,7 +774,7 @@ msgstr ""
 msgid "Arguments:"
 msgstr ""
 
-#: src/ui/dialogs.rs:1191
+#: src/ui/dialogs.rs:1194
 msgid "Arms:"
 msgstr ""
 
@@ -1133,7 +1137,7 @@ msgstr ""
 msgid "Check again"
 msgstr ""
 
-#: src/ui/dialogs.rs:1257
+#: src/ui/dialogs.rs:1261
 msgid "Check for updates"
 msgstr ""
 
@@ -1145,7 +1149,7 @@ msgstr ""
 msgid "Checking the download"
 msgstr ""
 
-#: src/ui/dialogs.rs:1263
+#: src/ui/dialogs.rs:1267
 #: src/ui/ready.rs:822
 msgid "Checking…"
 msgstr ""
@@ -1206,7 +1210,7 @@ msgstr ""
 msgid "Choose a package folder…"
 msgstr ""
 
-#: src/ui/dialogs.rs:1124
+#: src/ui/dialogs.rs:1127
 msgid "Choose a picture…"
 msgstr ""
 
@@ -1215,7 +1219,7 @@ msgstr ""
 msgid "Choose a program…"
 msgstr ""
 
-#: src/ui/dialogs.rs:1179
+#: src/ui/dialogs.rs:1182
 msgid "Choose a skin…"
 msgstr ""
 
@@ -1321,7 +1325,7 @@ msgstr ""
 msgid "Circle confirms, and cross goes back"
 msgstr ""
 
-#: src/ui/dialogs.rs:1193
+#: src/ui/dialogs.rs:1196
 msgid "Classic"
 msgstr ""
 
@@ -1655,7 +1659,7 @@ msgstr ""
 msgid "Couldn't save the options: {e}"
 msgstr ""
 
-#: src/ui/dialogs.rs:1047
+#: src/ui/dialogs.rs:1050
 msgid "Crash reports and analytics"
 msgstr ""
 
@@ -1969,7 +1973,7 @@ msgstr ""
 msgid "Email address or username"
 msgstr ""
 
-#: src/ui/dialogs.rs:1107
+#: src/ui/dialogs.rs:1110
 msgid "Empty: your first name"
 msgstr ""
 
@@ -2435,7 +2439,7 @@ msgstr ""
 msgid "GameMode (gamemoderun) isn't installed"
 msgstr ""
 
-#: src/ui/dialogs.rs:1099
+#: src/ui/dialogs.rs:1102
 msgid "Gamertag"
 msgstr ""
 
@@ -2515,7 +2519,7 @@ msgstr ""
 msgid "Games reach other computers in your network and in a VPN, but nothing on the internet."
 msgstr ""
 
-#: src/ui/dialogs.rs:1098
+#: src/ui/dialogs.rs:1101
 msgid "Games see you signed in to this Microsoft and Xbox account. Nothing reaches Microsoft: wine-pogue answers for it. Used from each game's next start."
 msgstr ""
 
@@ -2540,7 +2544,7 @@ msgstr ""
 msgid "Games to install from your folders"
 msgstr ""
 
-#: src/ui/dialogs.rs:1115
+#: src/ui/dialogs.rs:1118
 msgid "Games will see {name}."
 msgstr ""
 
@@ -2924,11 +2928,11 @@ msgstr ""
 msgid "In arcade mode this computer never looks for updates by itself. The control app downloads them once for every computer and installs them when nobody plays. You can still look for them here yourself, under Updates in Settings."
 msgstr ""
 
-#: src/ui/dialogs.rs:1224
+#: src/ui/dialogs.rs:1227
 msgid "In arcade mode this computer only looks for updates when you press Check for updates. The control app installs them on every computer at once."
 msgstr ""
 
-#: src/ui/dialogs.rs:1049
+#: src/ui/dialogs.rs:1052
 msgid "In arcade mode, crash reports go to Pogue Manager. From there you can send them to Pogue's developer."
 msgstr ""
 
@@ -3018,7 +3022,7 @@ msgstr ""
 msgid "Install from {file}"
 msgstr ""
 
-#: src/ui/dialogs.rs:1228
+#: src/ui/dialogs.rs:1231
 msgid "Install new versions of Pogue and restart into them"
 msgstr ""
 
@@ -3036,7 +3040,7 @@ msgstr ""
 msgid "Install this game's update again: only player 1 has it, and players with different versions may not find each other."
 msgstr ""
 
-#: src/ui/dialogs.rs:1240
+#: src/ui/dialogs.rs:1243
 msgid "Install wine-pogue updates automatically"
 msgstr ""
 
@@ -3381,7 +3385,7 @@ msgstr ""
 msgid "Keep running in the background without limits"
 msgstr ""
 
-#: src/ui/dialogs.rs:1071
+#: src/ui/dialogs.rs:1074
 msgid "Keep running when closed"
 msgstr ""
 
@@ -3707,7 +3711,7 @@ msgstr ""
 msgid "Look for games already on this PC"
 msgstr ""
 
-#: src/ui/dialogs.rs:1257
+#: src/ui/dialogs.rs:1261
 msgid "Look for new versions of Pogue and wine-pogue now"
 msgstr ""
 
@@ -3909,7 +3913,7 @@ msgstr ""
 msgid "Middle mouse button"
 msgstr ""
 
-#: src/ui/dialogs.rs:1167
+#: src/ui/dialogs.rs:1170
 msgid "Minecraft skin"
 msgstr ""
 
@@ -3917,7 +3921,7 @@ msgstr ""
 msgid "Minimise"
 msgstr ""
 
-#: src/ui/dialogs.rs:1038
+#: src/ui/dialogs.rs:1041
 msgid "Minimise while a game runs"
 msgstr ""
 
@@ -4067,7 +4071,7 @@ msgstr ""
 msgid "New graphics"
 msgstr ""
 
-#: src/ui/dialogs.rs:1241
+#: src/ui/dialogs.rs:1244
 msgid "New releases download in the background and are put in place once no game is running."
 msgstr ""
 
@@ -4189,7 +4193,7 @@ msgstr ""
 msgid "No screen saver"
 msgstr ""
 
-#: src/ui/dialogs.rs:1200
+#: src/ui/dialogs.rs:1203
 msgid "No skin chosen: the game's own."
 msgstr ""
 
@@ -4359,7 +4363,7 @@ msgstr ""
 msgid "Off is faster on a slow graphics card."
 msgstr ""
 
-#: src/ui/dialogs.rs:1039
+#: src/ui/dialogs.rs:1042
 msgid "Off, Pogue stays behind the game, with no glimpse of the desktop while it starts or closes. Either way it comes to the front again when the game closes."
 msgstr ""
 
@@ -4368,11 +4372,11 @@ msgstr ""
 msgid "Off, no controller shakes in this game"
 msgstr ""
 
-#: src/ui/dialogs.rs:1243
+#: src/ui/dialogs.rs:1246
 msgid "Off: each game's prefix is updated as it next starts, which makes that start slower once. On: all of them are updated right after the update. While only Pogue's icon is there they always are, one after the other, with everything else going first."
 msgstr ""
 
-#: src/ui/dialogs.rs:1230
+#: src/ui/dialogs.rs:1233
 msgid "Off: you're asked first. Updates are looked for when Pogue (or a game from its launchers) starts, and once a day after that. While Pogue's window is open those are always offered first; while only its icon is there they are installed without a word."
 msgstr ""
 
@@ -4626,7 +4630,7 @@ msgstr ""
 msgid "Opens this computer in Pogue Manager"
 msgstr ""
 
-#: src/ui/dialogs.rs:1059
+#: src/ui/dialogs.rs:1062
 msgid "Opens what analytics would send now, in your text editor"
 msgstr ""
 
@@ -4791,7 +4795,7 @@ msgstr ""
 msgid "Paradise PVGA1A"
 msgstr ""
 
-#: src/ui/dialogs.rs:1141
+#: src/ui/dialogs.rs:1144
 msgid "Parental controls"
 msgstr ""
 
@@ -5095,7 +5099,7 @@ msgstr ""
 msgid "Pogue is adding, removing or updating Android games: wait until that is done"
 msgstr ""
 
-#: src/ui/dialogs.rs:1322
+#: src/ui/dialogs.rs:1326
 msgid "Pogue is installed in {folder}."
 msgstr ""
 
@@ -5141,11 +5145,11 @@ msgstr ""
 msgid "Pogue only knows its program: add the game's whole folder, and it can be sent"
 msgstr ""
 
-#: src/ui/dialogs.rs:1088
+#: src/ui/dialogs.rs:1091
 msgid "Pogue opens from its icon beside the clock, or when you start it."
 msgstr ""
 
-#: src/ui/dialogs.rs:1072
+#: src/ui/dialogs.rs:1075
 msgid "Pogue stays without its window, with an icon beside the clock where the desktop has a place for one: for updates, and for invites if other players see you. It uses very little then."
 msgstr ""
 
@@ -5166,7 +5170,7 @@ msgstr ""
 msgid "Pogue {version} is the newest"
 msgstr ""
 
-#: src/ui/dialogs.rs:1253
+#: src/ui/dialogs.rs:1257
 msgid "Pogue {version} · {wine}"
 msgstr ""
 
@@ -5174,7 +5178,7 @@ msgstr ""
 msgid "Pogue {version}, ID {id}"
 msgstr ""
 
-#: src/ui/dialogs.rs:1134
+#: src/ui/dialogs.rs:1137
 msgid "Pogue's logo, until you choose one."
 msgstr ""
 
@@ -5203,7 +5207,7 @@ msgstr ""
 msgid "Power management never puts the PC on standby (its Always On scheme, set as Windows next starts)"
 msgstr ""
 
-#: src/ui/dialogs.rs:1245
+#: src/ui/dialogs.rs:1249
 msgid "Pre-releases"
 msgstr ""
 
@@ -5233,7 +5237,7 @@ msgstr ""
 msgid "Product key"
 msgstr ""
 
-#: src/ui/dialogs.rs:1117
+#: src/ui/dialogs.rs:1120
 msgid "Profile picture"
 msgstr ""
 
@@ -5466,7 +5470,7 @@ msgstr ""
 msgid "Remove Pogue from this computer?"
 msgstr ""
 
-#: src/ui/dialogs.rs:1323
+#: src/ui/dialogs.rs:1327
 msgid "Remove Pogue from this computer…"
 msgstr ""
 
@@ -5487,7 +5491,7 @@ msgstr ""
 msgid "Remove the menu launcher"
 msgstr ""
 
-#: src/ui/dialogs.rs:1182
+#: src/ui/dialogs.rs:1185
 msgid "Remove the skin"
 msgstr ""
 
@@ -5908,7 +5912,7 @@ msgstr ""
 msgid "Send analytics"
 msgstr ""
 
-#: src/ui/dialogs.rs:1054
+#: src/ui/dialogs.rs:1057
 msgid "Send analytics each time Pogue opens"
 msgstr ""
 
@@ -5916,7 +5920,7 @@ msgstr ""
 msgid "Send away"
 msgstr ""
 
-#: src/ui/dialogs.rs:1050
+#: src/ui/dialogs.rs:1053
 msgid "Send crash reports to the developer automatically"
 msgstr ""
 
@@ -6180,7 +6184,7 @@ msgstr ""
 msgid "Show again"
 msgstr ""
 
-#: src/ui/dialogs.rs:1075
+#: src/ui/dialogs.rs:1078
 msgid "Show an icon beside the clock"
 msgstr ""
 
@@ -6254,11 +6258,11 @@ msgstr ""
 msgid "Show the sidebar (Ctrl+B)"
 msgstr ""
 
-#: src/ui/dialogs.rs:1313
+#: src/ui/dialogs.rs:1317
 msgid "Show the tutorial again"
 msgstr ""
 
-#: src/ui/dialogs.rs:1059
+#: src/ui/dialogs.rs:1062
 #: src/ui/welcome.rs:123
 msgid "Show what's sent"
 msgstr ""
@@ -6323,7 +6327,7 @@ msgstr ""
 msgid "Skip this version"
 msgstr ""
 
-#: src/ui/dialogs.rs:1194
+#: src/ui/dialogs.rs:1197
 msgid "Slim"
 msgstr ""
 
@@ -6485,7 +6489,7 @@ msgstr ""
 msgid "Start (options)"
 msgstr ""
 
-#: src/ui/dialogs.rs:1080
+#: src/ui/dialogs.rs:1083
 msgid "Start Pogue when you log in"
 msgstr ""
 
@@ -6501,7 +6505,7 @@ msgstr ""
 msgid "Start for everyone"
 msgstr ""
 
-#: src/ui/dialogs.rs:1041
+#: src/ui/dialogs.rs:1044
 msgid "Start games fullscreen while Pogue is fullscreen"
 msgstr ""
 
@@ -6720,7 +6724,7 @@ msgstr ""
 msgid "Tells the game that the television is wide. Games that know what to do with that fill the screen, and others stay as they are or look stretched."
 msgstr ""
 
-#: src/ui/dialogs.rs:1248
+#: src/ui/dialogs.rs:1252
 msgid "Test versions, published before a release: newer, but they may have problems. Off again, you stay on the version you have until a release is newer."
 msgstr ""
 
@@ -7386,7 +7390,7 @@ msgstr ""
 msgid "This code is for people with an account: log in first, then use it under “My account”."
 msgstr ""
 
-#: src/ui/dialogs.rs:1350
+#: src/ui/dialogs.rs:1354
 msgid "This computer (its kind, system, graphics drivers, screens and controllers), the settings you changed, and the games set up in Pogue: their names, which version, how often and how long they were played, and how they last ran. Never your name or files: your home folder is sent as ~, and this computer as a code made from its ID, not the ID itself. It shows the developer what to fix and support next."
 msgstr ""
 
@@ -7764,7 +7768,7 @@ msgstr ""
 msgid "Update"
 msgstr ""
 
-#: src/ui/dialogs.rs:1280
+#: src/ui/dialogs.rs:1284
 msgid "Update Pogue to {version}"
 msgstr ""
 
@@ -7780,11 +7784,11 @@ msgstr ""
 msgid "Update now"
 msgstr ""
 
-#: src/ui/dialogs.rs:1247
+#: src/ui/dialogs.rs:1251
 msgid "Update to pre-releases of Pogue and wine-pogue too"
 msgstr ""
 
-#: src/ui/dialogs.rs:1286
+#: src/ui/dialogs.rs:1290
 msgid "Update to wine-{version}"
 msgstr ""
 
@@ -7894,7 +7898,7 @@ msgstr ""
 msgid "Use DOSBox's own window"
 msgstr ""
 
-#: src/ui/dialogs.rs:1127
+#: src/ui/dialogs.rs:1130
 msgid "Use Pogue's logo"
 msgstr ""
 
@@ -7970,7 +7974,7 @@ msgstr ""
 msgid "Use the code"
 msgstr ""
 
-#: src/ui/dialogs.rs:1236
+#: src/ui/dialogs.rs:1239
 msgid "Use the downloaded wine-pogue instead"
 msgstr ""
 
@@ -8005,7 +8009,7 @@ msgid "Version"
 msgstr ""
 
 #: src/ui/dialogs.rs:286
-#: src/ui/dialogs.rs:1305
+#: src/ui/dialogs.rs:1309
 #: src/ui/sidebar.rs:148
 msgid "Version {v}"
 msgstr ""
@@ -8165,7 +8169,7 @@ msgstr ""
 #: src/daily.rs:119
 #: src/net/parts.rs:126
 #: src/net/parts.rs:1181
-#: src/quiet.rs:347
+#: src/quiet.rs:359
 msgid "What Android games run on"
 msgstr ""
 
@@ -8207,11 +8211,11 @@ msgstr ""
 msgid "What each of the controller's buttons and sticks does in this game"
 msgstr ""
 
-#: src/ui/dialogs.rs:1142
+#: src/ui/dialogs.rs:1145
 msgid "What games may do online. Games that check Xbox Live's privileges (most do) follow these: switched off, they act as for a child's account."
 msgstr ""
 
-#: src/ui/dialogs.rs:1267
+#: src/ui/dialogs.rs:1271
 msgid "What games run on"
 msgstr ""
 
@@ -8348,6 +8352,10 @@ msgstr ""
 
 #: src/ui/windows.rs:1314
 msgid "While the game reads the joystick itself, the controller is its joystick instead."
+msgstr ""
+
+#: src/ui/dialogs.rs:1247
+msgid "While this is off and \"Each app gets its own prefix\" is on, only the prefixes that games share are updated without a game starting."
 msgstr ""
 
 #: src/bundle.rs:165
@@ -8543,11 +8551,11 @@ msgstr ""
 msgid "With an account your saves, your name and your language are there on your next visit."
 msgstr ""
 
-#: src/ui/dialogs.rs:1076
+#: src/ui/dialogs.rs:1079
 msgid "Without it, start Pogue again to have its window back when it keeps running after you close it."
 msgstr ""
 
-#: src/ui/dialogs.rs:1087
+#: src/ui/dialogs.rs:1090
 msgid "Without its window"
 msgstr ""
 
@@ -8700,7 +8708,7 @@ msgstr ""
 msgid "You're not in the lobby any more: {reason}"
 msgstr ""
 
-#: src/ui/dialogs.rs:1109
+#: src/ui/dialogs.rs:1112
 msgid "Your Microsoft account's display name and your Minecraft LAN name too: up to 15 letters, numbers and spaces, not starting with a number."
 msgstr ""
 
@@ -8781,7 +8789,7 @@ msgstr ""
 msgid "Your name, your language and your time"
 msgstr ""
 
-#: src/ui/dialogs.rs:1234
+#: src/ui/dialogs.rs:1237
 msgid "Your own wine-pogue folder is in use ({folder}): Pogue never updates it."
 msgstr ""
 
@@ -8789,7 +8797,7 @@ msgstr ""
 msgid "Your pass runs until {time}"
 msgstr ""
 
-#: src/ui/dialogs.rs:1134
+#: src/ui/dialogs.rs:1137
 msgid "Your picture, made square."
 msgstr ""
 
@@ -8967,7 +8975,7 @@ msgstr ""
 msgid "both {old_family} and {family} exist in {folder}: the app uses {family}; move saves over by hand"
 msgstr ""
 
-#: src/ui/dialogs.rs:1306
+#: src/ui/dialogs.rs:1310
 msgid "by {author}"
 msgstr ""
 
@@ -9363,11 +9371,11 @@ msgstr ""
 msgid "it crashed because what Android games run on is incomplete: Pogue's next update puts that right, or Check for updates in Settings does it now"
 msgstr ""
 
-#: src/quiet.rs:221
+#: src/quiet.rs:233
 msgid "it didn't start"
 msgstr ""
 
-#: src/quiet.rs:218
+#: src/quiet.rs:230
 msgid "it ended at the start ({status})"
 msgstr ""
 
@@ -9653,7 +9661,7 @@ msgstr ""
 msgid "not enough free space in {folder} to unpack it"
 msgstr ""
 
-#: src/ui/dialogs.rs:1320
+#: src/ui/dialogs.rs:1324
 msgid "not installed"
 msgstr ""
 
@@ -9978,7 +9986,7 @@ msgstr ""
 msgid "there isn't enough room in {folder}: Android games need {size} free to set up"
 msgstr ""
 
-#: src/quiet.rs:417
+#: src/quiet.rs:429
 #: src/runners.rs:276
 msgid "there isn't enough room in {folder}: it needs {size}"
 msgstr ""
@@ -10287,7 +10295,7 @@ msgstr ""
 msgid "wine-pogue isn't installed: open Pogue once, it downloads the runner"
 msgstr ""
 
-#: src/ui/dialogs.rs:1254
+#: src/ui/dialogs.rs:1258
 msgid "wine-pogue not installed"
 msgstr ""
 
@@ -10303,7 +10311,7 @@ msgstr ""
 msgid "wine-pogue's helper reads packages with it"
 msgstr ""
 
-#: src/ui/dialogs.rs:1320
+#: src/ui/dialogs.rs:1324
 msgid "wine-pogue: {version} ({folder})"
 msgstr ""
 
@@ -11096,8 +11104,8 @@ msgstr ""
 msgid "{path}: a folder is in the way"
 msgstr ""
 
-#: src/ui/dialogs.rs:1311
-#: src/ui/dialogs.rs:1317
+#: src/ui/dialogs.rs:1315
+#: src/ui/dialogs.rs:1321
 msgid "{product} on GitHub"
 msgstr ""
 

@@ -565,6 +565,10 @@ msgstr "Квесты и Flash"
 msgid "After a restart"
 msgstr "После перезапуска"
 
+#: src/ui/dialogs.rs:1039
+msgid "After a wine-pogue update, each game's prefix is updated the next time you start that game, so that start takes longer."
+msgstr "После обновления wine-pogue префикс каждой игры обновляется при следующем запуске этой игры, поэтому такой запуск длится дольше."
+
 #: src/ui/dialogs.rs:1245
 msgid "After wine-pogue is updated, update every game's prefix at once"
 msgstr "После обновления wine-pogue обновлять префиксы всех игр сразу"
@@ -8316,6 +8320,10 @@ msgstr "Какая версия открывает эти файлы?"
 #: src/ui/windows.rs:1370
 msgid "While the game reads the joystick itself, the controller is its joystick instead."
 msgstr "Пока игра сама читает джойстик, контроллер служит ей джойстиком, а не этими клавишами."
+
+#: src/ui/dialogs.rs:1247
+msgid "While this is off and \"Each app gets its own prefix\" is on, only the prefixes that games share are updated without a game starting."
+msgstr "Пока это выключено, а «У каждого приложения свой префикс» включено, без запуска игры обновляются только префиксы, общие для нескольких игр."
 
 #: src/bundle.rs:149
 msgid "Whole Windows installation"

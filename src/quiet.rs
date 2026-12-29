@@ -142,8 +142,20 @@ impl Work {
 
 /// Whether a prefix may still be behind this runner: until it was gone through once.
 pub fn prefixes_wait() -> bool {
-    let Some(rt) = quiet_runner(&Settings::load()) else { return false };
-    runtime::made_with(&rt).is_some_and(|m| std::fs::read_to_string(gone_through()).ok().and_then(|t| t.trim().parse().ok()) != Some(m))
+    let settings = Settings::load();
+    let Some(rt) = quiet_runner(&settings) else { return false };
+    gone_through_with(&settings, &rt).is_some_and(|w| std::fs::read_to_string(gone_through()).ok().is_none_or(|t| t.trim() != w))
+}
+
+/// With a prefix for each game there can be very many: each is brought up to date as its game starts. Not so where Settings asks
+/// for all of them at once.
+fn only_shared(s: &Settings) -> bool {
+    s.own_prefixes && !s.update_prefixes_now
+}
+
+/// What is noted once all that are updated here were: the runner, and whether it was only the shared ones.
+fn gone_through_with(s: &Settings, rt: &Runtime) -> Option<String> {
+    runtime::made_with(rt).map(|m| if only_shared(s) { format!("{m} shared") } else { m.to_string() })
 }
 
 fn gone_through() -> PathBuf {
@@ -393,7 +405,7 @@ impl Helper {
         if !runtime::updates_unseen(&rt) {
             return Ok(());
         }
-        for p in runtime::behind(&settings, &rt) {
+        for p in runtime::behind(&settings, &rt).into_iter().filter(|p| !only_shared(&settings) || paths::is_shared_prefix(p)) {
             let one = runtime::PrefixLock::take(&p);
             // (a game that starts now has said so, or sees the lock)
             self.go_on()?;
@@ -402,8 +414,8 @@ impl Helper {
             }
             drop(one);
         }
-        if let Some(m) = runtime::made_with(&rt) {
-            let _ = util::write_atomic(&gone_through(), m.to_string().as_bytes());
+        if let Some(w) = gone_through_with(&settings, &rt) {
+            let _ = util::write_atomic(&gone_through(), w.as_bytes());
         }
         Ok(())
     }

@@ -549,6 +549,10 @@ msgstr "冒險和 Flash"
 msgid "After a restart"
 msgstr "重新啟動後"
 
+#: src/ui/dialogs.rs:1039
+msgid "After a wine-pogue update, each game's prefix is updated the next time you start that game, so that start takes longer."
+msgstr "wine-pogue 更新後，每個遊戲的前置環境會在您下次啟動該遊戲時更新，因此該次啟動需要較長時間。"
+
 #: src/ui/dialogs.rs:1245
 msgid "After wine-pogue is updated, update every game's prefix at once"
 msgstr "wine-pogue 更新後，立即更新每個遊戲的前置環境"
@@ -8260,6 +8264,10 @@ msgstr "要用哪個版本開啟這些檔案？"
 #: src/ui/windows.rs:1370
 msgid "While the game reads the joystick itself, the controller is its joystick instead."
 msgstr "遊戲自行讀取遊戲搖桿時，控制器會改為作為它的遊戲搖桿。"
+
+#: src/ui/dialogs.rs:1247
+msgid "While this is off and \"Each app gets its own prefix\" is on, only the prefixes that games share are updated without a game starting."
+msgstr "當此選項關閉而「每個應用程式使用自己的前置環境」開啟時，不啟動遊戲也會更新的只有遊戲共用的前置環境。"
 
 #: src/bundle.rs:149
 msgid "Whole Windows installation"

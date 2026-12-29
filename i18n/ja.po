@@ -549,6 +549,10 @@ msgstr "アドベンチャーと Flash"
 msgid "After a restart"
 msgstr "再起動後"
 
+#: src/ui/dialogs.rs:1039
+msgid "After a wine-pogue update, each game's prefix is updated the next time you start that game, so that start takes longer."
+msgstr "wine-pogue の更新後、各ゲームのプレフィックスはそのゲームの次の起動時に更新されるため、その起動には時間がかかります。"
+
 #: src/ui/dialogs.rs:1245
 msgid "After wine-pogue is updated, update every game's prefix at once"
 msgstr "wine-pogue の更新後、すべてのゲームのプレフィックスをまとめて更新する"
@@ -8260,6 +8264,10 @@ msgstr "これらのファイルをどのバージョンで開きますか？"
 #: src/ui/windows.rs:1370
 msgid "While the game reads the joystick itself, the controller is its joystick instead."
 msgstr "ゲームがジョイスティックを直接読み取る間は、コントローラーがそのジョイスティックになります。"
+
+#: src/ui/dialogs.rs:1247
+msgid "While this is off and \"Each app gets its own prefix\" is on, only the prefixes that games share are updated without a game starting."
+msgstr "これがオフで「アプリごとに専用のプレフィックスを使う」がオンの間は、ゲームを起動せずに更新されるのは、ゲームが共有するプレフィックスだけです。"
 
 #: src/bundle.rs:149
 msgid "Whole Windows installation"

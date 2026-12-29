@@ -557,6 +557,10 @@ msgstr "Macera ve Flash"
 msgid "After a restart"
 msgstr "Yeniden başlatmadan sonra"
 
+#: src/ui/dialogs.rs:1039
+msgid "After a wine-pogue update, each game's prefix is updated the next time you start that game, so that start takes longer."
+msgstr "Bir wine-pogue güncellemesinden sonra her oyunun prefix'i, o oyunu bir sonraki başlatışınızda güncellenir; bu yüzden o başlatma daha uzun sürer."
+
 #: src/ui/dialogs.rs:1245
 msgid "After wine-pogue is updated, update every game's prefix at once"
 msgstr "wine-pogue güncellendikten sonra her oyunun prefix'ini bir kerede güncelle"
@@ -8288,6 +8292,10 @@ msgstr "Bu dosyaları hangi sürüm açsın?"
 #: src/ui/windows.rs:1370
 msgid "While the game reads the joystick itself, the controller is its joystick instead."
 msgstr "Oyun joystick'i kendisi okurken kumanda bu tuşlar yerine oyunun joystick'i olur."
+
+#: src/ui/dialogs.rs:1247
+msgid "While this is off and \"Each app gets its own prefix\" is on, only the prefixes that games share are updated without a game starting."
+msgstr "Bu kapalıyken ve “Her uygulamanın kendi prefix'i olsun” açıkken, bir oyun başlatılmadan yalnızca oyunların paylaştığı prefix'ler güncellenir."
 
 #: src/bundle.rs:149
 msgid "Whole Windows installation"

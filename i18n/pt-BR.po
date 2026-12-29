@@ -557,6 +557,10 @@ msgstr "Aventuras e Flash"
 msgid "After a restart"
 msgstr "Depois de reiniciar"
 
+#: src/ui/dialogs.rs:1039
+msgid "After a wine-pogue update, each game's prefix is updated the next time you start that game, so that start takes longer."
+msgstr "Depois de uma atualização do wine-pogue, o prefixo de cada jogo é atualizado na próxima vez que você inicia esse jogo, e esse início demora mais."
+
 #: src/ui/dialogs.rs:1245
 msgid "After wine-pogue is updated, update every game's prefix at once"
 msgstr "Depois que o wine-pogue for atualizado, atualizar o prefixo de todos os jogos de uma vez"
@@ -8288,6 +8292,10 @@ msgstr "Qual versão abre estes arquivos?"
 #: src/ui/windows.rs:1370
 msgid "While the game reads the joystick itself, the controller is its joystick instead."
 msgstr "Enquanto o próprio jogo lê o joystick, o controle passa a ser o joystick dele."
+
+#: src/ui/dialogs.rs:1247
+msgid "While this is off and \"Each app gets its own prefix\" is on, only the prefixes that games share are updated without a game starting."
+msgstr "Enquanto isto estiver desativado e “Cada app tem seu próprio prefixo” ativado, sem iniciar um jogo só são atualizados os prefixos que os jogos compartilham."
 
 #: src/bundle.rs:149
 msgid "Whole Windows installation"

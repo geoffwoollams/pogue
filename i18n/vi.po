@@ -549,6 +549,10 @@ msgstr "Phiêu lưu và Flash"
 msgid "After a restart"
 msgstr "Sau khi khởi động lại"
 
+#: src/ui/dialogs.rs:1039
+msgid "After a wine-pogue update, each game's prefix is updated the next time you start that game, so that start takes longer."
+msgstr "Sau khi cập nhật wine-pogue, prefix của mỗi game được cập nhật vào lần tới bạn khởi động game đó, nên lần khởi động đó lâu hơn."
+
 #: src/ui/dialogs.rs:1245
 msgid "After wine-pogue is updated, update every game's prefix at once"
 msgstr "Sau khi cập nhật wine-pogue, cập nhật ngay prefix của mọi game"
@@ -8260,6 +8264,10 @@ msgstr "Phiên bản nào mở các tệp này?"
 #: src/ui/windows.rs:1370
 msgid "While the game reads the joystick itself, the controller is its joystick instead."
 msgstr "Khi chính game đọc cần điều khiển, tay cầm sẽ là cần điều khiển của game."
+
+#: src/ui/dialogs.rs:1247
+msgid "While this is off and \"Each app gets its own prefix\" is on, only the prefixes that games share are updated without a game starting."
+msgstr "Khi mục này tắt và “Mỗi ứng dụng có prefix riêng” bật, chỉ những prefix mà các game dùng chung được cập nhật khi không khởi động game nào."
 
 #: src/bundle.rs:149
 msgid "Whole Windows installation"
