@@ -1,11 +1,10 @@
-//! What is certainly a game's own. A folder is only when there is proof of it (`Own::proof`): it is called like the game,
-//! Pogue made it for the game, or everything in it is known to be the game's. That nothing strange was found is no proof;
-//! something strange takes the proof away, though.
+//! What is a game's own (`Own::proof`): the files that Pogue put there itself (`noted`), or a folder that is called like the
+//! game's program, with everything else in it named to the player. That nothing strange was found is no proof.
 use super::world::{id, is_general, is_link, small, trail, Id};
+use super::noted::Noted;
 use super::Why;
-use crate::{paths, saves, util, wingames};
-use serde::{Deserialize, Serialize};
-use std::collections::{BTreeMap, BTreeSet};
+use crate::{saves, wingames};
+use std::collections::BTreeSet;
 use std::os::unix::fs::MetadataExt;
 use std::path::{Component, Path, PathBuf};
 
@@ -119,52 +118,44 @@ pub fn says_nothing(n: &str) -> bool {
         || ["start", "play", "run", "default", "eboot", "autorun", "index", "client", "program", "application", "loader", "dosbox", "nw", "electron", "javaw"].contains(&n)
 }
 
-// ------------------------------------------------------------------------------------------------- folders Pogue made
+// --------------------------------------------------------------------------------------------------------------- kinds
 
-/// The folders that Pogue made for one game, as they were then.
-#[derive(Serialize, Deserialize, PartialEq, Clone, Copy)]
-struct Made {
-    inode: u64,
-    created: Option<u64>,
+/// What a file is by its name, for saying what is in a folder.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
+pub enum Kind {
+    Document,
+    Picture,
+    Program,
+    /// A disc's or a cartridge's image: a game.
+    Disc,
+    /// What people keep beside documents and pictures: films, music, archives, passwords.
+    Kept,
+    Other,
 }
 
-fn made_file() -> PathBuf {
-    paths::gui_data().join("made-folders.json")
-}
-
-fn as_made(d: &Path) -> Option<Made> {
-    let m = d.symlink_metadata().ok().filter(|m| m.is_dir())?;
-    let created = m.created().ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map(|t| t.as_nanos() as u64);
-    Some(Made { inode: m.ino(), created })
-}
-
-/// Note a folder that was just made for one game and nothing else.
-pub fn note_made(d: &Path) {
-    if cfg!(test) {
-        return;
-    }
-    let at = trail(d).1;
-    // (C:\\Games, or a prefix: more games come into it)
-    if is_general(&at) {
-        return;
-    }
-    let _one = util::alone("made-folders");
-    let mut all = made();
-    all.retain(|p, _| p.symlink_metadata().is_ok() || !p.parent().is_some_and(Path::is_dir));
-    if let Some(m) = as_made(&at) {
-        all.insert(at, m);
-        let _ = util::write_atomic(&made_file(), &serde_json::to_vec_pretty(&all).unwrap_or_default());
+pub fn kind(p: &Path) -> Kind {
+    let e = ext(p);
+    let is = |of: &[&str]| of.contains(&e.as_str());
+    if is(&["doc", "docx", "odt", "rtf", "pdf", "txt", "md", "tex", "epub", "xls", "xlsx", "ods", "csv", "ppt", "pptx", "odp", "pages", "numbers", "eml", "msg", "htm", "html"]) {
+        Kind::Document
+    } else if is(&["jpg", "jpeg", "png", "gif", "bmp", "tif", "tiff", "webp", "heic", "svg", "psd", "xcf", "kra", "raw", "cr2", "nef", "arw", "dng"]) {
+        Kind::Picture
+    } else if is(&["exe", "com", "bat", "cmd", "scr", "msi", "sh", "appimage", "apk", "xex", "xbe", "x86_64", "x86"]) {
+        Kind::Program
+    } else if is(&["iso", "chd", "cue", "gdi", "cdi", "nrg", "mdf", "mds", "ccd", "rvz", "wbfs", "gcz", "gcm", "cso", "ciso", "pbp", "nes", "sfc", "smc", "z64", "n64", "v64",
+        "gb", "gbc", "gba", "nds", "sms", "smd", "m3u"]) {
+        Kind::Disc
+    } else if is(&["zip", "7z", "rar", "tar", "gz", "xz", "bz2", "tgz", "zst", "mov", "mkv", "mp4", "m4v", "avi", "webm", "3gp", "mp3", "flac", "m4a", "opus", "kdbx", "kdb", "vcf", "ics", "mbox", "pst",
+        "indd", "dwg", "blend"]) {
+        Kind::Kept
+    } else {
+        Kind::Other
     }
 }
 
-fn made() -> BTreeMap<PathBuf, Made> {
-    std::fs::read(made_file()).ok().and_then(|d| serde_json::from_slice(&d).ok()).unwrap_or_default()
-}
-
-/// Whether this folder is one of those, or in one.
-fn was_made(d: &Path) -> bool {
-    let all = made();
-    d.ancestors().any(|a| all.get(a).is_some_and(|m| as_made(a) == Some(*m)))
+/// A folder that is somebody's own by its name: a project's history, a launcher's games, a prefix, a Trash.
+pub fn is_no_part(name: &str) -> bool {
+    [".git", ".hg", ".svn", "steamapps", "drive_c"].contains(&name.to_lowercase().as_str()) || crate::trash::is_named_so(name)
 }
 
 // ---------------------------------------------------------------------------------------------------------- the proof
@@ -208,14 +199,23 @@ pub struct Own {
     /// Files in the game's folder by their place in it, in small letters, that its package lists.
     pub listed: BTreeSet<String>,
     pub program: PathBuf,
-    /// The prefix Pogue made for it alone.
-    pub prefix: Option<PathBuf>,
     /// Its other prefix, which is no part of its files.
     pub not: BTreeSet<Id>,
-    /// Its kind has one program, so that others there may be others' games.
-    pub one_program: bool,
+    /// For DOS or an old Windows: it keeps its saves beside itself, with names of its own.
+    pub old: bool,
     /// A Store package's folder may have its whole name: the name, the version, and whose it is.
     pub package: bool,
+}
+
+/// What of a folder goes, by what is known of it.
+#[derive(Default, Debug)]
+pub struct Proof {
+    /// Goes too, though nothing but its place says that it is the game's: the window names it.
+    pub also: Vec<PathBuf>,
+    /// Files that aren't the game's.
+    pub stays: Vec<PathBuf>,
+    /// The same with the folders that have nothing else: what is left where it is.
+    pub keep: Vec<PathBuf>,
 }
 
 impl Own {
@@ -225,7 +225,7 @@ impl Own {
         let mut names = vec![bare(&stem), saves::norm(&stem)];
         names.retain(|n| !says_nothing(n));
         names.dedup();
-        Own { names, title: title.into(), program: program.into(), files: BTreeSet::from([trail(program).1]), one_program: true, ..Default::default() }
+        Own { names, title: title.into(), program: program.into(), files: BTreeSet::from([trail(program).1]), ..Default::default() }
     }
 
     pub fn and_named(mut self, name: &str) -> Own {
@@ -261,7 +261,7 @@ impl Own {
     /// The same for a folder on a C: drive, where names are cut or have a letter more (KEEN4 for KEEN4E.EXE).
     fn is_nearly_called(&self, name: &str) -> bool {
         let n = saves::norm(name);
-        self.called().iter().any(|c| {
+        self.names.iter().any(|c| {
             let (short, long) = if c.len() < n.len() { (c, &n) } else { (&n, c) };
             short.chars().count() >= 4 && long.strip_prefix(short.as_str()).is_some_and(|r| r.chars().count() <= 3 && !r.contains(|c: char| c.is_ascii_digit()))
         }) && !says_nothing(&n)
@@ -273,121 +273,121 @@ impl Own {
         !self.listed.is_empty() && (self.listed.contains(&r) || PACKAGE.contains(&r.split('/').next().unwrap_or_default()))
     }
 
-    /// Whether everything here is known to be the game's.
-    fn knows_all(&self, d: &Path, all: &[(PathBuf, bool)]) -> bool {
-        let stem = self.program.file_stem().unwrap_or_default().to_string_lossy().to_lowercase();
+    /// Whether this file is known to be the game's.
+    fn knows(&self, d: &Path, p: &Path) -> bool {
         const BESIDE: &[&str] = &["exe", "com", "dll", "ini", "cfg", "dat", "ico", "pif", "pak", "hlp", "cnt", "pdb", "manifest", "config", "sh", "x86_64", "x86", "sbi"];
-        all.iter().filter(|(_, is_dir)| !is_dir).all(|(p, _)| {
-            let same = p.parent() == Some(d) && p.file_stem().is_some_and(|s| s.to_string_lossy().to_lowercase() == stem) && BESIDE.contains(&ext(p).as_str());
-            !is_link(p) && (same || self.files.contains(p)) || p.strip_prefix(d).is_ok_and(|r| self.is_listed(r))
+        let same = || p.parent() == Some(d) && BESIDE.contains(&ext(p).as_str())
+            && p.file_stem().zip(self.program.file_stem()).is_some_and(|(a, b)| a.to_string_lossy().to_lowercase() == b.to_string_lossy().to_lowercase());
+        !is_link(p) && (self.files.contains(p) || same()) || p.strip_prefix(d).is_ok_and(|r| self.is_listed(r))
+    }
+
+    /// What of this folder (`place`) goes with the game, and what is to be said about it; or why nothing does.
+    ///
+    /// The files that Pogue put there are the game's: the rest stays, but for what the game makes itself. A folder with no list
+    /// goes whole if it is called like the program, and the window names what else is in it. In any other, every file has to be
+    /// known.
+    pub fn proof(&self, d: &Path) -> Result<Proof, Why> {
+        let all = walk(d, &self.not).ok_or(Why::Unsure)?;
+        let files: Vec<&PathBuf> = all.iter().filter(|x| !x.1).map(|x| &x.0).collect();
+        let name = name_of(d);
+        let on_c = d.ancestors().any(|a| a.file_name().is_some_and(|n| n == "drive_c"));
+        let named = Own::is_one_of(if self.package { name.split('_').next().unwrap_or_default() } else { &name }, &self.names) || on_c && self.is_nearly_called(&name);
+        if let Some(list) = Noted::around(d).filter(|l| if self.program.is_file() { l.has(&trail(&self.program).1) } else { files.iter().any(|f| l.has(f)) }) {
+            // (an archive, or an installer, may have brought several games)
+            let its = files.iter().copied().filter(|f| list.has(f));
+            if !(list.one || named || on_c && self.is_called(&name)) && self.has_another(d, its, !on_c) {
+                return Err(Why::General);
+            }
+            return Ok(self.by_list(d, &all, &list));
+        }
+        let more: Vec<PathBuf> = files.iter().filter(|p| !self.knows(d, p)).map(|p| p.to_path_buf()).collect();
+        let strange = all.iter().skip(1).any(|(p, is_dir)| *is_dir && is_no_part(&name_of(p)));
+        if !strange && more.is_empty() {
+            return Ok(Proof::default());
+        }
+        if strange || !(named || is_a_disc(d)) || self.has_another(d, more.iter(), false) {
+            return Err(Why::General);
+        }
+        Ok(Proof { also: more, ..Default::default() })
+    }
+
+    /// Whether some of these files are another game's: a disc's image that isn't about this one, or a program in a folder that
+    /// is neither a usual part of a game nor called like it. `beside`: also one right in the folder.
+    fn has_another<'a>(&self, d: &Path, mut files: impl Iterator<Item = &'a PathBuf>, beside: bool) -> bool {
+        const TOOLS: &[&str] = &["config", "settings", "setting", "options", "register", "test", "dos4gw", "cwsdpmi", "setsound", "sound", "server", "crashhandler"];
+        let called = self.called();
+        files.any(|p| {
+            let n = name_of(p);
+            let s = stem(&n);
+            let about = is_about(s, &called) || is_part(s);
+            if self.files.contains(p) {
+                return false;
+            }
+            if kind(p) == Kind::Disc {
+                // ("Kites 3" is another game than "Kites")
+                return !(is_part(s) || self.is_ours(s) || self.is_a_disc_of(s) && ["disc", "disk", "cd", "dvd", "track", "side"].iter().any(|w| saves::norm(s).contains(w)));
+            }
+            let folders = p.strip_prefix(d).ok().and_then(Path::parent).unwrap_or(Path::new(""));
+            let own = folders.components().all(|c| c.as_os_str().to_str().is_some_and(|c| is_part(c) || c.chars().all(|c| c.is_ascii_digit()) || self.is_ours(c)));
+            is_program(p, &n) && (!own || beside && folders.as_os_str().is_empty() && !about && !TOOLS.contains(&saves::norm(s).as_str()))
         })
     }
 
-    /// That this folder (`place`) is the game's own, with everything in it; or why that isn't certain.
-    pub fn proof(&self, d: &Path) -> Result<(), Why> {
-        let Some(all) = walk(d, &self.not) else { return Err(Why::Unsure) };
-        if self.knows_all(d, &all) {
-            return Ok(());
+    /// In a folder with a list: what is on it goes, and what the game makes itself.
+    fn by_list(&self, d: &Path, all: &[(PathBuf, bool)], list: &Noted) -> Proof {
+        let mut out = Proof::default();
+        let known = |p: &Path| list.has(p) || p.strip_prefix(d).is_ok_and(|r| self.is_listed(r));
+        // (an old game's saves are called like its files: SAVEGAM0.CK4 beside GAMEMAPS.CK4)
+        let old: BTreeSet<(&Path, String)> = all.iter().filter(|(p, is_dir)| self.old && !is_dir && !ext(p).is_empty() && known(p)).filter_map(|(p, _)| Some((p.parent()?, ext(p)))).collect();
+        let mut goes = BTreeSet::new();
+        for (p, _) in all.iter().filter(|x| !x.1) {
+            if !known(p) {
+                let its = !is_link(p) && self.makes(d, p, list, &|p| p.parent().is_some_and(|d| old.contains(&(d, ext(p)))));
+                if its { out.also.push(p.clone()) } else { out.stays.push(p.clone()) }
+            }
+            if out.stays.last() != Some(p) {
+                goes.extend(p.ancestors().skip(1).take_while(|a| a.starts_with(d)).map(Path::to_path_buf));
+            }
         }
-        let mut name = name_of(d);
-        if self.package {
-            name.truncate(name.find('_').unwrap_or(name.len()));
-        }
-        let on_c = d.ancestors().any(|a| a.file_name().is_some_and(|n| n == "drive_c"));
-        // (a prefix that is the game's alone has what its installer put there)
-        let made = was_made(d) || self.prefix.as_ref().is_some_and(|p| d.starts_with(p.join("drive_c")));
-        let by_name = Own::is_one_of(&name, &self.names) || on_c && self.is_nearly_called(&name);
-        let by_title = self.is_called(&name);
-        let disc = is_a_disc(d);
-        if !(made || by_name || by_title || disc) || self.has_others(d, &all, made) {
-            return Err(Why::General);
-        }
-        // (an archive may have had several games in it: another program beside its own may be one)
-        if made && !on_c && !by_name && self.one_program && all.iter().any(|(p, is_dir)| !is_dir && self.is_another_program(d, p)) {
-            return Err(Why::General);
-        }
-        // only its title is the folder's name, and may be from it: then every file has to be of a kind that programs have
-        if !made && !by_name && !disc && !all.iter().filter(|x| !x.1).all(|(p, _)| self.is_programs(d, p)) {
-            return Err(Why::General);
-        }
-        Ok(())
+        // (a folder with nothing of the game's in it stays whole)
+        let whole = |p: &PathBuf| p.ancestors().take_while(|a| *a != d && a.starts_with(d) && !goes.contains(*a)).last().unwrap_or(p).to_path_buf();
+        out.keep = out.stays.iter().map(whole).collect::<BTreeSet<_>>().into_iter().collect();
+        out.keep.extend(all.iter().skip(1).filter(|(p, is_dir)| *is_dir && is_no_part(&name_of(p)) && !list.has(p)).map(|x| x.0.clone()));
+        out
     }
 
-    /// Whether this is a program right in the folder that doesn't say it belongs to the game.
-    fn is_another_program(&self, d: &Path, p: &Path) -> bool {
-        let n = name_of(p);
-        let s = stem(&n);
-        const TOOLS: &[&str] = &["config", "settings", "setting", "options", "register", "test", "dos4gw", "cwsdpmi", "setsound", "sound", "server", "crashhandler"];
-        p.parent() == Some(d) && !self.files.contains(p) && is_program(p, &n) && !is_about(s, &self.called()) && !is_part(s) && !TOOLS.contains(&saves::norm(s).as_str())
-    }
-
-    /// Whether a folder that was made for a game has nothing in it that the player put there.
-    pub fn is_untouched(&self, d: &Path) -> Result<(), Why> {
-        let all = walk(d, &self.not).ok_or(Why::Unsure)?;
-        if self.has_others(d, &all, true) { Err(Why::General) } else { Ok(()) }
-    }
-
-    fn is_programs(&self, d: &Path, p: &Path) -> bool {
-        const KINDS: &[&str] = &["exe", "com", "bat", "dll", "so", "ini", "cfg", "conf", "dat", "data", "bin", "pak", "pk3", "pk4", "wad", "vpk", "ico", "icns", "lua", "py", "pyc", "pyo", "rpa",
-            "rpyc", "rpy", "rgssad", "rgss3a", "rxdata", "rvdata", "rvdata2", "json", "js", "css", "xml", "manifest", "config", "ogg", "wav", "mid", "lib", "pdb", "fon", "ttf", "otf", "asar",
-            "pck", "assets", "ress", "resource", "bundle", "unity3d", "cache", "cab", "msi", "inf", "drv", "vxd", "ocx", "hlp", "cnt", "sav", "log", "sh", "x86_64", "x86", "exp", "map", "lvl",
-            "bmp", "tga", "dds", "shader", "fx", "glsl", "hlsl", "win", "love", "jar", "swf", "nexe", "wasm", "node", "ovl", "rsrc", "grp", "art", "idx", "db", "lang", "strings", "loc"];
-        let first = p.strip_prefix(d).ok().filter(|r| r.components().count() > 1).and_then(|r| r.components().next()).map(|c| c.as_os_str().to_string_lossy().to_string());
-        let n = name_of(p);
-        KINDS.contains(&ext(p).as_str()) || is_paper(stem(&n)) || is_picture(stem(&n)) || first.is_some_and(|f| is_part(&f)) || self.files.contains(p)
-    }
-
-    /// Whether a folder has something of the player's, or another game, in it. `made`: by the game's installer, so that what
-    /// is there in other ways than by its name isn't strange.
-    fn has_others(&self, d: &Path, all: &[(PathBuf, bool)], made: bool) -> bool {
-        const DISCS: &[&str] = &["iso", "chd", "cue", "gdi", "cdi", "nrg", "mdf", "mds", "ccd", "rvz", "wbfs", "gcz", "gcm", "cso", "ciso", "pbp", "nes", "sfc", "smc", "z64", "n64", "v64",
-            "gb", "gbc", "gba", "nds", "sms", "smd", "m3u", "appimage", "apk", "pkg"];
-        const LETTERS: &[&str] = &["docx", "odt", "xls", "xlsx", "ods", "pptx", "odp", "heic", "3gp", "kdbx", "kdb", "psd", "xcf", "kra", "tex", "eml", "msg", "mbox", "pst", "vcf", "ics", "one",
-            "indd", "dwg", "blend", "raw", "cr2", "nef", "arw", "dng"];
-        const FILMS: &[&str] = &["mov", "mkv", "mp4", "m4v", "avi", "mp3", "flac", "m4a"];
-        const ARCHIVES: &[&str] = &["zip", "7z", "rar", "tar", "gz", "xz", "bz2", "tgz", "zst"];
-        const PHOTOS: &[&str] = &["photos", "photo", "pictures", "mypictures", "camera", "cameraroll", "dcim", "documents", "mydocuments", "letters", "work", "private", "personal", "family", "backup", "backups"];
-        let called = self.called();
-        let about = |n: &str| is_about(n, &called) || is_part(n);
-        for (p, is_dir) in all.iter().skip(1) {
-            let (n, e) = (name_of(p), ext(p));
-            let s = stem(&n).to_string();
-            let rel = p.strip_prefix(d).unwrap_or(p);
-            let (top, link) = (rel.components().count() == 1, is_link(p));
-            if *is_dir {
-                let own_name = saves::norm(&n);
-                if ["dcim", "cameraroll"].contains(&own_name.as_str()) || top && PHOTOS.contains(&own_name.as_str()) || [".git", ".hg", ".svn", "steamapps", "drive_c"].contains(&n.to_lowercase().as_str()) {
-                    return true;
-                }
-                continue;
-            }
-            if link || self.files.contains(p) || self.is_listed(rel) {
-                continue;
-            }
-            if is_photo(&n) || LETTERS.contains(&e.as_str()) && !(is_about(&s, &called) && e != "kdbx") && !is_paper(&s) {
-                return true;
-            }
-            if DISCS.contains(&e.as_str()) && !about(&s) && !made {
-                return true;
-            }
-            if top && !made {
-                let old = ["backup", "copy", "old"].iter().any(|w| saves::norm(&s).contains(w));
-                if ARCHIVES.contains(&e.as_str()) && (!about(&s) || old) || FILMS.contains(&e.as_str()) && !about(&s)
-                    || ["doc", "pdf", "rtf"].contains(&e.as_str()) && !about(&s) && !is_paper(&s) || ["jpg", "jpeg"].contains(&e.as_str()) && !about(&s) && !is_picture(&s) {
-                    return true;
-                }
-            }
-            // a program that is called like a folder it is in, which isn't this game's: another game
-            if self.one_program && is_program(p, &n) || DISCS.contains(&e.as_str()) {
-                let in_these = rel.parent().into_iter().flat_map(|r| r.components()).map(|c| c.as_os_str().to_string_lossy().to_string());
-                for f in in_these.filter(|f| !is_part(f) && !self.is_ours(f)) {
-                    if is_about(&s, &[saves::norm(&f)]) {
-                        return true;
-                    }
-                }
-            }
+    /// Whether a file that wasn't put there with the game is one that games make, in a place where they do.
+    fn makes(&self, d: &Path, p: &Path, list: &Noted, like_its: &dyn Fn(&Path) -> bool) -> bool {
+        const WRITTEN: &[&str] = &["save", "saves", "saved", "savegame", "savegames", "savedgame", "savedgames", "savedata", "savefiles", "gamesaves", "logs", "log", "cache", "crashes", "crashdumps",
+            "config", "settings", "profiles"];
+        const SHOTS: &[&str] = &["screenshots", "screenshot", "screens", "shots"];
+        const MADE: &[&str] = &["sav", "save", "cfg", "ini", "log", "tmp", "dmp", "mdmp", "cache"];
+        if p.strip_prefix(d).is_ok_and(|r| r.components().any(|c| is_no_part(&c.as_os_str().to_string_lossy()))) {
+            return false;
         }
-        false
+        let came = |f: &Path| f == list.folder || list.has(f);
+        // (one of these in a folder that came with the game, not in one that somebody put there)
+        let within = |of: &[&str]| p.ancestors().skip(1).take_while(|a| *a != d && a.starts_with(d)).any(|a| of.contains(&saves::norm(&name_of(a)).as_str()) && a.parent().is_some_and(came));
+        let beside = || p.parent().is_some_and(came);
+        match kind(p) {
+            Kind::Other => within(WRITTEN) || beside() && (MADE.contains(&ext(p).as_str()) || like_its(p)),
+            Kind::Picture => within(SHOTS) && !is_photo(&name_of(p)),
+            _ => false,
+        }
+    }
+
+    /// Whether a folder of saves that is called like the game is only its saves. `sure`: by what its program says, and not only by
+    /// a title or a folder's name, which may be anything's: then nothing may be in it that a person would keep there.
+    pub fn saves(&self, d: &Path, sure: bool) -> Result<(), Why> {
+        let all = walk(d, &BTreeSet::new()).ok_or(Why::Unsure)?;
+        let others = all.iter().skip(1).any(|(p, is_dir)| match kind(p) {
+            _ if *is_dir => is_no_part(&name_of(p)),
+            Kind::Disc => true,
+            Kind::Program => is_program(p, &name_of(p)) || !sure,
+            Kind::Other => !sure && is_link(p),
+            _ => !sure || is_photo(&name_of(p)),
+        });
+        if others { Err(Why::General) } else { Ok(()) }
     }
 
     /// Whether a folder in the game's may be more of it: "Kites Editor", but not "Kites 2".
@@ -413,14 +413,6 @@ fn is_photo(n: &str) -> bool {
     ["jpg", "jpeg", "heic", "png"].contains(&e) && (["img_", "dsc", "pxl_", "dcim"].iter().any(|c| l.starts_with(c)) || l.starts_with("20") && l.bytes().take(8).all(|b| b.is_ascii_digit()))
 }
 
-fn is_picture(n: &str) -> bool {
-    ["icon", "cover", "splash", "logo", "title", "back", "background", "screenshot", "folder", "banner", "poster", "front", "box"].iter().any(|w| saves::norm(n).contains(w))
-}
-
-fn is_paper(n: &str) -> bool {
-    ["manual", "readme", "guide", "help", "licen", "eula", "reference", "map", "quick", "note", "install", "credits", "story", "changelog", "copying"].iter().any(|w| saves::norm(n).contains(w))
-}
-
 /// Whether a folder is laid out as a PlayStation 3's disc, and has nothing else in it.
 fn is_a_disc(d: &Path) -> bool {
     let all: Vec<String> = std::fs::read_dir(d).into_iter().flatten().flatten().map(|e| name_of(&e.path()).to_uppercase()).collect();
@@ -437,9 +429,9 @@ pub fn package_files(d: &Path) -> BTreeSet<String> {
 
 // -------------------------------------------------------------------------------------------------- the whole prefix
 
-/// Whether everything in a prefix is Windows' own or the game's: no other program, and nothing another program keeps there.
-/// `mine`: the game's files and saves (their places).
-pub fn is_all_its_own(prefix: &Path, own: &Own, company: &str, mine: &[PathBuf]) -> bool {
+/// Whether everything in a prefix is Windows' own or the game's: no other program, and nothing of the player's. Then: what is in it
+/// that is neither known to be Windows' nor in `mine`, the game's files and saves (their places).
+pub fn is_all_its_own(prefix: &Path, own: &Own, company: &str, mine: &[PathBuf]) -> Option<Vec<PathBuf>> {
     const TOP: &[&str] = &["drive_c", "dosdevices", "system.reg", "user.reg", "userdef.reg", ".update-timestamp", "pfx.lock", "version", "tracked_files", "config_info", "winetricks.log", "creation_sync_guard", ".pogue"];
     // (what Windows, Wine and what games bring along put in the places programs use)
     const COMMON: &[&str] = &["microsoft", "microsoftcorporation", "microsoftgames", "windows", "windowsnt", "windowsmediaplayer", "internetexplorer", "commonfiles", "packagecache", "temp", "packages", "programs", "public",
@@ -447,28 +439,43 @@ pub fn is_all_its_own(prefix: &Path, own: &Own, company: &str, mine: &[PathBuf])
         "desktop", "downloads", "documents", "mydocuments", "mygames", "savedgames", "music", "mymusic", "pictures", "mypictures", "videos", "myvideos", "local", "locallow", "roaming", "appdata", "history",
         "temporaryinternetfiles", "inetcache", "d3dscache", "crashdumps", "nvidia", "nvidiacorporation", "ageiatechnologies", "physx", "openal", "amd", "intel", "msbuild", "referenceassemblies", "dotnet", "wine", "mono",
         "gecko", "directx", "windowsapps", "uwp", "uninstallinformation", "gameexplorer", "windowspowershell", "3dobjects", "comms", "publishers", "virtualstore", "regid199106commicrosoft"];
+    /// Where a user's own files are.
+    const PERSONAL: &[&str] = &["documents", "mydocuments", "desktop", "downloads", "music", "mymusic", "pictures", "mypictures", "videos", "myvideos"];
+    /// Whose folder it is that something is in.
+    #[derive(Clone, Copy, PartialEq)]
+    enum In {
+        Windows,
+        /// Written by Windows and installers, and by programs that have their files elsewhere.
+        System,
+        /// Called like the game: it may have any folder in it.
+        Its,
+        /// C:\Windows, which nobody could name the files of.
+        Itself,
+    }
     let called = own.called();
     let company = saves::norm(company);
     let is_mine = |p: &Path| mine.iter().any(|m| p.starts_with(m));
     let holds_mine = |p: &Path| mine.iter().any(|m| m.starts_with(p));
     // (nothing but empty folders)
     let empty = |d: &Path| walk(d, &BTreeSet::new()).is_some_and(|a| a.iter().all(|x| x.1));
-    let mut todo = vec![(prefix.to_path_buf(), 0)];
-    while let Some((d, deep)) = todo.pop() {
-        let Ok(all) = std::fs::read_dir(&d) else { return false };
-        let in_users = d.strip_prefix(prefix.join("drive_c/users")).is_ok();
-        for e in all {
-            let Ok(p) = e.map(|e| e.path()) else { return false };
+    let mut also = Vec::new();
+    let mut todo = vec![(prefix.to_path_buf(), 0, In::Windows)];
+    while let Some((d, deep, whose)) = todo.pop() {
+        let place = d.strip_prefix(prefix.join("drive_c")).map(small).unwrap_or_default();
+        let in_users = place == "users" || place.starts_with("users/");
+        let personal = deep == 1 || in_users && place.split('/').nth(2).is_some_and(|n| PERSONAL.contains(&saves::norm(n).as_str()));
+        for e in std::fs::read_dir(&d).ok()? {
+            let p = e.ok()?.path();
             let (n, norm) = (name_of(&p), saves::norm(&name_of(&p)));
             if is_mine(&p) {
                 continue;
             }
             if deep == 0 {
                 if !TOP.contains(&n.as_str()) {
-                    return false;
+                    return None;
                 }
                 if n == "drive_c" {
-                    todo.push((p, 1));
+                    todo.push((p, 1, whose));
                 }
                 continue;
             }
@@ -477,27 +484,51 @@ pub fn is_all_its_own(prefix: &Path, own: &Own, company: &str, mine: &[PathBuf])
                 continue;
             }
             if !p.is_dir() {
-                let personal = ["docx", "odt", "doc", "xlsx", "xls", "ods", "pdf", "txt", "rtf", "jpg", "jpeg", "png", "mp3", "mp4", "zip", "7z", "rar", "kdbx", "psd"].contains(&ext(&p).as_str());
-                if is_photo(&n) || is_program(&p, &n) && !own.files.contains(&p) && !is_about(stem(&n), &called) || personal && !is_paper(stem(&n)) && !is_about(stem(&n), &called) {
-                    return false;
+                let (kind, about) = (kind(&p), is_about(stem(&n), &called));
+                // (an installer's way to the game, and how a folder is shown)
+                let shown = ["lnk", "url"].contains(&ext(&p).as_str()) || n.eq_ignore_ascii_case("desktop.ini");
+                let system = matches!(whose, In::System | In::Itself);
+                let bad = match kind {
+                    _ if own.files.contains(&p) || shown => false,
+                    _ if personal || is_photo(&n) => true,
+                    Kind::Kept | Kind::Disc => true,
+                    Kind::Document => !system || !["txt", "htm", "html", "rtf"].contains(&ext(&p).as_str()),
+                    Kind::Picture => !system,
+                    Kind::Program => !system && is_program(&p, &n) && !about,
+                    Kind::Other => false,
+                };
+                if bad {
+                    return None;
+                }
+                // (Wine's own programs)
+                let of_wine = whose == In::Itself || whose == In::System && !in_users && (kind == Kind::Program || ["dll", "ocx", "tlb"].contains(&ext(&p).as_str()));
+                if !shown && !own.files.contains(&p) && !of_wine {
+                    also.push(p);
                 }
                 continue;
             }
-            if deep == 1 && norm == "windows" || own.is_called(&n) || own.is_ours(&n) || empty(&p) {
+            if is_no_part(&n) {
+                return None;
+            }
+            if empty(&p) {
                 continue;
             }
-            if ["microsoft", "temp", "commonfiles", "packagecache", "windowsnt", "internetexplorer", "windowsmediaplayer", "nvidiacorporation", "d3dscache", "crashdumps"].contains(&norm.as_str()) {
-                continue;
-            }
-            let passes = norm.starts_with("programfiles") || norm == "programdata" || norm == "users" || COMMON.contains(&norm.as_str()) || in_users && deep == 2 || holds_mine(&p) || !company.is_empty() && norm == company;
+            const SYSTEM: &[&str] = &["microsoft", "temp", "commonfiles", "packagecache", "windowsnt", "internetexplorer", "windowsmediaplayer", "nvidiacorporation", "d3dscache", "crashdumps"];
+            let next = match whose {
+                _ if deep == 1 && norm == "windows" => In::Itself,
+                In::Windows if SYSTEM.contains(&norm.as_str()) => In::System,
+                In::Windows if own.is_called(&n) || own.is_ours(&n) => In::Its,
+                w => w,
+            };
+            let passes = next != In::Windows || norm.starts_with("programfiles") || norm == "programdata" || norm == "users" || COMMON.contains(&norm.as_str()) || in_users && deep == 2 || holds_mine(&p)
+                || !company.is_empty() && norm == company;
             if !passes {
-                return false;
+                return None;
             }
-            // (its package's own data has the name of its family)
-            todo.push((p, deep + 1));
+            todo.push((p, deep + 1, next));
         }
     }
-    true
+    Some(also)
 }
 
 /// Whether a folder on the way to a game's program is the game's own by its name, or the next one is only a part of

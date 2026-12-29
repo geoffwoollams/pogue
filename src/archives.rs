@@ -289,11 +289,12 @@ pub fn unpack(ctx: &Ctx, p: &Path) -> Result<PathBuf, String> {
         // (made here, so that nobody else takes it; what is moved takes the place of an empty folder)
         match std::fs::create_dir(&to) {
             Ok(()) => {
+                let all = crate::removal::all_in(&from).unwrap_or_default();
                 std::fs::rename(&from, &to).map_err(|e| {
                     let _ = std::fs::remove_dir(&to);
                     format!("{}: {e}", to.display())
                 })?;
-                crate::removal::note_made(&to);
+                crate::removal::note(&to, &all, false);
                 return Ok(to);
             }
             Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {}

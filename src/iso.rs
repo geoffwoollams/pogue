@@ -677,6 +677,7 @@ pub fn run_installer(ctx: &Ctx, rt: &Runtime, insp: &Inspection, exe: &Path, pre
         };
         let before = snapshot(prefix);
         let before_programs = crate::wingames::snapshot(prefix);
+        let noted = crate::removal::before(prefix);
         ctx.step(t!("Installer running: finish it in its own window ({program})", program = exe.file_name().unwrap_or_default().to_string_lossy()));
         let mut c = Command::new(bin.join("wine"));
         c.arg(&win_exe).current_dir(exe.parent().unwrap_or(&insp.mount.dir));
@@ -689,6 +690,9 @@ pub fn run_installer(ctx: &Ctx, rt: &Runtime, insp: &Inspection, exe: &Path, pre
         let _ = ctx.run(&mut c);
         ctx.step(t!("Looking for what it installed"));
         let candidates = detect(prefix, &before);
+        if let Some(n) = noted {
+            n.after(crate::wingames::snapshot(prefix).new_folders(&before_programs));
+        }
         // the programs it installed that aren't inside a UWP package: a regular Windows game
         let programs: Vec<crate::wingames::Program> = crate::wingames::detect(prefix, &before_programs).into_iter()
             .filter(|p| !candidates.iter().any(|c| p.exe.starts_with(&c.dir))).collect();

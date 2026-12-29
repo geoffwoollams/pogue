@@ -1,7 +1,8 @@
-//! Moving what goes to the Trash, or for a few things of Pogue's own, deleting it. Whatever was decided before is looked at
+//! Moving what goes to the Trash; and for games that a desk sent, deleting what came with them (`noted`), and only that. Whatever was decided before is looked at
 //! again here, right before each single move: that it is the same file or folder, that nothing in it must stay, and that no
 //! other drive is mounted in it.
-use super::own::walk;
+use super::noted::Noted;
+use super::own::{name_of, walk};
 use super::world::{above, id, is_link, is_there, place, Id, World};
 use super::Target;
 use crate::trash;
@@ -11,13 +12,6 @@ use std::os::fd::{AsRawFd, FromRawFd, OwnedFd};
 use std::os::unix::ffi::OsStrExt;
 use std::os::unix::fs::OpenOptionsExt;
 use std::path::{Path, PathBuf};
-
-#[derive(Clone, Copy, PartialEq)]
-pub enum How {
-    Trash,
-    /// Only what isn't the player's choice: games the arcade put there itself.
-    ForGood,
-}
 
 fn changed() -> String {
     t!("it has changed meanwhile").into()
@@ -31,7 +25,7 @@ struct Kept {
 }
 
 /// Take what is at this place, but not what is in `keep`: around that, each part of it by itself.
-pub fn take(t: &Target, keep: &[PathBuf], w: &World, how: How) -> Result<(), String> {
+pub fn take(t: &Target, keep: &[PathBuf], w: &World) -> Result<(), String> {
     if !is_there(&t.path) {
         return Ok(());
     }
@@ -46,7 +40,7 @@ pub fn take(t: &Target, keep: &[PathBuf], w: &World, how: How) -> Result<(), Str
     // (by what it is in, not by its name: it may be reached through a link, or another mount)
     let inside: Vec<&Kept> = kept.iter().filter(|k| !t.link && (k.above.contains(&t.is) || k.path.starts_with(&t.path))).collect();
     if inside.is_empty() {
-        return piece(&t.path, t.is, w, how);
+        return piece(&t.path, t.is, w);
     }
     let (mut parts, mut met) = (Vec::new(), BTreeSet::new());
     around(&t.path, &inside, &mut parts, &mut met)?;
@@ -55,7 +49,7 @@ pub fn take(t: &Target, keep: &[PathBuf], w: &World, how: How) -> Result<(), Str
     }
     let mut failed = Ok(());
     for (p, is) in parts {
-        if let Err(e) = same(&p, is, is_link(&p)).and_then(|()| piece(&p, is, w, how)) {
+        if let Err(e) = same(&p, is, is_link(&p)).and_then(|()| piece(&p, is, w)) {
             failed = failed.and(Err(format!("{}: {e}", p.display())));
         }
     }
@@ -85,39 +79,62 @@ fn same(p: &Path, is: Id, link: bool) -> Result<(), String> {
 }
 
 /// One file, link or whole folder, with nothing in it that stays.
-fn piece(p: &Path, is: Id, w: &World, how: How) -> Result<(), String> {
+fn piece(p: &Path, is: Id, w: &World) -> Result<(), String> {
     if w.guards(is) {
         return Err(changed());
     }
-    let mut plan = BTreeMap::from([(is, false)]);
     if p.is_dir() && !is_link(p) {
         let all = walk(p, &BTreeSet::new()).ok_or_else(|| t!("not all of it can be read, or another drive is in it").to_string())?;
         for (f, is_dir) in &all {
-            let i = id(f).ok_or_else(changed)?;
-            if w.guards(i) {
+            // (another drive's Trash, when that drive was copied; the user's own is one that `keeps` knows)
+            if w.guards(id(f).ok_or_else(changed)?) || *is_dir && trash::is_named_so(&name_of(f)) {
                 return Err(changed());
             }
-            plan.insert(i, *is_dir);
         }
     }
     same(p, is, is_link(p))?;
-    match how {
-        How::Trash => trash::put(p, is).map(|_| ()),
-        How::ForGood => delete(p, &plan).map_err(|e| e.to_string()),
-    }
+    trash::put(p, is).map(|_| ())
 }
 
 /// Something in the folders Pogue keeps for the games themselves (a console's saves, a Store app's data): to the Trash.
 pub fn take_own(p: &Path, w: &World) -> Result<(), String> {
     let Some(at) = place(p) else { return Err(changed()) };
     match id(&at) {
-        Some(is) => piece(&at, is, w, How::Trash),
+        Some(is) => piece(&at, is, w),
         None => Ok(()),
     }
 }
 
-/// Delete by open folders, so that nothing renamed meanwhile leads elsewhere, and only what was looked at.
-fn delete(p: &Path, plan: &BTreeMap<Id, bool>) -> std::io::Result<()> {
+/// Delete for good what is in this folder (`place`), or this file, and is on a list of what Pogue put there itself; then the
+/// folders that came with it and have nothing in them any more. Everything else stays.
+pub fn delete_noted(at: &Path, w: &World) -> Result<(), String> {
+    let mut lists = Noted::within(at);
+    lists.extend(Noted::around(at).filter(|n| n.folder != at));
+    if lists.is_empty() || is_link(at) {
+        return Ok(());
+    }
+    let all = if at.is_dir() { walk(at, &BTreeSet::new()).ok_or_else(|| t!("not all of it can be read, or another drive is in it").to_string())? } else { vec![(at.to_path_buf(), false)] };
+    let mut plan = BTreeMap::new();
+    for (p, is_dir) in all.iter().filter(|(p, _)| lists.iter().any(|l| l.has(p) || l.folder == *p)) {
+        let i = id(p).ok_or_else(changed)?;
+        if !is_dir && w.guards(i) {
+            return Err(changed());
+        }
+        plan.insert(p.clone(), i);
+    }
+    // (and the folders those are in, up to this one)
+    let around: BTreeSet<PathBuf> = plan.keys().flat_map(|p| p.ancestors().skip(1).take_while(|a| a.starts_with(at)).map(Path::to_path_buf)).collect();
+    for d in around {
+        plan.insert(d.clone(), id(&d).ok_or_else(changed)?);
+    }
+    if !plan.contains_key(at) {
+        return Ok(());
+    }
+    delete(at, &plan).map_err(|e| e.to_string())
+}
+
+/// By open folders, so that nothing renamed meanwhile leads elsewhere, and only what was looked at.
+fn delete(p: &Path, plan: &BTreeMap<PathBuf, Id>) -> std::io::Result<()> {
     fn stat(d: &OwnedFd, n: &OsStr) -> std::io::Result<(Id, u32)> {
         let n = CString::new(n.as_bytes())?;
         let mut m = std::mem::MaybeUninit::<libc::stat>::uninit();
@@ -128,9 +145,11 @@ fn delete(p: &Path, plan: &BTreeMap<Id, bool>) -> std::io::Result<()> {
         #[allow(clippy::unnecessary_cast)]
         Ok(((m.st_dev as u64, m.st_ino as u64), m.st_mode as u32))
     }
-    fn go(d: &OwnedFd, n: &OsStr, plan: &BTreeMap<Id, bool>) -> std::io::Result<()> {
+    /// `n` in the open folder `d` is what was at `p`.
+    fn go(d: &OwnedFd, n: &OsStr, p: &Path, plan: &BTreeMap<PathBuf, Id>) -> std::io::Result<()> {
+        let Some(was) = plan.get(p) else { return Ok(()) };
         let (is, mode) = stat(d, n)?;
-        if !plan.contains_key(&is) {
+        if is != *was {
             return Err(std::io::Error::other(changed()));
         }
         let name = CString::new(n.as_bytes())?;
@@ -147,12 +166,17 @@ fn delete(p: &Path, plan: &BTreeMap<Id, bool>) -> std::io::Result<()> {
             }
             let names: Vec<_> = std::fs::read_dir(format!("/proc/self/fd/{}", fd.as_raw_fd()))?.map(|e| e.map(|e| e.file_name())).collect::<std::io::Result<_>>()?;
             for n in names {
-                go(&fd, &n, plan)?;
+                go(&fd, &n, &p.join(&n), plan)?;
             }
         }
         let flag = if is_dir { libc::AT_REMOVEDIR } else { 0 };
-        if unsafe { libc::unlinkat(d.as_raw_fd(), name.as_ptr(), flag) } == 0 { Ok(()) } else { Err(std::io::Error::last_os_error()) }
+        if unsafe { libc::unlinkat(d.as_raw_fd(), name.as_ptr(), flag) } == 0 {
+            return Ok(());
+        }
+        let e = std::io::Error::last_os_error();
+        // (somebody's files are in it: it stays with them)
+        if is_dir && matches!(e.raw_os_error(), Some(libc::ENOTEMPTY | libc::EEXIST)) { Ok(()) } else { Err(e) }
     }
     let up = std::fs::File::options().read(true).custom_flags(libc::O_DIRECTORY).open(p.parent().unwrap_or(Path::new("/")))?;
-    go(&up.into(), p.file_name().unwrap_or_default(), plan)
+    go(&up.into(), p.file_name().unwrap_or_default(), p, plan)
 }

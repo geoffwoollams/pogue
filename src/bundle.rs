@@ -918,7 +918,7 @@ fn put_console(ctx: &Ctx, src: &mut dyn Source, m: &Manifest, item: &Item, title
     };
     let to = new_folder(&target.base, target.place(item, None).join(util::slug(title)))?;
     target.made(item, &to, true);
-    src.unpack(ctx, &folder.dir, &to, Put::All, done, total)?;
+    unpack_noted(ctx, src, &folder.dir, &to, m.games.iter().filter(|g| g.folder == item.folder).count() == 1, done, total)?;
     if c == crate::consoles::Console::Linux {
         // (the player is asked whether they trust it, as with one they downloaded)
         for (f, _) in files_in(&to) {
@@ -970,7 +970,12 @@ impl OnDisk {
             return Ok(());
         }
         let ids: Vec<String> = c.info(game)?.into_iter().map(|k| k.title_id).collect();
-        c.take_in(&self.part, &self.files, &ids)
+        let data = c.own_data();
+        // (one that is there already may be another copy's, and stays as it is)
+        let new: Vec<PathBuf> = self.files.iter().filter(|f| data.join(f).symlink_metadata().is_err()).cloned().collect();
+        let r = c.take_in(&self.part, &self.files, &ids);
+        crate::removal::add(&data, &new, true);
+        r
     }
 }
 
@@ -1121,8 +1126,19 @@ pub enum SavesPolicy {
 pub(crate) trait Source {
     /// A small file's contents.
     fn entry(&mut self, name: &str) -> Option<Vec<u8>>;
+    /// What it has under `prefix`, by its place there.
+    fn names(&self, prefix: &str) -> Vec<PathBuf>;
     /// Put everything under `prefix` into `dest`.
     fn unpack(&mut self, ctx: &Ctx, prefix: &str, dest: &Path, put: Put, done: &mut u64, total: u64) -> Result<(), String>;
+}
+
+/// Unpack a game into the folder just made for it (`one`: for this game only), and note what came with it: what somebody puts
+/// there, now or later, isn't the game's. What came is noted also when not all did.
+fn unpack_noted(ctx: &Ctx, src: &mut dyn Source, prefix: &str, to: &Path, one: bool, done: &mut u64, total: u64) -> Result<Vec<PathBuf>, String> {
+    let names = src.names(prefix);
+    let r = src.unpack(ctx, prefix, to, Put::All, done, total);
+    crate::removal::note(to, &names, one);
+    r.map(|()| names)
 }
 
 /// Whether `out` is to be written, as `put` says, by a file of this time.
@@ -1144,6 +1160,10 @@ impl Source for ZipSource {
         let mut v = Vec::new();
         (&mut f).take(MOST_OF_AN_ENTRY + 1).read_to_end(&mut v).ok()?;
         (v.len() as u64 <= MOST_OF_AN_ENTRY).then_some(v)
+    }
+
+    fn names(&self, prefix: &str) -> Vec<PathBuf> {
+        (0..self.0.len()).filter_map(|i| safe_relative(self.0.name_for_index(i)?.ok()?.strip_prefix(prefix)?)).collect()
     }
 
     fn unpack(&mut self, ctx: &Ctx, prefix: &str, dest: &Path, put: Put, done: &mut u64, total: u64) -> Result<(), String> {
@@ -1201,6 +1221,10 @@ impl Source for DirSource {
         let p = self.root.join(rel);
         let m = std::fs::symlink_metadata(&p).ok()?;
         (m.is_file() && m.len() <= MOST_OF_AN_ENTRY).then(|| std::fs::read(&p).ok()).flatten()
+    }
+
+    fn names(&self, prefix: &str) -> Vec<PathBuf> {
+        safe_relative(prefix.trim_end_matches('/')).and_then(|rel| crate::removal::all_in(&self.root.join(rel))).unwrap_or_default()
     }
 
     fn unpack(&mut self, ctx: &Ctx, prefix: &str, dest: &Path, put: Put, done: &mut u64, total: u64) -> Result<(), String> {
@@ -1287,7 +1311,6 @@ impl Target {
         let mut m = self.made.borrow_mut();
         if new {
             m.folders.push(folder.into());
-            crate::removal::note_made(folder);
         }
         m.places.push((item.id.clone(), folder.into()));
     }
@@ -1502,7 +1525,7 @@ pub(crate) fn import_from(ctx: &Ctx, rt: &Runtime, m: &Manifest, src: &mut dyn S
             let pkg = package_folder(&target.base, &target.place(item, None), title, &name, item.version.as_deref().unwrap_or("0"))?;
             target.made(item, &pkg, true);
             ctx.step(t!("Unpacking {title}", title));
-            src.unpack(ctx, &format!("{}package/", item.dir), &pkg, Put::All, &mut done, total)?;
+            unpack_noted(ctx, src, &format!("{}package/", item.dir), &pkg, true, &mut done, total)?;
             let how = crate::uwp::Setup { path: pkg, shortcut: launcher, own_prefix: own_prefixes, download: true, ..Default::default() };
             crate::install::set_up(ctx, rt, &name, None, how)?;
             // its options, saves and what the list put in, as they were
@@ -1573,9 +1596,13 @@ pub(crate) fn import_from(ctx: &Ctx, rt: &Runtime, m: &Manifest, src: &mut dyn S
                 };
                 target.made(item, &root, true);
                 ctx.step(t!("Unpacking {title} into {folder}", title, folder = root.display()));
-                src.unpack(ctx, &folder.dir, &root, Put::All, &mut done, total)?;
+                let one = m.games.iter().filter(|g| g.folder == Some(fi)).count() == 1;
+                let names = unpack_noted(ctx, src, &folder.dir, &root, one, &mut done, total)?;
                 if folder.prefix {
                     adopt_prefix(&root, folder.user.as_deref(), folder.home.as_deref());
+                    // (its user has another name now)
+                    let here = names.iter().filter_map(|n| Some(Path::new("drive_c").join(for_this_user(n.strip_prefix("drive_c").ok()?))));
+                    crate::removal::add(&root, &here.collect::<Vec<_>>(), false);
                 }
                 unpacked.insert(fi, root.clone());
                 root

@@ -929,6 +929,13 @@ pub struct Snapshot {
     top: std::collections::BTreeSet<PathBuf>,
 }
 
+impl Snapshot {
+    /// The folders that weren't there `before`.
+    pub fn new_folders(&self, before: &Snapshot) -> Vec<PathBuf> {
+        self.top.difference(&before.top).cloned().collect()
+    }
+}
+
 fn link_dirs(prefix: &Path) -> Vec<PathBuf> {
     let mut v = Vec::new();
     if let Ok(rd) = std::fs::read_dir(prefix.join("drive_c/users")) {
@@ -1081,6 +1088,7 @@ pub fn run_installer(ctx: &Ctx, rt: &Runtime, installer: &Path, prefix: &Path, r
     }
     let runner = if other.is_none() && runner != Runner::Umu { Runner::WinePogue } else { runner };
     let before = snapshot(prefix);
+    let noted = crate::removal::before(prefix);
     let msi = installer.extension().map(|e| e.eq_ignore_ascii_case("msi")).unwrap_or(false);
     ctx.step(t!("Installer running: finish it in its own window ({file})", file = installer.file_name().unwrap_or_default().to_string_lossy()));
     let mut c = match runner {
@@ -1132,7 +1140,9 @@ pub fn run_installer(ctx: &Ctx, rt: &Runtime, installer: &Path, prefix: &Path, r
     }
     ctx.step(t!("Looking for what it installed"));
     let found = detect(prefix, &before);
-    snapshot(prefix).top.difference(&before.top).for_each(|d| crate::removal::note_made(d));
+    if let Some(n) = noted {
+        n.after(snapshot(prefix).new_folders(&before));
+    }
     if rc != 0 && found.is_empty() {
         return Err(t!("the installer didn't run to the end (exit status {rc}); its notice's Output button shows what it said", rc));
     }

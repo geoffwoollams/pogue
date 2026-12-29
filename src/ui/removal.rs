@@ -1,9 +1,10 @@
 //! The two boxes of every window that removes a game: its files and its saves (removal.rs), both off when it opens.
 use super::{Dim, Gui};
 use crate::apps::App;
-use crate::removal::{self, Choice, Offer, Ticked};
+use crate::removal::{self, Choice, Kind, Offer, Ticked};
 use crate::util;
 use eframe::egui::{self, RichText};
+use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
 pub struct Boxes {
@@ -24,6 +25,33 @@ impl Boxes {
         });
         Boxes { ticked: Ticked::default(), offer }
     }
+}
+
+/// How many files of which kind these are, and what the first are called: what people keep comes first.
+fn counted(files: &[PathBuf]) -> Option<(String, String)> {
+    const NAMES: usize = 4;
+    let kind = |p: &PathBuf| match removal::kind(p) {
+        Kind::Document => 0,
+        Kind::Picture => 1,
+        Kind::Program => 2,
+        // (named before what only games have)
+        Kind::Kept | Kind::Disc => 3,
+        Kind::Other => 4,
+    };
+    let mut n = [0usize; 4];
+    files.iter().for_each(|p| n[kind(p).min(3)] += 1);
+    let said = [
+        tn!(n[0], "{n} document", "{n} documents"),
+        tn!(n[1], "{n} picture", "{n} pictures"),
+        tn!(n[2], "{n} program", "{n} programs"),
+        tn!(n[3], "{n} other file", "{n} other files"),
+    ];
+    let what: Vec<String> = said.into_iter().zip(n).filter(|(_, n)| *n > 0).map(|x| x.0).collect();
+    let mut first: Vec<(usize, &PathBuf)> = files.iter().map(|p| (kind(p), p)).collect();
+    first.sort();
+    let mut names: Vec<String> = first.iter().take(NAMES).map(|(_, p)| p.file_name().unwrap_or_default().to_string_lossy().to_string()).collect();
+    names.extend((files.len() > NAMES).then(|| "…".to_string()));
+    (!files.is_empty()).then(|| (what.join(", "), names.join(", ")))
 }
 
 /// The folders and files a box is about, or why it can't be ticked.
@@ -49,6 +77,12 @@ fn about(ui: &mut egui::Ui, c: &Choice, title: &str, what: &str) {
             list(ui);
         } else {
             egui::ScrollArea::vertical().id_salt(what).max_height(110.0).auto_shrink([false, true]).show(ui, list);
+        }
+        if let Some((what, names)) = counted(&c.also) {
+            ui.dim(t!("Also in it: {what} ({names})", what, names));
+        }
+        if let Some((what, names)) = counted(&c.stays) {
+            ui.dim(t!("Not the game's, so it stays: {what} ({names})", what, names));
         }
     });
 }
@@ -78,6 +112,10 @@ impl Gui {
         on.saves &= can;
         ui.add_enabled_ui(can, |ui| super::check(ui, &mut on.saves, saves));
         about(ui, &o.saves, title, "saves");
+        // (before anything is ticked: with both boxes the whole prefix goes)
+        if let Some((what, names)) = counted(&o.also) {
+            ui.dim(t!("If its whole Wine prefix goes, this goes too: {what} ({names})", what, names));
+        }
         if there && o.none_found {
             ui.indent("none", |ui| ui.dim(removal::Why::NoSaves.text(title)));
         }

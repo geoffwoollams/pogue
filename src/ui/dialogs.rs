@@ -664,7 +664,7 @@ impl Gui {
                     crate::gamesdir::ready(&paths::games_dir())?;
                     let _putting = crate::gamesdir::putting();
                     ctx.step(t!("Copying the package to {folder}", folder = dest.display()));
-                    install::copy_dir(ctx, &src, &dest)?;
+                    install::copy_package(ctx, &src, &dest)?;
                     dest
                 } else {
                     src.clone()

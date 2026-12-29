@@ -225,12 +225,23 @@ pub fn take_out(at: &Path) -> Io<()> {
     }
 }
 
-/// Whether something is in a Trash already.
-pub fn is_in_one(p: &Path) -> bool {
-    p.starts_with(paths::desktop_data_home().join("Trash")) || p.components().any(|c| {
-        let c = c.as_os_str().to_string_lossy();
-        c == ".Trash" || c.strip_prefix(".Trash-").is_some_and(|u| u.chars().all(|c| c.is_ascii_digit()))
-    })
+/// Whether something is in a Trash already, or has the user's own in it, by whatever links either is reached.
+pub fn is_around_one(p: &Path) -> bool {
+    let (at, bin) = (resolved(p), resolved(&paths::desktop_data_home().join("Trash")));
+    at.starts_with(&bin) || bin.starts_with(&at) || at.components().any(|c| is_named_so(&c.as_os_str().to_string_lossy()))
+}
+
+/// (a drive's)
+pub fn is_named_so(name: &str) -> bool {
+    name == ".Trash" || name.strip_prefix(".Trash-").is_some_and(|u| u.chars().all(|c| c.is_ascii_digit()))
+}
+
+/// With the links of all that is there resolved (but not its own).
+fn resolved(p: &Path) -> PathBuf {
+    let up = p.parent().map(|d| d.canonicalize().unwrap_or_else(|_| if d == Path::new("/") { d.into() } else { resolved(d) }));
+    let at = up.unwrap_or_default().join(p.file_name().unwrap_or_default());
+    // (the Trash itself may be a link)
+    if at.file_name().is_some_and(|n| n == "Trash") { at.canonicalize().unwrap_or(at) } else { at }
 }
 
 #[cfg(test)]

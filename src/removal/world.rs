@@ -590,7 +590,7 @@ impl World {
             return Some(Why::General);
         }
         if self.never.iter().any(|n| n.starts_with(at)) || id(at).is_some_and(|i| self.never_ids.contains(&i)) || !prefix && is_general(at)
-            || at.components().count() < 3 || crate::trash::is_in_one(at) {
+            || at.components().count() < 3 || crate::trash::is_around_one(at) {
             return Some(Why::General);
         }
         if self.inside.iter().any(|d| is_in(at, d)) && !may_go_inside(at) {

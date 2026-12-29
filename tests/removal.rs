@@ -98,6 +98,26 @@ impl Home {
         assert!(o.status.success(), "{}", text(&o));
         text(&o)
     }
+    /// What the window names: files that go though nothing but their place says that they are the game's.
+    fn named(&self, id: &str) -> Vec<PathBuf> {
+        named_in(&self.offer(id))
+    }
+    /// Unpack an archive with these files, as the window does when one is dropped on it.
+    fn unpack(&self, zip: &str, files: &[&str]) {
+        let mut z = zip::ZipWriter::new(std::fs::File::create(self.file(zip)).unwrap());
+        for f in files {
+            z.start_file(*f, zip::write::SimpleFileOptions::default()).unwrap();
+            z.write_all(b"x").unwrap();
+        }
+        z.finish().unwrap();
+        // (it may not know what to do with the programs in it)
+        self.pogue(&["--test-unpack", self.p(zip).to_str().unwrap()]);
+    }
+    fn pogue(&self, args: &[&str]) -> Output {
+        let base = self.command("", &[]);
+        let env: Vec<_> = base.get_envs().filter_map(|(k, v)| Some((k.to_os_string(), v?.to_os_string()))).collect();
+        Command::new(env!("CARGO_BIN_EXE_pogue")).args(args).env_clear().envs(env).stdin(Stdio::null()).output().unwrap()
+    }
     /// Remove with these boxes ticked.
     fn remove(&self, id: &str, ticked: &[&str]) -> String {
         let o = self.command(id, &[&["--go"], ticked].concat()).output().unwrap();
@@ -156,6 +176,12 @@ impl Home {
         out.sort();
         out
     }
+}
+
+/// The files that an offer names.
+fn named_in(offer: &str) -> Vec<PathBuf> {
+    let lists = offer.split("also: [").skip(1).map(|l| l.split(']').next().unwrap());
+    lists.flat_map(|l| l.split('"').skip(1).step_by(2)).map(PathBuf::from).collect()
 }
 
 /// What a Trash has, by its .trashinfo files, each of which has to have its file. `top`: what their places start at.
@@ -587,7 +613,7 @@ fn a_store_app() {
     assert!(h.offer("Kites").contains("Used(\"Boats\")"));
     // unpacked by wine-pogue: it goes in any case, and isn't asked about
     set_up(&h, "Boats", ".local/share/wine-pogue/packages/Boats", shared);
-    assert!(h.offer("Boats").contains("files: Choice { go: [], why: None, hidden: true }"));
+    assert!(h.offer("Boats").contains("files: Choice { go: [], why: None, hidden: true"));
     h.remove("Boats", &[]);
     assert!(!h.there(".local/share/wine-pogue/packages/Boats") && h.there(".local/share/wine-pogue"));
 }
@@ -949,6 +975,8 @@ fn loose_things_in_the_same_folder() {
     assert!(h.cant("win:evening", &["files"]).contains("isn't only this game's"));
     std::fs::remove_file(h.p("disk/Evening/taxes.txt")).unwrap();
     h.file("disk/Evening/data/a.pak");
+    assert!(h.cant("win:evening", &["files"]).contains("isn't only this game's"));
+    std::fs::remove_dir_all(h.p("disk/Evening/data")).unwrap();
     h.file("disk/Evening/run.ini");
     h.remove("win:evening", &["files"]);
     assert!(!h.there("disk/Evening"));
@@ -961,18 +989,29 @@ fn loose_things_in_the_same_folder() {
     assert!(!h.there("disk/Noon") && h.there("disk"));
 }
 
-/// Its folder has its name, and something in it is another game, or the player's.
+/// Its folder has its program's name, and something in it is another game; or the player's, and then the window says so.
 #[test]
 fn something_else_in_a_folder_with_its_name() {
     let h = Home::new("named-mixed");
     h.prefix("p");
-    for (i, f) in ["a/b/c/letter.docx", "x/IMG_2041.JPG", "passwords.kdbx", "Kites 2/kites2.exe", "x/Boats/bin/boats.exe", "photos.zip", "Kites backup.7z", ".git/config", "x/DCIM/a.png", "other/drive_c/a", "Documents/a"].into_iter().enumerate() {
+    for (i, f) in ["Kites 2/kites2.exe", "x/Boats/bin/boats.exe", "Boats/play.exe", "x/Boats.iso", "Kites 3.iso", ".git/config", "other/drive_c/a", ".Trash-1000/files/a"].into_iter().enumerate() {
         let d = format!("disk{i}/Kites");
         h.file(&format!("{d}/kites.exe"));
         h.file(&format!("{d}/{f}"));
         h.win("kites", "Kites", "Windows", &format!("{d}/kites.exe"), "p", json!({}));
         assert!(h.cant("win:kites", &["files"]).contains("isn't only this game's"), "{f}");
     }
+    let theirs = ["a/b/c/letter.docx", "x/IMG_2041.JPG", "passwords.kdbx", "photos.zip", "x/DCIM/a.png", "Documents/a", "tool.exe", "docs/will.pdf", "data/a.pak"];
+    theirs.iter().for_each(|f| drop(h.file(&format!("disk/Kites/{f}"))));
+    h.file("disk/Kites/kites.exe");
+    h.win("kites", "Kites", "Windows", "disk/Kites/kites.exe", "p", json!({}));
+    let mut said: Vec<String> = h.named("win:kites").into_iter().map(|p| p.strip_prefix(h.p("disk/Kites")).unwrap().display().to_string()).collect();
+    said.sort();
+    let mut all = theirs.map(str::to_string);
+    all.sort();
+    assert_eq!(said, all);
+    h.remove("win:kites", &["files"]);
+    assert_eq!(h.trash(), [("Kites".to_string(), h.p("disk/Kites"))]);
     // a folder in it that can't be looked into
     let closed = h.file("disk/Kites/secret/a").with_file_name("");
     h.file("disk/Kites/kites.exe");
@@ -988,7 +1027,7 @@ fn something_else_in_a_folder_with_its_name() {
 fn folders_with_the_games_name() {
     let h = Home::new("names");
     h.prefix("p");
-    for (dir, title, exe) in [("disk/Kites v1.2 (GOG)", "Kites", "kites.exe"), ("disk/Kites-1.2-win64", "My flying game", "kites.exe"), ("disk/Kites", "Kites", "bin/x64/game.exe"),
+    for (dir, title, exe) in [("disk/Kites v1.2 (GOG)", "Kites", "kites.exe"), ("disk/Kites-1.2-win64", "My flying game", "kites.exe"), ("disk/Kites", "Kites", "bin/x64/kites.exe"),
                               ("disk/The Kites", "Kites", "Kites.exe"), ("p/drive_c/KITE4", "Kites four", "KITE4E.EXE"), ("Games/Pogue/Windows/Kites", "Kites: Gold Edition", "kites.exe")] {
         h.file(&format!("{dir}/{exe}"));
         for f in ["readme.txt", "data/a.pak", "manual.pdf", "KitesEditor/kiteseditor.exe", "movies/intro.mp4"] {
@@ -1008,31 +1047,22 @@ fn folders_with_the_games_name() {
 fn a_folder_that_pogue_made() {
     let h = Home::new("made");
     h.prefix("p");
-    let file = std::fs::File::create(h.file("disk/noon.zip")).unwrap();
-    let mut z = zip::ZipWriter::new(file);
-    for f in ["kites.exe", "levels.txt", "a.xyz"] {
-        z.start_file(f, zip::write::SimpleFileOptions::default()).unwrap();
-        z.write_all(b"x").unwrap();
-    }
-    z.finish().unwrap();
-    let unpack = || {
-        let mut c = h.command("", &[]);
-        let env: Vec<_> = c.get_envs().filter_map(|(k, v)| Some((k.to_os_string(), v?.to_os_string()))).collect();
-        c = Command::new(env!("CARGO_BIN_EXE_pogue"));
-        c.args(["--test-unpack", h.p("disk/noon.zip").to_str().unwrap()]).env_clear().envs(env).stdin(Stdio::null());
-        let _ = c.output().unwrap();
-        assert!(h.there("disk/noon/levels.txt"));
-    };
+    let unpack = || h.unpack("disk/noon.zip", &["kites.exe", "levels.txt", "a.xyz"]);
     unpack();
     let game = || h.win("kites", "Kites", "Windows", "disk/noon/kites.exe", "p", json!({}));
     game();
     h.remove("win:kites", &["files"]);
     assert!(!h.there("disk/noon"));
-    // (another game was in the same archive, or beside it by now)
+    // (what is put there later stays, and the window says so)
     unpack();
     h.file("disk/noon/boats.exe");
     game();
-    assert!(h.cant("win:kites", &["files"]).contains("isn't only this game's"));
+    assert!(h.offer("win:kites").contains(&format!("stays: [{:?}]", h.p("disk/noon/boats.exe"))));
+    h.remove("win:kites", &["files"]);
+    assert!(h.there("disk/noon/boats.exe") && !h.there("disk/noon/kites.exe") && !h.there("disk/noon/a.xyz"));
+    std::fs::remove_dir_all(h.p("disk/noon")).unwrap();
+    // another folder in its place
+    unpack();
     std::fs::rename(h.p("disk/noon"), h.p("disk/moved")).unwrap();
     for f in ["kites.exe", "levels.txt"] {
         h.file(&format!("disk/noon/{f}"));
@@ -1285,7 +1315,7 @@ fn something_else_in_its_own_prefix() {
     // what Windows and games bring along isn't another program
     let h = Home::new("inprefix");
     kites(&h, own, true);
-    for f in ["drive_c/Program Files/Common Files/a.dll", "drive_c/Program Files (x86)/NVIDIA Corporation/PhysX/a.dll", "drive_c/users/kim/AppData/Local/Microsoft/a", "drive_c/users/kim/Temp/x", "drive_c/users/Public/Documents/readme.txt",
+    for f in ["drive_c/Program Files/Common Files/a.dll", "drive_c/Program Files (x86)/NVIDIA Corporation/PhysX/a.dll", "drive_c/users/kim/AppData/Local/Microsoft/a", "drive_c/users/kim/Temp/x",
               "drive_c/ProgramData/Package Cache/a.exe", "drive_c/users/kim/AppData/LocalLow/Kites Studio/a.sav", "user.reg", "dosdevices/x"] {
         h.file(&format!("{own}/{f}"));
     }
@@ -1509,6 +1539,206 @@ fn a_consoles_saves_in_the_trash() {
     assert!(h.trash().iter().any(|x| state.starts_with(&x.1)), "{:?}", h.trash());
 }
 
+// ------------------------------------------------------------------------------------------------ the player's own things in the game's places
+
+/// What of these was offered and went, though nothing says that it is the game's.
+fn lost(h: &Home, dir: &str, exe: &str, title: &str, theirs: &[&str]) -> Vec<String> {
+    let mut lost = Vec::new();
+    for f in theirs {
+        let _ = std::fs::remove_dir_all(h.p(dir));
+        h.file(&format!("{dir}/{exe}"));
+        h.file(&format!("{dir}/{f}"));
+        h.win("it", title, "Windows", &format!("{dir}/{exe}"), "p", json!({}));
+        let _ = h.command("win:it", &["--go", "files"]).output().unwrap();
+        if !h.there(&format!("{dir}/{f}")) {
+            lost.push(f.to_string());
+        }
+    }
+    lost
+}
+
+/// The title is from the folder's name, and the player's things are in folders called as games have them too.
+#[test]
+fn title_from_the_folder_and_common_subfolders() {
+    let h = Home::new("theirs-title");
+    h.prefix("p");
+    let l = lost(&h, "disk/Evening", "run.exe", "Evening", &["docs/will.pdf", "docs/novel.txt", "video/wedding.mp4", "images/beach.jpg", "music/our song.mp3", "data/taxes.csv", "Setup/keys.txt", "content/diary.md"]);
+    assert!(l.is_empty(), "went with the game: {l:?}");
+}
+
+/// The same with other programs beside it, which may be other games.
+#[test]
+fn title_from_the_folder_and_other_programs() {
+    let h = Home::new("theirs-programs");
+    h.prefix("p");
+    let l = lost(&h, "disk/Evening", "solitaire.exe", "Evening", &["chess.exe", "Chess/play.exe", "chess.sav", "recording.wav", "accounts.db"]);
+    assert!(l.is_empty(), "went with the game: {l:?}");
+}
+
+/// Pogue unpacked it, and the player put things in later.
+#[test]
+fn put_into_a_made_folder_later() {
+    let h = Home::new("theirs-made");
+    h.prefix("p");
+    let mut l = Vec::new();
+    for f in ["thesis.pdf", "photos.zip", "wedding.mp4", "novel.txt", "Boats/play.exe", "me.jpg", "Boats.iso"] {
+        let _ = std::fs::remove_dir_all(h.p("disk/noon"));
+        h.unpack("disk/noon.zip", &["kites.exe", "a.xyz"]);
+        assert!(h.there("disk/noon/a.xyz"));
+        h.file(&format!("disk/noon/{f}"));
+        h.win("kites", "Kites", "Windows", "disk/noon/kites.exe", "p", json!({}));
+        let _ = h.command("win:kites", &["--go", "files"]).output().unwrap();
+        if !h.there(&format!("disk/noon/{f}")) {
+            l.push(f);
+        }
+    }
+    assert!(l.is_empty(), "went with the game: {l:?}");
+}
+
+/// The list of what Pogue put into a folder: a changed file is still the game's, what the game makes itself goes and is named,
+/// and a list that can't be read says nothing.
+#[test]
+fn a_folder_with_its_list() {
+    let h = Home::new("listed");
+    h.prefix("p");
+    let came = ["Evening/run.exe", "Evening/GAMEMAPS.CK4", "Evening/data/a.pak", "Evening/data/readme.txt"];
+    let set_up = |kind: &str| {
+        let _ = std::fs::remove_dir_all(h.p("disk/Evening"));
+        h.unpack("disk/e.zip", &came);
+        h.win("evening", "Evening", kind, "disk/Evening/run.exe", "p", json!({}));
+    };
+    set_up("Dos");
+    std::fs::write(h.p("disk/Evening/data/readme.txt"), "changed since").unwrap();
+    let made = ["SAVEGAM0.CK4", "data/run.cfg", "saves/slot1", "screenshots/0001.png"];
+    let theirs = ["NOTES.DOC", "saves/letter.odt", "screenshots/IMG_2041.JPG", "accounts.db", "Boats/saves/slot1", "Boats/boats.exe", "docs/will.pdf"];
+    made.iter().chain(&theirs).for_each(|f| drop(h.file(&format!("disk/Evening/{f}"))));
+    let mut said: Vec<String> = h.named("win:evening").iter().map(|p| p.strip_prefix(h.p("disk/Evening")).unwrap().display().to_string()).collect();
+    said.sort();
+    assert_eq!(said, made);
+    h.remove("win:evening", &["files"]);
+    for f in came.map(|f| f.strip_prefix("Evening/").unwrap()).iter().chain(&made) {
+        assert!(!h.there(&format!("disk/Evening/{f}")), "{f}");
+    }
+    theirs.iter().for_each(|f| assert!(h.there(&format!("disk/Evening/{f}")), "{f}"));
+
+    // no list, one that is cut short, and one about another folder
+    let lists = h.p(".local/share/pogue/put-there");
+    let list = || std::fs::read_dir(&lists).unwrap().map(|e| e.unwrap().path()).find(|p| std::fs::read_to_string(p).unwrap().contains("disk/Evening")).unwrap();
+    for broken in 0..3 {
+        set_up("Windows");
+        assert!(h.offer("win:evening").contains("files: Choice { go: [Target"));
+        let (at, text) = (list(), std::fs::read_to_string(list()).unwrap());
+        match broken {
+            0 => std::fs::remove_file(at).unwrap(),
+            1 => std::fs::write(at, &text[..text.len() / 2]).unwrap(),
+            _ => std::fs::write(at, text.replace("disk/Evening", "disk/Morning")).unwrap(),
+        }
+        assert!(h.cant("win:evening", &["files"]).contains("isn't only this game's") && h.there("disk/Evening/data/a.pak"), "{broken}");
+    }
+    // several games in one archive: each its own folder only
+    h.unpack("disk/two.zip", &["Two/Kites/kites.exe", "Two/Kites/a.pak", "Two/Boats/boats.exe"]);
+    h.win("kites", "Kites", "Windows", "disk/Two/Kites/kites.exe", "p", json!({}));
+    h.remove("win:kites", &["files"]);
+    assert!(!h.there("disk/Two/Kites") && h.there("disk/Two/Boats/boats.exe"));
+}
+
+/// What an installer put into a folder of its own is known, and what a later one adds there; not what was there before.
+#[test]
+fn what_an_installer_put_there() {
+    let h = Home::new("installer");
+    h.prefix("p");
+    let c = h.p("p/drive_c").display().to_string();
+    let install = |files: &[&str]| {
+        let lines: String = files.iter().map(|f| format!("mkdir -p \"$(dirname \"{c}/{f}\")\"; echo x > \"{c}/{f}\"\n")).collect();
+        std::fs::write(h.p("wine/bin/wine"), format!("#!/bin/sh\ncase \"$*\" in *setup.exe*) :;; *) exit 0;; esac\n{lines}")).unwrap();
+        // (a Windows program)
+        let mut exe = vec![0u8; 0x100];
+        exe[..2].copy_from_slice(b"MZ");
+        exe[0x3c] = 0x80;
+        exe[0x80..0x86].copy_from_slice(b"PE\0\0\x64\x86");
+        exe[0x98..0x9a].copy_from_slice(&[0x0b, 0x02]);
+        std::fs::write(h.p("setup.exe"), exe).unwrap();
+        let o = h.pogue(&["--test-win-install", h.p("setup.exe").to_str().unwrap(), h.p("p").to_str().unwrap()]);
+        assert!(h.there(&format!("p/drive_c/{}", files[0])), "{}", text(&o));
+    };
+    h.file("p/drive_c/Program Files/Old/a");
+    install(&["Program Files/Evening/run.exe", "Program Files/Evening/data/a.pak", "Program Files/Old/b"]);
+    h.file("p/drive_c/Program Files/Evening/novel.txt");
+    install(&["Program Files/Evening/data/patch.pak", "Program Files/Evening/run.exe"]);
+    h.win("evening", "Evening", "Windows", "p/drive_c/Program Files/Evening/run.exe", "p", json!({}));
+    h.remove("win:evening", &["files"]);
+    let left = h.tree("p/drive_c/Program Files/Evening");
+    assert!(left.len() == 2 && left[1].contains("novel.txt"), "{left:?}");
+    // (nothing is known of a folder that was there)
+    h.file("p/drive_c/Program Files/Old/run.exe");
+    h.win("old", "Old", "Windows", "p/drive_c/Program Files/Old/run.exe", "p", json!({}));
+    assert!(h.cant("win:old", &["files"]).contains("Nothing was removed"));
+}
+
+/// A folder in the prefix's Documents that has the game's title, which may be from its folder: letters, not saves.
+#[test]
+fn saves_by_title_alone() {
+    let h = Home::new("theirs-saves");
+    h.prefix("p");
+    let mut l = Vec::new();
+    for f in ["Documents/Letters/to mum.docx", "AppData/Roaming/Letters/profile.kdbx", "Saved Games/Letters/IMG_2041.JPG"] {
+        h.file("disk/Letters/run.exe");
+        let at = format!("p/drive_c/users/kim/{f}");
+        h.file(&at);
+        h.win("it", "Letters", "Windows", "disk/Letters/run.exe", "p", json!({}));
+        let _ = h.command("win:it", &["--go", "saves"]).output().unwrap();
+        if !h.there(&at) {
+            l.push(f);
+        }
+    }
+    assert!(l.is_empty(), "went as saves: {l:?}");
+}
+
+/// The player's things in the prefix Pogue made, of kinds that aren't listed.
+#[test]
+fn whole_prefix() {
+    let own = "Games/Pogue/Kites";
+    let mut l = Vec::new();
+    for (i, f) in ["drive_c/users/kim/Documents/novel.md", "drive_c/users/kim/Documents/budget.csv", "drive_c/users/kim/Documents/letter.odp", "drive_c/users/kim/Music/song.flac", "drive_c/users/kim/Desktop/film.mkv",
+                   "drive_c/backup.tar", "drive_c/windows/letter.docx", "drive_c/Program Files/Common Files/budget.xlsx", "drive_c/users/kim/Documents/Kites notes/thesis.docx", "drive_c/users/kim/Temp/letter.docx"].into_iter().enumerate() {
+        let h = Home::new(&format!("theirs-prefix{i}"));
+        kites(&h, own, true);
+        h.file(&format!("{own}/{f}"));
+        let _ = h.command("win:kites", &["--go", "files", "saves"]).output().unwrap();
+        if !h.there(&format!("{own}/{f}")) {
+            l.push(f);
+        }
+    }
+    assert!(l.is_empty(), "went with the prefix: {l:?}");
+}
+
+/// The home's data folder is a link, and the game is in the Trash already; and a Trash within the game's folder.
+#[test]
+fn trash_and_game_in_one_another() {
+    let h = Home::new("theirs-trash");
+    h.prefix("p");
+    std::fs::create_dir_all(h.p("big/share")).unwrap();
+    std::fs::create_dir_all(h.p(".local")).unwrap();
+    symlink(h.p("big/share"), h.p(".local/share")).unwrap();
+    h.file("big/share/Trash/files/Kites/kites.exe");
+    h.file("big/share/Trash/info/x");
+    h.win("kites", "Kites", "Windows", ".local/share/Trash/files/Kites/kites.exe", "p", json!({}));
+    let said = text(&h.command("win:kites", &["--go", "files"]).output().unwrap());
+    let still = h.there("big/share/Trash/files/Kites/kites.exe") && !h.there("big/share/Trash/info/Kites.trashinfo") && !h.there("big/share/Trash/info/Kites.2.trashinfo");
+    let h = Home::new("theirs-trash2");
+    h.prefix("p");
+    h.file("disk/Kites/kites.exe");
+    h.file("disk/Kites/.Trash-1000/files/private");
+    h.file("disk/Kites/bin/files/mine");
+    std::fs::create_dir_all(h.p("disk/Kites/bin/info")).unwrap();
+    std::fs::create_dir_all(h.p(".local/share")).unwrap();
+    symlink(h.p("disk/Kites/bin"), h.p(".local/share/Trash")).unwrap();
+    h.win("kites", "Kites", "Windows", "disk/Kites/kites.exe", "p", json!({}));
+    let _ = h.command("win:kites", &["--go", "files"]).output().unwrap();
+    assert!(h.there("disk/Kites/bin/files/mine") && h.there("disk/Kites/.Trash-1000/files/private"), "the Trash in the game's folder went");
+    assert!(still, "from the Trash to the Trash: {said}");
+}
+
 // ------------------------------------------------------------------------------------------------- many made-up libraries
 
 /// (splitmix64)
@@ -1531,7 +1761,8 @@ impl Dice {
 }
 
 /// Every file says whose it is. Whatever is ticked, and however the library lies, only the removed game's own ever leave their
-/// place, and those are in the Trash.
+/// place, and what the window named: all of it is in the Trash. Of a game that Pogue unpacked, nothing else goes at all, but for
+/// what is where the game keeps its saves.
 #[test]
 fn many_libraries() {
     const MANY: u64 = 300;
@@ -1547,6 +1778,7 @@ fn many_libraries() {
         // the games: each in a folder by its name, one that is shared, or in another's
         let names = [("kites", "Kites"), ("kites2", "Kites 2"), ("boats", "Boats"), ("lakes", "Lakes")];
         let mut at = Vec::new();
+        let mut listed = None;
         for (id, title) in names {
             let base = *d.one(&folders);
             let dir = match d.next() % 5 {
@@ -1555,6 +1787,19 @@ fn many_libraries() {
                 2 if !at.is_empty() => format!("{}/{title}", d.one(&at)),
                 _ => format!("{base}/{title}"),
             };
+            // (Pogue unpacked it)
+            if id == "kites" && d.is(3) && dir != base && !h.there(&dir) {
+                std::fs::create_dir_all(h.p(&dir)).unwrap();
+                std::fs::remove_dir(h.p(&dir)).unwrap();
+                let name = Path::new(&dir).file_name().unwrap().to_str().unwrap();
+                h.unpack(&format!("{dir}.zip"), &["kites.exe", "data/a.pak", "levels/1.lvl", "SaveGames/1.sav"].map(|f| format!("{name}/{f}")).each_ref().map(|f| f.as_str()));
+                std::fs::remove_file(h.p(&format!("{dir}.zip"))).unwrap();
+                let _ = std::fs::remove_dir_all(h.p(".local/share/pogue/windows"));
+                for f in ["kites.exe", "data/a.pak", "levels/1.lvl", "SaveGames/1.sav"] {
+                    std::fs::write(h.p(&dir).join(f), format!("{id}:{dir}/{f}")).unwrap();
+                }
+                listed = Some(dir.clone());
+            }
             put(&format!("{dir}/{id}.exe"), id);
             for f in ["data/a.pak", "levels/1.lvl", "SaveGames/1.sav"] {
                 // (beside a program that is loose among others', whose they are can't be told: they are nobody's to take)
@@ -1593,6 +1838,18 @@ fn many_libraries() {
             put(&format!("{base}/{i}/{f}"), "player");
             // (loose too, where it isn't deep in something)
             put(&format!("{base}/{f}"), "player");
+        }
+        // and of every kind at any depth, where the games and their saves are
+        let saves = |p: &str, t: &str| format!("{p}/drive_c/users/kim/{t}");
+        let mut near = vec![at[0].clone(), at[0].clone(), at[0].clone()];
+        for p in ["own", "shared"] {
+            near.extend(["AppData/Roaming/Kites", "Saved Games/Kites", "Documents/Kites", "Documents", "Desktop", "Temp", "AppData/Local/Kites notes"].map(|t| saves(p, t)));
+            near.push(format!("{p}/drive_c"));
+        }
+        for _ in 0..d.next() % 4 {
+            let deep = *d.one(&["", "a/", "deep/er/", "docs/", "data/", "saves/", "Boats/", "Kites/"]);
+            let f = *d.one(&["thesis.pdf", "novel.txt", "plan.docx", "budget.csv", "me.jpg", "IMG_2041.JPG", "film.mp4", "old.zip", "passwords.kdbx", "main.c", "list", "accounts.db", "mine.nds", "tool.exe"]);
+            put(&format!("{}/{deep}{f}", d.one(&near)), "player");
         }
         // consoles' games: images in any of these folders, their lists, and lists that name another's
         let mut images = Vec::new();
@@ -1637,6 +1894,7 @@ fn many_libraries() {
         let before = files(&h);
         let ticked: &[&str] = d.one::<&[&str]>(&[&["files"], &["saves"], &["files", "saves"], &["files", "saves"]]);
         let game = if d.is(3) { "psx:kites" } else { "win:kites" };
+        let named = h.named(game);
         let o = h.command(game, &[&["--go"], ticked].concat()).output().unwrap();
         let after: std::collections::BTreeMap<PathBuf, String> = files(&h).into_iter().collect();
         let mut gone = 0;
@@ -1646,7 +1904,14 @@ fn many_libraries() {
             match after.get(p) {
                 Some(now) => assert_eq!(now, what, "{seed}: {}", p.display()),
                 None => {
-                    assert!(its, "{seed} {ticked:?}: {} ({what}) is gone: {}", p.display(), text(&o));
+                    let known = what.starts_with("kites:") && (p.extension().is_some_and(|e| e == "exe" || e == "bin") || listed.as_ref().is_some_and(|d| p.starts_with(h.p(d))))
+                        || what.starts_with("REM") || p.starts_with(h.p("own/drive_c/windows")) || *p == h.p("own/system.reg");
+                    assert!(known || named.contains(p), "{seed} {ticked:?}: {} ({what}) went, and nobody was told: {}", p.display(), text(&o));
+                    let theirs = what.starts_with("player:") || what.starts_with("nobody:");
+                    if let Some(at) = listed.as_ref().filter(|_| theirs).and_then(|d| p.strip_prefix(h.p(d)).ok()) {
+                        assert!(at.starts_with("saves") && !["pdf", "txt", "docx", "csv", "jpg", "JPG", "mp4", "zip", "kdbx", "nds", "exe"].iter().any(|e| at.extension().is_some_and(|x| x == *e)), "{seed}: {} went", p.display());
+                    }
+                    assert!(its || theirs, "{seed} {ticked:?}: {} ({what}) is gone: {}", p.display(), text(&o));
                     let kept = h.trash().iter().any(|(n, was)| p.strip_prefix(was).is_ok_and(|r| {
                         let at = h.p(".local/share/Trash/files").join(n);
                         std::fs::read_to_string(if r.as_os_str().is_empty() { at } else { at.join(r) }).is_ok_and(|t| t == *what)

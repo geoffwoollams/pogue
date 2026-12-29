@@ -470,17 +470,17 @@ pub fn remove(id: &str) -> Result<(), String> {
         if play::running(&a.play_key()).is_some() {
             return Err("it is running".into()); // not translated: for the log
         }
-        crate::removal::can_tell()?;
+        let clear = crate::removal::clearing(a)?;
         let mut left = Vec::new();
         match &a.other {
             None => {
                 let rt = Runtime::current(&Settings::load());
-                crate::uwp::remove(&Ctx::quiet(), &rt, &crate::uwp::Data::main(), &a.name, Some(&crate::util::delete), false, &mut left)?;
+                crate::uwp::remove(&Ctx::quiet(), &rt, &crate::uwp::Data::main(), &a.name, Some(&clear), false, &mut left)?;
             }
             Some(o) => match Console::of(o.source) {
                 Some(c) => {
                     // (asked again, it goes on with the rest)
-                    left = c.remove(o.native_id(), true, true, &crate::util::delete)?;
+                    left = c.remove(o.native_id(), true, true, &clear)?;
                 }
                 None => {
                     if let Some(g) = wingames::load(o.native_id()) {
@@ -502,7 +502,7 @@ pub fn remove(id: &str) -> Result<(), String> {
     let real = s.folder.canonicalize().unwrap_or_default();
     let deep = |top: PathBuf, n: usize| top.canonicalize().ok().and_then(|t| real.strip_prefix(t).ok().map(|r| r.components().count() >= n)).unwrap_or(false);
     if mine && (gamesdir::is_in_one(&real) || deep(paths::default_prefix().parent().map(Path::to_path_buf).unwrap_or_default(), 3)) {
-        // (the owner may have put a game of their own in it: then it stays)
+        // (what the owner has put in it stays, and so does a folder of which nobody noted what came with the game)
         if let Err(e) = crate::removal::delete_made(&real) {
             eprintln!("pogue: {}", crate::i18n::to_english(&e));
         }

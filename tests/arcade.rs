@@ -561,7 +561,18 @@ fn a_desk_sends_games() {
     std::fs::rename(&runner, &away).unwrap();
     assert_eq!(s.order(&install), "Later");
     std::fs::rename(&away, &runner).unwrap();
-    let got = s.order(&install);
+    // (the station may be making a game ready just then: a desk asks again)
+    let asked = |s: &mut Station, what: &str| {
+        let mut said = s.order(what);
+        wait("the station has time", || {
+            if said == "Later" {
+                said = s.order(what);
+            }
+            said != "Later"
+        });
+        said
+    };
+    let got = asked(&mut s, &install);
     assert_eq!(got, r#"Games(["nds:id-1"])"#);
     let g = games(&mut s);
     assert_eq!((g[0][0].as_str(), g[0][1].as_str(), g[0][2].as_str(), g[0][4].as_bool()), (Some("nds:id-1"), Some("A game"), Some("nds"), Some(true)), "{g}");
@@ -569,7 +580,7 @@ fn a_desk_sends_games() {
     let there = || std::fs::read_dir(&folder).unwrap().flatten().map(|e| e.file_name().to_string_lossy().to_string()).collect::<Vec<_>>();
     assert_eq!(there().len(), 1, "{:?}", there());
     // the same one again changes nothing
-    assert_eq!(s.order(&install), got);
+    assert_eq!(asked(&mut s, &install), got);
     assert_eq!(there().len(), 1);
     // it can be played, and hidden
     s.order("new 600");
@@ -589,7 +600,7 @@ fn a_desk_sends_games() {
     assert!(there().is_empty() && games(&mut s) == serde_json::json!([]), "{:?}", there());
     assert!(s.order("remove nds:id-1").starts_with("Err"));
     // one that came into a folder used before goes too, and nothing beside it
-    assert_eq!(s.order(&install), got);
+    assert_eq!(asked(&mut s, &install), got);
     assert_eq!(std::fs::read_dir(other.0.join("elsewhere/Nintendo DS")).unwrap().count(), 2);
     to(serde_json::json!({ "games_folders_before": [other.0.join("elsewhere")] }));
     assert_eq!(s.order("remove nds:id-1"), "Ok(())");
@@ -601,7 +612,8 @@ fn a_desk_sends_games() {
     z.start_file("folders/0/../../../../out", zip::write::SimpleFileOptions::default()).unwrap();
     z.write_all(b"x").unwrap();
     z.finish().unwrap();
-    assert!(s.order(&format!("install {}", bad.display())).starts_with("Failed"));
+    let said = asked(&mut s, &format!("install {}", bad.display()));
+    assert!(said.starts_with("Failed"), "{said}");
     assert!(there().is_empty() && games(&mut s) == serde_json::json!([]) && !other.0.join("out").exists(), "{:?}", there());
     // settings by name, and no others
     assert_eq!(s.order("setting theme=dark"), "Ok(())");
@@ -2670,5 +2682,64 @@ fn the_owners_game_in_a_sent_ones_folder() {
     let (again, _) = place(&mut s);
     assert!(again.is_dir() && again != at, "{}", again.display());
     s.order("remove nds:id-1");
-    assert!(!again.exists() && mine.exists() && !other.data("Trash").exists());
+    assert!(!again.exists() && mine.exists() && !other.0.join(".local/share/Trash/files").join(again.file_name().unwrap()).exists());
+}
+
+/// The owner's own things of every kind, at any depth, in the folder of a game that came from a desk: only what came with the
+/// game is deleted, and nothing at all of a folder that nobody noted it for.
+#[test]
+fn the_owners_files_in_a_sent_ones_folder() {
+    let h = Home::new("sent-own");
+    let bundle = h.0.join("a.pogue");
+    let o = h.pogue(&["--bundle", bundle.to_str().unwrap(), "nds:id-1"]).stderr(Stdio::piped()).output().unwrap();
+    assert!(o.status.success(), "{o:?}");
+    let other = Home::new("sent-own-to");
+    std::fs::remove_file(other.data("nds/games.json")).unwrap();
+    let mut s = other.station();
+    let install = |s: &mut Station| {
+        wait("the station has time", || s.order(&format!("install {}", bundle.display())) != "Later");
+        let all: serde_json::Value = serde_json::from_slice(&std::fs::read(other.data("nds/games.json")).unwrap()).unwrap();
+        PathBuf::from(all["id-1"]["path"].as_str().unwrap())
+    };
+    let deep = ["", "a", "deep/er", "saves", "docs", "Boats"];
+    let files = ["thesis.pdf", "novel.txt", "me.jpg", "wedding.mp4", "photos.zip", "mine.nds", "boats.exe", "list", "1.sav"];
+    for round in 0..18usize {
+        let at = install(&mut s);
+        assert!(at.join("game").is_file(), "{}", at.display());
+        let theirs: Vec<PathBuf> = (0..round % 4 + 1).map(|i| at.join(deep[(round * 5 + i) % deep.len()]).join(files[(round * 7 + i * 2) % files.len()])).collect();
+        for f in &theirs {
+            std::fs::create_dir_all(f.parent().unwrap()).unwrap();
+            std::fs::write(f, f.display().to_string()).unwrap();
+        }
+        assert_eq!(s.order("remove nds:id-1"), "Ok(())");
+        assert!(!at.join("game").exists(), "{round}");
+        theirs.iter().for_each(|f| assert_eq!(std::fs::read_to_string(f).unwrap_or_default(), f.display().to_string()));
+    }
+    let at = install(&mut s);
+    std::fs::remove_dir_all(other.data("put-there")).unwrap();
+    assert_eq!(s.order("remove nds:id-1"), "Ok(())");
+    assert!(at.join("game").is_file() && !std::fs::read_to_string(other.data("nds/games.json")).unwrap().contains("id-1"));
+    // (what was played there is in the Trash)
+    let bin = other.0.join(".local/share/Trash/files/id");
+    assert!(bin.join("count").is_file() && !other.data("nds/data/saves/id").exists());
+}
+
+/// The folder was the sent game's once; the owner has put it away and made one of the same name.
+#[test]
+fn another_folder_in_a_sent_ones_place() {
+    let h = Home::new("sent-place");
+    let bundle = h.0.join("a.pogue");
+    let o = h.pogue(&["--bundle", bundle.to_str().unwrap(), "nds:id-1"]).stderr(Stdio::piped()).output().unwrap();
+    assert!(o.status.success(), "{o:?}");
+    let other = Home::new("sent-place-to");
+    std::fs::remove_file(other.data("nds/games.json")).unwrap();
+    let mut s = other.station();
+    s.order(&format!("install {}", bundle.display()));
+    let all: serde_json::Value = serde_json::from_slice(&std::fs::read(other.data("nds/games.json")).unwrap()).unwrap();
+    let at = PathBuf::from(all["id-1"]["path"].as_str().unwrap());
+    std::fs::rename(&at, at.with_file_name("put away")).unwrap();
+    std::fs::create_dir(&at).unwrap();
+    std::fs::write(at.join("my own.txt"), "x").unwrap();
+    s.order("remove nds:id-1");
+    assert!(at.join("my own.txt").exists(), "deleted for good, though this Pogue never made it");
 }

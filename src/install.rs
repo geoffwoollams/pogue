@@ -511,6 +511,15 @@ pub fn slot_for(version: &str) -> String {
     if s.is_empty() || !s.starts_with(|c: char| c.is_ascii_alphanumeric()) { format!("v{s}") } else { s }
 }
 
+/// Copy a package into a folder of its own, and note what came with it.
+pub fn copy_package(ctx: &Ctx, from: &Path, to: &Path) -> Result<(), String> {
+    let new = to.symlink_metadata().is_err();
+    let names: Vec<PathBuf> = crate::removal::all_in(from).unwrap_or_default().into_iter().filter(|f| new || to.join(f).symlink_metadata().is_err()).collect();
+    let r = copy_dir(ctx, from, to);
+    if new { crate::removal::note(to, &names, true) } else { crate::removal::add(to, &names, false) }
+    r
+}
+
 /// Copy a folder (from a disc) recursively.
 pub fn copy_dir(ctx: &Ctx, from: &Path, to: &Path) -> Result<(), String> {
     let mut total = 0u64;

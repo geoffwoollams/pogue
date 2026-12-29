@@ -154,18 +154,22 @@ pub fn size_and_newest(dir: &Path) -> (u64, u64) {
     (size, newest)
 }
 
-/// The folders for saves that can only be this game's, for deleting them: called just as the game, its program, its own
-/// folder (`folder`) or its product is, whatever the case, spaces and punctuation. A company's name says nothing.
-pub fn named(g: &WinGame, folder: &Path) -> Vec<PathBuf> {
+/// The folders for saves that are called just as the game is, for deleting them: whatever the case, spaces and punctuation. A
+/// company's name says nothing. With whether that name is from its program itself: its title, and its own folder's name
+/// (`folder`), may be anybody's words.
+pub fn named(g: &WinGame, folder: &Path) -> Vec<(PathBuf, bool)> {
     let Some(user) = user_dir(&g.prefix).filter(|_| matches!(g.kind(), crate::wingames::GameKind::Windows)) else { return Vec::new() };
     let text = |s: Option<&std::ffi::OsStr>| s.map(|s| norm(&s.to_string_lossy())).unwrap_or_default();
-    let title = norm(&g.title);
     let strings = |k: &str| crate::peicon::version_strings(&g.exe, &[k]).first().map(|s| norm(s)).unwrap_or_default();
-    let company = strings("CompanyName");
-    let mut keys = vec![text(g.exe.file_stem()), text(folder.file_name()), strings("ProductName")];
-    keys.retain(|k| *k != company);
-    keys.push(title);
-    named_in(&user, &keys)
+    let (company, title) = (strings("CompanyName"), norm(&g.title));
+    let sure: Vec<String> = [text(g.exe.file_stem()), strings("ProductName")].into_iter().filter(|k| *k != company).collect();
+    // (every folder that its program is in: a title is often one of theirs)
+    let folders: Vec<String> = g.exe.ancestors().skip(1).chain([folder]).map(|d| text(d.file_name())).collect();
+    let all: Vec<String> = sure.iter().cloned().chain([text(folder.file_name())].into_iter().filter(|k| *k != company)).chain([title.clone()]).collect();
+    named_in(&user, &all).into_iter().map(|p| {
+        let is_sure = sure.contains(&text(p.file_name()));
+        (p, is_sure)
+    }).filter(|(p, sure)| *sure || p.parent() != Some(&user.join("Documents")) || text(p.file_name()) == title && !folders.contains(&title)).collect()
 }
 
 pub fn named_in(user: &Path, keys: &[String]) -> Vec<PathBuf> {
