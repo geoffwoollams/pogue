@@ -77,12 +77,7 @@ impl Gui {
                     None => theme::counted(0.0),
                 });
             }
-            // (what comes from another computer can be stopped)
-            let stop = self.jobs.list.iter().find(|j| ids.contains(&j.id) && j.cancel.is_some() && j.state == JobState::Running).and_then(|j| {
-                ui.add_space(8.0);
-                super::ready::going_on(ui, &j.step, j.progress, j.stopped()).then_some(j.id)
-            });
-            stop.iter().for_each(|id| self.jobs.cancel(*id));
+            self.coming_inline(ui);
             ui.add_space(6.0);
             ui.dim(if first { t!("Your library opens once Windows games are ready. The rest goes on in the background.") } else { t!("Games can't be started until this finishes.") });
             if let Some(j) = self.jobs.list.iter().filter(|j| ids.contains(&j.id)).last() {

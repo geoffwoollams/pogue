@@ -80,6 +80,7 @@ impl Gui {
                 });
             });
             self.ready_inline(ui);
+            self.coming_inline(ui);
 
             ui.add_space(6.0);
             section(ui, t!("Your library"), colour(ui, (120, 175, 240), (30, 95, 180)), |ui| {

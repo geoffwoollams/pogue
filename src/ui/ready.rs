@@ -771,6 +771,16 @@ impl Gui {
         self.ready_tiles(ui, &all, text);
     }
 
+    /// What a first start gets from another computer, below that.
+    pub(super) fn coming_inline(&mut self, ui: &mut egui::Ui) {
+        let ids = self.overlay_jobs();
+        let Some(j) = self.jobs.list.iter().find(|j| ids.contains(&j.id) && j.cancel.is_some() && j.state == JobState::Running) else { return };
+        ui.add_space(8.0);
+        if going_on(ui, &j.step, j.progress, j.stopped()) {
+            self.jobs.cancel(j.id);
+        }
+    }
+
     fn ready_tiles(&mut self, ui: &mut egui::Ui, all: &[(Kind, Now)], text: Color32) {
         let gap = 6.0;
         // (in a low window lines instead, or they reach over the top of it)
