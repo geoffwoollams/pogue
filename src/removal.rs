@@ -55,6 +55,11 @@ fn place(p: &Path) -> Option<PathBuf> {
     Some(trail(p.parent()?).1.join(p.file_name()?))
 }
 
+/// Whether something is said about a place, but not which it is.
+fn is_nowhere(p: &Path) -> bool {
+    !p.as_os_str().is_empty() && place(p).is_none()
+}
+
 fn is_link(p: &Path) -> bool {
     p.symlink_metadata().is_ok_and(|m| m.file_type().is_symlink())
 }
@@ -709,6 +714,10 @@ fn windows(w: &World, g: &WinGame) -> Offer {
         let disk = Some(os.disk.clone()).filter(|_| !inside);
         return Offer { files: choice(w, disk.into_iter().chain(own)), saves: Choice::no(Why::InFiles), ..Default::default() };
     }
+    if is_nowhere(&g.prefix) {
+        // (it may be in the game's folder, and couldn't be kept out of what goes)
+        return Offer { files: Choice::no(Why::General), saves: Choice::no(Why::General), ..Default::default() };
+    }
     let folder = own_folder(g);
     let mut o = Offer { files: only_its_own(choice(w, [folder.clone()]), &called(&g.title, &g.exe), true), whole: whole_prefix(w, &g.prefix, g.created_prefix), ..Default::default() };
     if o.whole.is_some() && matches!(o.files.why, Some(Why::Gone | Why::General)) && g.exe.starts_with(&g.prefix) {
@@ -817,7 +826,7 @@ fn store(w: &World, app: &App, slot: Option<&str>) -> Offer {
     let package = |p: &PathBuf| ["AppxManifest.xml", "appxmanifest.xml"].iter().any(|m| p.join(m).is_file());
     let files = match from.is_empty() {
         true => Choice { hidden: true, ..Default::default() },
-        false if from.iter().any(|p| p.is_dir() && !package(p)) => Choice::no(Why::General),
+        false if from.iter().any(|p| p.is_dir() && !package(p)) || is_nowhere(&app.prefix) => Choice::no(Why::General),
         false => choice(w, from),
     };
     let mut o = Offer { files, ..Default::default() };

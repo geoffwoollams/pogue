@@ -68,7 +68,7 @@ impl Data {
     pub fn icons(&self) -> PathBuf {
         self.dir.join("icons")
     }
-    fn source_file(&self, name: &str) -> PathBuf {
+    pub fn source_file(&self, name: &str) -> PathBuf {
         self.sources().join(format!("{name}.source"))
     }
 

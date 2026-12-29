@@ -636,3 +636,18 @@ fn a_companys_folder_is_no_game() {
     h.remove("win:kites", &["files"]);
     assert!(!h.there("disk/Maker/Kites") && h.there("disk/Maker/Boats/a.dat") && h.there("disk/Maker/readme.txt"));
 }
+
+/// A prefix whose place can't be told may be in what would go.
+#[test]
+fn a_prefix_that_cant_be_placed() {
+    let h = Home::new("dots");
+    h.prefix("disk/Kites/pfx");
+    h.file("disk/Kites/kites.exe");
+    h.file(&format!("disk/Kites/pfx/{SAVES}/1.sav"));
+    for prefix in ["disk/Kites/data/../pfx", "disk/Boats/../Kites/pfx"] {
+        h.win("kites", "Kites", "Windows", "disk/Kites/kites.exe", prefix, json!({}));
+        assert!(h.cant("win:kites", &["files"]).contains("Nothing was removed"), "{prefix}");
+        assert!(h.cant("win:kites", &["saves"]).contains("Nothing was removed"), "{prefix}");
+    }
+    assert!(h.there("disk/Kites/kites.exe") && h.there(&format!("disk/Kites/pfx/{SAVES}/1.sav")) && h.is_in_library("kites"));
+}
