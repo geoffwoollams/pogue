@@ -11489,10 +11489,6 @@ msgstr "{title} đã có bản lưu, nên các bản lưu trước đây vẫn n
 msgid "Also in it: {what} ({names})"
 msgstr "Bên trong còn có: {what} ({names})"
 
-#: src/ui/removal.rs:85
-msgid "Not the game's, so it stays: {what} ({names})"
-msgstr "Không phải của game nên được giữ lại: {what} ({names})"
-
 #: src/ui/removal.rs:117
 msgid "If its whole Wine prefix goes, this goes too: {what} ({names})"
 msgstr "Nếu toàn bộ prefix Wine của game được chuyển đi, những thứ này cũng đi theo: {what} ({names})"
@@ -11516,3 +11512,11 @@ msgstr[0] "{n} chương trình"
 msgid "{n} other file"
 msgid_plural "{n} other files"
 msgstr[0] "{n} tệp khác"
+
+#: src/removal.rs:56
+msgid "Pogue can't tell whether everything in its folder is this game's, so it stays."
+msgstr "Pogue không thể biết mọi thứ trong thư mục có phải đều của game này hay không, nên thư mục được giữ lại."
+
+#: src/ui/removal.rs:85
+msgid "It didn't come with the game, so it stays: {what} ({names})"
+msgstr "Không đi kèm với game nên được giữ lại: {what} ({names})"

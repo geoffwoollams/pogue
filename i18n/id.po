@@ -11489,10 +11489,6 @@ msgstr "{title} sudah punya data simpanan, jadi yang dulu tetap ada di {file}."
 msgid "Also in it: {what} ({names})"
 msgstr "Juga ada di dalamnya: {what} ({names})"
 
-#: src/ui/removal.rs:85
-msgid "Not the game's, so it stays: {what} ({names})"
-msgstr "Bukan milik game, jadi tetap ada: {what} ({names})"
-
 #: src/ui/removal.rs:117
 msgid "If its whole Wine prefix goes, this goes too: {what} ({names})"
 msgstr "Jika seluruh prefix Wine-nya dipindahkan, ini juga ikut: {what} ({names})"
@@ -11516,3 +11512,11 @@ msgstr[0] "{n} program"
 msgid "{n} other file"
 msgid_plural "{n} other files"
 msgstr[0] "{n} file lain"
+
+#: src/removal.rs:56
+msgid "Pogue can't tell whether everything in its folder is this game's, so it stays."
+msgstr "Pogue tidak dapat memastikan apakah semua isi foldernya milik game ini, jadi tetap ada."
+
+#: src/ui/removal.rs:85
+msgid "It didn't come with the game, so it stays: {what} ({names})"
+msgstr "Tidak disertakan bersama game, jadi tetap ada: {what} ({names})"

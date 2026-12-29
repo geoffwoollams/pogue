@@ -1657,7 +1657,7 @@ msgstr ""
 msgid "Couldn't read the library: {e}"
 msgstr ""
 
-#: src/removal.rs:694
+#: src/removal.rs:717
 msgid "Couldn't remove {title}: {e}"
 msgstr ""
 
@@ -3156,6 +3156,10 @@ msgstr ""
 msgid "It can't come: {name} didn't keep the files, and has no internet to get them again."
 msgstr ""
 
+#: src/ui/removal.rs:85
+msgid "It didn't come with the game, so it stays: {what} ({names})"
+msgstr ""
+
 #: src/ui/account.rs:85
 msgid "It didn't work. Try again, or ask at the desk."
 msgstr ""
@@ -3307,7 +3311,7 @@ msgstr ""
 msgid "Its folder is away"
 msgstr ""
 
-#: src/removal.rs:54
+#: src/removal.rs:55
 msgid "Its folder isn't only this game's, so it stays."
 msgstr ""
 
@@ -3319,7 +3323,7 @@ msgstr ""
 msgid "Its own install prefix"
 msgstr ""
 
-#: src/removal.rs:57
+#: src/removal.rs:59
 msgid "Its saves are among its files and go with them."
 msgstr ""
 
@@ -3988,7 +3992,7 @@ msgstr ""
 msgid "Mouse pointer:"
 msgstr ""
 
-#: src/removal.rs:723
+#: src/removal.rs:746
 msgid "Moving {folder} to the Trash"
 msgstr ""
 
@@ -4202,7 +4206,7 @@ msgstr ""
 msgid "No place of that name was found."
 msgstr ""
 
-#: src/removal.rs:56
+#: src/removal.rs:58
 msgid "No saves were found."
 msgstr ""
 
@@ -4314,10 +4318,6 @@ msgstr ""
 msgid "Not taken from {name}, as it isn't what its makers publish: {what}. Pogue downloads it itself."
 msgstr ""
 
-#: src/ui/removal.rs:85
-msgid "Not the game's, so it stays: {what} ({names})"
-msgstr ""
-
 #: src/ui/folders.rs:447
 msgid "Not there at the moment. Its games stay in the library."
 msgstr ""
@@ -4350,11 +4350,11 @@ msgstr ""
 msgid "Nothing to remove"
 msgstr ""
 
-#: src/removal.rs:636
+#: src/removal.rs:659
 msgid "Nothing was removed. {why}"
 msgstr ""
 
-#: src/removal.rs:667
+#: src/removal.rs:690
 msgid "Nothing was removed: the game's folders have changed since you were asked. Try it again."
 msgstr ""
 
@@ -5100,6 +5100,10 @@ msgstr ""
 msgid "Pogue can't read this game's options, so it doesn't know what the game may reach on the network. The file is damaged: {file}. Repair it, or delete it to start with new options."
 msgstr ""
 
+#: src/removal.rs:56
+msgid "Pogue can't tell whether everything in its folder is this game's, so it stays."
+msgstr ""
+
 #: src/dosboot.rs:124
 msgid "Pogue can't tell which MS-DOS is on {file}"
 msgstr ""
@@ -5116,7 +5120,7 @@ msgstr ""
 msgid "Pogue couldn't reach the desktop to show it on"
 msgstr ""
 
-#: src/removal.rs:58
+#: src/removal.rs:60
 msgid "Pogue couldn't read all of its library, so this stays."
 msgstr ""
 
@@ -5576,7 +5580,7 @@ msgstr ""
 msgid "Remove…"
 msgstr ""
 
-#: src/removal.rs:795
+#: src/removal.rs:828
 msgid "Removing its prefix"
 msgstr ""
 
@@ -5616,9 +5620,9 @@ msgid "Removing {runner}"
 msgstr ""
 
 #: src/android.rs:1168
-#: src/removal.rs:691
-#: src/removal.rs:699
-#: src/removal.rs:830
+#: src/removal.rs:714
+#: src/removal.rs:722
+#: src/removal.rs:863
 #: src/ui/android.rs:240
 #: src/ui/removal.rs:138
 msgid "Removing {title}"
@@ -9103,7 +9107,7 @@ msgstr ""
 msgid "couldn't create {folder}: {e}"
 msgstr ""
 
-#: src/removal.rs:798
+#: src/removal.rs:831
 #: src/runtime.rs:864
 #: src/util.rs:184
 msgid "couldn't delete {folder}: {e}"
@@ -9690,7 +9694,7 @@ msgid "not a package or slot name: {name} {slot}"
 msgstr ""
 
 #: src/removal/taking.rs:87
-#: src/removal/taking.rs:116
+#: src/removal/taking.rs:114
 msgid "not all of it can be read, or another drive is in it"
 msgstr ""
 
@@ -10237,7 +10241,7 @@ msgstr ""
 msgid "uwptool.py {what} failed: {message}"
 msgstr ""
 
-#: src/removal.rs:747
+#: src/removal.rs:770
 msgid "version {slot} is removed"
 msgstr ""
 
@@ -10607,7 +10611,7 @@ msgid "{folder} already exists: choose another folder, or move it away first"
 msgstr ""
 
 #: src/android.rs:1184
-#: src/removal.rs:775
+#: src/removal.rs:808
 msgid "{folder} couldn't be moved to the Trash and stays: {e}"
 msgstr ""
 
@@ -11374,11 +11378,11 @@ msgid "{title} is installed."
 msgstr ""
 
 #: src/android.rs:1200
-#: src/removal.rs:748
+#: src/removal.rs:771
 msgid "{title} is removed"
 msgstr ""
 
-#: src/removal.rs:744
+#: src/removal.rs:767
 msgid "{title} is removed, but not all of its files: {why}"
 msgstr ""
 
@@ -11388,8 +11392,8 @@ msgstr ""
 
 #: src/export/games.rs:25
 #: src/export.rs:128
-#: src/removal.rs:633
-#: src/removal.rs:671
+#: src/removal.rs:656
+#: src/removal.rs:694
 msgid "{title} is running: close it first"
 msgstr ""
 
@@ -11419,7 +11423,7 @@ msgstr ""
 msgid "{title} is still being installed: finish that first"
 msgstr ""
 
-#: src/removal.rs:675
+#: src/removal.rs:698
 #: src/ui/android.rs:243
 msgid "{title} is still in Steam: {e}"
 msgstr ""
@@ -11442,7 +11446,7 @@ msgid "{title} isn't installed yet"
 msgstr ""
 
 #: src/bundle.rs:529
-#: src/removal.rs:700
+#: src/removal.rs:723
 msgid "{title} isn't set up any more"
 msgstr ""
 
@@ -11485,7 +11489,7 @@ msgstr ""
 msgid "{title} stopped: {e}."
 msgstr ""
 
-#: src/removal.rs:53
+#: src/removal.rs:54
 msgid "{title} uses this too, so it stays."
 msgstr ""
 
@@ -11503,7 +11507,7 @@ msgstr ""
 
 #: src/bundle.rs:305
 #: src/bundle.rs:800
-#: src/removal.rs:55
+#: src/removal.rs:57
 msgid "{title}'s files aren't there"
 msgstr ""
 

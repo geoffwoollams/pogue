@@ -11549,10 +11549,6 @@ msgstr "Kua whai tiakinga kē a {title}, nō reira ka noho tonu ngā tiakinga o 
 msgid "Also in it: {what} ({names})"
 msgstr "Kei roto anō hoki: {what} ({names})"
 
-#: src/ui/removal.rs:85
-msgid "Not the game's, so it stays: {what} ({names})"
-msgstr "Ehara i te mea nō te kēmu, nō reira ka noho tonu: {what} ({names})"
-
 #: src/ui/removal.rs:117
 msgid "If its whole Wine prefix goes, this goes too: {what} ({names})"
 msgstr "Ki te nekehia katoatia tōna kuhimua Wine, ka nekehia anō hoki ēnei: {what} ({names})"
@@ -11580,3 +11576,11 @@ msgid "{n} other file"
 msgid_plural "{n} other files"
 msgstr[0] "{n} kōnae kē atu"
 msgstr[1] "{n} kōnae kē atu"
+
+#: src/removal.rs:56
+msgid "Pogue can't tell whether everything in its folder is this game's, so it stays."
+msgstr "Kāore e taea e Pogue te mōhio mēnā nō tēnei kēmu ngā mea katoa kei tōna kōpaki, nō reira ka noho tonu."
+
+#: src/ui/removal.rs:85
+msgid "It didn't come with the game, so it stays: {what} ({names})"
+msgstr "Kāore i tae mai i te taha o te kēmu, nō reira ka noho tonu: {what} ({names})"

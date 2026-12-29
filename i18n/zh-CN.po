@@ -11489,10 +11489,6 @@ msgstr "{title} 已有存档，因此以前的存档保留在 {file}。"
 msgid "Also in it: {what} ({names})"
 msgstr "其中还有：{what}（{names}）"
 
-#: src/ui/removal.rs:85
-msgid "Not the game's, so it stays: {what} ({names})"
-msgstr "不属于游戏，因此会保留：{what}（{names}）"
-
 #: src/ui/removal.rs:117
 msgid "If its whole Wine prefix goes, this goes too: {what} ({names})"
 msgstr "如果移走它的整个 Wine 前缀，以下内容也会一起移走：{what}（{names}）"
@@ -11516,3 +11512,11 @@ msgstr[0] "{n} 个程序"
 msgid "{n} other file"
 msgid_plural "{n} other files"
 msgstr[0] "{n} 个其他文件"
+
+#: src/removal.rs:56
+msgid "Pogue can't tell whether everything in its folder is this game's, so it stays."
+msgstr "Pogue 无法判断文件夹中的所有内容是否都属于此游戏，因此会保留。"
+
+#: src/ui/removal.rs:85
+msgid "It didn't come with the game, so it stays: {what} ({names})"
+msgstr "不是随游戏附带的，因此会保留：{what}（{names}）"

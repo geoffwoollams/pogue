@@ -11489,10 +11489,6 @@ msgstr "{title} にはすでにセーブデータがあるため、以前のも�
 msgid "Also in it: {what} ({names})"
 msgstr "ほかに含まれるもの：{what}（{names}）"
 
-#: src/ui/removal.rs:85
-msgid "Not the game's, so it stays: {what} ({names})"
-msgstr "ゲームのものではないため残ります：{what}（{names}）"
-
 #: src/ui/removal.rs:117
 msgid "If its whole Wine prefix goes, this goes too: {what} ({names})"
 msgstr "Wine プレフィックス全体を移動すると、これも一緒に移動されます：{what}（{names}）"
@@ -11516,3 +11512,11 @@ msgstr[0] "プログラム {n} 個"
 msgid "{n} other file"
 msgid_plural "{n} other files"
 msgstr[0] "その他のファイル {n} 個"
+
+#: src/removal.rs:56
+msgid "Pogue can't tell whether everything in its folder is this game's, so it stays."
+msgstr "フォルダーの中身がすべてこのゲームのものかどうか Pogue には判断できないため、残ります。"
+
+#: src/ui/removal.rs:85
+msgid "It didn't come with the game, so it stays: {what} ({names})"
+msgstr "ゲームに付属していたものではないため残ります：{what}（{names}）"

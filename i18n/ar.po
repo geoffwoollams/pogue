@@ -11789,10 +11789,6 @@ msgstr "لدى {title} ملفات حفظ بالفعل، لذلك تبقى الم
 msgid "Also in it: {what} ({names})"
 msgstr "فيه أيضاً: {what} ({names})"
 
-#: src/ui/removal.rs:85
-msgid "Not the game's, so it stays: {what} ({names})"
-msgstr "ليس من ملفات اللعبة، لذلك يبقى: {what} ({names})"
-
 #: src/ui/removal.rs:117
 msgid "If its whole Wine prefix goes, this goes too: {what} ({names})"
 msgstr "إذا نُقلت بادئة Wine الخاصة بها كاملةً، يُنقل معها أيضاً: {what} ({names})"
@@ -11836,3 +11832,11 @@ msgstr[2] "ملفان آخران"
 msgstr[3] "{n} ملفات أخرى"
 msgstr[4] "{n} ملفاً آخر"
 msgstr[5] "{n} ملف آخر"
+
+#: src/removal.rs:56
+msgid "Pogue can't tell whether everything in its folder is this game's, so it stays."
+msgstr "لا يستطيع Pogue معرفة ما إذا كان كل ما في المجلد يخص هذه اللعبة، لذلك يبقى."
+
+#: src/ui/removal.rs:85
+msgid "It didn't come with the game, so it stays: {what} ({names})"
+msgstr "لم يأتِ مع اللعبة، لذلك يبقى: {what} ({names})"

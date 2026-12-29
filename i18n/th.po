@@ -11489,10 +11489,6 @@ msgstr "{title} มีเซฟอยู่แล้ว เซฟเดิมจ
 msgid "Also in it: {what} ({names})"
 msgstr "ข้างในยังมี: {what} ({names})"
 
-#: src/ui/removal.rs:85
-msgid "Not the game's, so it stays: {what} ({names})"
-msgstr "ไม่ใช่ของเกม จึงเก็บไว้: {what} ({names})"
-
 #: src/ui/removal.rs:117
 msgid "If its whole Wine prefix goes, this goes too: {what} ({names})"
 msgstr "หากย้ายพรีฟิกซ์ Wine ของเกมไปทั้งหมด สิ่งเหล่านี้จะถูกย้ายไปด้วย: {what} ({names})"
@@ -11516,3 +11512,11 @@ msgstr[0] "โปรแกรม {n} ไฟล์"
 msgid "{n} other file"
 msgid_plural "{n} other files"
 msgstr[0] "ไฟล์อื่น {n} ไฟล์"
+
+#: src/removal.rs:56
+msgid "Pogue can't tell whether everything in its folder is this game's, so it stays."
+msgstr "Pogue ไม่สามารถบอกได้ว่าทุกอย่างในโฟลเดอร์เป็นของเกมนี้หรือไม่ จึงเก็บไว้"
+
+#: src/ui/removal.rs:85
+msgid "It didn't come with the game, so it stays: {what} ({names})"
+msgstr "ไม่ได้มาพร้อมกับเกม จึงเก็บไว้: {what} ({names})"

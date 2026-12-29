@@ -11609,10 +11609,6 @@ msgstr "{title} ma już zapisy, więc wcześniejsze zostają w {file}."
 msgid "Also in it: {what} ({names})"
 msgstr "Jest tam też: {what} ({names})"
 
-#: src/ui/removal.rs:85
-msgid "Not the game's, so it stays: {what} ({names})"
-msgstr "Nie należy do gry, więc zostaje: {what} ({names})"
-
 #: src/ui/removal.rs:117
 msgid "If its whole Wine prefix goes, this goes too: {what} ({names})"
 msgstr "Jeśli przeniesiony zostanie cały jej prefiks Wine, razem z nim także: {what} ({names})"
@@ -11644,3 +11640,11 @@ msgid_plural "{n} other files"
 msgstr[0] "{n} inny plik"
 msgstr[1] "{n} inne pliki"
 msgstr[2] "{n} innych plików"
+
+#: src/removal.rs:56
+msgid "Pogue can't tell whether everything in its folder is this game's, so it stays."
+msgstr "Pogue nie może stwierdzić, czy wszystko w folderze należy do tej gry, więc folder zostaje."
+
+#: src/ui/removal.rs:85
+msgid "It didn't come with the game, so it stays: {what} ({names})"
+msgstr "Nie było dołączone do gry, więc zostaje: {what} ({names})"

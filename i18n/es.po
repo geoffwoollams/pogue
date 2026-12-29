@@ -11550,10 +11550,6 @@ msgstr "{title} ya tiene partidas guardadas, así que las anteriores se quedan e
 msgid "Also in it: {what} ({names})"
 msgstr "También contiene: {what} ({names})"
 
-#: src/ui/removal.rs:85
-msgid "Not the game's, so it stays: {what} ({names})"
-msgstr "No es del juego, así que se queda: {what} ({names})"
-
 #: src/ui/removal.rs:117
 msgid "If its whole Wine prefix goes, this goes too: {what} ({names})"
 msgstr "Si se mueve todo su prefijo de Wine, también se va esto: {what} ({names})"
@@ -11581,3 +11577,11 @@ msgid "{n} other file"
 msgid_plural "{n} other files"
 msgstr[0] "{n} archivo más"
 msgstr[1] "{n} archivos más"
+
+#: src/removal.rs:56
+msgid "Pogue can't tell whether everything in its folder is this game's, so it stays."
+msgstr "Pogue no puede saber si todo lo que hay en su carpeta es de este juego, así que se queda."
+
+#: src/ui/removal.rs:85
+msgid "It didn't come with the game, so it stays: {what} ({names})"
+msgstr "No venía con el juego, así que se queda: {what} ({names})"

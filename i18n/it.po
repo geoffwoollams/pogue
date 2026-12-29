@@ -11549,10 +11549,6 @@ msgstr "{title} ha già dei salvataggi, quindi quelli precedenti restano in {fil
 msgid "Also in it: {what} ({names})"
 msgstr "Contiene anche: {what} ({names})"
 
-#: src/ui/removal.rs:85
-msgid "Not the game's, so it stays: {what} ({names})"
-msgstr "Non è del gioco, quindi resta: {what} ({names})"
-
 #: src/ui/removal.rs:117
 msgid "If its whole Wine prefix goes, this goes too: {what} ({names})"
 msgstr "Se viene spostato tutto il suo prefisso Wine, va via anche questo: {what} ({names})"
@@ -11580,3 +11576,11 @@ msgid "{n} other file"
 msgid_plural "{n} other files"
 msgstr[0] "{n} altro file"
 msgstr[1] "{n} altri file"
+
+#: src/removal.rs:56
+msgid "Pogue can't tell whether everything in its folder is this game's, so it stays."
+msgstr "Pogue non può sapere se tutto ciò che è nella cartella appartiene a questo gioco, quindi resta."
+
+#: src/ui/removal.rs:85
+msgid "It didn't come with the game, so it stays: {what} ({names})"
+msgstr "Non è arrivato con il gioco, quindi resta: {what} ({names})"

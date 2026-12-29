@@ -11609,10 +11609,6 @@ msgstr "{title}: сохранения уже есть, поэтому прежн
 msgid "Also in it: {what} ({names})"
 msgstr "Там также есть: {what} ({names})"
 
-#: src/ui/removal.rs:85
-msgid "Not the game's, so it stays: {what} ({names})"
-msgstr "Не относится к игре и поэтому остаётся: {what} ({names})"
-
 #: src/ui/removal.rs:117
 msgid "If its whole Wine prefix goes, this goes too: {what} ({names})"
 msgstr "Если перемещается весь её префикс Wine, вместе с ним перемещается и это: {what} ({names})"
@@ -11644,3 +11640,11 @@ msgid_plural "{n} other files"
 msgstr[0] "{n} другой файл"
 msgstr[1] "{n} других файла"
 msgstr[2] "{n} других файлов"
+
+#: src/removal.rs:56
+msgid "Pogue can't tell whether everything in its folder is this game's, so it stays."
+msgstr "Pogue не может определить, всё ли в папке относится к этой игре, поэтому она остаётся."
+
+#: src/ui/removal.rs:85
+msgid "It didn't come with the game, so it stays: {what} ({names})"
+msgstr "Не входило в комплект игры и поэтому остаётся: {what} ({names})"

@@ -11549,10 +11549,6 @@ msgstr "{title} की सेव फ़ाइलें पहले से ह�
 msgid "Also in it: {what} ({names})"
 msgstr "इसमें यह भी है: {what} ({names})"
 
-#: src/ui/removal.rs:85
-msgid "Not the game's, so it stays: {what} ({names})"
-msgstr "यह गेम का नहीं है, इसलिए बना रहता है: {what} ({names})"
-
 #: src/ui/removal.rs:117
 msgid "If its whole Wine prefix goes, this goes too: {what} ({names})"
 msgstr "अगर इसका पूरा Wine प्रीफ़िक्स हटाया जाता है, तो यह भी जाता है: {what} ({names})"
@@ -11580,3 +11576,11 @@ msgid "{n} other file"
 msgid_plural "{n} other files"
 msgstr[0] "{n} दूसरी फ़ाइल"
 msgstr[1] "{n} दूसरी फ़ाइलें"
+
+#: src/removal.rs:56
+msgid "Pogue can't tell whether everything in its folder is this game's, so it stays."
+msgstr "Pogue यह नहीं बता सकता कि इस फ़ोल्डर में सब कुछ इसी गेम का है या नहीं, इसलिए यह बना रहता है."
+
+#: src/ui/removal.rs:85
+msgid "It didn't come with the game, so it stays: {what} ({names})"
+msgstr "यह गेम के साथ नहीं आया था, इसलिए बना रहता है: {what} ({names})"

@@ -11549,10 +11549,6 @@ msgstr "{title} oyununun zaten kayıtları var, bu yüzden öncekiler şurada ka
 msgid "Also in it: {what} ({names})"
 msgstr "İçinde ayrıca var: {what} ({names})"
 
-#: src/ui/removal.rs:85
-msgid "Not the game's, so it stays: {what} ({names})"
-msgstr "Oyuna ait değil, bu yüzden kalır: {what} ({names})"
-
 #: src/ui/removal.rs:117
 msgid "If its whole Wine prefix goes, this goes too: {what} ({names})"
 msgstr "Wine prefix'inin tamamı taşınırsa bunlar da taşınır: {what} ({names})"
@@ -11580,3 +11576,11 @@ msgid "{n} other file"
 msgid_plural "{n} other files"
 msgstr[0] "{n} başka dosya"
 msgstr[1] "{n} başka dosya"
+
+#: src/removal.rs:56
+msgid "Pogue can't tell whether everything in its folder is this game's, so it stays."
+msgstr "Pogue, klasördeki her şeyin bu oyuna ait olup olmadığını anlayamadığı için klasör kalır."
+
+#: src/ui/removal.rs:85
+msgid "It didn't come with the game, so it stays: {what} ({names})"
+msgstr "Oyunla birlikte gelmedi, bu yüzden kalır: {what} ({names})"
