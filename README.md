@@ -6,6 +6,29 @@
 
 <p align="center"><i>A complete launcher for Windows, console, Android and Linux games, and the home of the Pogue runners.</i></p>
 
+<table align="center">
+<tr>
+<td align="center"><a href="https://github.com/geoffwoollams/wine-pogue"><img src="https://raw.githubusercontent.com/geoffwoollams/wine-pogue/main/.github/wine-pogue.svg" width="48" alt="wine-pogue" title="wine-pogue"></a><br><sub>Windows</sub></td>
+<td align="center"><a href="https://github.com/geoffwoollams/dosbox-x-pogue"><img src="https://raw.githubusercontent.com/geoffwoollams/dosbox-x-pogue/main/.github/dosbox-x-pogue.svg" width="48" alt="dosbox-x-pogue" title="dosbox-x-pogue"></a><br><sub>DOS</sub></td>
+<td align="center"><a href="https://github.com/geoffwoollams/xbox-pogue"><img src="https://raw.githubusercontent.com/geoffwoollams/xbox-pogue/main/.github/xbox-pogue.svg" width="48" alt="xbox-pogue" title="xbox-pogue"></a><br><sub>Xbox</sub></td>
+<td align="center"><a href="https://github.com/geoffwoollams/xenia-pogue"><img src="https://raw.githubusercontent.com/geoffwoollams/xenia-pogue/main/.github/xenia-pogue.svg" width="48" alt="xenia-pogue" title="xenia-pogue"></a><br><sub>Xbox 360</sub></td>
+<td align="center"><a href="https://github.com/geoffwoollams/psx-pogue"><img src="https://raw.githubusercontent.com/geoffwoollams/psx-pogue/main/.github/psx-pogue.svg" width="48" alt="psx-pogue" title="psx-pogue"></a><br><sub>PlayStation</sub></td>
+<td align="center"><a href="https://github.com/geoffwoollams/ps2-pogue"><img src="https://raw.githubusercontent.com/geoffwoollams/ps2-pogue/main/.github/ps2-pogue.svg" width="48" alt="ps2-pogue" title="ps2-pogue"></a><br><sub>PlayStation 2</sub></td>
+<td align="center"><a href="https://github.com/geoffwoollams/ps3-pogue"><img src="https://raw.githubusercontent.com/geoffwoollams/ps3-pogue/main/.github/ps3-pogue.svg" width="48" alt="ps3-pogue" title="ps3-pogue"></a><br><sub>PlayStation 3</sub></td>
+<td align="center"><a href="https://github.com/geoffwoollams/ppsspp-pogue"><img src="https://raw.githubusercontent.com/geoffwoollams/ppsspp-pogue/main/.github/ppsspp-pogue.svg" width="48" alt="ppsspp-pogue" title="ppsspp-pogue"></a><br><sub>PSP</sub></td>
+</tr>
+<tr>
+<td align="center"><a href="https://github.com/geoffwoollams/dolphin-pogue"><img src="https://raw.githubusercontent.com/geoffwoollams/dolphin-pogue/main/.github/dolphin-pogue.svg" width="48" alt="dolphin-pogue" title="dolphin-pogue"></a><br><sub>GameCube, Wii</sub></td>
+<td align="center"><a href="https://github.com/geoffwoollams/melonds-pogue"><img src="https://raw.githubusercontent.com/geoffwoollams/melonds-pogue/main/.github/melonds-pogue.svg" width="48" alt="melonds-pogue" title="melonds-pogue"></a><br><sub>Nintendo DS</sub></td>
+<td align="center"><a href="https://github.com/geoffwoollams/retro-pogue"><img src="https://raw.githubusercontent.com/geoffwoollams/retro-pogue/main/.github/retro-pogue.svg" width="48" alt="retro-pogue" title="retro-pogue"></a><br><sub>NES to Mega Drive</sub></td>
+<td align="center"><a href="https://github.com/geoffwoollams/flycast-pogue"><img src="https://raw.githubusercontent.com/geoffwoollams/flycast-pogue/main/.github/flycast-pogue.svg" width="48" alt="flycast-pogue" title="flycast-pogue"></a><br><sub>Dreamcast</sub></td>
+<td align="center"><a href="https://github.com/geoffwoollams/waydroid-pogue"><img src="https://raw.githubusercontent.com/geoffwoollams/waydroid-pogue/main/.github/waydroid-pogue.svg" width="48" alt="waydroid-pogue" title="waydroid-pogue"></a><br><sub>Android</sub></td>
+<td align="center"><a href="https://github.com/geoffwoollams/linux-pogue"><img src="https://raw.githubusercontent.com/geoffwoollams/linux-pogue/main/.github/linux-pogue.svg" width="48" alt="linux-pogue" title="linux-pogue"></a><br><sub>Linux</sub></td>
+<td align="center"><a href="https://github.com/geoffwoollams/scummvm-pogue"><img src="https://raw.githubusercontent.com/geoffwoollams/scummvm-pogue/main/.github/scummvm-pogue.svg" width="48" alt="scummvm-pogue" title="scummvm-pogue"></a><br><sub>Adventures</sub></td>
+<td align="center"><a href="https://github.com/geoffwoollams/ruffle-pogue"><img src="https://raw.githubusercontent.com/geoffwoollams/ruffle-pogue/main/.github/ruffle-pogue.svg" width="48" alt="ruffle-pogue" title="ruffle-pogue"></a><br><sub>Flash</sub></td>
+</tr>
+</table>
+
 https://github.com/user-attachments/assets/9fccab35-df4f-44b4-8980-c937788eac54
 
 <p align="center"><a href="https://github.com/geoffwoollams/pogue/wiki/Video-credits">Credits for the games in the video</a></p>
