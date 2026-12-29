@@ -697,3 +697,26 @@ fn files_another_game_is_started_with() {
     h.remove("win:kites", &["files"]);
     assert!(!h.there("disk/Kites") && h.there("disk/Port/port.exe"));
 }
+
+/// The game's folder is gone, and there is a copy of it elsewhere: that is no part of it.
+#[test]
+fn a_copy_isnt_the_game() {
+    let h = Home::new("copy");
+    h.prefix("p");
+    let program: Vec<u8> = (0..5000u32).flat_map(|i| i.to_le_bytes()).collect();
+    let put = |p: &str| std::fs::write(h.file(p), &program).unwrap();
+    put("disk/Kites/kites.exe");
+    h.win("kites", "Kites", "Windows", "disk/Kites/kites.exe", "p", json!({}));
+    // (its program is known by what is in it once it was matched with the list of games)
+    use sha2::Digest;
+    let m = h.p("disk/Kites/kites.exe").metadata().unwrap();
+    use std::os::unix::fs::MetadataExt;
+    let sha: String = sha2::Sha256::digest(&program).iter().map(|b| format!("{b:02x}")).collect();
+    h.win("kites", "Kites", "Windows", "disk/Kites/kites.exe", "p", json!({ "exe_hash": { "sha256": sha, "size": m.len(), "mtime": m.mtime() } }));
+    std::fs::remove_dir_all(h.p("disk/Kites")).unwrap();
+    put("disk/copies/Kites/kites.exe");
+    let said = h.offer("win:kites");
+    assert!(said.contains("why: Some(Gone)"), "{said}");
+    h.remove("win:kites", &[]);
+    assert!(h.there("disk/copies/Kites/kites.exe") && !h.is_in_library("kites"));
+}

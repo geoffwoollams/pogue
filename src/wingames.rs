@@ -391,11 +391,28 @@ pub fn load(id: &str) -> Option<WinGame> {
     serde_json::from_slice::<WinGame>(&data).ok().filter(|g| g.id == id).map(with_kind)
 }
 
+thread_local! {
+    static AS_WRITTEN: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// Do something with the games where they are said to be: one whose folder is gone isn't looked for elsewhere, as what is
+/// found may be a copy.
+pub fn as_written<T>(what: impl FnOnce() -> T) -> T {
+    struct Back(bool);
+    impl Drop for Back {
+        fn drop(&mut self) {
+            AS_WRITTEN.set(self.0);
+        }
+    }
+    let _back = Back(AS_WRITTEN.replace(true));
+    what()
+}
+
 /// A game saved before games had a kind gets it from its program, saved so it's only looked for once. A DOS game
 /// without an icon gets the DOS games' icon: only when it has none, as this copy of the game may be older than the
 /// one on disk (the known games' list may have just put in its icon, which this would write over).
 fn with_kind(mut g: WinGame) -> WinGame {
-    if g.os.is_none() && !g.exe.is_file() && find_moved(&mut g) {
+    if g.os.is_none() && !g.exe.is_file() && !AS_WRITTEN.get() && find_moved(&mut g) {
         let _ = g.save();
     }
     if g.kind.is_none() && g.os.is_none() && g.exe.is_file() {

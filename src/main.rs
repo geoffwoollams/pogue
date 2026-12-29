@@ -810,9 +810,11 @@ fn main() {
                 let Some(id) = args.next() else { std::process::exit(2) };
                 let on: Vec<String> = args.by_ref().collect();
                 let rt = runtime::Runtime::current(&settings::Settings::load());
-                let app = others::find(&id).map(|g| others::to_app(&g)).or_else(|| apps::load(&rt).ok()?.into_iter().find(|a| a.id() == id));
+                // (a version of a Store app: its name@the version)
+                let (id, slot) = id.split_once('@').map_or((id.clone(), None), |(i, s)| (i.to_string(), Some(s.to_string())));
+                let app = wingames::as_written(|| others::find(&id)).map(|g| others::to_app(&g)).or_else(|| apps::load(&rt).ok()?.into_iter().find(|a| a.id() == id));
                 let Some(app) = app else { std::process::exit(3) };
-                let offer = removal::offer(&app, None);
+                let offer = removal::offer(&app, slot.as_deref());
                 println!("{offer:?}"); // not translated: a testing command's output
                 if on.iter().any(|a| a == "--go") {
                     let is = |what: &str| on.iter().any(|a| a == what);
@@ -822,7 +824,7 @@ fn main() {
                     }
                     let ticked = removal::Ticked { files: is("files"), saves: is("saves"), installed: is("installed") };
                     let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
-                    jobs.queue("test", move |ctx| removal::run(ctx, &rt, &app, None, app.title(), ticked, &offer, false)); // not translated: a job run in the terminal (CLI), its title never shown
+                    jobs.queue("test", move |ctx| removal::run(ctx, &rt, &app, slot.as_deref(), app.title(), ticked, &offer, false)); // not translated: a job run in the terminal (CLI), its title never shown
                     std::process::exit(job_in_terminal(jobs));
                 }
                 return;

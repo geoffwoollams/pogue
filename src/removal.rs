@@ -729,7 +729,7 @@ fn entry(app: &App, slot: Option<&str>) -> Entry {
 
 /// What can go with a game. `slot`: only this version of a Store app. This reads folders, and may take a moment.
 pub fn offer(app: &App, slot: Option<&str>) -> Offer {
-    offer_in(&World::now(&entry(app, slot)), app, slot)
+    wingames::as_written(|| offer_in(&World::now(&entry(app, slot)), app, slot))
 }
 
 fn offer_in(w: &World, app: &App, slot: Option<&str>) -> Offer {
@@ -914,6 +914,11 @@ fn delete(t: &Target, keep: &[PathBuf]) -> std::io::Result<()> {
 /// Remove a game from the library, and what was ticked of what `shown` had. Nothing is changed if that isn't to be deleted
 /// any more; once the game is out of the library, what can't be deleted is said.
 pub fn run(ctx: &Ctx, rt: &Runtime, app: &App, slot: Option<&str>, title: &str, ticked: Ticked, shown: &Offer, from_steam: bool) -> Result<String, String> {
+    wingames::as_written(|| remove(ctx, rt, app, slot, title, ticked, shown, from_steam))
+}
+
+#[allow(clippy::too_many_arguments)]
+fn remove(ctx: &Ctx, rt: &Runtime, app: &App, slot: Option<&str>, title: &str, ticked: Ticked, shown: &Offer, from_steam: bool) -> Result<String, String> {
     let console = app.other.as_ref().and_then(|g| Console::of(g.source));
     if slot.is_none() && play::alive_pid(&app.play_key()).is_some() {
         return Err(t!("{title} is running: close it first", title));
