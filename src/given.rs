@@ -1,6 +1,6 @@
-//! What was downloaded for games to run on, kept as it came (`~/.cache/pogue/given`): a Pogue on the same network that lacks
+//! What was downloaded for games to run on, kept as it came (`~/.local/share/pogue/given`): a Pogue on the same network that lacks
 //! it can be given it, and compare it with the checksum that is published. Of each thing only the one in use is kept.
-//! Everything here can be deleted: it is downloaded again if it is needed.
+//! Everything here can be deleted: it is downloaded again (net/source.rs).
 use crate::github;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -19,7 +19,85 @@ pub struct Kept {
 static ONE: Mutex<()> = Mutex::new(());
 
 pub fn dir() -> PathBuf {
+    crate::paths::gui_data().join("given")
+}
+
+/// Where it was until 0.9.3, among what a clean-up of the computer deletes. (An older Pogue that is used again, and the offline
+/// installer, put files there still.)
+fn dir_before() -> PathBuf {
     crate::paths::gui_cache().join("given")
+}
+
+/// Take over what lies where it was before. On the same disk that is done at once, else in the background.
+pub fn move_here() {
+    let (old, new) = (dir_before(), dir());
+    if old.is_symlink() || !old.is_dir() {
+        return;
+    }
+    if !new.exists() {
+        let _one = alone();
+        if std::fs::create_dir_all(new.parent().unwrap_or(&new)).is_ok() && !new.exists() && std::fs::rename(&old, &new).is_ok() {
+            return;
+        }
+    }
+    std::thread::spawn(move || if let Err(e) = move_from(&old, &new) {
+        eprintln!("pogue: {}: {e}", old.display()); // not translated: for the log
+    });
+}
+
+/// One file after the other: what is stopped goes on the next time. Of what is in both the later one stays.
+fn move_from(old: &Path, new: &Path) -> Result<(), String> {
+    for f in std::fs::read_dir(new).into_iter().flatten().flatten() {
+        // (a copy that was cut short)
+        let left = f.metadata().and_then(|m| m.modified()).ok().and_then(|t| t.elapsed().ok()).is_some_and(|a| a > Duration::from_secs(3600));
+        if left && f.file_name().to_string_lossy().starts_with('.') && f.path().is_file() {
+            let _ = std::fs::remove_file(f.path());
+        }
+    }
+    let at = |d: &Path| d.join("kept.json").metadata().and_then(|m| m.modified()).ok();
+    let (theirs, later) = (list(old), at(old) > at(new));
+    for (name, k) in theirs.iter().filter(|(n, _)| !n.starts_with(PACKED)) {
+        let from = old.join(&k.sha256);
+        if github::parse_sha256(&k.sha256).as_deref() != Some(k.sha256.as_str()) || list(new).get(name).is_some_and(|mine| mine == k || !later) {
+            continue;
+        }
+        if from.is_file() {
+            room_for(new, &from)?;
+            put(new, name, &k.version, &k.sha256, &from)?;
+        } else if new.join(&k.sha256).is_file() {
+            put(new, name, &k.version, &k.sha256, &new.join(&k.sha256))?;
+        }
+    }
+    // (framework packages without a name)
+    let named: Vec<&String> = theirs.values().map(|k| &k.sha256).collect();
+    for f in std::fs::read_dir(old).map_err(|e| e.to_string())?.flatten() {
+        let name = f.file_name().to_string_lossy().to_string();
+        if github::parse_sha256(&name).as_ref() == Some(&name) && !named.contains(&&name) && f.file_type().is_ok_and(|t| t.is_file()) && !new.join(&name).exists() {
+            room_for(new, &f.path())?;
+            let _one = alone();
+            std::fs::create_dir_all(new).map_err(|e| e.to_string())?;
+            lay(&f.path(), &new.join(&name))?;
+        }
+    }
+    std::fs::remove_dir_all(old).map_err(|e| e.to_string())
+}
+
+fn room_for(dir: &Path, file: &Path) -> Result<(), String> {
+    let need = file.metadata().map_or(0, |m| m.len()) + (1 << 30);
+    if crate::downloads::free_space(dir).is_some_and(|free| free < need) { Err("there isn't room".into()) } else { Ok(()) } // not translated: for the log
+}
+
+/// Whole or not at all, also from another disk.
+fn lay(from: &Path, to: &Path) -> Result<(), String> {
+    if std::fs::rename(from, to).is_ok() {
+        return Ok(());
+    }
+    let new = to.with_file_name(format!(".{}.{}", to.file_name().unwrap_or_default().to_string_lossy(), std::process::id()));
+    let r = std::fs::copy(from, &new).and_then(|_| std::fs::rename(&new, to)).map_err(|e| format!("{}: {e}", to.display())); // not translated: a path and the system's error
+    if r.is_err() {
+        let _ = std::fs::remove_file(&new);
+    }
+    r
 }
 
 fn list(dir: &Path) -> BTreeMap<String, Kept> {
@@ -80,7 +158,7 @@ fn put_alone(dir: &Path, name: &str, version: &str, sha256: &str, file: &Path) -
     let to = dir.join(sha256);
     std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
     if file != to {
-        crate::consoles::move_in(file, &to)?;
+        lay(file, &to)?;
         let _ = std::fs::remove_file(file);
     }
     let mut all = list(dir);
@@ -185,6 +263,46 @@ fn whole_in(dir: &Path, sha256: &str) -> Option<PathBuf> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// What an older Pogue left in its place comes here, and what is here already gives way only to something later.
+    #[test]
+    fn it_moves_from_where_it_was() {
+        let d = std::env::temp_dir().join(format!("pogue-given-moves-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        let (old, new) = (d.join("cache/given"), d.join("data/given"));
+        let give = |to: &Path, name: &str, text: &str| {
+            let (f, sum) = (d.join("came"), github::sha256_of(text.as_bytes()));
+            std::fs::create_dir_all(&d).unwrap();
+            std::fs::write(&f, text).unwrap();
+            put(to, name, text, &sum, &f).unwrap();
+            sum
+        };
+        let mine = give(&new, "both", "mine");
+        std::thread::sleep(Duration::from_millis(20));
+        let theirs = give(&old, "both", "theirs");
+        let (one, _) = (give(&old, "one", "same"), give(&old, "two", "same"));
+        give(&old, "packed/x", "packed");
+        std::fs::write(old.join("0".repeat(64)), "no name").unwrap();
+        std::fs::write(old.join("rubbish"), "x").unwrap();
+        move_from(&old, &new).unwrap();
+        let all = list(&new);
+        assert!(!old.exists() && all["both"].sha256 == theirs && !new.join(&mine).exists() && whole_in(&new, &theirs).is_some());
+        assert!(all["one"].sha256 == one && all["two"].sha256 == one && whole_in(&new, &one).is_some());
+        assert!(!all.contains_key("packed/x") && new.join("0".repeat(64)).is_file() && !new.join("rubbish").exists());
+        // an older one there doesn't come over this
+        give(&old, "both", "older");
+        std::thread::sleep(Duration::from_millis(20));
+        let last = give(&new, "both", "last");
+        move_from(&old, &new).unwrap();
+        assert_eq!(list(&new)["both"].sha256, last);
+        // a list that leads elsewhere takes nothing along
+        std::fs::create_dir_all(&old).unwrap();
+        std::fs::write(d.join("cache/private"), "private").unwrap();
+        std::fs::write(old.join("kept.json"), r#"{"x":{"version":"1","sha256":"../private"}}"#).unwrap();
+        move_from(&old, &new).unwrap();
+        assert!(d.join("cache/private").is_file() && !list(&new).contains_key("x"));
+        std::fs::remove_dir_all(&d).unwrap();
+    }
 
     #[test]
     fn only_the_newest_is_kept() {

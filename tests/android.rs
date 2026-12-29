@@ -215,9 +215,9 @@ fn set_up_play_and_uninstall() {
     assert!(h.data("waydroid-pogue/addons/ndk").is_dir());
     // the list stays, and what was downloaded is kept as it came, for other computers
     assert_eq!(std::fs::read_dir(h.0.join(ours(".cache/pogue/android"))).unwrap().count(), 1);
-    let kept: serde_json::Value = serde_json::from_slice(&std::fs::read(h.0.join(ours(".cache/pogue/given/kept.json"))).unwrap()).unwrap();
+    let kept: serde_json::Value = serde_json::from_slice(&std::fs::read(h.0.join(ours(".local/share/pogue/given/kept.json"))).unwrap()).unwrap();
     let sha = kept["android/system"]["sha256"].as_str().unwrap();
-    assert_eq!(pogue_arcade_protocol::update::sha256(&h.0.join(ours(".cache/pogue/given")).join(sha)).unwrap().0, sha);
+    assert_eq!(pogue_arcade_protocol::update::sha256(&h.0.join(ours(".local/share/pogue/given")).join(sha)).unwrap().0, sha);
 
     // two games in one go, the second one not for this processor
     let (kye, bad) = (h.game_file("Kye.apk"), h.game_file("bad.xapk"));

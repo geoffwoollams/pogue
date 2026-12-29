@@ -745,7 +745,7 @@ fn a_game_comes_with_what_it_runs_on() {
     let program = |s: &Station| std::fs::read_to_string(s.data("ps2/runtime/ps2-pogue")).unwrap();
     assert!(program(ben).ends_with("# good\n") && program(cleo).ends_with("# other\n"));
     // what came is kept as it is, for the next one
-    assert!(ben.home.join(ours(".cache/pogue/given/kept.json")).is_file());
+    assert!(ben.home.join(ours(".local/share/pogue/given/kept.json")).is_file());
 }
 
 /// The same by "Send to another Pogue", with a code; and a computer in arcade mode neither gives a laptop beside it anything
@@ -1373,7 +1373,7 @@ fn a_new_computer_without_internet() {
     let kites = ana.game("Kites 000001", 300_000);
     (ana.alone, ben.alone) = (true, true);
     // there: wine-pogue as an older Pogue left it (its archive wasn't kept), and a framework package that was kept
-    let given = ana.home.join(ours(".cache/pogue/given"));
+    let given = ana.home.join(ours(".local/share/pogue/given"));
     std::fs::create_dir_all(&given).unwrap();
     std::fs::write(given.join("new"), "a framework package").unwrap();
     let sum = whole_sha(&given.join("new"));
@@ -1421,17 +1421,17 @@ fn a_new_computer_without_internet() {
     assert_eq!(std::fs::read_to_string(here.join("INSTALLED_TAG")).unwrap().trim(), "12.0-pogue1");
     assert_eq!(std::fs::read_to_string(ben.home.join(ours(".local/share/wine-pogue/frameworks/Made.Up.Framework-x64"))).unwrap(), "a framework package");
     // (nobody can compare the one that was packed: it isn't kept here, and there only for a while)
-    let kept = std::fs::read_to_string(ben.home.join(ours(".cache/pogue/given/kept.json"))).unwrap();
+    let kept = std::fs::read_to_string(ben.home.join(ours(".local/share/pogue/given/kept.json"))).unwrap();
     assert!(!kept.contains("wine-pogue") && kept.contains("framework/"), "{kept}");
-    assert_eq!(files(&ben.home.join(ours(".cache/pogue/given"))).len(), 2, "{kept}");
-    let there = ana.home.join(ours(".cache/pogue/given/kept.json"));
+    assert_eq!(files(&ben.home.join(ours(".local/share/pogue/given"))).len(), 2, "{kept}");
+    let there = ana.home.join(ours(".local/share/pogue/given/kept.json"));
     let end = Instant::now() + Duration::from_secs(20);
     while std::fs::read_to_string(&there).unwrap().contains("packed/") {
         assert!(Instant::now() < end, "it stays there");
         std::thread::sleep(Duration::from_millis(200));
     }
     // (the framework package, the PSP's program as it came, and the list of them)
-    assert_eq!(files(&ana.home.join(ours(".cache/pogue/given"))).len(), 3);
+    assert_eq!(files(&ana.home.join(ours(".local/share/pogue/given"))).len(), 3);
 
     // the answer holds for this computer: a game comes with what it runs on, and nobody is asked, here or there
     ben.takes("Ana PC", &["Kites 000001"]);

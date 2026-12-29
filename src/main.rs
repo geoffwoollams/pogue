@@ -188,6 +188,7 @@ fn main() {
         #[cfg(feature = "dev")]
         dev::make_folders();
         migrate::run();
+        given::move_here();
     }
     i18n::set(arcade::language_or(settings::Settings::load().language.as_deref()).as_deref());
     let mut args = std::env::args().skip(1);
