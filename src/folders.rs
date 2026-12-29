@@ -360,6 +360,8 @@ fn tree(dir: &Path) -> Vec<PathBuf> {
 #[derive(Default)]
 struct Scope {
     games: Option<PathBuf>,
+    /// The one new games go into, which is looked through whatever a file in it says.
+    mine: Option<PathBuf>,
     /// Other watched folders, and those of games the library has.
     skip: HashSet<PathBuf>,
 }
@@ -590,7 +592,7 @@ impl Walk<'_> {
                 self.more = true;
                 break;
             }
-            if self.own.contains(f) || self.scope.skip.contains(f) {
+            if self.own.contains(f) || self.scope.skip.contains(f) || gamesdir::is_passed_over(f) && self.scope.mine.as_deref() != Some(f) {
                 continue;
             }
             let mut b = self.folder(f, depth - 1, false);
@@ -861,9 +863,10 @@ fn scope(root: &Path) -> Scope {
         skip.remove(&d);
     }
     let games = real(&s.games_dir());
+    let mine = games.clone();
     #[cfg(feature = "dev")]
     let games = if crate::dev::is_test_games(root) { me } else { games };
-    Scope { games, skip }
+    Scope { games, mine, skip }
 }
 
 fn is_playing() -> bool {
@@ -1352,7 +1355,7 @@ mod tests {
     fn the_consoles_folders() {
         let d = Dir::new("consoles");
         let elsewhere = Dir::new("consoles-elsewhere");
-        let scope = Scope { games: Some(d.0.clone()), skip: [d.0.join("Windows/Mine")].into() };
+        let scope = Scope { games: Some(d.0.clone()), skip: [d.0.join("Windows/Mine")].into(), ..Default::default() };
         let right = d.write("PlayStation/a.chd", PS1);
         // in the wrong one, and in none
         let wrong = d.write("Wii/Kites/b.chd", PS2);

@@ -341,7 +341,7 @@ pub fn scan_existing(known: &[PathBuf], set_up: &[String]) -> Vec<Found> {
     // enough for a prefix's drive_c/Program Files/WindowsApps/<package>
     if let Ok(rd) = std::fs::read_dir(paths::games_root()) {
         for e in rd.flatten() {
-            if e.file_type().map(|t| t.is_dir()).unwrap_or(false) {
+            if e.file_type().map(|t| t.is_dir()).unwrap_or(false) && !crate::gamesdir::is_passed_over(&e.path()) {
                 roots.push((e.path(), 6));
             }
         }

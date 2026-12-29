@@ -217,6 +217,22 @@ fn what_is_put_in_the_consoles_folders() {
 }
 
 #[test]
+fn a_folder_can_be_passed_over() {
+    let h = Home::new("passed-over");
+    h.put("Games/Pogue/DOS/Snake/SNAKE.EXE", &exe(""));
+    h.put("Games/Pogue/Others/PlayStation/a.chd", PS1);
+    h.put("Games/Pogue/Others/Old/game.exe", &exe("PE"));
+    h.put("Games/Pogue/Others/.pogue-ignore", b"");
+    // (one that is there for its own sake is looked through all the same)
+    h.put("Games/Pogue/.pogue-ignore", b"");
+    h.put("Games/Pogue/Older/game.exe", &exe("PE"));
+    let open = h.open();
+    open.until("the others are there", |s| Open::added(s) == ["Snake"] && Open::installs(s) == ["Older"]);
+    drop(open);
+    assert_eq!((h.windows().len(), h.games_of("psx")), (1, 0));
+}
+
+#[test]
 fn archives_are_unpacked_when_asked() {
     let h = Home::new("archives");
     std::fs::create_dir_all(h.p("Games/Pogue/DOS")).unwrap();

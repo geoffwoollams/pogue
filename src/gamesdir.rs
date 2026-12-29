@@ -118,6 +118,13 @@ pub fn shared_of(s: &Settings) -> Vec<PathBuf> {
     all_of(s).into_iter().flat_map(|d| consoles_in(&d).into_iter().chain([d])).collect()
 }
 
+/// A file that says: what is in this folder isn't for the library.
+pub const PASSED_OVER: &str = ".pogue-ignore";
+
+pub fn is_passed_over(dir: &Path) -> bool {
+    dir.join(PASSED_OVER).symlink_metadata().is_ok()
+}
+
 /// Where a game for this console goes: into its folder if `base` is a folder of games, not one chosen just for it.
 pub fn place(base: &Path, console: Option<&str>) -> PathBuf {
     match console {
