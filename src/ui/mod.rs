@@ -366,6 +366,8 @@ pub struct Gui {
     /// The game whose menu was open in the last frame: it is drawn also when scrolled off the screen.
     menu_open: Option<String>,
     running: HashSet<String>,
+    /// Those that began to run and weren't looked at yet for a controller they wait for.
+    untold: HashSet<String>,
     /// Games running or still shutting their prefix down: one that leaves it has its session recorded.
     alive: HashSet<String>,
     starting: HashMap<String, Instant>,
@@ -601,6 +603,7 @@ impl Gui {
             pictures,
             menu_open: None,
             running: HashSet::new(),
+            untold: HashSet::new(),
             alive: HashSet::new(),
             starting: HashMap::new(),
             last_poll: Instant::now() - Duration::from_secs(10),
@@ -1605,8 +1608,12 @@ impl Gui {
                 self.game_ended(&key);
             }
             self.alive = alive;
-            for key in now.difference(&self.running).cloned().collect::<Vec<_>>() {
-                self.say_what_waits(&key);
+            // (of a game that runs as the window opens, once the library is read: its name isn't known before)
+            self.untold.extend(now.difference(&self.running).cloned());
+            for key in std::mem::take(&mut self.untold).into_iter().filter(|k| now.contains(k)) {
+                if !self.say_what_waits(&key) {
+                    self.untold.insert(key);
+                }
             }
             // a game started here is running: out of its way until every game has closed
             let started_here = now.difference(&self.running).any(|k| self.starting.contains_key(k));
