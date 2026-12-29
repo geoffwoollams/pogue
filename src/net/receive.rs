@@ -236,6 +236,9 @@ pub fn my_hello(name: &str, trusted: bool) -> Hello {
 fn caps() -> Vec<&'static str> {
     let arcade = crate::arcade::is_on();
     let mut all: Vec<&str> = proto::CAPS.iter().copied().filter(|c| !arcade || *c != proto::LIBRARY && *c != proto::SOURCE).chain(arcade.then_some(proto::ARCADE)).collect();
+    if !super::source::gives() {
+        all.retain(|c| *c != proto::SOURCE);
+    }
     // for testing (debug builds): a Pogue from before something was there
     if cfg!(debug_assertions) {
         if let Ok(without) = std::env::var("POGUE_TEST_WITHOUT") {
@@ -266,13 +269,16 @@ fn answer(s: std::net::TcpStream, id: &Identity, hub: &Arc<super::lobby::Hub>, e
     };
     let settings = crate::settings::Settings::load();
     let offers = settings.takes_offers();
-    let (seen, gives) = (offers || settings.visible_to_players(), super::source::is_on());
+    let (seen, gives) = (offers || settings.visible_to_players(), super::source::gives());
     if !seen && !gives {
         return Err("not accepting".into());
     }
     let trusted = identity::is_trusted(&ch.remote);
     // (who only asks for files, or finds nothing else here, isn't told whose computer this is)
     let files_only = !seen || theirs.name.is_empty() && theirs.can(proto::SOURCE) && theirs.caps.len() == 1;
+    if files_only && !gives {
+        return Err("not handing anything on".into());
+    }
     let mine = if files_only {
         Hello { name: String::new(), trusted: false, runners: Vec::new(), dosbox: false, caps: vec![proto::SOURCE.into()], ..my_hello("", false) }
     } else {

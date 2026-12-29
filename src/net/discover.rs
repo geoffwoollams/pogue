@@ -30,8 +30,7 @@ struct Announce {
     /// Sent to this computer alone, by one its broadcasts may not reach: answered with the same. (With no port at all it is from
     /// one that only looks what is there, and is answered where it asked.)
     ask: bool,
-    /// The port again where it hands on what games run on (source.rs). A computer that does nothing else has no `port`: Pogues
-    /// that don't know this pass it over.
+    /// The port again where it hands on what games run on (source.rs).
     gives: u16,
 }
 
@@ -74,8 +73,7 @@ impl Discovery {
         };
         let mdns = match mdns_sd::ServiceDaemon::new() {
             Ok(d) => {
-                // (what only hands on files isn't listed anywhere)
-                if let Some(port) = port.filter(|_| shown.seen()) {
+                if let Some(port) = port {
                     let host = format!("pogue-{}.local.", &me[..12]);
                     let props = [("id", me.as_str()), ("name", name), ("v", &super::proto::PROTOCOL.to_string()),
                                  ("pogue", crate::selfinstall::VERSION), ("player", if shown.player { "1" } else { "0" }),
@@ -298,8 +296,8 @@ fn broadcast(me: String, name: String, port: Option<u16>, shown: Shown, peers: A
     let listening = sock.local_addr().map(|a| a.port() == to).unwrap_or(false);
     let me2 = me.clone();
     let send = sock.try_clone().ok();
-    let announce = move |ask: bool| Announce { pogue: super::proto::PROTOCOL, id: me2.clone(), name: if shown.seen() { name.clone() } else { String::new() },
-                                               port: port.filter(|_| shown.seen()).unwrap_or(0), gives: port.filter(|_| shown.gives).unwrap_or(0),
+    let announce = move |ask: bool| Announce { pogue: super::proto::PROTOCOL, id: me2.clone(), name: name.clone(), port: port.unwrap_or(0),
+                                               gives: port.filter(|_| shown.gives).unwrap_or(0),
                                                v: crate::selfinstall::VERSION.into(), player: shown.player, offers: shown.offers, arcade: crate::arcade::is_on(), ask };
     let msg = serde_json::to_vec(&announce(false)).unwrap_or_default();
     let asking = serde_json::to_vec(&announce(true)).unwrap_or_default();

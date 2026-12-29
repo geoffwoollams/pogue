@@ -220,7 +220,7 @@ fn is_on() -> bool {
     match *l {
         Some((t, is)) if t.elapsed() < Duration::from_secs(1) => is,
         _ => {
-            let is = super::is_on();
+            let is = super::gives();
             *l = Some((Instant::now(), is));
             is
         }
@@ -330,6 +330,10 @@ fn send(ch: &mut Channel, mut from: impl Read, at: u64, size: u64, begun: Instan
     // (what they take in a while, without the time this side held back)
     let (mut since, mut bytes, mut waited) = (Instant::now(), 0u64, Duration::ZERO);
     while left > 0 {
+        // (switched off meanwhile: it ends at once)
+        if !is_on() {
+            return Err("not handing anything on".into());
+        }
         let want = left.min(PIECE as u64) as usize;
         from.read_exact(&mut buf[..want]).map_err(|_| "the file changed meanwhile")?;
         let wait = pace(want as u64);

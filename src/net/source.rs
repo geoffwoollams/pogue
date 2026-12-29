@@ -26,7 +26,7 @@ mod tests;
 
 pub use taking::{get, Not};
 
-/// Whether this Pogue hands on what games run on, and asks others for it.
+/// Whether this Pogue asks others for what games run on.
 pub fn is_on() -> bool {
     // (what is built and tested on its own has nobody to ask)
     #[cfg(debug_assertions)]
@@ -41,6 +41,18 @@ pub fn is_on() -> bool {
 
 fn may_be(s: &Settings, arcade: bool) -> bool {
     s.network_pass_on && !arcade
+}
+
+/// Whether it hands them on too: never where others aren't to find this computer. Then nothing listens here, and nobody is answered.
+pub fn gives() -> bool {
+    #[cfg(test)]
+    return is_on();
+    #[cfg(not(test))]
+    (is_on() && may_be_found(&Settings::load()))
+}
+
+pub fn may_be_found(s: &Settings) -> bool {
+    s.network_visible
 }
 
 fn held<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {

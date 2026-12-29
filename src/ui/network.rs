@@ -50,7 +50,7 @@ impl Gui {
         let wake = self.wake();
         let name = crate::net::shown_name(&self.settings);
         self.hub.family.set_can_ask(self.arcade.is_none());
-        let shown = crate::net::discover::Shown { offers: self.settings.takes_offers(), player: self.settings.visible_to_players(), family: false, gives: crate::net::source::is_on() };
+        let shown = crate::net::discover::Shown { offers: self.settings.takes_offers(), player: self.settings.visible_to_players(), family: false, gives: crate::net::source::gives() };
         match crate::net::Service::start(&name, shown, &self.hub, std::sync::Arc::new(wake)) {
             Ok(s) => {
                 if let Some(e) = &s.error {
@@ -477,9 +477,17 @@ impl Gui {
         super::check(ui, &mut self.settings.network_visible, t!("Let other Pogues on this network find me"))
             .on_hover_text(t!("Other Pogues on this network see this computer by its name and can offer it games and saves. Nothing \
                                comes without you accepting it here."));
-        super::check(ui, &mut self.settings.network_pass_on, t!("Share what games run on with other Pogues on this network"))
+        // (nothing is handed on by a computer that isn't to be found, whatever was chosen here)
+        let found = crate::net::source::may_be_found(&self.settings);
+        let mut shares = self.settings.network_pass_on && found;
+        ui.add_enabled_ui(found, |ui| super::check(ui, &mut shares, t!("Share what games run on with other Pogues on this network"))).inner
             .on_hover_text(t!("Each file that Pogue and the games need is downloaded from the internet once, and then passed on between the \
                                computers here. Your games, saves, settings and BIOS files are never passed on this way."));
+        if found {
+            self.settings.network_pass_on = shares;
+        } else {
+            ui.dim(t!("Nothing is shared while other Pogues can't find this one."));
+        }
         super::theme::headline(ui, t!("This computer's name"));
         let host = { let mut s = self.settings.clone(); s.network_name.clear(); crate::net::computer_name(&s) };
         ui.add(egui::TextEdit::singleline(&mut self.settings.network_name).hint_text(host).desired_width(280.0).roomy());

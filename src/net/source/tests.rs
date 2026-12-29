@@ -421,4 +421,7 @@ fn one_switch_for_both() {
     assert!(!may_be(&s, false));
     // (settings from before there was one)
     assert!(serde_json::from_str::<Settings>("{}").unwrap().network_pass_on);
+    // (who wasn't to be found before there was one isn't to be found now)
+    let hidden: Settings = serde_json::from_str(r#"{"network_visible":false}"#).unwrap();
+    assert!(hidden.network_pass_on && may_be_found(&Settings::default()) && !may_be_found(&hidden));
 }

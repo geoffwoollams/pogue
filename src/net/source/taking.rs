@@ -8,7 +8,6 @@ use super::super::wire::{Channel, Frame};
 use super::super::{reach, signed};
 use super::giving::MOST_SUMS;
 use super::{around, held, Near};
-use crate::arch::Arch;
 use crate::downloads;
 use std::collections::HashMap;
 use std::io::{Seek, Write};
@@ -117,9 +116,8 @@ fn connect(id: &Identity, near: &Near) -> Result<Channel, String> {
         match Channel::connect(*at, id, CONNECT) {
             Ok(ch) if super::super::identity::fingerprint(&ch.remote) != near.id => why = "another computer than the one that was announced".into(),
             Ok(mut ch) => {
-                // (no name: this isn't about anybody)
-                let mine = Hello { proto: proto::PROTOCOL, min_proto: proto::MIN_PROTOCOL, pogue: crate::selfinstall::VERSION.into(), caps: vec![proto::SOURCE.into()],
-                                   arch: Arch::HERE.name().into(), ..Default::default() };
+                // (no name, nor what runs here: this isn't about anybody)
+                let mine = Hello { proto: proto::PROTOCOL, min_proto: proto::MIN_PROTOCOL, caps: vec![proto::SOURCE.into()], ..Default::default() };
                 ch.all_within(Some(CONNECT));
                 ch.send_json(&Msg::Hello(mine))?;
                 super::is_at(&near.id, *at);

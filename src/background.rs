@@ -119,7 +119,7 @@ pub fn run() -> i32 {
     let start = |s: &Settings| {
         // (whether any computer is connected isn't to be seen: it is there for them whenever others may find it)
         let (player, family) = (s.visible_to_players(), crate::net::family::is_there(s));
-        let gives = crate::net::source::is_on();
+        let gives = crate::net::source::gives();
         if !player && !family && !gives {
             return None;
         }

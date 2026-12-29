@@ -1028,11 +1028,23 @@ fn there_without_a_window() {
     };
     let _ = there.kill();
     let _ = there.wait();
+    // once others aren't to find it, beside the clock too: it goes on with its work, and nobody hears of it
+    ana.quit();
+    run(Command::new("ip").args(["addr", "add", "10.77.0.100/24", "brd", "+", "dev", "b0"]));
+    std::fs::write(ben.home.join(ours(".config/pogue/settings.json")), r#"{"network_visible":false}"#).unwrap();
+    let mut there = ben.pogue(&["--background"]).env("POGUE_TEST_GITHUB", "http://127.0.0.1:5999").env("POGUE_TEST_FASTER", "86400").spawn().unwrap();
+    looks("when it isn't to be found");
+    let seen = (overheard("10.77.0.2", 12), open_ports("10.77.0.2"));
+    let runs = there.try_wait().unwrap().is_none();
+    let _ = there.kill();
+    let _ = there.wait();
     let _ = releases.kill();
     let _ = releases.wait();
     let _ = daemon.kill();
     let _ = daemon.wait();
     assert!(ended, "--quit doesn't end it");
+    // (5999 is where the releases are here, for this computer alone)
+    assert!(runs && seen == (Vec::new(), Vec::new()), "{runs} {seen:?}");
 }
 
 // --------------------------------------------------------------------------------------------------- shared libraries
@@ -1715,9 +1727,9 @@ fn noise(seed: u32, len: usize) -> Vec<u8> {
 }
 
 impl Station {
-    /// Not shown to anybody, by name or otherwise, and with or without this.
+    /// As it is at first, its player shown to nobody, and with or without this.
     fn quiet(&mut self, gives: bool, env: &[(&str, &str)]) {
-        let settings = format!(r#"{{"gamertag":"{}","player_visible":false,"network_visible":false,"network_pass_on":{gives}}}"#, self.name);
+        let settings = format!(r#"{{"gamertag":"{}","player_visible":false,"network_visible":true,"network_pass_on":{gives}}}"#, self.name);
         std::fs::write(self.home.join(ours(".config/pogue/settings.json")), settings).unwrap();
         self.start(env);
     }
@@ -1739,6 +1751,120 @@ impl Station {
         let o = self.pogue(&["--test-psp-setup"]).stdin(Stdio::null()).output().unwrap();
         (o.status.success(), format!("{}{}", String::from_utf8_lossy(&o.stdout), String::from_utf8_lossy(&o.stderr)))
     }
+}
+
+/// Everything a computer sends to where others would hear it, and what it answers there. (Pogue's broadcasts and mDNS; a question
+/// for others is no answer.)
+fn overheard(from: &str, secs: u64) -> Vec<String> {
+    let of = |port: u16, group: Option<[u8; 4]>| {
+        use std::os::fd::FromRawFd;
+        let fd = unsafe { libc::socket(libc::AF_INET, libc::SOCK_DGRAM | libc::SOCK_CLOEXEC, 0) };
+        assert!(fd >= 0);
+        let s = unsafe { std::net::UdpSocket::from_raw_fd(fd) };
+        let yes: libc::c_int = 1;
+        let mut at: libc::sockaddr_in = unsafe { std::mem::zeroed() };
+        (at.sin_family, at.sin_port) = (libc::AF_INET as u16, port.to_be());
+        unsafe {
+            for what in [libc::SO_REUSEADDR, libc::SO_REUSEPORT] {
+                libc::setsockopt(fd, libc::SOL_SOCKET, what, (&raw const yes).cast(), 4);
+            }
+            assert_eq!(libc::bind(fd, (&raw const at).cast(), std::mem::size_of_val(&at) as u32), 0);
+        }
+        if let Some(g) = group {
+            s.join_multicast_v4(&g.into(), &[10, 77, 0, 100].into()).unwrap();
+        }
+        s.set_read_timeout(Some(Duration::from_millis(100))).unwrap();
+        s
+    };
+    let all = [of(47625, None), of(5353, Some([224, 0, 0, 251]))];
+    // whoever asks there: one that only looks, and one that is a Pogue itself; to all, and to this one alone
+    let asks = std::net::UdpSocket::bind("10.77.0.100:0").unwrap();
+    asks.set_broadcast(true).unwrap();
+    asks.set_read_timeout(Some(Duration::from_millis(100))).unwrap();
+    let id = "ab".repeat(16);
+    for (port, to) in [(0, "10.77.0.255"), (0, from), (47624, "10.77.0.255"), (47624, from)] {
+        let ask = serde_json::json!({"pogue": 1, "id": id, "name": "Somebody", "port": port, "v": "1.0.0", "offers": true, "ask": true});
+        asks.send_to(ask.to_string().as_bytes(), (to, 47625)).unwrap();
+    }
+    // (who is a Pogue here? _pogue._tcp.local, PTR)
+    let ask = b"\0\0\0\0\0\x01\0\0\0\0\0\0\x06_pogue\x04_tcp\x05local\0\0\x0c\0\x01";
+    asks.send_to(ask, "224.0.0.251:5353").unwrap();
+    let (mut heard, end, mut buf) = (Vec::new(), Instant::now() + Duration::from_secs(secs), [0u8; 9000]);
+    while Instant::now() < end {
+        for (i, s) in all.iter().chain([&asks]).enumerate() {
+            while let Ok((n, at)) = s.recv_from(&mut buf) {
+                let question = i == 1 && n > 2 && buf[2] & 0x80 == 0;
+                if at.ip().to_string() == from && !question {
+                    heard.push(format!("{i}: {}", String::from_utf8_lossy(&buf[..n])));
+                }
+            }
+        }
+    }
+    heard
+}
+
+/// The ports that take a connection there.
+fn open_ports(at: &str) -> Vec<u16> {
+    let next = std::sync::atomic::AtomicU32::new(1);
+    let found = std::sync::Mutex::new(Vec::new());
+    std::thread::scope(|s| for _ in 0..32 {
+        s.spawn(|| loop {
+            let port = next.fetch_add(1, Ordering::SeqCst);
+            let Ok(port) = u16::try_from(port) else { return };
+            if std::net::TcpStream::connect_timeout(&format!("{at}:{port}").parse().unwrap(), Duration::from_secs(2)).is_ok() {
+                found.lock().unwrap().push(port);
+            }
+        });
+    });
+    found.into_inner().unwrap()
+}
+
+/// Who switched off that other Pogues find this computer isn't seen by anybody, whatever the other switch says and also with
+/// settings from before there was one. It takes what it needs from others all the same, and leaves nothing open.
+#[test]
+fn nobody_sees_who_is_not_to_be_found() {
+    if !inside("nobody_sees_who_is_not_to_be_found") {
+        return;
+    }
+    let mut net = Net::new("hidden");
+    let web = Web::new(&net);
+    let sum = web.psp("v1", 5_000_000);
+    let list = format!("{AT}/downloads_psp.txt");
+    let [ana, ben, cleo] = &mut net.all[..] else { unreachable!() };
+    for s in [&mut *ana, &mut *ben, &mut *cleo] {
+        s.set("POGUE_TEST_PSP_LIST", &list);
+    }
+    ana.quiet(true, &[]);
+    cleo.quiet(true, &[]);
+    assert!(ana.sets_up_psp().0);
+    ana.gives(&sum, cleo);
+    // (what is looked for here is found where it is)
+    assert!(open_ports("10.77.0.1").contains(&47624) && !overheard("10.77.0.1", 7).is_empty());
+    ana.quit();
+    cleo.until("source\taround", |v| *v == 0);
+    web.asked();
+
+    for settings in [r#"{"network_visible":false}"#, r#"{"network_visible":false,"network_pass_on":true}"#] {
+        std::fs::write(ben.home.join(ours(".config/pogue/settings.json")), settings).unwrap();
+        // it has what others want, and its window is open
+        assert!(ben.sets_up_psp().0);
+        ben.start(&[]);
+        assert_eq!(overheard("10.77.0.2", 12), Vec::<String>::new(), "{settings}");
+        assert_eq!(open_ports("10.77.0.2"), Vec::<u16>::new(), "{settings}");
+        assert_eq!((cleo.say("source\taround"), cleo.say(&format!("source\thas\t{sum}"))), (0.into(), false.into()), "{settings}");
+        ben.quit();
+    }
+
+    // Ana is there again, with a new version: it comes from her, and nothing stays open
+    ana.start(&[]);
+    let sum = web.psp("v2", 5_000_000);
+    assert!(ana.sets_up_psp().0);
+    ana.gives(&sum, cleo);
+    web.asked();
+    let (ok, said) = ben.sets_up_psp();
+    assert!(ok && ben.psp_version().contains("v2") && !web.asked().contains("/psp-v2.tar"), "{said}");
+    ben.start(&[]);
+    assert_eq!((overheard("10.77.0.2", 7), open_ports("10.77.0.2")), (Vec::new(), Vec::new()));
 }
 
 /// One downloads it, the others get it from that one: nobody is named or asked. Not where the switch is off, not in arcade
