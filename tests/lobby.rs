@@ -1144,7 +1144,7 @@ fn libraries_are_shared_both_ways() {
     let marbles = ben.game("Marbles 0002", 9_000_000);
     let play = ana.home.join(ours(".local/share/pogue/play"));
     std::fs::create_dir_all(&play).unwrap();
-    std::fs::write(play.join("psp:kites-000001.json"), r#"{"seconds":424242,"last_played":1700000001}"#).unwrap();
+    std::fs::write(play.join("psp:kites-000001.json"), r#"{"seconds":424242424242424242,"last_played":170000000170000000}"#).unwrap();
     for s in [&mut *ana, &mut *ben, &mut *cleo] {
         s.found(&[]);
     }
@@ -1176,7 +1176,7 @@ fn libraries_are_shared_both_ways() {
     assert_eq!(there.keys().collect::<Vec<_>>(), ["Kites 000001"]);
     assert_eq!((&there["Kites 000001"]["here"], &there["Kites 000001"]["size"]), (&json!(false), &json!(9_000_012)));
     let list = ben.raw("Ana PC", json!({"t": "library", "seen": ""}));
-    assert!(!list.to_lowercase().contains("secret") && !list.contains("PlayerAna") && !list.contains("424242") && !list.contains(&ana.home.display().to_string()), "{list}");
+    assert!(!list.to_lowercase().contains("secret") && !list.contains("PlayerAna") && !list.contains("424242424242424242") && !list.contains(&ana.home.display().to_string()), "{list}");
     let hidden = ben.raw("Ana PC", json!({"t": "take", "id": sha("shared psp:secret-00009")}));
     assert_eq!(hidden, r#"{"t":"shut","why":"gone"}"#);
 
@@ -1192,9 +1192,11 @@ fn libraries_are_shared_both_ways() {
         assert!(s.looks(other).values().all(|g| g["here"] == true));
         assert!(files(&s.home.join(ours(".local/share/pogue/incoming"))).is_empty());
     }
+    // (numbers so long that they don't turn up by chance, in the time a file was made at, say)
+    assert!(files(&ben.home.join(ours(".local/share/pogue/play"))).is_empty());
     for f in files(&ben.home) {
         let all = std::fs::read(&f).unwrap();
-        for mine in ["PlayerAna", "424242", "1700000001"] {
+        for mine in ["PlayerAna", "424242424242424242", "170000000170000000"] {
             assert!(!all.windows(mine.len()).any(|w| w == mine.as_bytes()), "{mine} in {}", f.display());
         }
     }
