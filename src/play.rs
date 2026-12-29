@@ -1193,8 +1193,12 @@ fn prepare(rt: &Runtime, app: &App, open: Option<&str>) -> Result<Prepared, Stri
         .process_group(0);
     let own = crate::export::app_options(rt, app);
     let net = crate::netlimit::Net::of(own.net, own.net_suggested(), crate::netlimit::On::WinePogue);
-    let net = crate::netlimit::on_wine_pogue(&mut cmd, rt, net, false);
-    Ok(Prepared { cmd, log, net })
+    let left = crate::netlimit::on_wine_pogue(&mut cmd, rt, net, false);
+    if net == crate::netlimit::Net::Remote && own.block_net_default {
+        // (or wine-pogue would block it, as its defaults for the game say)
+        cmd.env(crate::netlimit::WINE_BLOCK_NET, "0");
+    }
+    Ok(Prepared { cmd, log, net: left })
 }
 
 /// The time now, formatted with strftime.

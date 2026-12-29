@@ -50,7 +50,7 @@ pub struct Request {
     /// Copy its saves and settings (AppData\Local\Packages\<family>: LocalState and the rest); without them it starts
     /// as if new.
     pub include_saves: bool,
-    /// What the copy may reach (BLOCK_NET and LOCAL_NET in game.conf), or None to keep the game's own choice.
+    /// What the copy may reach (BLOCK_NET, LOCAL_NET and INTERNET_ONLY in game.conf), or None to keep the game's own choice.
     pub net: Option<Net>,
     /// One AppImage file rather than a folder.
     pub appimage: bool,
@@ -252,8 +252,8 @@ impl Plan {
         let (offline, block) = conf_defaults(&conf_vars, &defaults_vars(rt, &app.name));
         let mut opts = AppOptions::load_with_defaults(&app.settings_file, offline, block);
         opts.net = req.net.or(opts.net);
-        if opts.net == Some(Net::Lan) && !rt.knows_net() {
-            return Err(t!("This wine-pogue can't keep a game to the local network by itself, and in a copy Pogue doesn't do it. Update wine-pogue in Settings, or choose another network setting for the copy.").into());
+        if let Some(n) = opts.net.filter(|n| matches!(n, Net::Remote | Net::Lan) && !rt.knows_net(*n)) {
+            return Err(t!("This wine-pogue can't limit a game to \"{level}\" by itself, and in a copy Pogue doesn't do it. Update wine-pogue in Settings, or choose another network setting for the copy.", level = crate::i18n::tr(n.label())));
         }
         let game_conf = game_conf(&GameInfo {
             title: req.title.clone(),
@@ -926,6 +926,7 @@ fn game_conf(info: &GameInfo, conf: &str, conf_vars: &BTreeMap<String, String>, 
     o += &format!("OFFLINE={}      # tell the game there's no internet connection (it can still connect)\n", bit(offline));
     o += &format!("BLOCK_NET={}    # really cut it off: no network beyond this computer (LAN games too)\n", bit(block_net));
     o += &format!("LOCAL_NET={}    # only the local network and VPNs: nothing on the internet (BLOCK_NET=1 wins)\n", bit(opts.net == Some(Net::Lan)));
+    o += &format!("INTERNET_ONLY={} # only the internet: nothing else on this computer, in the local network or in VPNs (the two above win)\n", bit(opts.net == Some(Net::Remote)));
     o += &format!("BLOCK_ADS={}    # ad servers can't be reached, so the game's ads don't load\n", bit(opts.block_ads));
     o += &format!("PHONE={}        # phone window (Windows 10 Mobile's status bar, portrait); empty: on for phone apps only\n",
                   opts.phone.map(|p| bit(p).to_string()).unwrap_or_default());
@@ -1072,6 +1073,8 @@ mod tests {
         assert!(lan.contains("BLOCK_NET=0") && lan.contains("LOCAL_NET=1"));
         let none = game_conf(&info, "", &v, &AppOptions { net: Some(Net::None), ..Default::default() });
         assert!(none.contains("BLOCK_NET=1") && none.contains("LOCAL_NET=0"));
+        let remote = game_conf(&info, "", &v, &AppOptions { net: Some(Net::Remote), ..Default::default() });
+        assert!(remote.contains("BLOCK_NET=0") && remote.contains("LOCAL_NET=0") && remote.contains("INTERNET_ONLY=1") && none.contains("INTERNET_ONLY=0"));
     }
 
     #[test]

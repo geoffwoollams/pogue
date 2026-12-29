@@ -281,6 +281,9 @@ impl Gui {
 
     /// The game, started for the lobby, for as many as play here.
     fn play_together(&mut self, a: &crate::apps::App, players: u8) {
+        if !self.may_meet(a) {
+            return;
+        }
         if self.arcade.is_some() {
             let me = self.net.as_ref().map(|n| n.id.fingerprint()).unwrap_or_default();
             let seats = self.hub.visiting().map_or_else(|| self.hub.seats(), |v| v.seats);
@@ -296,6 +299,18 @@ impl Gui {
             }
         }
         self.start(a, several);
+    }
+
+    /// Whether this game reaches the others at all; if it doesn't, that is said.
+    fn may_meet(&mut self, a: &crate::apps::App) -> bool {
+        let why = crate::netlimit::not_nearby(a);
+        let may = why.is_none();
+        match why {
+            Some(why) if self.arcade.is_some() => self.arcade_ui.out = Some(why),
+            Some(why) => self.banner(Level::Warning, why),
+            None => {}
+        }
+        may
     }
 
     fn show_to_others(&mut self, on: bool) {
@@ -533,7 +548,10 @@ impl Gui {
         }
         ui.horizontal_wrapped(|ui| {
             if here && ui.button(t!("Join")).clicked() {
-                self.hub.accept(&i.room);
+                let a = self.hub.mine(&i.game).and_then(|(id, _)| self.apps.iter().find(|a| a.id() == id).cloned());
+                if a.is_none_or(|a| self.may_meet(&a)) {
+                    self.hub.accept(&i.room);
+                }
             }
             if offered && ui.add_enabled(room && !i.looking(), egui::Button::new(t!("Download and join"))).clicked() {
                 if let Some(inv) = self.hub.accept(&i.room) {

@@ -256,7 +256,7 @@ impl Gui {
                         .on_hover_text(t!("The app's data folder (LocalState and the rest). Without it the copy starts as if new."));
                     if store {
                         if let Some(n) = net {
-                            ui.label(t!("Network:")).on_hover_text(t!("What the copy can reach. BLOCK_NET and LOCAL_NET in game.conf change it later."));
+                            ui.label(t!("Network:")).on_hover_text(t!("What the copy can reach. BLOCK_NET, LOCAL_NET and INTERNET_ONLY in game.conf change it later."));
                             ui.indent("net", |ui| for each in Net::ALL {
                                 ui.radio_value(n, each, crate::i18n::tr(each.label())).on_hover_text(crate::i18n::tr(each.about()));
                             });

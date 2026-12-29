@@ -619,6 +619,9 @@ impl Hub {
     /// Open a lobby for a game of the library (the one there was is closed).
     pub fn open(self: &Arc<Self>, a: &App) -> Result<(), String> {
         let game = Game::of(a).ok_or_else(|| t!("{title} can't be played together with others", title = a.title()).to_string())?;
+        if let Some(why) = crate::netlimit::not_nearby(a) {
+            return Err(why);
+        }
         self.leave();
         self.close();
         let room = new_id();

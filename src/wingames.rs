@@ -145,7 +145,7 @@ pub struct WinGame {
     /// Other environment variables, NAME=value, one per line.
     pub env: String,
     /// What it may reach, where it isn't as in Settings.
-    #[serde(default, with = "crate::netlimit::saved", skip_serializing_if = "Option::is_none")]
+    #[serde(flatten, with = "crate::netlimit::saved")]
     pub net: Option<Net>,
     /// Windows, Windows 3.x or DOS: none until it's found from the program (when saved, or loaded).
     pub kind: Option<GameKind>,
@@ -1693,6 +1693,12 @@ pub fn run(rt: &Runtime, g: &WinGame, key: &str) -> play::Outcome {
     let fail = |session: play::Session, e: String| session.failed(127, e, None);
     if let Err(e) = check_32bit(rt, &g.exe, runners::effective(g)) {
         return fail(session, e);
+    }
+    let host = g.dos.ipx.trim().split(':').next().unwrap_or_default();
+    if g.kind() != GameKind::Windows && host.parse::<std::net::Ipv4Addr>().is_ok_and(|a| a.is_private() || a.is_link_local()) {
+        if let Some(why) = netlimit::too_far(&g.title, Net::of(g.net, None, On::Dos)) {
+            return fail(session, why);
+        }
     }
     if !g.exe.is_file() {
         return fail(session, t!("{file} isn't there any more: was the game moved or uninstalled?", file = g.exe.display()));

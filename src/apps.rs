@@ -303,7 +303,7 @@ pub struct AppOptions {
     pub dxvk_hud: bool,
     /// Tell the app there's no internet connection (WINE_UWP_OFFLINE): it can still connect.
     pub offline: bool,
-    /// What it may reach, chosen for this game (WINE_UWP_BLOCK_NET=1 for no network, and WINE_UWP_NET=lan).
+    /// What it may reach, chosen for this game (WINE_UWP_BLOCK_NET=1 for no network, and WINE_UWP_NET=lan or remote).
     pub net: Option<Net>,
     /// Ad servers don't resolve, so the app's ads don't load (WINE_UWP_BLOCK_ADS).
     pub block_ads: bool,
@@ -392,8 +392,9 @@ impl AppOptions {
             }
         }
         o.extra = extra.join("\n");
+        // ("remote" is beside a block, for the older Pogue that doesn't know it)
         // (not blocked, with nothing else said, is what an older Pogue wrote where wine-pogue blocks it by default)
-        o.net = if block == Some(true) { Some(Net::None) } else { net.or(block.map(|_| Net::Internet)) };
+        o.net = if net == Some(Net::Remote) { net } else if block == Some(true) { Some(Net::None) } else { net.or(block.map(|_| Net::Internet)) };
         o
     }
 
@@ -437,7 +438,7 @@ impl AppOptions {
             out.push(format!("export WINE_UWP_OFFLINE={}", if self.offline { 1 } else { 0 }));
         }
         if let Some(n) = self.net {
-            out.push(format!("export {}={}", netlimit::WINE_BLOCK_NET, if n == Net::None { 1 } else { 0 }));
+            out.push(format!("export {}={}", netlimit::WINE_BLOCK_NET, if matches!(n, Net::None | Net::Remote) { 1 } else { 0 }));
             if n != Net::None {
                 out.push(format!("export {}={}", netlimit::WINE_NET, n.key()));
             }
@@ -566,8 +567,11 @@ mod tests {
         assert_eq!(read("export WINE_UWP_NET='lan'\n", false).net, Some(Net::Lan));
         assert_eq!(read("export WINE_UWP_NET='internet'\n", false).net, Some(Net::Internet));
         assert_eq!(read("export WINE_UWP_BLOCK_NET=1\nexport WINE_UWP_NET='lan'\n", false).net, Some(Net::None));
+        for block in ["", "export WINE_UWP_BLOCK_NET=1\n", "export WINE_UWP_BLOCK_NET=0\n"] {
+            assert_eq!(read(&format!("{block}export WINE_UWP_NET='remote'\n"), false).net, Some(Net::Remote));
+        }
         for blocked in [false, true] {
-            for net in [None, Some(Net::Internet), Some(Net::Lan), Some(Net::None)] {
+            for net in std::iter::once(None).chain(Net::ALL.map(Some)) {
                 let o = AppOptions { net, block_net_default: blocked, ..Default::default() };
                 let _ = std::fs::remove_file(&f);
                 o.save(&f).unwrap();

@@ -116,7 +116,7 @@ Usage:
   pogue --fetch-frameworks     set up Pogue's prefixes (prefixes/default and prefixes/retro) and download every
                                runtime and framework package wine-pogue knows of now, in the terminal (Pogue does
                                this once by itself after wine-pogue is first installed)
-  pogue --export PACKAGE-NAME[@VERSION] FOLDER [--appimage] [--no-saves] [--block-net | --local-net | --allow-net]
+  pogue --export PACKAGE-NAME[@VERSION] FOLDER [--appimage] [--no-saves] [--block-net | --local-net | --internet-only | --allow-net]
                                copy an app into FOLDER/<title>/ to run without Pogue (start.sh, game.conf;
                                --appimage: into FOLDER/<title>.AppImage instead),
                                with its saves unless --no-saves, the network as the app has it unless told
@@ -587,7 +587,7 @@ fn main() {
             }
             #[cfg(debug_assertions)]
             "--test-net" => {
-                // for testing: "lan" or "none", then a program and its arguments, started with no more of the network than that
+                // for testing: "remote", "lan" or "none", then a program and its arguments, started with no more of the network than that
                 let (Some(net), Some(program)) = (args.next().and_then(|k| netlimit::Net::from_key(&k)), args.next()) else { std::process::exit(2) };
                 let mut c = std::process::Command::new(program);
                 c.args(args);
@@ -906,6 +906,7 @@ fn main() {
                         "--no-saves" | "--appimage" => {}
                         "--block-net" => block = Some(netlimit::Net::None),
                         "--local-net" => block = Some(netlimit::Net::Lan),
+                        "--internet-only" => block = Some(netlimit::Net::Remote),
                         "--allow-net" => block = Some(netlimit::Net::Internet),
                         _ => {
                             eprintln!("unknown option {f}");
@@ -914,7 +915,7 @@ fn main() {
                     }
                 }
                 let [id, dir] = pos.as_slice() else {
-                    eprintln!("usage: pogue --export PACKAGE-NAME[@VERSION] FOLDER [--appimage] [--no-saves] [--block-net | --local-net | --allow-net]");
+                    eprintln!("usage: pogue --export PACKAGE-NAME[@VERSION] FOLDER [--appimage] [--no-saves] [--block-net | --local-net | --internet-only | --allow-net]");
                     std::process::exit(2);
                 };
                 let appimage = flags.iter().any(|f| *f == "--appimage");

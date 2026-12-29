@@ -43,6 +43,7 @@ os.makedirs(h + "/saves", exist_ok=True); open(h + "/saves/" + p, "wb").write(z.
           printf '%s{"package":"%s","versionCode":"1","label":"x","internet":"%s","internetAllowed":%s,"size":1,"cache":0}' "$s" "$g" "$is" "$may"; s=,; done; echo ']' ;;
   disablenet|enablenet|defaultnet) [ -f "$H/names-fail" ] && { echo "waydroid-pogue: keeping games from the network: no" >&2; exit 1; }
           mkdir -p "$H/access"; case "$1" in defaultnet) rm -f "$H/access/$2" ;; *) echo "${1%net}d" > "$H/access/$2" ;; esac ;;
+  version) [ -f "$H/older" ] || echo '{"version":"9","can":["internet-only"]}' ;;
   --help) [ -f "$H/old" ] || echo "launch <package> [--no-network | --local-network]" >&2; [ -f "$H/old" ] || [ -f "$H/older" ] || echo "disablenet [package]" >&2 ;;
 esac
 "#;
@@ -695,6 +696,16 @@ fn what_a_game_reaches() {
         let record = std::fs::read_to_string(h.data("pogue/play/android:com.test.crash.json")).unwrap();
         assert!(record.contains("can't read this game's options"), "{record}");
     }
+    // the internet and nothing local: only with one that says it can, and the game isn't kept out by name
+    settings("internet");
+    own(r#"{"net":"none","net_level":"remote","block_net":true}"#);
+    assert_eq!(play().as_deref(), Some("--internet-only"));
+    assert!(!h.data("waydroid-pogue/access/com.test.crash").exists());
+    std::fs::write(h.data("waydroid-pogue/older"), "").unwrap();
+    assert_eq!(play(), None);
+    let record = std::fs::read_to_string(h.data("pogue/play/android:com.test.crash.json")).unwrap();
+    assert!(record.contains("can't limit a game to \\\"Internet only, no local\\\" yet"), "{record}");
+    std::fs::remove_file(h.data("waydroid-pogue/older")).unwrap();
     settings("lan");
     own(r#"{"net":"internet"}"#);
     // one that doesn't know the option isn't started at all with it
@@ -703,7 +714,7 @@ fn what_a_game_reaches() {
     own("{}");
     assert_eq!(play(), None);
     let record = std::fs::read_to_string(h.data("pogue/play/android:com.test.crash.json")).unwrap();
-    assert!(record.contains("can't keep a game to the local network yet"), "{record}");
+    assert!(record.contains("can't limit a game to \\\"Local network only\\\" yet"), "{record}");
 }
 
 /// The list of installed games can't be read as an update of a game is installed, and saves from before still wait: they never

@@ -1209,7 +1209,7 @@ pub struct Options {
     /// No network at all: as an older Pogue has it, and kept as `net` says (`settled`).
     block_net: bool,
     /// What it may reach, where it isn't as in Settings.
-    #[serde(with = "crate::netlimit::saved", skip_serializing_if = "Option::is_none")]
+    #[serde(flatten, with = "crate::netlimit::saved")]
     pub net: Option<Net>,
     /// Start in a window rather than full screen.
     pub windowed: bool,
@@ -1236,7 +1236,8 @@ impl Options {
     /// (an older Pogue only knows whether there is no network: what it says about that is newer)
     fn settled(mut self) -> Options {
         if self.block_net {
-            self.net = Some(Net::None);
+            // (beside "remote" too, which an older Pogue doesn't know)
+            self.net = self.net.filter(|n| *n == Net::Remote).or(Some(Net::None));
         } else if self.net == Some(Net::None) {
             self.net = None;
         }
@@ -1248,7 +1249,7 @@ impl Options {
         if self.net.is_none() && !self.windowed {
             all.remove(package);
         } else {
-            all.insert(package.to_string(), Options { block_net: self.net == Some(Net::None), ..self.clone() });
+            all.insert(package.to_string(), Options { block_net: matches!(self.net, Some(Net::None | Net::Remote)), ..self.clone() });
         }
         Self::save_all(&all)
     }
@@ -1259,13 +1260,25 @@ impl Options {
 /// The option that keeps Android to the local network (waydroid-pogue from its sixth release).
 const LOCAL_NETWORK: &str = "--local-network";
 
+/// And the one that keeps it to the internet.
+const INTERNET_ONLY: &str = "--internet-only";
+
 /// Whether the Android support that is here has it.
 pub fn knows_local_network() -> bool {
     help_has(LOCAL_NETWORK)
 }
 
-fn too_old_for_lan() -> String {
-    t!("What Android games run on can't keep a game to the local network yet. Update it in Settings, under Updates, or choose another network setting for this game.").into()
+/// The same for the other one, which it says in its version.
+fn knows_internet_only() -> bool {
+    command().args(["version", "--json"]).stdin(Stdio::null()).output().is_ok_and(|o| can(&o.stdout, "internet-only"))
+}
+
+fn can(said: &[u8], what: &str) -> bool {
+    serde_json::from_slice::<serde_json::Value>(said).is_ok_and(|v| v["can"].as_array().is_some_and(|all| all.iter().any(|c| c == what)))
+}
+
+fn too_old_for(net: Net) -> String {
+    t!("What Android games run on can't limit a game to \"{level}\" yet. Update it in Settings, under Updates, or choose another network setting for this game.", level = crate::i18n::tr(net.label()))
 }
 
 /// Whether it keeps games from the network by name, one at a time.
@@ -1316,10 +1329,11 @@ fn kept_out_file() -> PathBuf {
 
 /// Android runs as a whole: while one game is played online, others could go online by themselves. So each that may not use the
 /// internet is kept from it by name, whichever is played. Gives those that the player keeps from it with the runtime itself.
-fn keep_out() -> Result<Vec<String>, String> {
+/// `playing`: the game that is started, when Android as a whole is kept to what it may reach.
+fn keep_out(playing: Option<&str>) -> Result<Vec<String>, String> {
     let _alone = util::alone("android-kept-out");
     let (all, options) = (crate::settings::Settings::load().net_on(On::Android), Options::all());
-    let may = |p: &str| Options::check(p).is_ok() && options.get(p).and_then(|o| o.clone().settled().net).unwrap_or(all) == Net::Internet;
+    let may = |p: &str| playing == Some(p) || Options::check(p).is_ok() && options.get(p).and_then(|o| o.clone().settled().net).unwrap_or(all) == Net::Internet;
     let mut kept = kept_out();
     // (nothing to do, for most players)
     if all == Net::Internet && kept.is_empty() && !Options::file().exists() || !knows_names() {
@@ -1364,7 +1378,7 @@ fn keep_out() -> Result<Vec<String>, String> {
 pub fn keep_out_soon() {
     std::thread::spawn(|| {
         if installed() {
-            if let Err(e) = keep_out() {
+            if let Err(e) = keep_out(None) {
                 eprintln!("pogue: Android's games and the network: {e}");
             }
         }
@@ -1415,9 +1429,14 @@ pub fn run(g: &Game) -> play::Outcome {
     }
     let o = Options::load(g.native_id());
     let mut net = Net::of(o.net, None, On::Android);
-    match keep_out() {
+    match net {
+        Net::Lan if !knows_local_network() => return session.failed(1, too_old_for(net), None),
+        Net::Remote if !knows_internet_only() => return session.failed(1, too_old_for(net), None),
+        _ => {}
+    }
+    match keep_out((net == Net::Remote).then(|| g.native_id())) {
         // (an option counts for more than what the player told the runtime itself)
-        Ok(players) if net == Net::Lan && players.iter().any(|p| p == g.native_id()) => net = Net::None,
+        Ok(players) if matches!(net, Net::Lan | Net::Remote) && players.iter().any(|p| p == g.native_id()) => net = Net::None,
         Err(e) if net != Net::None => {
             let why = t!("Other Android games that may not use the internet couldn't be kept from it, so this game wasn't started: {e}", e);
             return session.failed(1, why, None);
@@ -1426,7 +1445,7 @@ pub fn run(g: &Game) -> play::Outcome {
     }
     match net {
         Net::Internet => {}
-        Net::Lan if !knows_local_network() => return session.failed(1, too_old_for_lan(), None),
+        Net::Remote => { cmd.arg(INTERNET_ONLY); }
         Net::Lan => { cmd.arg(LOCAL_NETWORK); }
         Net::None => { cmd.arg("--no-network"); }
     }
@@ -1503,6 +1522,13 @@ mod tests {
         assert_eq!(read(r#"{"block_net":true,"net":"lan"}"#), Some(Net::None));
         assert_eq!(read(r#"{"block_net":false,"net":"none"}"#), None);
         assert_eq!(read(r#"{"net":"something new"}"#), None);
+        // one that an older Pogue takes for no network
+        let o = Options { net: Some(Net::Remote), block_net: true, windowed: true };
+        let t = serde_json::to_string(&o).unwrap();
+        assert!(t.contains(r#""block_net":true"#) && t.contains(r#""net":"none""#));
+        assert_eq!(read(&t), Some(Net::Remote));
+        assert_eq!(read(r#"{"block_net":false,"net":"none","net_level":"remote"}"#), Some(Net::Remote));
+        assert!(can(br#"{"version":"9","can":["a","internet-only"]}"#, "internet-only") && !can(br#"{"version":"9"}"#, "internet-only") && !can(b"9", "internet-only"));
     }
 
     #[test]

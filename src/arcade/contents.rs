@@ -553,6 +553,7 @@ mod tests {
         assert!(set_in(&mut s, "games_net", &Value::Text("lan".into())) && s.games_net == Net::Lan);
         assert!(!set_in(&mut s, "games_net", &Value::Text("some".into())) && !set_in(&mut s, "games_net", &Value::On(true)) && s.games_net == Net::Lan);
         assert!(set_in(&mut s, "games_net.psx", &Value::Text("none".into())) && s.net_on(On::Console(Console::Psx)) == Net::None && s.net_on(On::Android) == Net::Lan);
+        assert!(set_in(&mut s, "games_net", &Value::Text("remote".into())) && s.games_net == Net::Remote && set_in(&mut s, "games_net", &Value::Text("lan".into())));
         assert!(!set_in(&mut s, "games_net.psx", &Value::Text("some".into())) && !set_in(&mut s, "games_net.other", &Value::Text("none".into())));
         assert!(set_in(&mut s, "games_net.psx", &Value::Text(String::new())) && s.runners_net.is_empty());
     }

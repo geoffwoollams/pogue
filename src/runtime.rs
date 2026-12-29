@@ -18,6 +18,7 @@
 //! and apps/ are used straight from the checkout.
 use crate::arch::Arch;
 use crate::jobs::Ctx;
+use crate::netlimit::Net;
 use crate::settings::Settings;
 use crate::{github, paths, util};
 use std::path::{Path, PathBuf};
@@ -166,9 +167,9 @@ pub fn has_web_in(tree: &Path) -> bool {
         || std::fs::read_to_string(share.join("uwp/runner")).is_ok_and(|s| s.lines().any(|l| l.starts_with("web ")))
 }
 
-/// Whether the wine-pogue there keeps a game to the local network by itself (WINE_UWP_NET=lan).
-fn knows_net_in(tree: &Path) -> bool {
-    std::fs::read_to_string(tree.join("share/wine/uwp/runner")).is_ok_and(|s| s.lines().any(|l| l.trim() == "net lan"))
+/// Whether the wine-pogue there keeps a game to this level of the network by itself (WINE_UWP_NET).
+fn knows_net_in(tree: &Path, net: Net) -> bool {
+    std::fs::read_to_string(tree.join("share/wine/uwp/runner")).is_ok_and(|s| s.lines().any(|l| l.trim().strip_prefix("net ") == Some(net.key())))
 }
 
 #[derive(Clone, Debug)]
@@ -278,8 +279,8 @@ impl Runtime {
         lists_dosbox(&std::fs::read_to_string(crate::paths::cache_home().join("wine-pogue/downloads.txt")).unwrap_or_default(), Arch::HERE)
     }
     /// Web pages in programs work with this Wine.
-    pub fn knows_net(&self) -> bool {
-        knows_net_in(&self.wine_tree())
+    pub fn knows_net(&self, net: Net) -> bool {
+        knows_net_in(&self.wine_tree(), net)
     }
     pub fn has_web(&self) -> bool {
         has_web_in(&self.wine_tree())

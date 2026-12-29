@@ -1426,7 +1426,7 @@ pub struct Options {
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub no_advice: bool,
     /// What it may reach, where it isn't as in Settings.
-    #[serde(with = "crate::netlimit::saved", skip_serializing_if = "Option::is_none")]
+    #[serde(flatten, with = "crate::netlimit::saved")]
     pub net: Option<Net>,
     /// Saved since there is a setting for each console. Not in what was saved before (`brought_up`).
     #[serde(default)]

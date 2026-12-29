@@ -1,13 +1,15 @@
-//! What a game may reach: the internet, only the local network, or only this computer.
+//! What a game may reach: everything, only the internet (remote.rs), only the local network, or only this computer.
 //!
 //! A game that is limited starts under a seccomp filter: the calls that name an address (connect, sendto, sendmsg, sendmmsg) wait
 //! for an answer from this process, which looks at the address and lets the call go on or refuses it at once ("network
 //! unreachable"). Nothing else a game does is slower, nothing needs root, and all that the game starts is limited with it.
-//! Incoming connections are left alone, and so are sockets that aren't the network's.
+//! Incoming connections are left alone but with "Internet only, no local", and so are sockets that aren't the network's.
 //!
 //! The filter needs no_new_privs, so programs that become root when they start can't inside it (fusermount: consoles.rs unpacks
 //! AppImages for it).
+use crate::apps::App;
 use crate::consoles::Console;
+use crate::others::Source;
 use crate::runtime::Runtime;
 use crate::settings::Settings;
 use crate::wingames::{GameKind, Runner, WinGame};
@@ -21,11 +23,16 @@ use std::sync::atomic::{AtomicI32, Ordering};
 use std::sync::{mpsc, Mutex};
 use std::time::{Duration, Instant};
 
+mod remote;
+use remote::Remote;
+
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, Default, PartialEq, Eq)]
 #[serde(rename_all = "lowercase")]
 pub enum Net {
     #[default]
     Internet,
+    /// Only what is on the internet: neither this computer nor its networks, VPNs that link computers among them.
+    Remote,
     /// This computer, the networks it is in, and VPNs.
     Lan,
     /// Only this computer.
@@ -36,11 +43,12 @@ pub enum Net {
 pub const VAR: &str = "POGUE_NET";
 
 impl Net {
-    pub const ALL: [Net; 3] = [Net::Internet, Net::Lan, Net::None];
+    pub const ALL: [Net; 4] = [Net::Internet, Net::Remote, Net::Lan, Net::None];
 
     pub fn key(self) -> &'static str {
         match self {
             Net::Internet => "internet",
+            Net::Remote => "remote",
             Net::Lan => "lan",
             Net::None => "none",
         }
@@ -51,6 +59,7 @@ impl Net {
     pub fn label(self) -> &'static str {
         match self {
             Net::Internet => n!("Internet"),
+            Net::Remote => n!("Internet only, no local"),
             Net::Lan => n!("Local network only"),
             Net::None => n!("No network"),
         }
@@ -59,6 +68,7 @@ impl Net {
     pub fn about(self) -> &'static str {
         match self {
             Net::Internet => n!("Games can use the internet and the local network."),
+            Net::Remote => n!("Games can use the internet, but reach nothing else on this computer, in your network or in a VPN that links computers."),
             Net::Lan => n!("Games reach other computers in your network and in a VPN, but nothing on the internet."),
             Net::None => n!("Games reach nothing outside this computer: no internet and no LAN games."),
         }
@@ -135,38 +145,124 @@ impl On {
     }
 }
 
-/// `own` as it is saved in a game's options. A word a newer Pogue wrote is no choice here, and never makes the options unreadable.
+/// A game's level as it is saved in its options, as `net`. An older Pogue doesn't know "remote", and would let the game reach more:
+/// it finds the level it knows that allows no more, and the word itself is beside it, as `net_level`. For a field that is `flatten`.
 pub mod saved {
     use super::Net;
     use serde::{Deserialize, Deserializer, Serialize, Serializer};
+
+    /// The word for an older Pogue, and what it stands for.
+    pub fn words(n: Net) -> (&'static str, Option<&'static str>) {
+        match n {
+            Net::Remote => (Net::None.key(), Some(n.key())),
+            _ => (n.key(), None),
+        }
+    }
+    /// The level these stand for. (Beside another word it was left there by a Pogue that doesn't know it, and what that wrote is newer.)
+    pub fn level(word: &str, beside: Option<&str>) -> Option<Net> {
+        let n = Net::from_key(word)?;
+        Some(beside.filter(|_| n == Net::None).and_then(Net::from_key).unwrap_or(n))
+    }
+
+    #[derive(Serialize, Deserialize, Default)]
+    #[serde(default)]
+    struct Words {
+        #[serde(skip_serializing_if = "Option::is_none")]
+        net: Option<serde_json::Value>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        net_level: Option<serde_json::Value>,
+    }
     pub fn serialize<S: Serializer>(n: &Option<Net>, s: S) -> Result<S::Ok, S::Error> {
-        n.map(Net::key).serialize(s)
+        let (net, beside) = n.map(words).unzip();
+        Words { net: net.map(Into::into), net_level: beside.flatten().map(Into::into) }.serialize(s)
     }
     pub fn deserialize<'de, D: Deserializer<'de>>(d: D) -> Result<Option<Net>, D::Error> {
+        let w = Words::deserialize(d)?;
         // (a word is a newer Pogue's; anything else is damage, where the game may have been limited)
-        Ok(match serde_json::Value::deserialize(d)? {
-            serde_json::Value::String(k) => Net::from_key(&k),
-            serde_json::Value::Null => None,
+        Ok(match w.net {
+            Some(serde_json::Value::String(k)) => level(&k, w.net_level.as_ref().and_then(|b| b.as_str())),
+            None | Some(serde_json::Value::Null) => None,
             _ => Some(Net::None),
         })
     }
 }
 
+/// The same for the setting for all games, `games_net`: without one that can be read there is an error.
+pub mod saved_all {
+    use super::{saved, Net};
+    use serde::{Deserialize, Deserializer, Serialize, Serializer};
+
+    #[derive(Serialize, Deserialize)]
+    struct Words {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        games_net: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        games_net_level: Option<serde_json::Value>,
+    }
+    pub fn serialize<S: Serializer>(n: &Net, s: S) -> Result<S::Ok, S::Error> {
+        let (word, beside) = saved::words(*n);
+        Words { games_net: Some(word.into()), games_net_level: beside.map(Into::into) }.serialize(s)
+    }
+    pub fn deserialize<'de, D: Deserializer<'de>>(d: D) -> Result<Net, D::Error> {
+        let w = Words::deserialize(d)?;
+        let Some(word) = w.games_net else { return Ok(Net::default()) };
+        saved::level(&word, w.games_net_level.as_ref().and_then(|b| b.as_str())).ok_or_else(|| serde::de::Error::custom("no level of the network")) // not translated: never shown
+    }
+}
+
+/// And for those for what games run on, `runners_net`, each as a word.
+pub mod saved_runners {
+    use super::{saved, Net};
+    use serde::{Deserialize, Deserializer, Serialize, Serializer};
+    use std::collections::BTreeMap;
+
+    #[derive(Serialize, Deserialize)]
+    struct Words {
+        #[serde(default)]
+        runners_net: BTreeMap<String, String>,
+        #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+        runners_net_level: BTreeMap<String, serde_json::Value>,
+    }
+    pub fn serialize<S: Serializer>(all: &BTreeMap<String, String>, s: S) -> Result<S::Ok, S::Error> {
+        let mut w = Words { runners_net: all.clone(), runners_net_level: BTreeMap::new() };
+        for (on, word) in &mut w.runners_net {
+            if let Some((older, Some(beside))) = Net::from_key(word).map(saved::words) {
+                *word = older.into();
+                w.runners_net_level.insert(on.clone(), beside.into());
+            }
+        }
+        w.serialize(s)
+    }
+    pub fn deserialize<'de, D: Deserializer<'de>>(d: D) -> Result<BTreeMap<String, String>, D::Error> {
+        let mut w = Words::deserialize(d)?;
+        for (on, word) in &mut w.runners_net {
+            if let Some(n) = saved::level(word, w.runners_net_level.get(on).and_then(|b| b.as_str())) {
+                *word = n.key().into();
+            }
+        }
+        Ok(w.runners_net)
+    }
+}
+
 // --------------------------------------------------------------------------------------------------------- Wine's side
 
-/// What wine-pogue reads: "lan" for the local network only.
+/// What wine-pogue reads: "lan" for the local network only, "remote" for the internet only.
 pub const WINE_NET: &str = "WINE_UWP_NET";
 /// And for no network at all, for longer.
 pub const WINE_BLOCK_NET: &str = "WINE_UWP_BLOCK_NET";
 
-/// Tells wine-pogue what a game may reach. What comes back is what the filter still has to see to: a wine-pogue that knows the local
-/// network limits each of its programs by itself, but not DOSBox (`native`), which isn't one of them.
+/// Tells wine-pogue what a game may reach. What comes back is what the filter still has to see to: a wine-pogue that knows the
+/// level limits each of its programs by itself, but not DOSBox (`native`), which isn't one of them.
 pub fn on_wine_pogue(cmd: &mut Command, rt: &Runtime, net: Net, native: bool) -> Net {
     let itself = match net {
         Net::Internet => return net,
-        Net::Lan => {
+        Net::Remote | Net::Lan => {
             cmd.env(WINE_NET, net.key());
-            rt.knows_net()
+            if net == Net::Remote {
+                // (this one wins, and an older Pogue is told of it: `saved`)
+                cmd.env_remove(WINE_BLOCK_NET);
+            }
+            rt.knows_net(net)
         }
         Net::None => {
             cmd.env(WINE_BLOCK_NET, "1");
@@ -219,6 +315,32 @@ pub fn other_level() -> String {
     t!("Another game in the same prefix is running with another network setting. Close it first, or give both the same setting.").into()
 }
 
+/// Why a game can't meet others in the local network, if its level keeps it from that.
+pub fn too_far(title: &str, net: Net) -> Option<String> {
+    matches!(net, Net::Remote | Net::None).then(|| t!("{title} can't play with other computers in your network: its network setting is \"{level}\". Choose \"Internet\" or \"Local network only\" for it first.", title, level = crate::i18n::tr(net.label())))
+}
+
+/// The same for a game of the library, whatever it runs on.
+pub fn not_nearby(a: &App) -> Option<String> {
+    let net = match a.other.as_deref() {
+        None => {
+            let own = crate::export::app_options(&Runtime::current(&Settings::load()), a);
+            Net::of(own.net, own.net_suggested(), On::WinePogue)
+        }
+        Some(g) if g.source == Source::Android => Net::of(crate::android::Options::load(g.native_id()).net, None, On::Android),
+        Some(g) if g.source == Source::Windows => {
+            let g = crate::wingames::load(g.native_id())?;
+            Net::of(g.net, None, On::of_game(&g))
+        }
+        // (a launcher starts its games without a limit)
+        Some(g) => {
+            let c = Console::of(g.source)?;
+            Net::of(crate::consoles::Options::load(c, g.native_id()).net, None, On::Console(c))
+        }
+    };
+    too_far(a.title(), net)
+}
+
 // ------------------------------------------------------------------------------------------------------------- addresses
 
 /// An address of one of this computer's interfaces, and how many bits of it are the network's.
@@ -245,6 +367,7 @@ fn may_reach(net: Net, a: IpAddr, attached: &[Attached]) -> bool {
     if net == Net::Internet || a.is_loopback() || a.is_unspecified() {
         return true;
     }
+    // (Remote asks elsewhere)
     net == Net::Lan && (match a {
         IpAddr::V4(a) => {
             let o = a.octets();
@@ -284,8 +407,9 @@ fn attached() -> Vec<Attached> {
     all
 }
 
-/// Says when an address of this computer comes or goes.
-fn changes() -> io::Result<OwnedFd> {
+/// Says when an address of this computer comes or goes, and with `routes` when a route or a rule does.
+fn changes(routes: bool) -> io::Result<OwnedFd> {
+    const RULES6: i32 = 1 << (19 - 1); // RTNLGRP_IPV6_RULE
     unsafe {
         let fd = libc::socket(libc::AF_NETLINK, libc::SOCK_RAW | libc::SOCK_CLOEXEC | libc::SOCK_NONBLOCK, libc::NETLINK_ROUTE);
         if fd < 0 {
@@ -295,6 +419,9 @@ fn changes() -> io::Result<OwnedFd> {
         let mut a: libc::sockaddr_nl = std::mem::zeroed();
         a.nl_family = libc::AF_NETLINK as _;
         a.nl_groups = (libc::RTMGRP_IPV4_IFADDR | libc::RTMGRP_IPV6_IFADDR) as u32;
+        if routes {
+            a.nl_groups |= (libc::RTMGRP_LINK | libc::RTMGRP_IPV4_ROUTE | libc::RTMGRP_IPV4_RULE | libc::RTMGRP_IPV6_ROUTE | RULES6) as u32;
+        }
         if libc::bind(fd.as_raw_fd(), (&raw const a).cast(), std::mem::size_of_val(&a) as u32) != 0 {
             return Err(io::Error::last_os_error());
         }
@@ -311,6 +438,8 @@ struct Calls {
     sendto: u32,
     sendmsg: u32,
     sendmmsg: u32,
+    bind: u32,
+    listen: u32,
     /// The one call for all of them that 32-bit programs have on x86.
     socketcall: Option<u32>,
     /// Bytes in a pointer.
@@ -319,22 +448,25 @@ struct Calls {
 
 #[cfg(target_arch = "x86_64")]
 const CALLS: [Calls; 2] = [
-    Calls { arch: 0xc000_003e, connect: 42, sendto: 44, sendmsg: 46, sendmmsg: 307, socketcall: None, pointer: 8 },
-    Calls { arch: 0x4000_0003, connect: 362, sendto: 369, sendmsg: 370, sendmmsg: 345, socketcall: Some(102), pointer: 4 },
+    Calls { arch: 0xc000_003e, connect: 42, sendto: 44, sendmsg: 46, sendmmsg: 307, bind: 49, listen: 50, socketcall: None, pointer: 8 },
+    Calls { arch: 0x4000_0003, connect: 362, sendto: 369, sendmsg: 370, sendmmsg: 345, bind: 361, listen: 363, socketcall: Some(102), pointer: 4 },
 ];
 #[cfg(target_arch = "aarch64")]
 const CALLS: [Calls; 2] = [
-    Calls { arch: 0xc000_00b7, connect: 203, sendto: 206, sendmsg: 211, sendmmsg: 269, socketcall: None, pointer: 8 },
-    Calls { arch: 0x4000_0028, connect: 283, sendto: 290, sendmsg: 296, sendmmsg: 374, socketcall: None, pointer: 4 },
+    Calls { arch: 0xc000_00b7, connect: 203, sendto: 206, sendmsg: 211, sendmmsg: 269, bind: 200, listen: 201, socketcall: None, pointer: 8 },
+    Calls { arch: 0x4000_0028, connect: 283, sendto: 290, sendmsg: 296, sendmmsg: 374, bind: 282, listen: 284, socketcall: None, pointer: 4 },
 ];
 /// The same number everywhere. What goes through it never gets here: programs do without it when it isn't there.
 const IO_URING_SETUP: u32 = 425;
-/// socketcall's names for connect, sendto, sendmsg and sendmmsg.
-const SOCKETCALLS: [u32; 4] = [3, 11, 16, 20];
+/// socketcall's names for connect, sendto, sendmsg and sendmmsg, and for bind and listen.
+const SOCKETCALLS: [u32; 6] = [3, 11, 16, 20, 2, 4];
+/// How many of the calls only matter where what comes in is limited too.
+const FOR_INCOMING: usize = 2;
 /// Calls of the x32 kind, which nobody uses, have this in their number.
 const X32: u32 = 0x4000_0000;
 
-fn filter() -> Vec<libc::sock_filter> {
+/// `incoming`: bind and listen are asked about too.
+fn filter(incoming: bool) -> Vec<libc::sock_filter> {
     const LOAD: u32 = libc::BPF_LD | libc::BPF_W | libc::BPF_ABS;
     const IS: u32 = libc::BPF_JMP | libc::BPF_JEQ | libc::BPF_K;
     const LEAST: u32 = libc::BPF_JMP | libc::BPF_JGE | libc::BPF_K;
@@ -350,13 +482,14 @@ fn filter() -> Vec<libc::sock_filter> {
         if cfg!(target_arch = "x86_64") && c.pointer == 8 {
             part.extend([op(LEAST, X32, 0, 1), op(RETURN, NOT_THERE, 0, 0)]);
         }
-        for n in [c.connect, c.sendmsg, c.sendmmsg] {
+        for n in [c.connect, c.sendmsg, c.sendmmsg].into_iter().chain([c.bind, c.listen].into_iter().filter(|_| incoming)) {
             answer(&mut part, n, libc::SECCOMP_RET_USER_NOTIF);
         }
         answer(&mut part, IO_URING_SETUP, NOT_THERE);
         if let Some(n) = c.socketcall {
-            part.extend([op(IS, n, 0, 2 + 2 * SOCKETCALLS.len() as u8), op(LOAD, argument(0, 0), 0, 0)]);
-            SOCKETCALLS.iter().for_each(|n| answer(&mut part, *n, libc::SECCOMP_RET_USER_NOTIF));
+            let asked = &SOCKETCALLS[..SOCKETCALLS.len() - if incoming { 0 } else { FOR_INCOMING }];
+            part.extend([op(IS, n, 0, 2 + 2 * asked.len() as u8), op(LOAD, argument(0, 0), 0, 0)]);
+            asked.iter().for_each(|n| answer(&mut part, *n, libc::SECCOMP_RET_USER_NOTIF));
             part.push(op(RETURN, libc::SECCOMP_RET_ALLOW, 0, 0));
         }
         // (without an address it goes where the socket is connected to: what most games send goes on without waiting)
@@ -382,10 +515,10 @@ impl std::fmt::Display for NoFilter {
 impl std::error::Error for NoFilter {}
 
 /// Limits the calling thread and all it starts, for good; the calls are answered through what comes back.
-fn limit_this_thread() -> io::Result<OwnedFd> {
+fn limit_this_thread(net: Net) -> io::Result<OwnedFd> {
     /// (a signal then doesn't take back a call that is being looked at: from Linux 5.19)
     const WAIT_KILLABLE_RECV: libc::c_ulong = 1 << 5;
-    let mut f = filter();
+    let mut f = filter(net == Net::Remote);
     let program = libc::sock_fprog { len: f.len() as u16, filter: f.as_mut_ptr() };
     let set = |flags: libc::c_ulong| unsafe { libc::syscall(libc::SYS_seccomp, libc::SECCOMP_SET_MODE_FILTER as libc::c_ulong, flags, &raw const program) };
     unsafe {
@@ -438,26 +571,36 @@ fn read(pid: u32, at: u64, to: &mut [u8]) -> io::Result<()> {
     }
 }
 
-/// The address in a sockaddr; None: not the network's. `sending`: one without a family is taken for IPv4 there, while for connect it
+/// The address and the port in a sockaddr; None: not the network's. `sending`: one without a family is taken for IPv4 there, while for connect it
 /// means to end the connection.
-fn address(a: &[u8], sending: bool) -> Option<IpAddr> {
+fn address(a: &[u8], sending: bool) -> Option<(IpAddr, u16)> {
     let family = u16::from_ne_bytes(a.get(..2)?.try_into().ok()?) as i32;
+    let port = || Some(u16::from_be_bytes(a.get(2..4)?.try_into().ok()?));
     match family {
-        libc::AF_INET6 => Some(<[u8; 16]>::try_from(a.get(8..24)?).ok()?.into()),
-        f if f == libc::AF_INET || sending && f == libc::AF_UNSPEC => Some(<[u8; 4]>::try_from(a.get(4..8)?).ok()?.into()),
+        libc::AF_INET6 => Some((<[u8; 16]>::try_from(a.get(8..24)?).ok()?.into(), port()?)),
+        f if f == libc::AF_INET || sending && f == libc::AF_UNSPEC => Some((<[u8; 4]>::try_from(a.get(4..8)?).ok()?.into(), port()?)),
         _ => None,
     }
 }
 
-/// The addresses a call names.
-fn named(q: &Asked) -> io::Result<Vec<IpAddr>> {
-    let Some(c) = CALLS.iter().find(|c| c.arch == q.arch) else { return Ok(vec![]) };
+/// What a call is about.
+#[derive(Default)]
+struct Named {
+    /// Where it sends to or connects with.
+    to: Vec<(IpAddr, u16)>,
+    socket: i32,
+    /// The socket gets an address of its own, or listens.
+    hears: bool,
+}
+
+fn named(q: &Asked) -> io::Result<Named> {
+    let Some(c) = CALLS.iter().find(|c| c.arch == q.arch) else { return Ok(Named::default()) };
     let number = |at: u64, size: usize| -> io::Result<u64> {
         let mut b = [0; 8];
         read(q.pid, at, &mut b[..size])?;
         Ok(u64::from_le_bytes(b))
     };
-    let one = |at: u64, long: u64, sending: bool| -> io::Result<Option<IpAddr>> {
+    let one = |at: u64, long: u64, sending: bool| -> io::Result<Option<(IpAddr, u16)>> {
         let mut b = vec![0; long.min(28) as usize];
         if at == 0 || b.is_empty() {
             return Ok(None);
@@ -465,39 +608,50 @@ fn named(q: &Asked) -> io::Result<Vec<IpAddr>> {
         read(q.pid, at, &mut b)?;
         Ok(address(&b, sending))
     };
-    let message = |at: u64| -> io::Result<Option<IpAddr>> {
+    let message = |at: u64| -> io::Result<Option<(IpAddr, u16)>> {
         let name = number(at, c.pointer)?;
         if name == 0 { Ok(None) } else { one(name, number(at + c.pointer as u64, 4)?, true) }
     };
-    let messages = |at: u64, n: u64| -> io::Result<Vec<IpAddr>> {
+    let messages = |at: u64, n: u64| -> io::Result<Vec<(IpAddr, u16)>> {
         let each = if c.pointer == 8 { 64 } else { 32 };
         (0..n.min(1024)).filter_map(|i| message(at + i * each).transpose()).collect()
     };
     let (nr, mut a) = (q.nr as u32, q.args);
-    let mut what = [c.connect, c.sendto, c.sendmsg, c.sendmmsg].iter().position(|n| *n == nr);
+    let mut what = [c.connect, c.sendto, c.sendmsg, c.sendmmsg, c.bind, c.listen].iter().position(|n| *n == nr);
     if c.socketcall == Some(nr) {
         what = SOCKETCALLS.iter().position(|n| u64::from(*n) == a[0]);
-        let mut b = vec![0; 4 * what.map_or(0, |w| [3, 6, 3, 4][w])];
+        let mut b = vec![0; 4 * what.map_or(0, |w| [3, 6, 3, 4, 3, 2][w])];
         read(q.pid, a[1], &mut b)?;
         for (a, b) in a.iter_mut().zip(b.chunks_exact(4)) {
             *a = u32::from_le_bytes(b.try_into().unwrap_or_default()).into();
         }
     }
     let long = |n: u64| n & 0xffff_ffff;
-    Ok(match what {
+    let to = match what {
         Some(0) => one(a[1], long(a[2]), false)?.into_iter().collect(),
         Some(1) => one(a[4], long(a[5]), true)?.into_iter().collect(),
         Some(2) => message(a[1])?.into_iter().collect(),
         Some(3) => messages(a[1], long(a[2]))?,
         _ => vec![],
-    })
+    };
+    let hears = match what {
+        // (nothing else's address matters: most of them are for sockets between programs)
+        Some(4) => one(a[1], long(a[2]), true)?.is_some(),
+        Some(5) => true,
+        _ => false,
+    };
+    Ok(Named { to, socket: a[0] as i32, hears })
 }
 
 /// Answer until nothing that is limited runs any more.
 fn answer(calls: OwnedFd, net: Net) {
     // (heard before they are read, so that none is missed in between)
-    let changes = changes().ok();
+    let changes = changes(net == Net::Remote).ok();
     let mut nets = attached();
+    let mut remote = (net == Net::Remote).then(|| Remote::new(nets.clone(), changes.is_some()));
+    if let Some(Err(e)) = &remote {
+        eprintln!("pogue: the kernel can't be asked about its routes, so the game reaches nothing: {e}"); // not translated: for the log
+    }
     let mut told = false;
     loop {
         let mut fds = [calls.as_raw_fd(), changes.as_ref().map_or(-1, |c| c.as_raw_fd())].map(|fd| libc::pollfd { fd, events: libc::POLLIN, revents: 0 });
@@ -508,24 +662,33 @@ fn answer(calls: OwnedFd, net: Net) {
             let mut b = [0u8; 8192];
             while unsafe { libc::recv(fds[1].fd, b.as_mut_ptr().cast(), b.len(), 0) } > 0 {}
             nets = attached();
+            if let Some(Ok(r)) = &mut remote {
+                r.changed(nets.clone());
+            }
         }
         if fds[0].revents & libc::POLLIN != 0 {
             let mut q = Asked::default();
             if unsafe { libc::ioctl(calls.as_raw_fd(), RECV as _, &raw mut q) } != 0 {
                 continue; // (a signal, or it is gone)
             }
-            let good = match named(&q) {
-                Ok(all) => all.into_iter().all(|a| may_reach(net, a, &nets)),
+            let said = match (named(&q), &mut remote) {
+                (Ok(n), None) => if n.to.into_iter().all(|(a, _)| may_reach(net, a, &nets)) { Ok(()) } else { Err(libc::ENETUNREACH) },
+                (Ok(n), Some(Ok(r))) if n.hears => if r.guard(q.pid, n.socket) { Ok(()) } else { Err(libc::EACCES) },
+                (Ok(n), Some(Ok(r))) => n.to.into_iter().try_for_each(|(a, port)| r.may_reach(a, port, q.pid, n.socket)),
+                (Ok(n), Some(Err(_))) => if n.to.is_empty() && !n.hears { Ok(()) } else { Err(libc::ENETUNREACH) },
                 // (a pointer to nowhere: the kernel says so itself)
-                Err(e) if e.raw_os_error() == Some(libc::EFAULT) => true,
-                Err(e) => {
+                (Err(e), _) if e.raw_os_error() == Some(libc::EFAULT) => Ok(()),
+                (Err(e), _) => {
                     if !std::mem::replace(&mut told, true) {
                         eprintln!("pogue: what process {} sends can't be looked at, and is refused: {e}", q.pid); // not translated: for the log
                     }
-                    false
+                    Err(libc::ENETUNREACH)
                 }
             };
-            let a = if good { Answer { id: q.id, val: 0, error: 0, flags: CONTINUE } } else { Answer { id: q.id, val: 0, error: -libc::ENETUNREACH, flags: 0 } };
+            let a = match said {
+                Ok(()) => Answer { id: q.id, val: 0, error: 0, flags: CONTINUE },
+                Err(e) => Answer { id: q.id, val: 0, error: -e, flags: 0 },
+            };
             unsafe { libc::ioctl(calls.as_raw_fd(), SEND as _, &raw const a) };
         } else if fds[0].revents != 0 {
             return;
@@ -619,7 +782,7 @@ pub fn spawn(mut cmd: Command, net: Net) -> io::Result<Child> {
     // a thread of its own is limited, and what it starts with it: the rest of Pogue isn't
     std::thread::Builder::new().name("limited".into()).spawn(move || {
         let mut start = || {
-            let _ = hand.send(limit_this_thread().map_err(|e| io::Error::other(NoFilter(e)))?);
+            let _ = hand.send(limit_this_thread(net).map_err(|e| io::Error::other(NoFilter(e)))?);
             let mut ours = OURS.lock().unwrap_or_else(|e| e.into_inner());
             let child = cmd.spawn()?;
             ours.push(child.id() as i32);
@@ -679,7 +842,7 @@ mod tests {
     #[test]
     fn addresses_as_programs_write_them() {
         let four = |family: u16| [&family.to_ne_bytes()[..], &[0, 9, 192, 0, 2, 1], &[0; 8]].concat();
-        let told: IpAddr = "192.0.2.1".parse().unwrap();
+        let told: (IpAddr, u16) = ("192.0.2.1".parse().unwrap(), 9);
         assert_eq!(address(&four(libc::AF_INET as u16), false), Some(told));
         assert_eq!((address(&four(0), true), address(&four(0), false)), (Some(told), None));
         assert_eq!(address(&four(libc::AF_UNIX as u16), true), None);
@@ -723,19 +886,43 @@ mod tests {
     fn choices_as_saved() {
         #[derive(Serialize, Deserialize)]
         struct Has {
-            #[serde(default, with = "saved", skip_serializing_if = "Option::is_none")]
+            #[serde(flatten, with = "saved")]
             net: Option<Net>,
+        }
+        /// As a Pogue has it that doesn't know "remote".
+        #[derive(Deserialize)]
+        struct Had {
+            net: Option<String>,
         }
         let read = |t: &str| serde_json::from_str::<Has>(t).unwrap().net;
         assert_eq!((read("{}"), read(r#"{"net":"lan"}"#), read(r#"{"net":"tomorrow"}"#), read(r#"{"net":null}"#)), (None, Some(Net::Lan), None, None));
         assert_eq!(read(r#"{"net":5}"#), Some(Net::None));
         assert_eq!(serde_json::to_string(&Has { net: Some(Net::None) }).unwrap(), r#"{"net":"none"}"#);
         assert_eq!(serde_json::to_string(&Has { net: None }).unwrap(), "{}");
+        // one that an older Pogue would take for no choice: for that it is no network
+        let t = serde_json::to_string(&Has { net: Some(Net::Remote) }).unwrap();
+        assert_eq!((serde_json::from_str::<Had>(&t).unwrap().net.as_deref(), read(&t)), (Some("none"), Some(Net::Remote)));
+        assert_eq!((read(r#"{"net":"remote"}"#), read(r#"{"net":"none","net_level":"tomorrow"}"#)), (Some(Net::Remote), Some(Net::None)));
+        // (changed since, by one that left the other word there)
+        assert_eq!((read(r#"{"net":"lan","net_level":"remote"}"#), read(r#"{"net_level":"remote"}"#)), (Some(Net::Lan), None));
         // the settings of a Pogue from before there was this, and of a newer one
         let s: Settings = serde_json::from_str(r#"{"lan_peers":"a"}"#).unwrap();
         assert!(s.games_net == Net::Internet && s.net_anyway.is_empty());
         let s: Settings = Settings::read(br#"{"lan_peers":"a","games_net":"tomorrow","runners_net":{"psx":"lan"}}"#);
         assert!(s.games_net == Net::None && s.lan_peers == "a" && s.net_on(On::Console(Console::Psx)) == Net::Lan);
+        let mut s = Settings { games_net: Net::Remote, lan_peers: "a".into(), ..Default::default() };
+        s.set_runner_net(On::Android, Some(Net::Remote));
+        s.set_runner_net(On::Dos, Some(Net::Internet));
+        s.runners_net.insert("toaster".into(), "tomorrow".into());
+        let t = serde_json::to_vec(&s).unwrap();
+        let v: serde_json::Value = serde_json::from_slice(&t).unwrap();
+        assert_eq!((&v["games_net"], &v["games_net_level"]), (&"none".into(), &"remote".into()));
+        assert_eq!(v["runners_net"], serde_json::json!({ "android": "none", "dos": "internet", "toaster": "tomorrow" }));
+        assert_eq!(v["runners_net_level"], serde_json::json!({ "android": "remote" }));
+        let back = Settings::read(&t);
+        assert!(back.games_net == Net::Remote && back.runners_net == s.runners_net && back.lan_peers == "a" && back.net_on(On::Umu) == Net::Remote && back.net_on(On::Dos) == Net::Internet);
+        let v = serde_json::to_value(Settings::default()).unwrap();
+        assert!(v["games_net"] == "internet" && v["runners_net"] == serde_json::json!({}) && v.get("games_net_level").is_none() && v.get("runners_net_level").is_none());
         // each has a name of its own
         let keys: std::collections::BTreeSet<_> = On::all().map(On::key).collect();
         assert_eq!(keys.len(), On::all().count());

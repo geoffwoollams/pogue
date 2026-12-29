@@ -163,9 +163,11 @@ pub struct Settings {
     /// Computers the consoles' games look for besides those they find by themselves, as the player typed them.
     pub lan_peers: String,
     /// What games may reach (netlimit.rs), where a game has no choice of its own.
+    #[serde(flatten, with = "crate::netlimit::saved_all")]
     pub games_net: Net,
     /// The same for the games on one runner, by its key (netlimit::On), where it isn't as for all. As text: a word that only a
     /// newer Pogue knows stays there, and is no choice here.
+    #[serde(flatten, with = "crate::netlimit::saved_runners")]
     pub runners_net: BTreeMap<String, String>,
     /// The games of other launchers, by id, that start although `games_net` can't be kept to in them.
     pub net_anyway: std::collections::BTreeSet<String>,

@@ -127,6 +127,32 @@ fn a_windows_game() {
     assert_eq!(play(), "net= block= limit=");
 }
 
+/// The internet, and nothing local. An older Pogue finds "none" where this one finds the level.
+#[test]
+fn internet_only() {
+    let h = Home::new("remote");
+    let play = || h.play("win:kye");
+    let limited = |said: String| assert!(said.starts_with("net=remote block= limit=remote") && !said.ends_with(" 127.0.0.1"), "{said}");
+    for (settings, game) in [(json!({ "games_net": "none", "games_net_level": "remote" }), json!({})), (json!({ "games_net": "remote" }), json!({})),
+        (json!({ "runners_net": { "wine-pogue": "none" }, "runners_net_level": { "wine-pogue": "remote" } }), json!({})),
+        (json!({}), json!({ "net": "none", "net_level": "remote" })), (json!({}), json!({ "net": "remote" }))] {
+        h.settings(settings);
+        h.game(game);
+        // one that only knows the local network is limited from outside
+        for knows in [false, true] {
+            h.knows(knows);
+            limited(play());
+        }
+        write(h.0.join("ours/share/wine/uwp/runner"), "net lan\nnet remote\n");
+        assert_eq!(play(), "net=remote block= limit=");
+    }
+    h.game(json!({ "net": "remote", "kind": "Win3x" }));
+    limited(play());
+    // chosen again with an older Pogue, which leaves out what it doesn't know
+    h.game(json!({ "net": "lan" }));
+    assert_eq!(play(), "net=lan block= limit=");
+}
+
 #[test]
 fn what_games_run_on_has_a_level_too() {
     let h = Home::new("runner");
