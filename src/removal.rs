@@ -267,7 +267,7 @@ impl World {
             if g.os.is_none() {
                 w.uses(&title, &own_folder(&g), true);
             }
-            for p in g.workdir.iter().cloned().chain(wingames::cd_images(&g)) {
+            for p in g.workdir.iter().cloned().chain(wingames::cd_images(&g)).chain(started_with(&g)) {
                 w.uses(&title, &p, false);
             }
             if let Some(os) = &g.os {
@@ -381,6 +381,34 @@ fn may_go_inside(at: &Path) -> bool {
 pub fn is_shared_folder(d: &Path) -> bool {
     let at = trail(d).1;
     is_general(&at) || World::places(&Settings::load()).never.iter().any(|n| is_in(n, &at))
+}
+
+/// The files and folders a game is told of when it starts: in its arguments, and in the variables set for it.
+fn started_with(g: &WinGame) -> Vec<PathBuf> {
+    let from = g.workdir();
+    let mut all = Vec::new();
+    let words = wingames::split_args(&g.args).into_iter().chain(g.env.lines().filter_map(|l| Some(l.split_once('=')?.1.trim().trim_matches(['"', '\'']).to_string())));
+    for word in words {
+        // (-iwad=x.wad, /file:x.wad, and lists of several)
+        let mut parts = vec![word.as_str()];
+        parts.extend(word.split_once('=').map(|x| x.1));
+        parts.extend(word.split([';', ',']));
+        parts.extend(word.match_indices(':').filter(|(i, _)| *i > 1).map(|(i, _)| &word[i + 1..]));
+        for p in parts.into_iter().map(|p| p.trim().trim_matches(['"', '\''])).filter(|p| p.len() > 1) {
+            if let Some(p) = crate::iso::unix_path(&g.prefix, p) {
+                all.push(p);
+            } else if p.starts_with('/') && Path::new(p).components().count() > 2 {
+                all.push(p.into());
+            } else {
+                let at = from.join(p.replace('\\', "/"));
+                all.extend(is_there(&at).then_some(at));
+            }
+        }
+    }
+    all.retain(|p| p.is_absolute());
+    all.sort();
+    all.dedup();
+    all
 }
 
 fn prefix_around(p: &Path) -> Option<PathBuf> {

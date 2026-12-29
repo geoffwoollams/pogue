@@ -674,3 +674,26 @@ fn entries_that_say_nothing() {
     h.remove("win:kites", &["files"]);
     assert!(!h.there("disk/Kites"));
 }
+
+/// Another game is told to take its files from this one's folder.
+#[test]
+fn files_another_game_is_started_with() {
+    let h = Home::new("named");
+    h.prefix("p");
+    h.file("disk/Kites/kites.exe");
+    h.file("disk/Kites/kites.wad");
+    h.file("disk/Port/port.exe");
+    h.win("kites", "Kites", "Windows", "disk/Kites/kites.exe", "p", json!({}));
+    symlink("/", h.file("p/dosdevices/x").with_file_name("z:")).unwrap();
+    let wad = h.p("disk/Kites/kites.wad").display().to_string();
+    let windows = format!("Z:{}", wad.replace('/', "\\"));
+    for more in [json!({ "args": format!("-iwad {wad}") }), json!({ "args": format!("-iwad \"{windows}\" -x") }), json!({ "args": "-iwad ../Kites/kites.wad" }),
+                 json!({ "args": "-iwad=..\\Kites\\kites.wad" }), json!({ "env": format!("A=1\nWADDIR={}", h.p("disk/Kites").display()) }),
+                 json!({ "args": "Kites/kites.wad", "workdir": h.p("disk") })] {
+        h.win("port", "Port", "Windows", "disk/Port/port.exe", "p", more.clone());
+        assert!(h.offer("win:kites").contains("files: Choice { go: [], why: Some(Used(\"Port\"))"), "{more}");
+    }
+    h.win("port", "Port", "Windows", "disk/Port/port.exe", "p", json!({ "args": "-fast /nosound -skill 4" }));
+    h.remove("win:kites", &["files"]);
+    assert!(!h.there("disk/Kites") && h.there("disk/Port/port.exe"));
+}
