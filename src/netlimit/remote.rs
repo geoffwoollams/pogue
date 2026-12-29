@@ -699,7 +699,21 @@ mod tests {
         assert!(halves(&[all[0], r("128.0.0.0", 1, 254)], 254, false));
     }
 
-    /// Who listens here is found, for each kind of address.
+    /// What is asked for until it is `right`, or what it is still after a few seconds.
+    #[track_caller]
+    fn becomes<T: PartialEq + std::fmt::Debug>(right: T, mut ask: impl FnMut() -> T) {
+        let end = Instant::now() + Duration::from_secs(10);
+        loop {
+            let now = ask();
+            if now == right || Instant::now() > end {
+                return assert_eq!(now, right);
+            }
+            std::thread::sleep(Duration::from_millis(20));
+        }
+    }
+
+    /// Who listens here is found, for each kind of address. (The kernel's list can miss one, or have one twice, while
+    /// other sockets come and go.)
     #[test]
     fn who_hears() {
         let id = |s: &dyn AsRawFd| -> u64 {
@@ -708,11 +722,11 @@ mod tests {
         let all = |a: &str, port, datagrams| hearing(a.parse().unwrap(), port, datagrams).unwrap();
         let (t, u) = (TcpListener::bind("127.0.0.1:0").unwrap(), UdpSocket::bind("0.0.0.0:0").unwrap());
         let (tp, up) = (t.local_addr().unwrap().port(), u.local_addr().unwrap().port());
-        assert_eq!((all("127.0.0.1", tp, false), all("0.0.0.0", tp, false), all("127.0.0.2", tp, false)), (vec![id(&t)], vec![id(&t)], vec![]));
-        assert_eq!((all("127.0.0.1", up, true), all("127.3.0.1", up, true)), (vec![id(&u)], vec![id(&u)]));
+        becomes((vec![id(&t)], vec![id(&t)], vec![]), || (all("127.0.0.1", tp, false), all("0.0.0.0", tp, false), all("127.0.0.2", tp, false)));
+        becomes((vec![id(&u)], vec![id(&u)]), || (all("127.0.0.1", up, true), all("127.3.0.1", up, true)));
         if let Ok(six) = TcpListener::bind("[::]:0") {
             let p = six.local_addr().unwrap().port();
-            assert_eq!((all("127.0.0.1", p, false), all("::1", p, false)), (vec![id(&six)], vec![id(&six)]));
+            becomes((vec![id(&six)], vec![id(&six)]), || (all("127.0.0.1", p, false), all("::1", p, false)));
         }
     }
 
@@ -994,9 +1008,10 @@ mod tests {
         // what was on the internet gets a way of its own: it isn't heard any more either, by what listened before
         ip("route add 198.51.100.0/24 via 192.168.7.1");
         g.is("no", "udp", &["198.51.100.9:7"]);
-        assert_eq!((come(&mut router, "198.51.100.9:0", home), g.ask("heard ")), ("no".into(), String::new()));
+        // (each socket is told in its turn)
+        becomes(("no".into(), String::new()), || (come(&mut router, "198.51.100.9:0", home), g.ask("heard ")));
         ip("route del 198.51.100.0/24");
-        assert_eq!((come(&mut router, "198.51.100.9:0", home), g.ask("heard ")), ("yes".into(), "tcp:198.51.100.9 udp:198.51.100.9".into()));
+        becomes(("yes".into(), "tcp:198.51.100.9 udp:198.51.100.9".into()), || (come(&mut router, "198.51.100.9:0", home), g.ask("heard ")));
 
         // only this computer's own address is told, and the rest of the home is reached by the router
         ip("addr del 2001:db8:7::2/64 dev home0");
