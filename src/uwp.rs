@@ -440,7 +440,9 @@ pub fn setup(ctx: &Ctx, rt: &Runtime, d: &Data, req: &Setup) -> Result<SetUp, St
     // frameworks it needs that the store lacks, from Microsoft's public downloads
     if req.download {
         ctx.step(t!("Downloading the framework packages it needs"));
-        for line in tool(rt, os!("download-frameworks", &pkg_dir, &store)).unwrap_or_default().lines() {
+        // (for an ARM app the tool takes the x64 ones)
+        let got = if is_arm(&pkg_dir) { arm_frameworks(rt, &pkg_dir, &store, &app)? } else { tool(rt, os!("download-frameworks", &pkg_dir, &store)).unwrap_or_default() };
+        for line in got.lines() {
             let f: Vec<&str> = line.split('\t').collect();
             match f.as_slice() {
                 ["DOWNLOADED", n, detail, ..] => ctx.line(format!("Downloaded the framework package {n} {detail}")),
@@ -468,6 +470,33 @@ pub fn setup(ctx: &Ctx, rt: &Runtime, d: &Data, req: &Setup) -> Result<SetUp, St
         }
     }
     Ok(SetUp::App(name))
+}
+
+/// Whether an app is for 32-bit ARM, as Windows Phone's are.
+fn is_arm(pkg_dir: &Path) -> bool {
+    let manifest = std::fs::read_to_string(pkg_dir.join("AppxManifest.xml")).unwrap_or_default();
+    util::xml_attr(&crate::manifest::strip_comments(&manifest), "Identity", "ProcessorArchitecture").is_some_and(|a| a.eq_ignore_ascii_case("arm"))
+}
+
+/// The ARM framework packages an app needs and the store lacks, downloaded where there are any: lines as the tool's
+/// download-frameworks has them.
+fn arm_frameworks(rt: &Runtime, pkg_dir: &Path, store: &Path, app: &Path) -> Result<String, String> {
+    let mut said = String::new();
+    for line in tool(rt, os!("link-frameworks", pkg_dir, store, app))?.lines() {
+        let f: Vec<&str> = line.split('\t').collect();
+        let ["MISSING", n, ..] = f.as_slice() else { continue };
+        // (a phone's own build of one is the PC's)
+        let n = n.strip_suffix(".Phone").unwrap_or(n);
+        match tool(rt, os!("download-framework", n, store, "arm")) {
+            Ok(_) => said += &format!("DOWNLOADED\t{n}\tarm\n"),
+            Err(e) => match e.split_once(&format!("{n}: ")) {
+                Some((_, why)) if !why.starts_with("no arm download") => said += &format!("FAILED\t{n}\t{}\n", why.replace('\t', " ")),
+                // (there is none, or none that the tool knows of: said below, as it is still missing)
+                _ => {}
+            },
+        }
+    }
+    Ok(said)
 }
 
 fn import_frameworks(ctx: &Ctx, rt: &Runtime, src: &Path, store: &Path) -> Result<(), String> {

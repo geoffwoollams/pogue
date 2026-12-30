@@ -280,6 +280,21 @@ fn phone(h: &Home) -> impl Fn() -> (String, String) + '_ {
     }
 }
 
+/// An app for ARM gets its framework packages for ARM, and is told of those there are none of.
+#[test]
+fn an_arm_apps_framework_packages() {
+    let h = Home::new("arm");
+    let add = phone(&h);
+    let store = h.0.join(ours(".local/share/wine-pogue/frameworks"));
+    let (_, said) = add();
+    assert!(said.contains("couldn't download the framework package Toys.Both: https://example.org/b.appx: no network"), "{said}");
+    std::fs::write(h.0.join("online"), "").unwrap();
+    let (lines, said) = add();
+    assert!(lines.contains("Downloaded the framework package Toys.Both") && !lines.contains("Downloaded the framework package Toys.Pc"), "{lines}");
+    assert!(!said.contains("Toys.Both") && said.contains("needs the framework package Toys.Pc"), "{said}");
+    assert!(store.join("Toys.Both_1.0_arm").is_dir() && !store.join("Toys.Both_1.0_x64").exists());
+}
+
 /// One that can't begin because its .NET couldn't be downloaded says so.
 #[test]
 fn an_app_without_its_dotnet() {
