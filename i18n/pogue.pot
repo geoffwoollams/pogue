@@ -4453,7 +4453,7 @@ msgstr ""
 msgid "Nothing left"
 msgstr ""
 
-#: src/runtime.rs:968
+#: src/runtime.rs:971
 msgid "Nothing to remove"
 msgstr ""
 
@@ -4892,6 +4892,7 @@ msgid "Packing"
 msgstr ""
 
 #: src/appx.rs:217
+#: src/runtime.rs:605
 msgid "Packing {name}"
 msgstr ""
 
@@ -5686,7 +5687,7 @@ msgstr ""
 msgid "Removed from Steam."
 msgstr ""
 
-#: src/runtime.rs:973
+#: src/runtime.rs:976
 msgid "Removed the old wine-uwp copy: games run on the runner now"
 msgstr ""
 
@@ -5710,8 +5711,8 @@ msgstr ""
 msgid "Removing the login session"
 msgstr ""
 
-#: src/runtime.rs:682
-#: src/runtime.rs:955
+#: src/runtime.rs:685
+#: src/runtime.rs:958
 #: src/ui/mod.rs:738
 msgid "Removing the old wine-pogue"
 msgstr ""
@@ -5720,7 +5721,7 @@ msgstr ""
 msgid "Removing the old wine-uwp copy"
 msgstr ""
 
-#: src/runtime.rs:970
+#: src/runtime.rs:973
 msgid "Removing the old wine-uwp copy in {folder}"
 msgstr ""
 
@@ -7940,7 +7941,7 @@ msgstr ""
 #: src/android.rs:376
 #: src/android.rs:413
 #: src/runners.rs:302
-#: src/runtime.rs:645
+#: src/runtime.rs:648
 #: src/ui/folders.rs:225
 #: src/ui/mod.rs:912
 msgid "Unpacking"
@@ -8061,11 +8062,11 @@ msgstr ""
 msgid "Updating before {title} starts"
 msgstr ""
 
-#: src/runtime.rs:915
+#: src/runtime.rs:918
 msgid "Updating the games' Wine prefix for the new Wine"
 msgstr ""
 
-#: src/runtime.rs:913
+#: src/runtime.rs:916
 msgid "Updating the games' Wine prefixes for the new Wine ({i} of {n})"
 msgstr ""
 
@@ -8315,11 +8316,11 @@ msgstr ""
 msgid "Waiting for Pogue to finish updating wine-pogue"
 msgstr ""
 
-#: src/runtime.rs:1012
+#: src/runtime.rs:1015
 msgid "Waiting for Pogue's other jobs to finish"
 msgstr ""
 
-#: src/runtime.rs:1028
+#: src/runtime.rs:1031
 msgid "Waiting for another copy of Pogue to finish updating wine-pogue"
 msgstr ""
 
@@ -9233,7 +9234,7 @@ msgstr ""
 msgid "cancelled on the other computer"
 msgstr ""
 
-#: src/downloads.rs:122
+#: src/downloads.rs:123
 msgid "cancelled: what was downloaded is kept, and carries on from there next time"
 msgstr ""
 
@@ -9308,7 +9309,7 @@ msgid "couldn't create {folder}: {e}"
 msgstr ""
 
 #: src/removal.rs:970
-#: src/runtime.rs:972
+#: src/runtime.rs:975
 #: src/util.rs:184
 msgid "couldn't delete {folder}: {e}"
 msgstr ""
@@ -9317,7 +9318,7 @@ msgstr ""
 msgid "couldn't download the framework package {n}: {detail}"
 msgstr ""
 
-#: src/downloads.rs:233
+#: src/downloads.rs:238
 #: src/play.rs:1431
 msgid "couldn't download {name}: {why}"
 msgstr ""
@@ -9353,7 +9354,7 @@ msgstr ""
 msgid "couldn't make {folder}: {e}"
 msgstr ""
 
-#: src/runtime.rs:676
+#: src/runtime.rs:679
 msgid "couldn't move the old runner aside: {e}"
 msgstr ""
 
@@ -9394,12 +9395,12 @@ msgstr ""
 msgid "couldn't pack {file}: {e}"
 msgstr ""
 
-#: src/runtime.rs:680
+#: src/runtime.rs:683
 msgid "couldn't put the new runner in place: {e}"
 msgstr ""
 
-#: src/github.rs:65
-#: src/github.rs:79
+#: src/github.rs:73
+#: src/github.rs:87
 msgid "couldn't reach GitHub ({repo}): {e}"
 msgstr ""
 
@@ -9526,13 +9527,13 @@ msgstr ""
 msgid "counting…"
 msgstr ""
 
-#: src/downloads.rs:335
-#: src/github.rs:136
+#: src/downloads.rs:340
+#: src/github.rs:144
 msgid "download failed: {url}: {e}"
 msgstr ""
 
-#: src/downloads.rs:347
-#: src/github.rs:148
+#: src/downloads.rs:352
+#: src/github.rs:156
 msgid "download interrupted: {e}"
 msgstr ""
 
@@ -9925,7 +9926,7 @@ msgstr ""
 msgid "nothing was added"
 msgstr ""
 
-#: src/downloads.rs:169
+#: src/downloads.rs:170
 msgid "nowhere to download it from"
 msgstr ""
 
@@ -10110,7 +10111,7 @@ msgstr ""
 msgid "the job stopped unexpectedly (a bug in Pogue)"
 msgstr ""
 
-#: src/downloads.rs:118
+#: src/downloads.rs:119
 #: src/runners.rs:298
 msgid "the list of downloads has no {name} for this Pogue"
 msgstr ""
@@ -10412,9 +10413,9 @@ msgstr ""
 msgid "under a minute"
 msgstr ""
 
-#: src/github.rs:67
-#: src/github.rs:81
-#: src/github.rs:87
+#: src/github.rs:75
+#: src/github.rs:89
+#: src/github.rs:95
 msgid "unexpected answer from GitHub: {e}"
 msgstr ""
 
@@ -10583,7 +10584,7 @@ msgstr ""
 msgid "wine-{tag} has nothing Pogue can download"
 msgstr ""
 
-#: src/runtime.rs:960
+#: src/runtime.rs:963
 #: src/ui/mod.rs:1262
 msgid "wine-{tag} is installed: games start on it from now on"
 msgstr ""
@@ -10685,7 +10686,7 @@ msgstr ""
 msgid "{file} doesn't exist"
 msgstr ""
 
-#: src/runtime.rs:652
+#: src/runtime.rs:655
 msgid "{file} doesn't hold one folder"
 msgstr ""
 
@@ -10785,7 +10786,7 @@ msgstr ""
 msgid "{file} isn't a readable package file"
 msgstr ""
 
-#: src/runtime.rs:654
+#: src/runtime.rs:657
 msgid "{file} isn't a wine-pogue runner (no bin/wine or share/wine/uwp/uwptool.py)"
 msgstr ""
 
@@ -11117,7 +11118,7 @@ msgstr ""
 msgid "{name} isn't a DOS file name (8.3)"
 msgstr ""
 
-#: src/downloads.rs:180
+#: src/downloads.rs:181
 msgid "{name} isn't at the owner's desk"
 msgstr ""
 
@@ -11441,7 +11442,7 @@ msgstr ""
 msgid "{program}, chosen in {title}'s Options to start instead of {exe}, isn't in its package any more"
 msgstr ""
 
-#: src/github.rs:69
+#: src/github.rs:77
 msgid "{repo} has no releases"
 msgstr ""
 
@@ -11809,7 +11810,7 @@ msgstr ""
 msgid "{tool} failed (exit status {rc})"
 msgstr ""
 
-#: src/downloads.rs:212
+#: src/downloads.rs:214
 msgid "{url}: not the right file (its SHA-256 doesn't match)"
 msgstr ""
 

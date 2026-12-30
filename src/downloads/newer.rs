@@ -24,8 +24,9 @@ const SUMS: &str = "SHA256SUMS";
 const LARGE: u64 = 50 << 20;
 /// What stays free on the disk.
 const FREE: u64 = 512 << 20;
-/// How long all questions about the deltas of one file may take together.
-const PATIENCE: Duration = Duration::from_secs(10);
+/// How long all questions about the deltas of one file may take together, and how long one of them, or another file that is only
+/// the shorter way, may be silent.
+pub(super) const PATIENCE: Duration = Duration::from_secs(10);
 type Stop<'a> = &'a dyn Fn() -> bool;
 /// Gets how much came so far, and of how much: that is more once it turns out that all of it has to come.
 type Progress<'a> = &'a mut dyn FnMut(u64, u64);
@@ -103,29 +104,49 @@ fn asked<T: Send + 'static>(stop: Stop, f: impl FnOnce() -> T + Send + 'static) 
     }
 }
 
-/// Servers that kept a question waiting for too long: until then they are asked no more of them.
+/// Servers that kept a question or a delta waiting for too long: for a while only whole files are got from them.
 static SLOW: Mutex<Vec<(String, Instant)>> = Mutex::new(Vec::new());
 /// How long an answer counts, and that there was none.
 const FRESH: Duration = Duration::from_secs(300);
 
 fn server(url: &str) -> &str {
+    // (the tests' releases are all at one address: each repository counts as a server)
+    if let Some((repository, _)) = url.split_once("/releases/").filter(|_| cfg!(test)) {
+        return repository;
+    }
     url.splitn(4, '/').nth(2).unwrap_or_default()
+}
+
+fn is_slow(url: &str) -> bool {
+    SLOW.lock().unwrap_or_else(|e| e.into_inner()).iter().any(|(s, t)| s == server(url) && t.elapsed() < FRESH)
+}
+
+fn slow(url: &str) {
+    eprintln!("pogue: {}: no answer in time", server(url)); // not translated: for the log
+    let mut slow = SLOW.lock().unwrap_or_else(|e| e.into_inner());
+    slow.retain(|(s, _)| s != server(url));
+    slow.push((server(url).into(), Instant::now()));
+}
+
+/// Whether a download that failed did so because nothing came any more since then: its server counts as slow.
+pub(super) fn was_silent(url: &str, since: Instant) -> bool {
+    let silent = since.elapsed() >= PATIENCE;
+    if silent {
+        slow(url);
+    }
+    silent
 }
 
 /// Ask a server something, for as long as is `left`.
 fn asked_within<T: Send + 'static>(left: &Cell<Duration>, stop: Stop, url: &str, f: impl FnOnce() -> T + Send + 'static) -> Option<T> {
-    let slow = || SLOW.lock().unwrap_or_else(|e| e.into_inner());
-    if left.get().is_zero() || slow().iter().any(|(s, t)| s == server(url) && t.elapsed() < FRESH) {
+    if left.get().is_zero() || is_slow(url) {
         return None;
     }
     let began = Instant::now();
     let answer = asked(&|| stop() || began.elapsed() >= left.get(), f);
     left.set(left.get().saturating_sub(began.elapsed()));
     if answer.is_none() && left.get().is_zero() {
-        eprintln!("pogue: {}: no answer in time", server(url)); // not translated: for the log
-        let mut slow = slow();
-        slow.retain(|(s, _)| s != server(url));
-        slow.push((server(url).into(), Instant::now()));
+        slow(url);
     }
     answer
 }
@@ -453,14 +474,21 @@ impl<'a> Update<'a> {
         if self.cache.join(&self.e.sha256).is_file() || !delta::has_xz() {
             return Err("the plain file is taken".into());
         }
+        if is_slow(url) {
+            return Err("its server is slow".into());
+        }
         let Some(_turn) = Turn::wait(self.cache.join(format!(".{}.lock", self.e.sha256)), stop) else { return Err(stopped()) };
         std::fs::create_dir_all(self.cache).and_then(|()| std::fs::create_dir_all(&self.given)).map_err(bad)?;
         let work = Work::new(&self.given);
-        let came = AtomicU64::new(0);
-        github::download_until(url, &work.old, &|| stop() || came.load(Ordering::Relaxed) > size, |_, n| {
+        let (came, last) = (AtomicU64::new(0), Cell::new(Instant::now()));
+        let enough = || {
+            last.set(Instant::now());
+            stop() || came.load(Ordering::Relaxed) > size
+        };
+        github::download_until(url, &work.old, PATIENCE, &enough, |_, n| {
             came.store(n, Ordering::Relaxed);
             progress(n.min(size), size.max(1));
-        })?;
+        }).inspect_err(|_| drop(was_silent(url, last.get())))?;
         if came.load(Ordering::Relaxed) > size {
             return Err("more came than its release says".into());
         }
@@ -586,6 +614,11 @@ impl Got {
         !matches!(self.how, How::Published)
     }
 
+    /// It was made here, and `keep` packs it.
+    pub fn is_to_pack(&self) -> bool {
+        matches!(self.how, How::Made { packing: Some(_), .. })
+    }
+
     /// It is in place: kept for others, and for the next delta.
     pub fn keep(self, name: &str, e: &Entry) {
         self.keep_in(&given::dir(), name, e);
@@ -664,7 +697,20 @@ pub(crate) mod tests {
         // (one that says less than it sends)
         let says = if at.ends_with(".delta") && at.starts_with("liar") && how == "HEAD" { 100 } else { body.len() };
         let _ = write!(s, "HTTP/1.1 {}\r\nContent-Length: {says}\r\nConnection: close\r\n\r\n", if from > 0 { "206 Partial Content" } else { "200 OK" });
-        if how != "HEAD" {
+        if how == "HEAD" {
+            return;
+        }
+        // (one that goes silent in the middle, and one that takes its time)
+        let half = body.len() / 2;
+        if at.starts_with("silent") && (at.ends_with(".delta") || at.ends_with("packed.xz")) {
+            let _ = s.write_all(&body[..half]);
+            std::thread::sleep(Duration::from_secs(40));
+        } else if at.starts_with("steady") && at.ends_with(".delta") {
+            for piece in body.chunks(body.len().div_ceil(5)) {
+                let _ = s.write_all(piece);
+                std::thread::sleep(Duration::from_secs(3));
+            }
+        } else {
             let _ = s.write_all(body);
         }
     }
@@ -901,6 +947,47 @@ pub(crate) mod tests {
             e.inside = says;
             assert!(update(&d, &e, &cache, about).way.is_none());
         }
+    }
+
+    /// What is only the shorter way is given up once nothing came for a while, and not tried again there; what keeps coming isn't.
+    #[test]
+    fn silent_in_the_middle() {
+        let go = |name: &str, kept: bool, packed: bool| {
+            let (d, r) = (Dir::new(name), Releases::new(name, &format!("{name}-x86_64"), 2));
+            let (e, cache, begun) = (r.entry(1), d.0.join("cache"), Instant::now());
+            if kept {
+                r.keep(&d, 0);
+            }
+            let mut u = update(&d, &e, &cache, r.files[1].len());
+            assert_eq!(u.way.is_some(), kept, "{name}");
+            if packed {
+                let xz = xz(&r.files[1]);
+                u = u.or_packed(&serve(name, &r.tag(1), "packed.xz", &xz), xz.len() as u64);
+            }
+            let got = fetched(u).unwrap();
+            assert!(std::fs::read(&got.file).unwrap() == r.files[1], "{name}");
+            got.keep_in(&d.0.join("given"), "x", &e);
+            assert!(is_clean(&d), "{name}");
+            let got: Vec<String> = r.asked().into_iter().filter(|a| a.starts_with("GET") && !a.ends_with(SUMS)).map(|a| a.rsplit('.').next().unwrap().to_string()).collect();
+            // (from the same start again: what a slow server may have is as if it weren't there)
+            if kept {
+                r.keep(&d, 0);
+            }
+            let u = update(&d, &e, &cache, r.files[1].len());
+            (begun.elapsed().as_secs(), got, u.way.is_some())
+        };
+        std::thread::scope(|s| {
+            let [delta, both, packed, steady] = [("silenta", true, false), ("silentb", true, true), ("silentc", false, true), ("steady", true, false)].map(|(n, k, p)| s.spawn(move || go(n, k, p)));
+            let (took, got, way) = delta.join().unwrap();
+            assert!((10..20).contains(&took) && got.len() == 2 && got[0] == "delta" && !way, "{took} {got:?}");
+            // (the packed one isn't even tried)
+            let (took, got, _) = both.join().unwrap();
+            assert!((10..20).contains(&took) && got.len() == 2 && got[0] == "delta" && got[1] != "xz", "{took} {got:?}");
+            let (took, got, _) = packed.join().unwrap();
+            assert!((10..20).contains(&took) && got.len() == 2 && got[0] == "xz", "{took} {got:?}");
+            let (took, got, way) = steady.join().unwrap();
+            assert!(took >= 12 && got == ["delta"] && way, "{took} {got:?}");
+        });
     }
 
     #[test]

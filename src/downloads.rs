@@ -8,6 +8,7 @@ use crate::arch::Arch;
 use crate::jobs::Ctx;
 use crate::{delta, github, util};
 use serde::{Deserialize, Serialize};
+use std::cell::Cell;
 use std::collections::BTreeMap;
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
@@ -142,7 +143,7 @@ enum Near {
     Never,
 }
 
-/// `most`: what is larger isn't it.
+/// `most`: it is a delta, what is larger isn't it, and it isn't waited for long.
 #[allow(clippy::too_many_arguments)]
 fn fetch_as(stop: &dyn Fn() -> bool, say: &dyn Fn(String), e: &Entry, cache: &Path, testing: bool, when: Near, most: Option<u64>, progress: &mut dyn FnMut(u64)) -> Result<PathBuf, String> {
     let dest = cache.join(&e.sha256);
@@ -201,7 +202,8 @@ fn fetch_as(stop: &dyn Fn() -> bool, say: &dyn Fn(String), e: &Entry, cache: &Pa
                 return Err(stopped());
             }
             let before = part.metadata().map(|m| m.len()).unwrap_or(0);
-            match fetch_from(stop, say, url, &part, most.unwrap_or(u64::MAX), progress) {
+            let came = Cell::new(Instant::now());
+            match fetch_from(stop, say, url, &part, most, &came, progress) {
                 Ok(()) => {
                     if github::sha256_file(&part)? == e.sha256 {
                         done()?;
@@ -217,6 +219,9 @@ fn fetch_as(stop: &dyn Fn() -> bool, say: &dyn Fn(String), e: &Entry, cache: &Pa
                 Err(_) if stop() => return Err(stopped()),
                 Err(err) => {
                     why = err;
+                    if most.is_some() && newer::was_silent(url, came.get()) {
+                        break;
+                    }
                     // nothing came this time: another try gives the same
                     if part.metadata().map(|m| m.len()).unwrap_or(0) == before {
                         break;
@@ -309,8 +314,8 @@ fn place(url: &str) -> String {
     }
 }
 
-/// Download `url` to `part`, after what `part` has already.
-fn fetch_from(stop: &dyn Fn() -> bool, say: &dyn Fn(String), url: &str, part: &Path, most: u64, progress: &mut dyn FnMut(u64)) -> Result<(), String> {
+/// Download `url` to `part`, after what `part` has already. `came`: when there was something of it last.
+fn fetch_from(stop: &dyn Fn() -> bool, say: &dyn Fn(String), url: &str, part: &Path, most: Option<u64>, came: &Cell<Instant>, progress: &mut dyn FnMut(u64)) -> Result<(), String> {
     say(place(url));
     let mut have = part.metadata().map(|m| m.len()).unwrap_or(0);
     let mut reader: Box<dyn Read> = if let Some(p) = Path::new(url).is_absolute().then(|| Path::new(url)) {
@@ -318,7 +323,7 @@ fn fetch_from(stop: &dyn Fn() -> bool, say: &dyn Fn(String), url: &str, part: &P
         let file = std::fs::File::open(p).map_err(|e| format!("{url}: {e}"))?; // not translated: a file's path and the system's error
         Box::new(file)
     } else {
-        let mut req = github::agent(url).get(url);
+        let mut req = github::patient_agent(url, if most.is_some() { newer::PATIENCE } else { github::SILENCE }).get(url);
         if have > 0 {
             req = req.set("Range", &format!("bytes={have}-"));
         }
@@ -348,7 +353,8 @@ fn fetch_from(stop: &dyn Fn() -> bool, say: &dyn Fn(String), url: &str, part: &P
         if n == 0 {
             break;
         }
-        if have + n as u64 > most {
+        came.set(Instant::now());
+        if have + n as u64 > most.unwrap_or(u64::MAX) {
             let _ = out.set_len(0);
             return Err(format!("{}: more than there should be", place(url))); // not translated: for the log
         }

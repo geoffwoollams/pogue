@@ -42,10 +42,18 @@ fn api() -> String {
 
 /// What fetches this address: an https one sends to no other kind.
 pub fn agent(url: &str) -> ureq::Agent {
+    patient_agent(url, SILENCE)
+}
+
+/// How long a download may be silent.
+pub const SILENCE: std::time::Duration = std::time::Duration::from_secs(60);
+
+/// The same, given up once nothing came for this long.
+pub fn patient_agent(url: &str, silence: std::time::Duration) -> ureq::Agent {
     ureq::AgentBuilder::new()
         .https_only(url.starts_with("https://"))
-        .timeout_connect(std::time::Duration::from_secs(15))
-        .timeout_read(std::time::Duration::from_secs(60))
+        .timeout_connect(silence.min(std::time::Duration::from_secs(15)))
+        .timeout_read(silence)
         .user_agent(USER_AGENT)
         .try_proxy_from_env(true)
         .build()
@@ -119,21 +127,21 @@ pub fn size_of(url: &str) -> Option<u64> {
 
 /// Download to `dest` (through a .part file), calling `progress` with the fraction done when the size is known.
 pub fn download(url: &str, dest: &Path, progress: impl FnMut(Option<f32>, u64)) -> Result<(), String> {
-    download_until(url, dest, &|| false, progress)
+    download_until(url, dest, SILENCE, &|| false, progress)
 }
 
-/// The same, given up once `stop` says so. What fails leaves nothing.
-pub fn download_until(url: &str, dest: &Path, stop: &dyn Fn() -> bool, progress: impl FnMut(Option<f32>, u64)) -> Result<(), String> {
-    let r = get(url, dest, stop, progress);
+/// The same, given up once `stop` says so (asked whenever something came), or nothing came for so long. What fails leaves nothing.
+pub fn download_until(url: &str, dest: &Path, silence: std::time::Duration, stop: &dyn Fn() -> bool, progress: impl FnMut(Option<f32>, u64)) -> Result<(), String> {
+    let r = get(url, dest, silence, stop, progress);
     if r.is_err() {
         let _ = std::fs::remove_file(dest.with_extension("part"));
     }
     r
 }
 
-fn get(url: &str, dest: &Path, stop: &dyn Fn() -> bool, mut progress: impl FnMut(Option<f32>, u64)) -> Result<(), String> {
+fn get(url: &str, dest: &Path, silence: std::time::Duration, stop: &dyn Fn() -> bool, mut progress: impl FnMut(Option<f32>, u64)) -> Result<(), String> {
     crate::arcade::files::online()?;
-    let resp = agent(url).get(url).call().map_err(|e| t!("download failed: {url}: {e}", url, e))?;
+    let resp = patient_agent(url, silence).get(url).call().map_err(|e| t!("download failed: {url}: {e}", url, e))?;
     let total: Option<u64> = resp.header("Content-Length").and_then(|v| v.parse().ok());
     if let Some(parent) = dest.parent() {
         std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;

@@ -76,6 +76,8 @@ pub struct Releases {
     asked: Arc<Mutex<Vec<String>>>,
     /// Questions about deltas get no answer, for as long as anybody waits.
     pub silent: Arc<AtomicBool>,
+    /// Deltas stop in the middle, and never go on.
+    pub stuck: Arc<AtomicBool>,
 }
 
 impl Releases {
@@ -85,9 +87,10 @@ impl Releases {
         let (files, asked) = (Arc::new(Mutex::new(Files::new())), Arc::new(Mutex::new(Vec::new())));
         let (f, a) = (files.clone(), asked.clone());
         let silent = Arc::new(AtomicBool::new(false));
-        let quiet = silent.clone();
+        let stuck = Arc::new(AtomicBool::new(false));
+        let (quiet, half) = (silent.clone(), stuck.clone());
         std::thread::spawn(move || for mut s in l.incoming().flatten() {
-            let (f, a, quiet) = (f.clone(), a.clone(), quiet.clone());
+            let (f, a, quiet, half) = (f.clone(), a.clone(), quiet.clone(), half.clone());
             std::thread::spawn(move || {
                 let (mut r, mut head) = (BufReader::new(s.try_clone().unwrap()), String::new());
                 while r.read_line(&mut head).is_ok_and(|n| n > 2) {}
@@ -105,12 +108,15 @@ impl Releases {
                 };
                 let body = &body[from.min(body.len())..];
                 let _ = write!(s, "HTTP/1.1 {}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", if from > 0 { "206 Partial Content" } else { "200 OK" }, body.len());
-                if how != "HEAD" {
+                if half.load(Ordering::Relaxed) && how != "HEAD" && at.ends_with(".delta") {
+                    let _ = s.write_all(&body[..body.len() / 2]);
+                    std::thread::sleep(std::time::Duration::from_secs(120));
+                } else if how != "HEAD" {
                     let _ = s.write_all(body);
                 }
             });
         });
-        Releases { base, files, asked, silent }
+        Releases { base, files, asked, silent, stuck }
     }
 
     /// Another file of a release, and its address.

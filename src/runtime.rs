@@ -601,6 +601,9 @@ fn put_release(ctx: &Ctx, rel: &github::Release, background: bool) -> Result<boo
     }
     let r = put_archive(ctx, tag, &got.file, background);
     if r.is_ok() {
+        if got.is_to_pack() {
+            ctx.step(t!("Packing {name}", name = format!("wine-{tag}")));
+        }
         got.keep("wine-pogue", &e);
     }
     let _ = std::fs::remove_dir_all(&download_dir);

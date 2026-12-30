@@ -132,24 +132,27 @@ fn a_console() {
     assert_eq!(set_up(4), whole(4));
 }
 
-/// A list that doesn't say what is in the files, and a server that takes every question and answers none: all of it comes, and soon.
+/// A list that doesn't say what is in the files, a server that takes every question and answers none, and one that stops in the middle of a delta: all
+/// of it comes, and soon.
 #[test]
 fn nobody_vouches_or_answers() {
     let (h, r) = (Home::new("silent"), Releases::new());
     let file = "ppsspp-pogue-x86_64.tar.xz";
     let mut last: Option<Vec<u8>> = None;
-    for i in 1..=4 {
+    for i in 1..=5 {
         let (tag, before) = (format!("v{i}"), format!("v{}", i - 1));
         let tar = h.tar(".", &tag, PSP);
         let (at, s) = r.publish("ppsspp-pogue", &tag, file, &tar, last.as_ref().map(|b| (before.as_str(), &b[..])));
         let says = if i == 2 { String::new() } else { inside(&tar) };
         std::fs::write(h.0.join("psp.list"), format!("{says}runtime {tag} {s} 0 {at}\n")).unwrap();
         r.silent.store(i == 3, std::sync::atomic::Ordering::Relaxed);
+        r.stuck.store(i == 5, std::sync::atomic::Ordering::Relaxed);
         let begun = std::time::Instant::now();
         h.says(&mut h.pogue(&r, &["--test-psp-setup"]));
         let took = begun.elapsed().as_secs();
-        assert!(if i == 3 { (10..40).contains(&took) } else { took < 10 }, "{i}: {took} s");
-        assert_eq!(r.got(), [if i == 4 { format!("ppsspp-pogue v4/ppsspp-pogue-x86_64.from-{before}.delta") } else { format!("ppsspp-pogue {tag}/{file}") }]);
+        assert!(if i == 3 || i == 5 { (10..40).contains(&took) } else { took < 10 }, "{i}: {took} s");
+        let (small, all) = (format!("ppsspp-pogue {tag}/ppsspp-pogue-x86_64.from-{before}.delta"), format!("ppsspp-pogue {tag}/{file}"));
+        assert_eq!(r.got(), match i { 4 => vec![small], 5 => vec![small, all], _ => vec![all] });
         h.is_clean();
         last = Some(tar);
     }
@@ -166,7 +169,8 @@ fn wine_pogue_and_dosbox() {
     let install = |i: usize| {
         let (_, s) = r.publish("wine-pogue", tags[i], file, &tars[i], (i > 0).then(|| (tags[i - 1], &tars[i - 1][..])));
         r.put("wine-pogue", tags[i], &format!("{file}.sha256"), format!("{s}  {file}\n").as_bytes());
-        h.says(&mut h.pogue(&r, &["--test-install-runner", &format!("{}/geoffwoollams/wine-pogue/releases/download/{}", r.base, tags[i]), tags[i]]));
+        let said = h.says(&mut h.pogue(&r, &["--test-install-runner", &format!("{}/geoffwoollams/wine-pogue/releases/download/{}", r.base, tags[i]), tags[i]]));
+        assert_eq!(said.contains(&format!("Packing wine-{}", tags[i])), i > 0, "{said}");
         assert_eq!(h.says(&mut Command::new(h.data("pogue/runners/wine-pogue/bin/wine"))), format!("wine-{}\n", tags[i]));
         h.is_clean();
         assert_eq!(h.kept("wine-pogue")[..2], [tags[i].to_string(), s]);
