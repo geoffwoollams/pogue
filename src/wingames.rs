@@ -302,6 +302,10 @@ pub fn cd_images(g: &WinGame) -> Vec<PathBuf> {
         return g.cd_image.split(';').map(str::trim).filter(|s| !s.is_empty()).map(PathBuf::from).collect();
     }
     let Some(dir) = g.exe.parent() else { return Vec::new() };
+    // (a disk that may not answer isn't asked)
+    if crate::playable::is_there(&format!("win:{}", g.id), &g.exe) != Some(true) {
+        return Vec::new();
+    }
     let mut found: Vec<PathBuf> = Vec::new();
     for ext in ["cue", "iso"] {
         found = std::fs::read_dir(dir).into_iter().flatten().flatten().map(|e| e.path())
@@ -397,7 +401,9 @@ impl WinGame {
     /// (a booted Windows': its C: folder, or the folder its disk image is in).
     pub fn install_dir(&self) -> PathBuf {
         if let Some((_, os)) = self.guest_os() {
-            return if os.disk.is_dir() { os.disk.clone() } else { os.disk.parent().map(Path::to_path_buf).unwrap_or_default() };
+            // (a disk that may not answer isn't asked)
+            let there = crate::playable::is_there(&format!("win:{}", self.id), &os.disk) == Some(true);
+            return if there && os.disk.is_dir() { os.disk.clone() } else { os.disk.parent().map(Path::to_path_buf).unwrap_or_default() };
         }
         let c = self.prefix.join("drive_c");
         if let Ok(rel) = self.exe.strip_prefix(&c) {
@@ -441,10 +447,11 @@ pub fn as_written<T>(what: impl FnOnce() -> T) -> T {
 /// without an icon gets the DOS games' icon: only when it has none, as this copy of the game may be older than the
 /// one on disk (the known games' list may have just put in its icon, which this would write over).
 fn with_kind(mut g: WinGame) -> WinGame {
-    if g.os.is_none() && !g.exe.is_file() && !AS_WRITTEN.get() && find_moved(&mut g) {
+    let there = if g.os.is_none() && !(AS_WRITTEN.get() && g.kind.is_some()) { crate::playable::is_there(&format!("win:{}", g.id), &g.exe) } else { None };
+    if there == Some(false) && !AS_WRITTEN.get() && find_moved(&mut g) {
         let _ = g.save();
     }
-    if g.kind.is_none() && g.os.is_none() && g.exe.is_file() {
+    if g.kind.is_none() && g.os.is_none() && there.is_some() && g.exe.is_file() {
         g.kind = Some(g.kind());
         let _ = g.save();
     }

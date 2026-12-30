@@ -901,6 +901,7 @@ fn to_game(l: Listed) -> Game {
         system: None,
         known: None,
         version: Some(l.version).filter(|v| !v.is_empty()),
+        extras: Vec::new(),
     }
 }
 

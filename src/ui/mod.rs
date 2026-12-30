@@ -51,7 +51,7 @@ use notes::About;
 use crate::runtime::{self, Runtime};
 use crate::settings::{Settings, State};
 use crate::sizes::Sizes;
-use crate::{deps, ipc, iso, paths, play, selfinstall, steam, util};
+use crate::{deps, ipc, iso, paths, play, playable, selfinstall, steam, util};
 use dialogs::Dialog;
 use fonts::Weight;
 pub(crate) use theme::{check, Check, Dim, Listed, Roomy};
@@ -497,6 +497,7 @@ pub struct Gui {
 struct Order {
     apps: u64,
     records: u64,
+    playable: u64,
     search: String,
     renamed: std::collections::BTreeMap<String, String>,
     hidden: Vec<String>,
@@ -505,6 +506,11 @@ struct Order {
     filter_only: Option<String>,
     sort: crate::settings::SortBy,
     shown: Arc<[usize]>,
+}
+
+/// Those that can't be played come after all others, whatever the order, but for what is only away for a while.
+fn unplayable_last(all: &mut [(usize, &App)], why: &dyn Fn(&App) -> Option<playable::Why>) {
+    all.sort_by_cached_key(|(_, a)| why(a).is_some_and(|w| !w.keeps_its_place()));
 }
 
 /// The newest version of each game, by its name (the last of equal ones).
@@ -690,6 +696,7 @@ impl Gui {
             looked: Vec::new(),
             ctx,
         };
+        playable::start(gui.wake());
         gui.arcade_at_start();
         gui.location_at_start();
         gui.games_folder_at_start();
@@ -1365,6 +1372,7 @@ impl Gui {
         all.sort_by_key(|a| (self.title_of(a).to_lowercase(), a.version.clone().unwrap_or_default()));
         self.apps = all;
         self.apps_rev += 1;
+        self.playable_follow();
         self.nearby.stale = true;
         // every game gets an ID for its pogue:// link, the first time it's seen
         let games: Vec<(String, String, Option<String>)> = self.apps.iter().map(|a| (a.id(), self.title_of(a), a.version.clone())).collect();
@@ -1424,6 +1432,7 @@ impl Gui {
                 self.scan_others();
             }
             let list = if stale { self.other_apps.clone() } else { list };
+            self.playable_follow();
             // the same as before (most rescans): nothing to do
             if !apps::same(&list, &self.other_apps) {
                 self.other_apps = list;
@@ -1444,6 +1453,7 @@ impl Gui {
             self.scan_others();
         }
         self.folders_poll();
+        self.playable_poll();
         if let Some(p) = self.folder_install.take_if(|_| self.dialog.is_none()) {
             self.folder_open(p);
         }
@@ -1879,15 +1889,18 @@ impl Gui {
         let s = &self.settings;
         let mut order = self.order.borrow_mut();
         if let Some(o) = order.as_ref().filter(|o| {
-            o.apps == self.apps_rev && o.records == self.records.changes() && o.search == self.search && o.renamed == self.state.renamed && o.hidden == s.hidden
+            o.apps == self.apps_rev && o.records == self.records.changes() && o.playable == playable::changes() && o.search == self.search && o.renamed == self.state.renamed && o.hidden == s.hidden
                 && (o.show_hidden, o.filter, &o.filter_only, o.sort) == (s.show_hidden, s.filter, &s.filter_only, s.sort)
         }) {
             return o.shown.clone();
         }
+        // (before the look at them: what changes meanwhile is another order)
+        let playable = playable::changes();
         let shown: Arc<[usize]> = self.work_out_shown().into();
         *order = Some(Order {
             apps: self.apps_rev,
             records: self.records.changes(),
+            playable,
             search: self.search.clone(),
             renamed: self.state.renamed.clone(),
             hidden: s.hidden.clone(),
@@ -1923,6 +1936,7 @@ impl Gui {
             crate::settings::SortBy::LastPlayed => v.sort_by_cached_key(|(_, a)| std::cmp::Reverse(rec(a, |r| r.last_played))),
             crate::settings::SortBy::PlayTime => v.sort_by_cached_key(|(_, a)| std::cmp::Reverse(rec(a, |r| r.seconds))),
         }
+        unplayable_last(&mut v, &playable::why);
         v.into_iter().map(|(i, _)| i).collect()
     }
 
@@ -1963,6 +1977,10 @@ impl Gui {
 
     /// Whether a game can be started now; if not, the player is told, or asked.
     fn may_start(&mut self, a: &App) -> bool {
+        if let Some(why) = playable::why(a) {
+            self.refuse(a, why);
+            return false;
+        }
         if a.other_source() == Some(crate::others::Source::Android) && !self.android_can_play(a) {
             return false;
         }
@@ -1972,11 +1990,6 @@ impl Gui {
                 Some(g) if crate::arcade::is_on() => self.banner(About::Game(a.play_key()), Level::Error, crate::others::not_limited(g, self.settings.games_net)),
                 _ => self.dialog = Some(dialogs::Dialog::NetAnyway { app: a.clone() }),
             }
-            return false;
-        }
-        if let Some(why) = self.missing_text(&a.id()) {
-            self.folders_glance();
-            self.banner(About::Game(a.play_key()), Level::Warning, why);
             return false;
         }
         self.console_can_play(a)
@@ -3925,6 +3938,20 @@ mod tests {
         frame(vec![button(40.0, 75.0, true)]);
         frame(vec![button(40.0, 75.0, false)]);
         assert_eq!((moves, clicks), (2, 1));
+    }
+
+    #[test]
+    fn what_cant_be_played_comes_last() {
+        use crate::{apps::App, playable::Why};
+        let all: Vec<App> = ["Boats", "Hills", "Kites", "Lakes", "Stars"].map(|n| App { name: n.into(), ..Default::default() }).into();
+        let mut v: Vec<(usize, &App)> = all.iter().enumerate().collect();
+        super::unplayable_last(&mut v, &|a| match a.name.as_str() {
+            "Boats" => Some(Why::Gone),
+            "Hills" => Some(Why::Extras),
+            "Kites" => Some(Why::Away),
+            _ => None,
+        });
+        assert_eq!(v.iter().map(|(_, a)| a.name.as_str()).collect::<Vec<_>>(), ["Kites", "Lakes", "Stars", "Boats", "Hills"]);
     }
 
     #[test]

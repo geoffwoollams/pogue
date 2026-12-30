@@ -797,6 +797,10 @@ pub fn refresh(rt: &Runtime, report: impl Fn(Vec<String>) + Sync) -> bool {
         for _ in 0..6 {
             s.spawn(|| loop {
                 let Some(mut g) = todo.lock().unwrap().pop() else { break };
+                // (what doesn't answer can't be looked at)
+                if g.os.is_none() && !crate::folders::is_there(&format!("win:{}", g.id), &g.exe) {
+                    continue;
+                }
                 let before = serde_json::to_value(&g).ok();
                 let (mut title, mut icon) = (g.title.clone(), g.icon_from);
                 if !update_game(&db, &mut g) {

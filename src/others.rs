@@ -129,6 +129,9 @@ pub struct Game {
     /// An Android game's version.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub version: Option<String>,
+    /// The game itself isn't here: only these are.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub extras: Vec<crate::extras::Extra>,
 }
 
 impl Game {
@@ -358,7 +361,7 @@ fn scan_steam() -> Vec<Game> {
                     },
                     kind: None,
                     system: None,
-                    known: None, version: None,
+                    known: None, version: None, extras: Vec::new(),
                 });
             }
         }
@@ -485,7 +488,7 @@ fn scan_lutris() -> Vec<Game> {
                 },
                 kind: None,
                 system: None,
-                known: None, version: None,
+                known: None, version: None, extras: Vec::new(),
             });
         }
     }
@@ -659,7 +662,7 @@ fn scan_heroic(todo: &mut Vec<(String, PathBuf)>) -> Vec<Game> {
                 },
                 kind: None,
                 system: None,
-                known: None, version: None,
+                known: None, version: None, extras: Vec::new(),
             });
         }
     }
@@ -710,7 +713,7 @@ fn scan_bottles() -> Vec<Game> {
                     matcher: Matcher { prefix: Some(b.clone()), hint, ..Default::default() },
                     kind: None,
                     system: None,
-                    known: None, version: None,
+                    known: None, version: None, extras: Vec::new(),
                 });
             }
         }
@@ -740,6 +743,7 @@ pub fn from_wingame(g: &wingames::WinGame) -> Game {
         system: None,
         known: g.known.as_ref().map(|k| k.id.clone()),
         version: None,
+        extras: Vec::new(),
     }
 }
 
@@ -751,6 +755,7 @@ pub fn scan(shown: &[String]) -> Vec<Game> {
     let mut out: Vec<Game> = wingames::load_all().iter().map(from_wingame).collect();
     out.extend(crate::android::scan());
     out.extend(crate::consoles::Console::ALL.into_iter().flat_map(|c| c.scan()));
+    out.extend(crate::extras::scan());
     out.extend(launchers_games(shown, &mut todo));
     fetch_art(todo);
     crate::gameicon::fill_others(&mut out);
@@ -785,7 +790,7 @@ pub fn find(id: &str) -> Option<Game> {
     let list = match source_of(id)? {
         Source::Windows => return wingames::load(id.strip_prefix("win:")?).map(|g| from_wingame(&g)),
         Source::Android => crate::android::scan(),
-        s if crate::consoles::Console::of(s).is_some() => crate::consoles::Console::of(s)?.scan(),
+        s if crate::consoles::Console::of(s).is_some() => crate::consoles::Console::of(s)?.scan().into_iter().chain(crate::extras::scan()).collect(),
         Source::Steam => scan_steam(),
         Source::Lutris => scan_lutris(),
         Source::Heroic => scan_heroic(&mut todo),

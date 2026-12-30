@@ -106,17 +106,23 @@ pub fn title(a: &App) -> String {
 
 /// Every game that could be played in arcade mode.
 pub(super) fn all() -> Vec<App> {
-    crate::net::lobby::library().into_iter().filter(|a| !a.broken() && super::place_of(&a.id()) != Place::No).collect()
+    ours().into_iter().filter(|a| crate::playable::why(a).is_none()).collect()
+}
+
+/// And those whose files aren't there at the moment.
+fn ours() -> Vec<App> {
+    crate::net::lobby::library().into_iter().filter(|a| super::place_of(&a.id()) != Place::No).collect()
 }
 
 pub fn games() -> Vec<Game> {
     let (config, sent, renamed) = (Config::load(), read_json::<AllSent>(&sent_file()), State::load().renamed);
-    all().iter().map(|a| Game {
+    ours().iter().map(|a| Game {
         id: a.id(),
         title: renamed.get(&a.name).cloned().unwrap_or_else(|| a.title().to_string()),
         kind: kind(a),
         size: sent.get(&a.id()).map_or(0, |s| s.size),
-        shown: config.offers(&a.id()),
+        // (one that can't be played isn't among those visitors see)
+        shown: config.offers(&a.id()) && crate::playable::why(a).is_none(),
         sent: false,
     }).collect()
 }

@@ -4,7 +4,7 @@ use super::{theme, Dim, Listed, Roomy};
 use super::fonts::Weight;
 use super::{file_uri, Gui, Pick};
 use crate::apps::App;
-use crate::{play, steam, util};
+use crate::{play, playable, steam, util};
 use eframe::egui::{self, Color32, RichText};
 
 /// What is `of` something, with a scroll bar when it is too high for its place. Beside the bar it is narrower, and may be lower
@@ -147,7 +147,8 @@ impl Gui {
         }
         ui.add_space(8.0);
 
-        if app.broken() {
+        let off = playable::why(app).filter(|_| !self.is_running(app));
+        if off == Some(playable::Why::Package) {
             super::banner_frame(ui, super::Level::Error, |ui| {
                 ui.label(match &app.source {
                     Some(s) => t!("The package folder it was set up from is gone ({folder}). Set it up again from where it is now, or remove it.",
@@ -166,11 +167,22 @@ impl Gui {
             return;
         }
 
-        if let Some(why) = self.missing_text(&app.id()) {
+        if let Some(why) = off {
             super::banner_frame(ui, super::Level::Warning, |ui| {
-                ui.label(why);
+                ui.label(why.text());
             });
             ui.add_space(4.0);
+        }
+        if let Some(g) = app.other.as_ref().filter(|g| !g.extras.is_empty()) {
+            theme::headline(ui, t!("Extra content here"));
+            for e in &g.extras {
+                ui.add(egui::Label::new(e.title()).wrap()).on_hover_text(e.path.display().to_string());
+            }
+            ui.add_space(10.0);
+            if ui.button(t!("Remove…")).clicked() {
+                self.dialog = Some(super::dialogs::uninstall(self, app));
+            }
+            return;
         }
         // play / stop
         self.look_at_pads(app);
@@ -218,12 +230,12 @@ impl Gui {
             });
         } else {
             let b = egui::Button::new(RichText::new(label).size(theme::SUBTITLE).title().color(Color32::WHITE)).fill(fill).min_size(egui::vec2(w, theme::MAIN_HIGH));
-            if ui.add_enabled(!starting, b).clicked() {
+            if ui.add_enabled(!starting && off.is_none(), b).clicked() {
                 self.play(app)
             }
             if self.offers_several(app) {
                 let b = egui::Button::new(t!("Several players…")).min_size(egui::vec2(w, theme::HIGH));
-                let mut b = ui.add_enabled(!starting, b);
+                let mut b = ui.add_enabled(!starting && off.is_none(), b);
                 if super::consoles::console_of(app).is_some() {
                     b = b.on_hover_text(t!("Everyone at this computer, each with a console and a part of the screen of their own"));
                 }
@@ -275,11 +287,13 @@ impl Gui {
 
         // facts
         let rec = self.records.get(&app.play_key()).cloned().unwrap_or_default();
-        let install = app.source.as_ref().and_then(|s| self.sizes.get(s));
+        // (what isn't there isn't asked)
+        let there = off.is_none() && !crate::playable::may_wait(&app.id());
+        let install = app.source.as_ref().filter(|_| there).and_then(|s| self.sizes.get(s));
         let saves = self.sizes.get(&app.data_dir);
         let mut copied = None;
         let console = super::consoles::console_of(app);
-        let console_size = console.zip(app.other.as_ref()).map(|(c, g)| self.console_size(c, g.native_id()));
+        let console_size = console.zip(app.other.as_ref()).filter(|_| there).map(|(c, g)| self.console_size(c, g.native_id()));
         let facts = console.zip(app.other.as_ref()).map(|(c, g)| self.console_facts(c, g.native_id())).unwrap_or_default();
         for note in &facts.0 {
             ui.dim(note.as_str());
@@ -319,7 +333,7 @@ impl Gui {
                         row(ui, t!("Installed data"), util::human_size(size));
                     }
                 } else {
-                    row(ui, t!("Install size"), if app.source.as_ref().map(|s| s.exists()).unwrap_or(false) { install.map(util::human_size).unwrap_or_else(|| t!("counting…").into()) } else { "?".into() });
+                    row(ui, t!("Install size"), if off.is_none() && app.source.is_some() { install.map(util::human_size).unwrap_or_else(|| t!("counting…").into()) } else { "?".into() });
                 }
                 row(ui, t!("Last opened"), if rec.last_played > 0 { util::human_when(rec.last_played) } else { t!("never here").into() });
                 row(ui, t!("Play time"), util::human_duration(rec.seconds));
@@ -398,7 +412,7 @@ impl Gui {
         // folders and logs
         ui.horizontal_wrapped(|ui| {
             if let Some(src) = &app.source {
-                if ui.button(t!("📂 Game files")).clicked() {
+                if ui.add_enabled(off.is_none(), egui::Button::new(t!("📂 Game files"))).clicked() {
                     util::open_path(src);
                 }
             }

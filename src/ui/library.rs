@@ -2,6 +2,7 @@
 use super::fonts::{self, Weight};
 use super::{file_uri, theme, tint, Dim, Gui};
 use crate::apps::App;
+use crate::playable;
 use crate::settings::ViewMode;
 use crate::util;
 use eframe::egui::{self, Color32, Rect, Sense, Vec2};
@@ -327,14 +328,11 @@ impl Gui {
     }
 
     fn status_line(&self, ui: &egui::Ui, a: &App) -> (String, Color32) {
-        if a.broken() {
-            return (t!("Package folder missing").into(), theme::red(ui));
-        }
         if self.is_running(a) {
             return (t!("Running").into(), theme::ok(ui));
         }
-        if let Some(away) = self.folders.missing(&a.id()) {
-            return (if away { t!("Its folder is away") } else { t!("Its files are gone") }.into(), theme::warn(ui));
+        if let Some(why) = playable::why(a) {
+            return (why.short().into(), theme::warn(ui));
         }
         if self.starting.contains_key(&a.play_key()) {
             return (t!("Starting…").into(), theme::accent(ui));
@@ -378,7 +376,9 @@ impl Gui {
         // square corners; the card takes on its app's colour: faintly, more when pointed at, most when selected; each
         // change eases in
         let base = theme::card(ui);
-        let fill = match self.tint_of(ui, a) {
+        let off = playable::why(a).filter(|_| !self.is_running(a));
+        let ink = if off.is_some() { theme::dim(ui) } else { v.strong_text_color() };
+        let fill = match self.tint_of(ui, a).filter(|_| off.is_none()) {
             Some(t) => tint::mix(base, t, 0.14 + 0.10 * hover.max(sel) + 0.10 * sel),
             None => tint::mix(tint::mix(base, v.widgets.hovered.weak_bg_fill, hover), v.selection.bg_fill, sel),
         };
@@ -386,7 +386,7 @@ impl Gui {
         if let Some((shadow, _)) = edge {
             ui.painter().add(shadow.as_shape(rect, 0.0));
         }
-        ui.painter().rect_filled(rect, 0.0, theme::behind(fill, v.strong_text_color()));
+        ui.painter().rect_filled(rect, 0.0, theme::behind(fill, ink));
         if let Some((_, line)) = edge {
             ui.painter().rect_stroke(rect, 0.0, line, egui::StrokeKind::Outside);
         }
@@ -395,9 +395,15 @@ impl Gui {
         if !self.paint_live_tile(ui, a, tile) {
             self.paint_icon(ui, ui.painter(), a, tile, 0.0);
         }
-        // its files aren't there: under a veil
-        if self.folders.missing(&a.id()).is_some() {
-            ui.painter().rect_filled(tile, 0.0, ui.visuals().panel_fill.gamma_multiply(0.65));
+        // it can't be played: under a veil, and why in a few words at its foot
+        if let Some(why) = off {
+            ui.painter().rect_filled(tile, 0.0, theme::veil(ui));
+            let font = egui::FontId::new(theme::SMALL * t, fonts::medium_family());
+            let high = ui.fonts(|f| f.row_height(&font)) + 8.0 * t;
+            let foot = Rect::from_min_max(egui::pos2(tile.left(), tile.bottom() - high), tile.max);
+            ui.painter().rect_filled(foot, 0.0, base);
+            let text = fit(ui, why.short(), &font, foot.width() - 8.0);
+            ui.painter().text(foot.center(), egui::Align2::CENTER_CENTER, text, font, theme::warn(ui));
         }
         // the frame of the selected one; pointed at: a thinner one, without growing
         let (frame, blue) = (FRAME * sel, theme::selected(ui));
@@ -417,7 +423,7 @@ impl Gui {
         let room = card_size(z).x - 14.0;
         let lay = |size: f32| {
             let font = egui::FontId::new(size * t, fonts::medium_family());
-            let mut job = egui::text::LayoutJob::single_section(self.title_of(a), egui::TextFormat::simple(font, ui.visuals().strong_text_color()));
+            let mut job = egui::text::LayoutJob::single_section(self.title_of(a), egui::TextFormat::simple(font, ink));
             job.wrap = egui::text::TextWrapping { max_width: room, max_rows: 2, break_anywhere: false, overflow_character: Some('…') };
             job.halign = egui::Align::Center;
             ui.fonts(|f| f.layout_job(job))
@@ -445,7 +451,8 @@ impl Gui {
         let selected = self.selected.as_deref() == Some(a.id().as_str()) || self.picked.contains(&a.id());
         let (hover, sel) = eased(ui, a, &resp, selected, self.settings.reduce_motion);
         let v = ui.visuals();
-        let t = self.tint_of(ui, a);
+        let off = playable::why(a).is_some() && !self.is_running(a);
+        let t = self.tint_of(ui, a).filter(|_| !off);
         let shown = hover.max(sel);
         if shown > 0.0 {
             let bg = match t {
@@ -465,15 +472,15 @@ impl Gui {
         }
         let icon = Rect::from_min_size(rect.min + egui::vec2(12.0, 9.0), Vec2::splat(40.0));
         self.paint_icon(ui, ui.painter(), a, icon, 0.0);
-        if self.folders.missing(&a.id()).is_some() {
-            ui.painter().rect_filled(icon, 0.0, ui.visuals().panel_fill.gamma_multiply(0.65));
+        if off {
+            ui.painter().rect_filled(icon, 0.0, theme::veil(ui));
         }
         let x = icon.right() + 14.0;
         // the name and the line under it stop short of the status and play time on the right
         let room = (rect.right() - 190.0 - x).max(60.0);
         let font = egui::FontId::new(theme::BODY, fonts::medium_family());
         let title = fit(ui, &self.title_of(a), &font, room);
-        ui.painter().text(egui::pos2(x, rect.top() + 9.0), egui::Align2::LEFT_TOP, title, font, ui.visuals().strong_text_color());
+        ui.painter().text(egui::pos2(x, rect.top() + 9.0), egui::Align2::LEFT_TOP, title, font, if off { theme::dim(ui) } else { ui.visuals().strong_text_color() });
         let sub = match self.version_label(a) {
             Some(v) => t!("Version {v} · {publisher}", v, publisher = a.publisher.as_deref().unwrap_or(&a.name)),
             None if !a.is_uwp() => a.publisher.clone().unwrap_or_default(),
@@ -513,7 +520,7 @@ impl Gui {
             self.settings.save();
         }
         // both clicks on this game: not the first on another one that moved away under the pointer
-        if resp.double_clicked() && !a.broken() && self.first_click.as_deref() == Some(a.id().as_str()) {
+        if resp.double_clicked() && self.first_click.as_deref() == Some(a.id().as_str()) {
             self.play(a);
         }
         if resp.clicked() {
@@ -529,12 +536,13 @@ impl Gui {
             let ids = self.bundle_ids(&a2.id());
             if ids.len() > 1 {
                 ui.label(egui::RichText::new(tn!(ids.len(), "{n} game picked", "{n} games picked")).strong());
-                if ui.button(t!("Export as a .pogue bundle…")).on_hover_text(t!("One file with these games, their pictures and settings, \
+                let on = ids.iter().all(|id| self.apps.iter().any(|a| a.id() == *id && playable::why(a).is_none()));
+                if ui.add_enabled(on, egui::Button::new(t!("Export as a .pogue bundle…"))).on_hover_text(t!("One file with these games, their pictures and settings, \
                                           to add them to Pogue on another computer")).clicked() {
                     self.ask_bundle_file(ids.clone());
                     ui.close_menu();
                 }
-                let sendable = self.arcade.is_none() && ids.iter().all(|id| self.apps.iter().any(|a| a.id() == *id && crate::bundle::can_export(a)));
+                let sendable = on && self.arcade.is_none() && ids.iter().all(|id| self.apps.iter().any(|a| a.id() == *id && crate::bundle::can_export(a)));
                 if sendable && ui.button(t!("Send to another Pogue…")).on_hover_text(t!("These games, their pictures and settings, to Pogue on another \
                                           computer on this network")).clicked() {
                     self.ask_send(ids.clone(), false);

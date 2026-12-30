@@ -377,6 +377,19 @@ impl World {
 
     /// The folders that are nobody's.
     fn places(settings: &Settings) -> World {
+        let mut w = World::places_at_home();
+        for p in crate::gamesdir::shared_of(settings).into_iter().chain(settings.library_folders.iter().cloned()).chain(settings.custom_runtime.iter().cloned()) {
+            w.never(p);
+        }
+        // every drive's top
+        for p in crate::gamesdir::mounts() {
+            w.never(p);
+        }
+        w
+    }
+
+    /// Those that aren't said in the settings and are no drives.
+    fn places_at_home() -> World {
         let mut w = World::default();
         let home = paths::home();
         let mut named = String::new();
@@ -387,8 +400,7 @@ impl World {
         for p in named.map(PathBuf::from).chain(["Desktop", "Downloads", "Documents", "Music", "Pictures", "Videos", "Public", "Templates"].map(|d| home.join(d)))
             .chain([home.clone(), paths::downloads(), paths::games_root(), paths::data_home(), paths::config_home(), paths::cache_home(),
                     paths::desktop_data_home(), paths::desktop_config_home(), paths::desktop_cache_home(),
-                    paths::default_prefix(), paths::retro_prefix(), paths::uwp_prefix(), paths::app_prefixes(), crate::guestsetup::systems_dir(), paths::runners()])
-            .chain(crate::gamesdir::shared_of(settings)).chain(settings.library_folders.iter().cloned()).chain(settings.custom_runtime.iter().cloned()) {
+                    paths::default_prefix(), paths::retro_prefix(), paths::uwp_prefix(), paths::app_prefixes(), crate::guestsetup::systems_dir(), paths::runners()]) {
             w.never(p);
         }
         #[cfg(feature = "dev")]
@@ -407,10 +419,6 @@ impl World {
         }
         for p in [paths::gui_data(), paths::uwp_data(), paths::gui_config(), paths::gui_cache()] {
             w.inside.push(trail(&p).1);
-            w.never(p);
-        }
-        // every drive's top
-        for p in crate::gamesdir::mounts() {
             w.never(p);
         }
         w
@@ -643,6 +651,18 @@ impl World {
         let at = trail(d).1;
         !is_general(&at) && {
             let w = World::places(&Settings::load());
+            !w.never.iter().any(|n| n.starts_with(&at)) && !id(&at).is_some_and(|i| w.never_ids.contains(&i))
+        }
+    }
+
+    /// The same, without asking other disks than the one it is on: one of them may not answer. Not enough to delete anything.
+    pub fn looks_free(d: &Path) -> bool {
+        let at = trail(d).1;
+        let settings = Settings::load();
+        let mut others = crate::gamesdir::all_of(&settings).into_iter().chain(settings.library_folders.iter().cloned())
+            .chain(settings.custom_runtime.iter().cloned()).chain(crate::gamesdir::mounts());
+        !is_general(&at) && !others.any(|n| n.starts_with(&at) || n.starts_with(d)) && {
+            let w = World::places_at_home();
             !w.never.iter().any(|n| n.starts_with(&at)) && !id(&at).is_some_and(|i| w.never_ids.contains(&i))
         }
     }

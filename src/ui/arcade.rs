@@ -495,10 +495,10 @@ impl Gui {
         let q = self.arcade_ui.search.to_lowercase();
         let here = crate::consoles::Console::ALL.map(|c| c.installed());
         let mut all: Vec<App> = self.apps.iter()
-            .filter(|a| !a.broken() && !self.settings.hidden.contains(&a.id()) && config.offers(&a.id()))
+            .filter(|a| !self.settings.hidden.contains(&a.id()) && config.offers(&a.id()))
             .filter(|a| a.other.as_ref().and_then(|g| crate::consoles::Console::of(g.source)).is_none_or(|c| here[c as usize]))
             .filter(|a| a.other.as_ref().and_then(|g| Some((crate::consoles::Console::of(g.source)?, g))).is_none_or(|(c, g)| !c.asks_first(g.native_id())))
-            .filter(|a| self.missing_text(&a.id()).is_none())
+            .filter(|a| crate::playable::why(a).is_none())
             .filter(|a| q.is_empty() || self.title_of(a).to_lowercase().contains(&q))
             .cloned().collect();
         all.sort_by_cached_key(|a| {

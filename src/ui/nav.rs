@@ -355,9 +355,7 @@ impl Gui {
         }
         if ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Enter)) {
             if let Some(a) = self.selected_app().cloned() {
-                if !a.broken() {
-                    self.play(&a);
-                }
+                self.play(&a);
             }
             return;
         }

@@ -913,15 +913,21 @@ impl Console {
         util::json_to_change(&self.games_file())
     }
 
-    fn to_game(self, id: &str, k: &Known) -> Game {
+    pub fn to_game(self, id: &str, k: &Known) -> Game {
+        let id = format!("{}:{id}", self.source().key());
+        // (what may not answer isn't asked whether it is a folder)
+        let folder = match crate::playable::is_there(&id, &k.path) {
+            Some(true) => k.folder(),
+            _ => Some(k.path.as_path()).filter(|p| p.extension().is_none()),
+        };
         Game {
-            id: format!("{}:{id}", self.source().key()),
+            id,
             source: self.source(),
             title: k.name.clone(),
             icon: k.icon.clone().filter(|i| i.is_file()),
             cover: None,
             wide: None,
-            dir: k.folder().or(k.path.parent()).map(Path::to_path_buf),
+            dir: folder.or(k.path.parent()).map(Path::to_path_buf),
             prefix: None,
             launch: Vec::new(),
             uninstall: None,
@@ -931,6 +937,7 @@ impl Console {
             system: System::from_key(&k.system),
             known: None,
             version: None,
+            extras: Vec::new(),
         }
     }
 
@@ -1335,6 +1342,7 @@ impl Console {
         write_json(&self.games_file(), &all)?;
         drop(one);
         let mut left = Vec::new();
+        crate::extras::put_out(self, &self.base(&k));
         // (a library folder that has it doesn't bring it back)
         let settings = crate::settings::Settings::load();
         if settings.watch_games_folder || !settings.library_folders.is_empty() {

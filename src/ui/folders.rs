@@ -7,6 +7,7 @@ use super::{Dim, Gui, Level, Pick};
 use crate::consoles::Console;
 use crate::folders::{self, Kept, Status, Took, Watched};
 use crate::jobs::UiEvent;
+use crate::playable;
 use crate::util;
 use eframe::egui::{self, RichText};
 use std::collections::{BTreeMap, HashSet};
@@ -43,21 +44,19 @@ pub(super) struct Folders {
     asked: Option<Instant>,
     /// Archives with updates that wait to be unpacked, and the consoles whose are being unpacked.
     updates: Arc<Mutex<(Vec<(Console, PathBuf)>, Vec<Console>)>>,
+    /// What was known of which games can be played, and those that were to be and couldn't.
+    playable: u64,
+    refused: HashSet<String>,
 }
 
 impl Default for Folders {
     fn default() -> Self {
         let (tx, rx) = channel();
-        Folders { list: Vec::new(), tx, rx, kept: Kept::load(), adding: false, given: HashSet::new(), new: Vec::new(), refreshed: None, looked: None, asked: None, updates: Default::default() }
+        Folders { list: Vec::new(), tx, rx, kept: Kept::load(), adding: false, given: HashSet::new(), new: Vec::new(), refreshed: None, looked: None, asked: None, updates: Default::default(), playable: 0, refused: HashSet::new() }
     }
 }
 
 impl Folders {
-    /// A game whose files aren't there: Some(true) when its whole folder is away.
-    pub(super) fn missing(&self, id: &str) -> Option<bool> {
-        self.list.iter().find(|w| w.status.missing.contains(id)).map(|w| w.status.here == Some(false))
-    }
-
     /// What can be installed: those shown, and those put away.
     fn installable(&self) -> (Vec<PathBuf>, Vec<PathBuf>) {
         self.list.iter().flat_map(|w| w.status.install.iter().cloned()).partition(|p| !self.kept.hidden.contains(p))
@@ -94,6 +93,7 @@ impl Gui {
                 Err(e) => self.banner(About::File(root.clone()), Level::Error, t!("{name}: {message}", name = root.display(), message = e)),
             }
         }
+        self.playable_follow();
     }
 
     /// The folder for new games, if it has to be looked through beside those the player named. (A station's games are what
@@ -170,6 +170,7 @@ impl Gui {
         if self.had_focus && self.folders.looked.is_none_or(|l| l.elapsed() > LOOK_AGAIN) {
             if self.folders.looked.is_some() {
                 self.folders.list.iter().filter(|w| w.status.network).for_each(|w| w.look());
+                playable::look_at_shares();
             }
             self.folders.looked = Some(Instant::now());
         }
@@ -510,6 +511,7 @@ impl Gui {
     /// Every folder is looked through now, because the player asked.
     pub(super) fn folders_look(&mut self) {
         self.folders.list.iter().for_each(|w| w.look());
+        playable::look_again(None);
         self.folders.asked = (!self.folders.list.is_empty()).then(Instant::now);
     }
 
@@ -529,13 +531,40 @@ impl Gui {
         self.folders.kept = Kept::load();
     }
 
-    /// What to say of a game whose files aren't there.
-    pub(super) fn missing_text(&self, id: &str) -> Option<&'static str> {
-        self.folders.missing(id).map(|away| if away {
-            t!("The folder it's in isn't there at the moment. Connect its disk or network share to play it.")
-        } else {
-            t!("Its files aren't in their folder any more. Put them back to play it, or remove it from the library.")
-        })
+    /// Whether the games can be played is followed for those in the library now.
+    pub(super) fn playable_follow(&self) {
+        playable::follow(self.folders.list.iter().map(|w| w.root.clone()).collect(), playable::packages(&self.uwp_apps));
+    }
+
+    /// Some can be played again, or can't any more.
+    pub(super) fn playable_poll(&mut self) {
+        let now = playable::changes();
+        if std::mem::replace(&mut self.folders.playable, now) == now {
+            return;
+        }
+        self.nearby.stale = true;
+        // (one that was moved is found again, and one that is there may have a picture)
+        self.scan_others();
+        self.sizes.forget();
+        self.consoles.iter_mut().for_each(|c| c.sizes.lock().unwrap().clear());
+        // (what was said when one was to be played is over)
+        let back: Vec<String> = self.apps.iter().filter(|a| self.folders.refused.contains(&a.play_key()) && playable::why(a).is_none()).map(|a| a.play_key()).collect();
+        for key in back {
+            self.folders.refused.remove(&key);
+            self.withdraw(&About::Game(key));
+        }
+        // a Store app's package has gone or come: what is known of it is read again
+        if self.uwp_apps.iter().any(|a| a.broken() && playable::is_back(a)) {
+            self.reload_apps(None);
+        }
+    }
+
+    /// A game that can't be played was to be: the player is told why, and it is looked at again.
+    pub(super) fn refuse(&mut self, a: &crate::apps::App, why: playable::Why) {
+        self.folders_glance();
+        playable::look_again(Some(&a.id()));
+        self.folders.refused.insert(a.play_key());
+        self.banner(About::Game(a.play_key()), Level::Warning, why.text());
     }
 }
 

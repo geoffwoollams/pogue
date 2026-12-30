@@ -281,7 +281,7 @@ impl Gui {
 
     /// Whether a game can be played with others at other computers, as far as Pogue can tell.
     pub(super) fn can_invite(&self, a: &crate::apps::App) -> bool {
-        !a.broken() && super::consoles::console_of(a) != Some(Console::Flash) && (self.arcade.is_none() || self.visitors_together()) && !a.other.as_ref().is_some_and(|g| matches!(g.kind, Some(crate::wingames::GameKind::Os(_))))
+        crate::playable::why(a).is_none() && super::consoles::console_of(a) != Some(Console::Flash) && (self.arcade.is_none() || self.visitors_together()) && !a.other.as_ref().is_some_and(|g| matches!(g.kind, Some(crate::wingames::GameKind::Os(_))))
     }
 
     /// How many can play at this computer, each with a console of their own.

@@ -1348,7 +1348,11 @@ impl Gui {
             // never a whole home folder or the root (a program run from there): too much to look through
             Some((_, g)) if full && g.install_dir().components().count() > 3 && g.install_dir() != crate::paths::home() => {
                 let dir = g.install_dir();
-                self.exe_lists.entry(dir.clone()).or_insert_with(|| util::find_exes(&dir, 4)).clone()
+                if crate::playable::may_wait(&app.id()) {
+                    Vec::new()
+                } else {
+                    self.exe_lists.entry(dir.clone()).or_insert_with(|| util::find_exes(&dir, 4)).clone()
+                }
             }
             _ => Vec::new(),
         };

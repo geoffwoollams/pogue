@@ -72,9 +72,9 @@ enum Entry {
     Slot { name: String, slot: String },
 }
 
-/// Whether a folder has more than one game's things in it, as far as its name and place say.
+/// Whether a folder has more than one game's things in it, as far as its name and place say. (For what is shown, not for what is deleted.)
 pub fn is_shared_folder(d: &Path) -> bool {
-    !World::is_free(d)
+    !World::looks_free(d)
 }
 
 // ------------------------------------------------------------------------------------------------------- what a game has
@@ -353,6 +353,13 @@ fn offer_in(w: &World, app: &App, slot: Option<&str>) -> Offer {
     let Some(g) = &app.other else { return store(w, app, slot) };
     if g.source == Source::Windows {
         return wingames::load(g.native_id()).map(|g| windows(w, &g)).unwrap_or_default();
+    }
+    if !g.extras.is_empty() {
+        let own = Own { title: g.title.clone(), files: g.extras.iter().map(|e| trail(&e.path).1).collect(), ..Default::default() };
+        let mut o = Offer { files: choice(w, &own, g.extras.iter().map(|e| e.path.clone()), &|d| own.proof(d)), ..Default::default() };
+        o.saves.why = Some(Why::NoSaves);
+        say_whats_in(&mut o);
+        return o;
     }
     match bundle::console_game(app) {
         Some((c, k)) => console(w, c, g.native_id(), &k),
@@ -729,6 +736,10 @@ fn remove(ctx: &Ctx, rt: &Runtime, app: &App, slot: Option<&str>, title: &str, t
     if let Some(c) = console {
         ctx.step(t!("Removing {title}", title));
         let native = app.other.as_ref().map(|g| g.native_id().to_string()).unwrap_or_default();
+        // (what it was there for goes: more of it that comes is new)
+        if app.other.as_ref().is_some_and(|g| !g.extras.is_empty()) && !ticked.files {
+            crate::extras::put_out(c, &native);
+        }
         let r = c.remove(&native, ticked.saves, ticked.installed, &trash);
         left = r.map_err(|e| t!("Couldn't remove {title}: {e}", title, e))?;
         ctx.ui(UiEvent::Removed { id: id.clone(), name: app.name.clone() });

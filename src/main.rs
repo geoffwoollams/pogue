@@ -27,6 +27,7 @@ mod disc;
 mod dosboot;
 mod dlc;
 mod export;
+mod extras;
 mod guestos;
 mod history;
 mod guestsetup;
@@ -61,6 +62,7 @@ mod padkeys;
 mod paths;
 mod peicon;
 mod play;
+mod playable;
 mod playstation;
 mod procs;
 mod quiet;
@@ -580,6 +582,30 @@ fn main() {
                     }
                 }
                 return;
+            }
+            #[cfg(debug_assertions)]
+            "--test-playable" => {
+                // for testing: which games can't be played and why, as with the window
+                // open, until the input ends. A line for every change.
+                let s = settings::Settings::load();
+                let (tx, rx) = std::sync::mpsc::channel();
+                playable::start(move || drop(tx.send(())));
+                let _all: Vec<folders::Watched> = s.library_folders.iter().filter_map(|r| folders::Watched::new(r.clone(), |_, _| ()).ok()).collect();
+                playable::follow(s.library_folders.clone(), Vec::new());
+                std::thread::spawn(|| {
+                    let _ = std::io::copy(&mut std::io::stdin(), &mut std::io::sink());
+                    std::process::exit(0);
+                });
+                let mut said = None;
+                loop {
+                    let all: std::collections::BTreeMap<String, Option<playable::Why>> = others::scan(&[]).iter().map(|g| (g.id.clone(), playable::why(&others::to_app(g)))).collect();
+                    if said.as_ref() != Some(&all) {
+                        println!("{}", serde_json::json!(all));
+                        said = Some(all);
+                    }
+                    let _ = rx.recv_timeout(std::time::Duration::from_millis(300));
+                    playable::follow(s.library_folders.clone(), Vec::new());
+                }
             }
             #[cfg(debug_assertions)]
             "--test-icons" => {
@@ -1175,7 +1201,9 @@ fn ended(r: Result<(), String>) -> i32 {
 
 /// The games here, for the owner of arcade mode's stations to choose from: whether each can go there, and whether all of it does.
 fn games_for_stations() -> String {
-    let all: Vec<serde_json::Value> = net::lobby::library().iter().filter(|a| !a.broken()).filter_map(|a| {
+    let library = net::lobby::library();
+    playable::wait_for(&library);
+    let all: Vec<serde_json::Value> = library.iter().filter(|a| playable::why(a).is_none()).filter_map(|a| {
         let (whole, why) = bundle::for_stations(a)?;
         let cover = [&a.square_image, &a.wide_image, &a.icon].into_iter().flatten().find(|f| f.is_file());
         Some(serde_json::json!({ "id": a.id(), "title": arcade::contents::title(a), "kind": arcade::contents::kind(a), "size": bundle::size(a),

@@ -596,7 +596,7 @@ fn id_of(a: &App) -> String {
 
 /// Whether others see this game.
 fn is_shared(a: &App, hidden: &[String]) -> bool {
-    !hidden.contains(&a.id()) && bundle::can_export(a) && !bundle::is_system(a)
+    !hidden.contains(&a.id()) && crate::playable::why(a).is_none() && bundle::can_export(a) && !bundle::is_system(a)
 }
 
 /// All that is shared, the same as shortly before. What was hidden since isn't in it.

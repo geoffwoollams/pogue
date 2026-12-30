@@ -31,7 +31,7 @@ pub(super) struct ConsoleUi {
     facts: Option<(String, Facts, std::time::Instant)>,
     players: Option<Players>,
     /// How much room each game's files take, once it was shown. None while it is counted.
-    sizes: Arc<Mutex<std::collections::HashMap<String, Option<Option<u64>>>>>,
+    pub(super) sizes: Arc<Mutex<std::collections::HashMap<String, Option<Option<u64>>>>>,
     controllers: Arc<Mutex<Looked>>,
 }
 

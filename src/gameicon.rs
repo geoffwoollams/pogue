@@ -204,8 +204,8 @@ pub fn fill_others(all: &mut [others::Game]) {
         if crate::consoles::Console::of(g.source).is_some_and(|c| c != crate::consoles::Console::Linux) {
             continue;
         }
-        let Some(at) = g.dir.clone().filter(|d| d.is_absolute() && !crate::removal::is_shared_folder(d)) else { continue };
-        if crate::folders::is_there(&g.id, &at) {
+        let Some(at) = g.dir.clone().filter(|d| d.is_absolute()) else { continue };
+        if crate::playable::is_there(&g.id, &at) == Some(true) && !crate::removal::is_shared_folder(&at) {
             let dest = paths::gui_cache().join("art").join(format!("{}-program.png", util::slug(&g.id)));
             g.icon = of_other(&g.id, &at, &dest).or(g.icon.take());
         }

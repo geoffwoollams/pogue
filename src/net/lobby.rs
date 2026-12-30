@@ -179,7 +179,7 @@ impl Game {
     }
 
     pub fn of(a: &App) -> Option<Game> {
-        if a.broken() {
+        if crate::playable::why(a).is_some() {
             return None;
         }
         let title = a.title().to_string();

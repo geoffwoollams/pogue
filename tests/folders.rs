@@ -479,3 +479,170 @@ fn every_program_shows_its_icon() {
     let v: Value = serde_json::from_slice(&o.stdout).unwrap();
     assert!(v["others"].to_string().contains("art/linux"), "{v}");
 }
+
+/// Which games can't be played, and why, as they are told of with the window open.
+struct Told(Open);
+
+impl Told {
+    fn new(mut c: Command) -> Told {
+        let mut child = c.stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
+        let said = Arc::new(Mutex::new(Vec::new()));
+        let (all, out) = (said.clone(), std::io::BufReader::new(child.stdout.take().unwrap()));
+        std::thread::spawn(move || {
+            for v in out.lines().map_while(Result::ok).filter_map(|l| serde_json::from_str(&l).ok()) {
+                all.lock().unwrap().push(v);
+            }
+        });
+        Told(Open { child, said })
+    }
+    fn until(&self, what: &str, is: Value) {
+        self.0.until(what, |all| all.last().is_some_and(|l| is.as_object().unwrap().iter().all(|(id, why)| l.get(id) == Some(why))));
+    }
+    fn times(&self) -> usize {
+        self.0.said.lock().unwrap().len()
+    }
+}
+
+/// PlayStation games that were added by hand: (what they are called by, their files).
+fn by_hand(h: &Home, all: &[(&str, &str)]) {
+    let all: serde_json::Map<String, Value> = all.iter().map(|(id, p)| (id.to_string(), json!({ "path": h.p(p), "name": id }))).collect();
+    h.put(".local/share/pogue/psx/games.json", Value::Object(all).to_string().as_bytes());
+}
+
+#[test]
+fn games_that_cant_be_played() {
+    let h = Home::new("unplayable");
+    for f in ["Mine/kites.chd", "Mine/Boats/boats.chd", "Library/hills.chd", "Library/lakes.chd", "Library/other.txt"] {
+        h.put(f, PS1);
+    }
+    by_hand(&h, &[("kites", "Mine/kites.chd"), ("boats", "Mine/Boats/boats.chd"), ("hills", "Library/hills.chd"), ("lakes", "Library/lakes.chd"), ("stars", "Mine/stars.chd")]);
+    h.settings(json!({ "watch_games_folder": false, "library_folders": [h.p("Library")] }));
+    let kept = std::fs::read(h.p(".local/share/pogue/psx/games.json")).unwrap();
+    let open = Told::new(h.command(&["--test-playable"]));
+    open.until("one was gone before", json!({ "psx:stars": "gone", "psx:kites": null, "psx:boats": null, "psx:hills": null, "psx:lakes": null }));
+    // a file, a folder around one, and a file in a library folder
+    std::fs::rename(h.p("Mine/kites.chd"), h.p("kites.chd")).unwrap();
+    std::fs::rename(h.p("Mine/Boats"), h.p("Boats")).unwrap();
+    std::fs::rename(h.p("Library/hills.chd"), h.p("hills.chd")).unwrap();
+    open.until("they are gone", json!({ "psx:kites": "gone", "psx:boats": "gone", "psx:hills": "gone", "psx:lakes": null }));
+    std::fs::rename(h.p("Library"), h.p("Elsewhere")).unwrap();
+    open.until("a whole folder is away", json!({ "psx:hills": "away", "psx:lakes": "away", "psx:kites": "gone" }));
+    // nothing is looked at while nothing happens beside the games
+    let n = open.times();
+    h.put("Mine/notes.txt", b"");
+    h.put("other.txt", b"");
+    std::thread::sleep(Duration::from_secs(2));
+    assert_eq!(open.times(), n);
+    drop(open);
+    // it is known at once the next time, and all come back by themselves
+    let open = Told::new(h.command(&["--test-playable"]));
+    open.until("as before", json!({ "psx:kites": "gone", "psx:hills": "away", "psx:lakes": "away" }));
+    let first = open.0.said.lock().unwrap()[0].clone();
+    assert_eq!((&first["psx:kites"], &first["psx:lakes"]), (&json!("gone"), &json!("away")));
+    std::fs::rename(h.p("Elsewhere"), h.p("Library")).unwrap();
+    std::fs::rename(h.p("Boats"), h.p("Mine/Boats")).unwrap();
+    std::fs::rename(h.p("kites.chd"), h.p("Mine/kites.chd")).unwrap();
+    h.put("Mine/stars.chd", PS1);
+    open.until("they are back", json!({ "psx:kites": null, "psx:boats": null, "psx:stars": null, "psx:lakes": null, "psx:hills": "gone" }));
+    assert_eq!(std::fs::read(h.p(".local/share/pogue/psx/games.json")).unwrap(), kept);
+}
+
+/// A disk that is taken out, and a share that gives no answer any more: the games on them are away, and no other's answer
+/// waits for that.
+#[test]
+fn a_disk_or_share_that_is_away() {
+    if !Command::new("unshare").args(["-rm", "true"]).status().is_ok_and(|s| s.success()) {
+        eprintln!("nothing can be mounted here: not tested");
+        return;
+    }
+    let h = Home::new("disks");
+    for d in ["disk", "share"] {
+        std::fs::create_dir_all(h.p(d)).unwrap();
+    }
+    std::os::unix::fs::symlink(h.p("share"), h.p("Linked")).unwrap();
+    h.put("Mine/kites.chd", PS1);
+    by_hand(&h, &[("kites", "Mine/kites.chd"), ("boats", "disk/boats.chd"), ("lakes", "Linked/lakes.chd"), ("gone", "share/gone.chd")]);
+    h.settings(json!({ "watch_games_folder": false }));
+    // (what is mounted there is seen by these programs only)
+    let script = r#"
+        mount -t tmpfs none "$HOME/disk"; mount -t tmpfs none "$HOME/share"; touch "$HOME/disk/boats.chd" "$HOME/share/lakes.chd"
+        (while [ ! -e "$HOME/out" ]; do sleep 0.1; done; umount "$HOME/disk"
+         while [ ! -e "$HOME/in" ]; do sleep 0.1; done; mount -t tmpfs none "$HOME/disk"; touch "$HOME/disk/boats.chd") > /dev/null 2>&1 < /dev/null &
+        exec "$0" --test-playable"#;
+    let mut c = Command::new("unshare");
+    c.args(["-rm", "sh", "-c", script, env!("CARGO_BIN_EXE_pogue")]).env_clear().env("POGUE_TEST_ALONE", "1").env("PATH", std::env::var("PATH").unwrap()).env("HOME", &h.0).env("LANG", "C")
+        .env("WINE_UWP_DIR", h.p("wine")).env("POGUE_TEST_SILENT", h.p("share")).env("POGUE_TEST_PATIENCE", "2");
+    let open = Told::new(c);
+    open.until("all are there", json!({ "psx:kites": null, "psx:boats": null, "psx:lakes": null, "psx:gone": "gone" }));
+    std::fs::write(h.p("out"), "").unwrap();
+    open.until("the disk is out", json!({ "psx:kites": null, "psx:boats": "away", "psx:lakes": null, "psx:gone": "gone" }));
+    std::fs::write(h.p("in"), "").unwrap();
+    open.until("it is in again", json!({ "psx:boats": null }));
+    // it is asked, and doesn't answer
+    std::fs::write(h.p("share.silent"), "").unwrap();
+    by_hand(&h, &[("kites", "Mine/kites.chd"), ("boats", "disk/boats.chd"), ("lakes", "Linked/lakes.chd"), ("gone", "share/gone.chd"), ("more", "share/more.chd")]);
+    open.until("the share is silent", json!({ "psx:kites": null, "psx:boats": null, "psx:lakes": "away", "psx:gone": "away" }));
+    std::fs::rename(h.p("Mine/kites.chd"), h.p("kites.chd")).unwrap();
+    open.until("the others are answered", json!({ "psx:kites": "gone", "psx:lakes": "away" }));
+    std::fs::remove_file(h.p("share.silent")).unwrap();
+    open.until("it answers again", json!({ "psx:lakes": null, "psx:gone": "gone", "psx:more": "gone" }));
+}
+
+/// A library folder on a share that doesn't answer.
+#[test]
+fn a_library_folder_that_is_silent() {
+    let h = Home::new("silent");
+    h.put("Library/lakes.chd", PS1);
+    h.put("Mine/kites.chd", PS1);
+    by_hand(&h, &[("kites", "Mine/kites.chd"), ("lakes", "Library/lakes.chd")]);
+    h.settings(json!({ "watch_games_folder": false, "library_folders": [h.p("Library")] }));
+    let mut c = h.command(&["--test-playable"]);
+    c.env("POGUE_TEST_SILENT", h.p("Library")).env("POGUE_TEST_PATIENCE", "2");
+    let open = Told::new(c);
+    open.until("both are there", json!({ "psx:kites": null, "psx:lakes": null }));
+    std::fs::write(h.p("Library.silent"), "").unwrap();
+    // (it is asked again when something in it changes)
+    h.put("Library/new.txt", b"");
+    open.until("the folder is silent", json!({ "psx:kites": null, "psx:lakes": "away" }));
+    std::fs::remove_file(h.p("Library.silent")).unwrap();
+    open.until("it answers again", json!({ "psx:kites": null, "psx:lakes": null }));
+}
+
+/// Extra content without its game: one entry that can't be played, gone once the game is there, and not back when the player
+/// takes the game or the entry out.
+#[test]
+fn extra_content_without_its_game() {
+    let h = Home::new("extras");
+    let of = |n: &str, id: &str, game: &str| json!({ "path": h.put(&format!("Extras/{n}"), b"extra"), "kind": "dlc", "title_id": id, "name": n, "game": game });
+    let list = h.put("extras.json", json!({ "xbox360": [of("First Island", "425307DB", "Paper Boats"), of("Second Island", "425307DB", ""), of("Kite Pack", "415607E6", "")] }).to_string().as_bytes());
+    h.settings(json!({ "watch_games_folder": false }));
+    let command = |args: &[&str]| {
+        let mut c = h.command(args);
+        c.env("POGUE_TEST_EXTRAS", &list);
+        c
+    };
+    let games = ".local/share/pogue/xbox360/games.json";
+    let boats = json!({ "425307db": { "path": h.put("Mine/boats.iso", b"x"), "name": "Paper Boats", "title_id": "425307DB" } }).to_string();
+    let has = |open: &Told, what: &str, is: Value| open.0.until(what, |all| all.last() == Some(&is));
+    let open = Told::new(command(&["--test-playable"]));
+    has(&open, "an entry for each game", json!({ "xbox360:425307db": "extras", "xbox360:415607e6": "extras" }));
+    h.put(games, boats.as_bytes());
+    has(&open, "the game takes its place", json!({ "xbox360:425307db": null, "xbox360:415607e6": "extras" }));
+    let remove = |args: &[&str]| {
+        let o = command(&[&["--test-remove-game"], args, &["--go"]].concat()).output().unwrap();
+        assert!(o.status.success(), "{}", text(&o));
+    };
+    remove(&["xbox360:425307db"]);
+    has(&open, "the game is out, and so is its entry", json!({ "xbox360:415607e6": "extras" }));
+    remove(&["xbox360:415607e6"]);
+    has(&open, "the entry is out", json!({}));
+    assert!(["First Island", "Second Island", "Kite Pack"].iter().all(|n| h.p("Extras").join(n).is_file()));
+    // (PogueDev only deletes in its own folders)
+    if cfg!(feature = "dev") {
+        return;
+    }
+    // with the box for its files ticked they go to the Trash, and nothing else does
+    std::fs::remove_file(h.p(".local/share/pogue/folders/extras.json")).unwrap();
+    remove(&["xbox360:415607e6", "files"]);
+    assert!(!h.p("Extras/Kite Pack").exists() && h.p("Extras/First Island").is_file() && h.p("Mine/boats.iso").is_file());
+}

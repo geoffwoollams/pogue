@@ -5,7 +5,7 @@ use super::Dim;
 use super::dialogs::Dialog;
 use super::{Gui, Level, Pick};
 use crate::apps::{App, AppOptions};
-use crate::{play, steam, util};
+use crate::{play, playable, steam, util};
 use eframe::egui;
 
 /// The options a game menu can switch: the sidebar has the rest (environment variables, add-ons).
@@ -69,6 +69,12 @@ impl Gui {
         }
     }
 
+    fn turn_hidden(&mut self, a: &App) {
+        let hidden = self.settings.hidden.contains(&a.id());
+        if hidden { self.settings.hidden.retain(|n| n != &a.id()) } else { self.settings.hidden.push(a.id()) }
+        self.settings.save();
+    }
+
     /// The game's actions. In the right-click menu (`popup`) the options are a submenu; in the game menu window they
     /// are listed, and the first entry takes the keyboard focus. True once an action ran that closes the menu.
     pub(super) fn game_actions(&mut self, ui: &mut egui::Ui, a: &App, popup: bool) -> bool {
@@ -94,6 +100,21 @@ impl Gui {
         };
 
         self.look_at_pads(a);
+        // (what can't be played has no files that could be opened or sent, either)
+        let why = playable::why(a);
+        let on = why.is_none();
+        if why == Some(playable::Why::Extras) {
+            let hidden = self.settings.hidden.contains(&a.id());
+            if item(ui, true, if hidden { t!("Show in the library") } else { t!("Hide from the library") }) {
+                self.turn_hidden(a);
+                return true;
+            }
+            if item(ui, true, t!("Remove…")) {
+                self.dialog = Some(super::dialogs::uninstall(self, a));
+                return true;
+            }
+            return false;
+        }
         if !a.broken() {
             for (n, key) in self.copies_running(a) {
                 if item(ui, true, &t!("■  Stop player {n}'s game", n)) {
@@ -132,10 +153,10 @@ impl Gui {
                         }
                     }
                 }
-            } else if item(ui, !self.starting.contains_key(&a.play_key()), t!("▶  Play")) {
+            } else if item(ui, on && !self.starting.contains_key(&a.play_key()), t!("▶  Play")) {
                 self.play(a);
                 return true;
-            } else if self.offers_several(a) && item(ui, !self.starting.contains_key(&a.play_key()), t!("Several players…")) {
+            } else if self.offers_several(a) && item(ui, on && !self.starting.contains_key(&a.play_key()), t!("Several players…")) {
                 self.ask_several(a);
                 return true;
             }
@@ -224,7 +245,7 @@ impl Gui {
         // folders and logs
         section(ui, t!("Files"));
         if let Some(src) = &a.source {
-            if item(ui, true, t!("Open the game's files")) {
+            if item(ui, on, t!("Open the game's files")) {
                 util::open_path(src);
                 return true;
             }
@@ -305,12 +326,12 @@ impl Gui {
                 return true;
             }
         }
-        if !a.broken() && can_export(a) && item(ui, !self.is_running(a), t!("Export as standalone…")) {
+        if !a.broken() && can_export(a) && item(ui, on && !self.is_running(a), t!("Export as standalone…")) {
             let net = self.export_net(a);
             self.dialog = Some(Dialog::Export { app: a.clone(), saves: true, net, appimage: false });
             return true;
         }
-        if crate::bundle::can_export(a) && item(ui, !self.is_running(a), t!("Export as a .pogue bundle…")) {
+        if crate::bundle::can_export(a) && item(ui, on && !self.is_running(a), t!("Export as a .pogue bundle…")) {
             self.ask_bundle_file(vec![a.id()]);
             return true;
         }
@@ -318,7 +339,7 @@ impl Gui {
             self.open_nearby(Some(a.id()));
             return true;
         }
-        if self.arcade.is_none() && crate::bundle::can_export(a) && item(ui, !self.is_running(a), t!("Send to another Pogue…")) {
+        if self.arcade.is_none() && crate::bundle::can_export(a) && item(ui, on && !self.is_running(a), t!("Send to another Pogue…")) {
             self.ask_send(vec![a.id()], false);
             return true;
         }
@@ -326,14 +347,13 @@ impl Gui {
             self.ask_send(vec![a.id()], true);
             return true;
         }
-        if !a.broken() && a.is_uwp() && a.source.is_some() && item(ui, true, t!("Export to .appx…")) {
+        if !a.broken() && a.is_uwp() && a.source.is_some() && item(ui, on, t!("Export to .appx…")) {
             self.dialog = Some(super::dialogs::export_appx(a));
             return true;
         }
         let hidden = self.settings.hidden.contains(&a.id());
         if item(ui, true, if hidden { t!("Show in the library") } else { t!("Hide from the library") }) {
-            if hidden { self.settings.hidden.retain(|n| n != &a.id()) } else { self.settings.hidden.push(a.id()) }
-            self.settings.save();
+            self.turn_hidden(a);
             return true;
         }
         if item(ui, true, if a.other_source() == Some(crate::others::Source::Windows) || super::consoles::console_of(a).is_some() { t!("Remove…") } else { t!("Uninstall…") }) {

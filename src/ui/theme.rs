@@ -147,6 +147,11 @@ pub fn dim(ui: &Ui) -> Color32 {
     of(ui).dim
 }
 
+/// Over the picture of a game that can't be played.
+pub fn veil(ui: &Ui) -> Color32 {
+    of(ui).card.gamma_multiply(0.78)
+}
+
 /// The buttons that start, stop and show a game, with white text.
 pub const PLAY: Color32 = rgb(0x28824a);
 pub const FOCUS: Color32 = rgb(0x2a5c9a);

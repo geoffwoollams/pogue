@@ -11,7 +11,7 @@
 //! A copy under way isn't taken for a game: what belongs together (a disc's files, an unpacked game's folder) has to have
 //! been quiet for a while, and nobody may have it open to write to it.
 use crate::consoles::{self, detect, read_json, write_json, Console};
-use crate::{archives, gamesdir, install, paths, play, wingames};
+use crate::{archives, gamesdir, install, paths, play, playable, wingames};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::io::{Read, Write};
@@ -779,23 +779,42 @@ impl Kept {
     }
 }
 
-/// Where each folder is and which of the library's games are missing in it, for the others' threads: None is away.
-static MISSING: Mutex<BTreeMap<PathBuf, Option<HashSet<String>>>> = Mutex::new(BTreeMap::new());
+/// Where each folder is, whether it is there, and which of the library's games are missing in it, for the others' threads.
+static MISSING: Mutex<BTreeMap<PathBuf, (bool, HashSet<String>)>> = Mutex::new(BTreeMap::new());
 
 /// Whether this is in a library folder whose disk is away.
 pub fn is_away(path: &Path) -> bool {
-    MISSING.lock().unwrap_or_else(|e| e.into_inner()).iter().any(|(root, m)| m.is_none() && path.starts_with(root))
+    MISSING.lock().unwrap_or_else(|e| e.into_inner()).iter().any(|(root, m)| !m.0 && path.starts_with(root))
 }
 
-/// Whether a game's file is there. One in a library folder isn't asked for: its disk may be away or asleep.
+/// Whether a game in one of the folders is missing: Some(true) when its whole folder is away.
+pub fn missing(id: &str) -> Option<bool> {
+    let all = MISSING.lock().unwrap_or_else(|e| e.into_inner());
+    all.values().find(|m| m.1.contains(id)).map(|m| !m.0)
+}
+
+/// Whether the file of a game in one of the folders is there: None when it is in none of them, or that one is away.
+pub fn found(id: &str, path: &Path) -> Option<bool> {
+    let all = MISSING.lock().unwrap_or_else(|e| e.into_inner());
+    all.iter().find(|(root, _)| !root.as_os_str().is_empty() && path.starts_with(root)).filter(|(_, m)| m.0).map(|(_, m)| !m.1.contains(id))
+}
+
+/// Whether a game's file is there. One in a library folder isn't asked for: its disk may be away or asleep. The answer about
+/// another is waited for.
 pub fn is_there(id: &str, path: &Path) -> bool {
     let all = MISSING.lock().unwrap_or_else(|e| e.into_inner());
     match all.iter().find(|(root, _)| path.starts_with(root)) {
-        Some((_, None)) => false,
-        Some((_, Some(missing))) => !missing.contains(id),
+        Some((_, (here, missing))) => *here && !missing.contains(id),
         None => {
             drop(all);
-            path.exists()
+            let since = Instant::now();
+            while playable::is_asked_for(id) && since.elapsed() < Duration::from_secs(30) {
+                if playable::is_asked_by_folder(id) {
+                    return path.exists();
+                }
+                std::thread::sleep(Duration::from_millis(50));
+            }
+            playable::is_there(id, path).unwrap_or(false)
         }
     }
 }
@@ -868,10 +887,17 @@ pub fn forget(root: &Path) {
     let _ = std::fs::remove_file(memory_file(root));
 }
 
-/// What the library's Windows games and Store apps are made of: their programs, discs and packages.
-fn used() -> Vec<PathBuf> {
+/// What the library's Windows games and Store apps are made of: their programs, discs and packages. And those of them that
+/// aren't there, or don't answer.
+fn used() -> (Vec<PathBuf>, Vec<PathBuf>) {
     let mut all = Vec::new();
+    // (on a disk that doesn't answer, what a link leads to stays unknown)
+    let mut silent = Vec::new();
     for g in wingames::load_all() {
+        let id = format!("win:{}", g.id);
+        if !is_there(&id, &g.exe) {
+            silent.push(g.exe.clone());
+        }
         all.extend(wingames::cd_images(&g));
         all.extend(g.os.iter().map(|o| o.disk.clone()));
         all.push(g.exe);
@@ -883,8 +909,8 @@ fn used() -> Vec<PathBuf> {
         }
         all.extend(crate::apps::Cached::load().uwp.into_iter().flat_map(|a| a.source.into_iter().chain(a.versions.into_iter().map(|v| v.source))));
     }
-    let real: Vec<PathBuf> = all.iter().filter_map(|p| p.canonicalize().ok()).filter(|p| !all.contains(p)).collect();
-    all.into_iter().chain(real).filter(|p| p.is_absolute()).collect()
+    let real: Vec<PathBuf> = all.iter().filter(|p| !silent.contains(p)).filter_map(|p| p.canonicalize().ok()).filter(|p| !all.contains(p)).collect();
+    (all.into_iter().chain(real).filter(|p| p.is_absolute()).collect(), silent)
 }
 
 /// What is looked at in a folder, as it is now.
@@ -897,7 +923,8 @@ fn scope(root: &Path) -> Scope {
     let me = real(root);
     let mut skip: HashSet<PathBuf> = s.library_folders.iter().filter_map(|p| real(p)).filter(|p| Some(p) != me.as_ref()).collect();
     // (a game's own folder has thousands of files)
-    skip.extend(used().into_iter().filter_map(|p| if p.is_dir() { Some(p) } else { p.parent().map(Path::to_path_buf) }));
+    let (all, silent) = used();
+    skip.extend(all.into_iter().filter_map(|p| if !silent.contains(&p) && p.is_dir() { Some(p) } else { p.parent().map(Path::to_path_buf) }));
     for d in gamesdir::shared_of(&s).iter().filter_map(|p| real(p)).chain(me.clone()) {
         skip.remove(&d);
     }
@@ -908,7 +935,7 @@ fn scope(root: &Path) -> Scope {
     Scope { games, mine, skip }
 }
 
-fn is_playing() -> bool {
+pub fn is_playing() -> bool {
     !cfg!(test) && !play::all_alive().is_empty()
 }
 
@@ -917,7 +944,7 @@ fn is_being_put() -> bool {
 }
 
 /// The library's own games whose files the player keeps: their ids and where they are.
-fn library() -> Vec<(String, PathBuf)> {
+pub fn library() -> Vec<(String, PathBuf)> {
     let consoles = Console::ALL.into_iter().flat_map(|c| c.places());
     consoles.chain(wingames::load_all().into_iter().map(|g| (format!("win:{}", g.id), g.exe))).collect()
 }
@@ -946,6 +973,7 @@ impl Eye {
             let looked = if is_being_put() {
                 None
             } else {
+                let _asking = playable::asking(&self.root, true);
                 let looked = look(&mut self.mem, &self.root, now, &scope(&self.root), &mut careful);
                 if is_being_put() {
                     self.mem = before.clone();
@@ -1049,7 +1077,11 @@ impl Eye {
                     (due, again) = (true, None);
                     continue;
                 }
+                let asking = playable::asking(&self.root, false);
+                #[cfg(debug_assertions)]
+                playable::silent_for_testing(&self.root);
                 let device = self.root.metadata().ok().map(|m| m.dev());
+                drop(asking);
                 if here && device != Some(self.mem.device) || !here && device.is_some_and(|d| d == self.mem.device || self.has_something()) {
                     break;
                 }
@@ -1106,9 +1138,16 @@ impl Eye {
         let real = self.mem.root.clone();
         let library = library();
         let paths: HashMap<&str, &PathBuf> = library.iter().map(|g| (g.0.as_str(), &g.1)).collect();
-        let missing: HashSet<String> = library.iter().filter(|(_, p)| !real.as_os_str().is_empty() && p.starts_with(&real) && !(here && p.exists()))
-            .map(|g| g.0.clone()).collect();
-        MISSING.lock().unwrap_or_else(|e| e.into_inner()).insert(real.clone(), here.then(|| missing.clone()));
+        let asking = playable::asking(&self.root, false);
+        let inside = || library.iter().filter(|(_, p)| !real.as_os_str().is_empty() && p.starts_with(&real));
+        let missing: HashSet<String> = inside().filter(|(_, p)| {
+            asking.next();
+            !(here && p.exists())
+        }).map(|g| g.0.clone()).collect();
+        drop(asking);
+        let new = (here, missing.clone());
+        let old = MISSING.lock().unwrap_or_else(|e| e.into_inner()).insert(real.clone(), new.clone());
+        playable::folder_answered(inside().map(|g| &g.0), old.map_or(!missing.is_empty(), |o| o != new));
         if here {
             // a game whose file is gone, and of which there is another one here
             for (path, p) in self.mem.places.iter_mut().filter(|(_, p)| p.done && p.failed.is_none()) {
@@ -1123,7 +1162,7 @@ impl Eye {
             _ => None,
         };
         // (what is in the library already isn't offered)
-        let there = used();
+        let there = used().0;
         // (nor what was taken out of it)
         let out: Vec<PathBuf> = Kept::load().removed.into_iter().filter(|r| [WIN, STORE].contains(&r.0.as_str())).map(|r| r.1.into()).collect();
         let is_known = |f: &Path| there.iter().any(|t| t.starts_with(f)) || out.iter().any(|t| t.starts_with(f) && t.exists());

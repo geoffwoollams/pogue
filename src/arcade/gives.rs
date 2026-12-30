@@ -220,7 +220,7 @@ fn console(f: &mut Found, c: Console, kept_by_name: &BTreeMap<String, given::Kep
 }
 
 fn games(f: &mut Found) {
-    for a in crate::net::lobby::library().iter().filter(|a| !a.broken()).take_while(|_| !(f.stop)()) {
+    for a in crate::net::lobby::library().iter().filter(|a| crate::playable::why(a).is_none()).take_while(|_| !(f.stop)()) {
         let Some((_, why)) = bundle::for_stations(a) else { continue };
         f.out.push(Given {
             give: Give {
