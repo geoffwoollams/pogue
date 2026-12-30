@@ -25,6 +25,7 @@ mod diag;
 mod downloads;
 mod disc;
 mod dosboot;
+mod dosgame;
 mod dlc;
 mod export;
 mod extras;
@@ -41,6 +42,7 @@ mod gamesdir;
 mod github;
 mod given;
 mod icon;
+mod incoming;
 mod install;
 mod ipc;
 mod iso;
@@ -618,15 +620,16 @@ fn main() {
                 return;
             }
             #[cfg(debug_assertions)]
-            "--test-updates" => {
-                // for testing: archives with only updates are dropped
+            "--test-archives" => {
+                // for testing: archives are dropped
                 let mut all: std::collections::VecDeque<PathBuf> = args.map(PathBuf::from).collect();
-                let Some(c) = all.iter().map(|p| consoles::updates::is_one(p)).reduce(|a, b| a.and(b)).flatten() else {
+                if !all.iter().all(|p| incoming::takes(p)) {
                     println!("asks"); // not translated: a testing command's output
                     std::process::exit(0);
-                };
+                }
+                let rt = runtime::Runtime::current(&settings::Settings::load());
                 let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
-                jobs.queue("test", move |ctx| consoles::updates::take(ctx, c, &mut || all.pop_front(), &|p| println!("done {}", p.display()))); // not translated: a testing command
+                jobs.queue("test", move |ctx| incoming::take(ctx, &rt, &mut || all.pop_front(), &|p, open| println!("done {} {open:?}", p.display()))); // not translated: a testing command
                 std::process::exit(job_in_terminal(jobs));
             }
             "--test-unpack" => {

@@ -236,16 +236,9 @@ pub fn worth_opening(name: &str) -> bool {
 pub fn is_package_name(name: &str) -> bool {
     let name = Path::new(name).file_name().unwrap_or_default().to_string_lossy().to_lowercase();
     let (stem, ext) = name.rsplit_once('.').unwrap_or((&name, ""));
-    is_update_name(&name) || ext.is_empty() && stem.len() >= 20 && stem.chars().all(|c| c.is_ascii_hexdigit())
-}
-
-/// The same, for updates alone.
-pub fn is_update_name(name: &str) -> bool {
-    let name = Path::new(name).file_name().unwrap_or_default().to_string_lossy().to_lowercase();
-    let ext = name.rsplit_once('.').map_or("", |n| n.1);
     let numbers = |s: &str, least: usize| s.len() >= least && s.chars().all(|c| c.is_ascii_alphanumeric()) && s.chars().filter(|c| c.is_ascii_digit()).count() * 2 >= s.len();
     let update = name.strip_prefix("tu").is_some_and(|r| r.starts_with(|c: char| c == '_' || c.is_ascii_digit()));
-    update && (ext.is_empty() || numbers(ext, 8))
+    update && (ext.is_empty() || numbers(ext, 8)) || ext.is_empty() && stem.len() >= 20 && stem.chars().all(|c| c.is_ascii_hexdigit())
 }
 
 /// The names of the programs that make a folder a game's.

@@ -10,7 +10,7 @@ use crate::jobs::UiEvent;
 use crate::playable;
 use crate::util;
 use eframe::egui::{self, RichText};
-use std::collections::{BTreeMap, HashSet};
+use std::collections::{BTreeMap, HashSet, VecDeque};
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{channel, Receiver, Sender};
 use std::sync::{Arc, Mutex};
@@ -42,8 +42,8 @@ pub(super) struct Folders {
     looked: Option<Instant>,
     /// The player asked for a look.
     asked: Option<Instant>,
-    /// Archives with updates that wait to be unpacked, and the consoles whose are being unpacked.
-    updates: Arc<Mutex<(Vec<(Console, PathBuf)>, Vec<Console>)>>,
+    /// Archives that wait to be unpacked, and whether some are being unpacked.
+    archives: Arc<Mutex<(VecDeque<PathBuf>, bool)>>,
     /// What was known of which games can be played, and those that were to be and couldn't.
     playable: u64,
     refused: HashSet<String>,
@@ -52,7 +52,7 @@ pub(super) struct Folders {
 impl Default for Folders {
     fn default() -> Self {
         let (tx, rx) = channel();
-        Folders { list: Vec::new(), tx, rx, kept: Kept::load(), adding: false, given: HashSet::new(), new: Vec::new(), refreshed: None, looked: None, asked: None, updates: Default::default(), playable: 0, refused: HashSet::new() }
+        Folders { list: Vec::new(), tx, rx, kept: Kept::load(), adding: false, given: HashSet::new(), new: Vec::new(), refreshed: None, looked: None, asked: None, archives: Default::default(), playable: 0, refused: HashSet::new() }
     }
 }
 
@@ -209,41 +209,40 @@ impl Gui {
         });
     }
 
-    /// An archive with updates only: it goes into the folder of games without a question. Those that come together are one job.
-    pub(super) fn take_updates(&mut self, p: PathBuf, c: Console) {
-        let waiting = self.folders.updates.clone();
+    /// An archive goes into the folder of games without a question. Those that come together are one job.
+    pub(super) fn take_archive(&mut self, p: PathBuf) {
+        let waiting = self.folders.archives.clone();
         {
             let mut w = waiting.lock().unwrap();
-            if !w.0.iter().any(|x| x.1 == p) {
-                w.0.push((c, p));
+            if !w.0.contains(&p) {
+                w.0.push_back(p);
             }
-            if w.1.contains(&c) {
+            if std::mem::replace(&mut w.1, true) {
                 return;
             }
-            w.1.push(c);
         }
-        self.jobs.queue(t!("Unpacking updates"), move |ctx| {
-            let mut ended = false;
+        let rt = self.rt.clone();
+        self.jobs.queue_cancellable(t!("Unpacking"), move |ctx| {
+            let ended = std::cell::Cell::new(false);
             let mut next = || {
                 let mut w = waiting.lock().unwrap();
-                match w.0.iter().position(|x| x.0 == c) {
-                    Some(i) => Some(w.0.remove(i).1),
-                    None => {
-                        w.1.retain(|x| *x != c);
-                        ended = true;
-                        None
-                    }
+                let p = w.0.pop_front();
+                if p.is_none() {
+                    w.1 = false;
+                    ended.set(true);
                 }
+                p
             };
-            let said = crate::consoles::updates::take(ctx, c, &mut next, &|p| ctx.ui(UiEvent::Taken(p.to_path_buf())));
+            let said = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| crate::incoming::take(ctx, &rt, &mut next, &|p, open| ctx.ui(match open {
+                Some(dir) => UiEvent::Unpacked { archive: p.to_path_buf(), dir: Some(dir) },
+                None => UiEvent::Taken(p.to_path_buf()),
+            }))));
             // (stopped, or no folder to put them in: the others aren't taken either)
-            if !ended {
-                let mut w = waiting.lock().unwrap();
-                w.0.retain(|x| x.0 != c);
-                w.1.retain(|x| *x != c);
+            if !ended.get() {
+                *waiting.lock().unwrap() = Default::default();
             }
             ctx.ui(UiEvent::RefreshApps { select: None });
-            said
+            said.unwrap_or_else(|e| std::panic::resume_unwind(e))
         });
     }
 
@@ -304,16 +303,27 @@ impl Gui {
             return;
         }
         let rt = self.rt.clone();
-        self.jobs.queue(t!("Unpacking {title}", title = name_of(&p)), move |ctx| {
-            if let Some(c) = crate::consoles::updates::is_one(&p) {
-                let mut one = Some(p);
-                let said = crate::consoles::updates::take(ctx, c, &mut || one.take(), &|p| ctx.ui(UiEvent::Taken(p.to_path_buf())));
+        self.jobs.queue_cancellable(t!("Unpacking {title}", title = name_of(&p)), move |ctx| {
+            if crate::incoming::takes(&p) {
+                let (mut one, taken) = (Some(p.clone()), std::cell::Cell::new(false));
+                let said = crate::incoming::take(ctx, &rt, &mut || one.take(), &|_, open| {
+                    taken.set(true);
+                    if open.is_some() {
+                        ctx.ui(UiEvent::Unpacked { archive: p.clone(), dir: open });
+                    }
+                });
+                if !taken.get() && (said.is_err() || ctx.cancelled()) {
+                    ctx.ui(UiEvent::Unpacked { archive: p.clone(), dir: None });
+                }
                 ctx.ui(UiEvent::RefreshApps { select: None });
                 return said;
             }
             // (nobody else takes what is only half there)
             let _putting = crate::gamesdir::putting();
-            let dir = crate::archives::unpack(ctx, &p).inspect_err(|_| ctx.ui(UiEvent::Unpacked { archive: p.clone(), dir: None }))?;
+            let dir = match crate::archives::unpack(ctx, &p).inspect_err(|_| ctx.ui(UiEvent::Unpacked { archive: p.clone(), dir: None })) {
+                Err(_) if ctx.cancelled() => return Ok(t!("Cancelled").into()),
+                r => r?,
+            };
             let console = folders::console_of(&p).unwrap_or("-"); // not translated: no folder's name
             let added = folders::add_unpacked(ctx, &rt, &dir, console);
             ctx.ui(UiEvent::RefreshApps { select: None });

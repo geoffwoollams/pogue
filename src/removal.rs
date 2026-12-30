@@ -885,7 +885,7 @@ fn remove(ctx: &Ctx, rt: &Runtime, app: &App, slot: Option<&str>, title: &str, t
     }
     if let Some(c) = console.filter(|_| ticked.extras) {
         c.forget_extras(&shown.extras.go.iter().map(|t| t.path.clone()).filter(|p| !is_there(p)).collect::<Vec<_>>());
-        crate::consoles::updates::tidy(c, emptied.iter());
+        crate::incoming::tidy(c, emptied.iter());
     }
     // (an empty folder a file was in goes too, unless it is more than the game's)
     for d in emptied.into_iter().rev() {

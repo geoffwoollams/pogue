@@ -121,6 +121,17 @@ impl ExeKind {
     }
 }
 
+/// Whether a 16-bit program (from its NE header on) is a DOS one after all: those that Borland's DOS extender runs look like
+/// Windows', but take their functions from the extender's RTM, which Windows doesn't have.
+fn is_extended_dos(ne: &[u8]) -> bool {
+    let at = |o: usize| u16_at(ne, o).map(usize::from);
+    let (Some(modules), Some(refs), Some(names)) = (at(0x1e), at(0x28), at(0x2a)) else { return false };
+    (0..modules.min(256)).any(|i| {
+        let Some(n) = at(refs + 2 * i).map(|o| names + o) else { return false };
+        ne.get(n).and_then(|len| ne.get(n + 1..n + 1 + *len as usize)).is_some_and(|name| name.eq_ignore_ascii_case(b"RTM"))
+    })
+}
+
 pub fn kind_of(head: &[u8], com: bool) -> ExeKind {
     if !matches!(head.get(0..2), Some(b"MZ" | b"ZM")) {
         // a .com file has no header at all
@@ -131,7 +142,7 @@ pub fn kind_of(head: &[u8], com: bool) -> ExeKind {
     let new = u32_at(head, 0x3c).map(|o| o as usize).filter(|&o| o >= 0x40);
     match new.and_then(|o| head.get(o..o + 4)) {
         Some(b"PE\0\0") => ExeKind::Windows,
-        Some(&[b'N', b'E', ..]) if lfarlc >= 0x40 => ExeKind::Win16,
+        Some(&[b'N', b'E', ..]) if lfarlc >= 0x40 => if new.is_some_and(|o| is_extended_dos(&head[o..])) { ExeKind::Dos } else { ExeKind::Win16 },
         _ => ExeKind::Dos,
     }
 }
@@ -145,10 +156,11 @@ pub fn kind(exe: &Path) -> ExeKind {
     let n = f.read(&mut head).unwrap_or(0);
     head.truncate(n);
     if let Some(o) = u32_at(&head, 0x3c).filter(|&o| (0x40..1 << 24).contains(&o)) {
-        let mut sig = [0u8; 4];
-        if f.seek(SeekFrom::Start(o as u64)).is_ok() && f.read_exact(&mut sig).is_ok() {
+        // (as much as says what a 16-bit program takes from others)
+        let mut new = Vec::new();
+        if f.seek(SeekFrom::Start(o as u64)).is_ok() && f.take(64 << 10).read_to_end(&mut new).is_ok() && new.len() >= 4 {
             head.resize(o as usize, 0);
-            head.extend_from_slice(&sig);
+            head.extend_from_slice(&new);
         }
     }
     kind_of(&head, com)
@@ -771,6 +783,20 @@ mod tests {
         let mut le = ne.clone();
         le[0x40..0x42].copy_from_slice(b"LE");
         assert_eq!(kind_of(&le, false), ExeKind::Dos);
+        // one that Borland's DOS extender runs: a 16-bit program that uses its RTM
+        let with = |module: &[u8]| {
+            let mut x = ne.clone();
+            x.resize(0xa0, 0);
+            x[0x40 + 0x1e] = 2;
+            x[0x40 + 0x28] = 0x40;
+            x[0x40 + 0x2a] = 0x48;
+            x[0x80..0x84].copy_from_slice(&[1, 0, 8, 0]);
+            x[0x89..0x90].copy_from_slice(b"\x06KERNEL");
+            x[0x90] = module.len() as u8;
+            x[0x91..0x91 + module.len()].copy_from_slice(module);
+            kind_of(&x, false)
+        };
+        assert_eq!((with(b"RTM"), with(b"USER")), (ExeKind::Dos, ExeKind::Win16));
         assert_eq!(kind_of(b"\xe9\x10\x00", true), ExeKind::Dos);
         assert_eq!(kind_of(b"#!/bin/sh", false), ExeKind::Other);
     }

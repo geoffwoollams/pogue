@@ -19,6 +19,8 @@ pub const DOS: &str = "DOS";
 pub const STORE: &str = "Windows Store";
 pub const ADVENTURES: &str = "Classic Adventures";
 pub const LINUX: &str = "Linux";
+/// For what can't be told what it was made for. It is made when something comes into it.
+pub const UNKNOWN: &str = "Unknown";
 
 /// The same in every language: other programs, and copies of the folder, find them by their names.
 pub const FOLDERS: [&str; 28] = ["Android", ADVENTURES, DOS, "Dreamcast", "Flash", "Game Boy", "Game Boy Advance", "Game Boy Color", "GameCube", LINUX, "Master System",
@@ -48,7 +50,7 @@ fn of_system(s: System) -> &'static str {
 }
 
 /// The folder for a console's game. `system`: what its runner says it was made for; `file`: its file, for one whose runner
-/// didn't. None: that can't be told, and it goes beside these folders.
+/// didn't. None: that can't be told.
 pub fn of_console(c: Console, system: &str, file: &str) -> Option<&'static str> {
     if let Some(s) = System::from_key(system).filter(|s| s.console() == c) {
         return Some(of_system(s));
@@ -95,6 +97,11 @@ pub fn named(name: &std::ffi::OsStr) -> Option<&'static str> {
     FOLDERS.into_iter().find(|f| name.eq_ignore_ascii_case(f))
 }
 
+/// Whether it is the name of one of the folders games are put into.
+pub fn is_for_many(name: &std::ffi::OsStr) -> bool {
+    named(name).is_some() || name.eq_ignore_ascii_case(UNKNOWN)
+}
+
 /// The console's folder in a folder of games: the one there is, whatever its capitals.
 fn folder_of(games: &Path, name: &str) -> PathBuf {
     let exact = games.join(name);
@@ -107,8 +114,8 @@ fn folder_of(games: &Path, name: &str) -> PathBuf {
 
 /// Every place in a folder of games that is a console's, there or not.
 fn consoles_in(games: &Path) -> Vec<PathBuf> {
-    let there = std::fs::read_dir(games).into_iter().flatten().flatten().filter(|e| named(&e.file_name()).is_some()).map(|e| e.path());
-    let mut all: Vec<PathBuf> = FOLDERS.iter().map(|f| games.join(f)).collect();
+    let there = std::fs::read_dir(games).into_iter().flatten().flatten().filter(|e| is_for_many(&e.file_name())).map(|e| e.path());
+    let mut all: Vec<PathBuf> = FOLDERS.iter().chain([&UNKNOWN]).map(|f| games.join(f)).collect();
     all.extend(there.filter(|p| !all.contains(p)).collect::<Vec<_>>());
     all
 }
@@ -125,12 +132,10 @@ pub fn is_passed_over(dir: &Path) -> bool {
     dir.join(PASSED_OVER).symlink_metadata().is_ok()
 }
 
-/// Where a game for this console goes: into its folder if `base` is a folder of games, not one chosen just for it.
+/// Where a game for this console goes: into its folder if `base` is a folder of games, not one chosen just for it. One for
+/// which that can't be told goes into the folder for those, never beside them.
 pub fn place(base: &Path, console: Option<&str>) -> PathBuf {
-    match console {
-        Some(c) if all().iter().any(|d| real(d) == real(base)) => folder_of(base, c),
-        _ => base.to_path_buf(),
-    }
+    if all().iter().any(|d| real(d) == real(base)) { folder_of(base, console.unwrap_or(UNKNOWN)) } else { base.to_path_buf() }
 }
 
 /// Make the consoles' folders in a folder of games, those that weren't made there before: one the player deleted stays

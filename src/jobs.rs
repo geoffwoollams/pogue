@@ -44,8 +44,8 @@ pub enum UiEvent {
     /// An archive that was opened: how much room it takes unpacked, if there is a game in it, or why it couldn't be. And how
     /// much there is.
     Archive { archive: std::path::PathBuf, size: Result<Option<u64>, String>, free: Option<u64> },
-    /// One with nothing but updates of a console's in it.
-    Updates { archive: std::path::PathBuf, console: crate::consoles::Console },
+    /// One that is unpacked without a question.
+    Incoming(std::path::PathBuf),
     /// What is in it is in the folder of games: the archive isn't needed any more.
     Taken(std::path::PathBuf),
     /// An archive from the player's folders is unpacked, and what is in it has to be chosen from (None: it couldn't be).
@@ -298,21 +298,21 @@ pub struct Jobs {
     next_id: usize,
     tx: Sender<(usize, Event)>,
     rx: Receiver<(usize, Event)>,
-    queue: Sender<(usize, Work)>,
+    queue: Sender<(usize, Work, Option<Arc<AtomicBool>>)>,
     wake: Arc<dyn Fn() + Send + Sync>,
 }
 
 impl Jobs {
     pub fn new(wake: Arc<dyn Fn() + Send + Sync>) -> Self {
         let (tx, rx) = channel();
-        let (qtx, qrx) = channel::<(usize, Work)>();
+        let (qtx, qrx) = channel::<(usize, Work, Option<Arc<AtomicBool>>)>();
         let wtx = tx.clone();
         let wwake = wake.clone();
         std::thread::Builder::new()
             .name("jobs".into())
             .spawn(move || {
-                for (id, work) in qrx {
-                    let ctx = Ctx { id, tx: wtx.clone(), wake: wwake.clone(), cancel: None };
+                for (id, work, cancel) in qrx {
+                    let ctx = Ctx { id, tx: wtx.clone(), wake: wwake.clone(), cancel };
                     let _ = wtx.send((id, Event::Step(t!("Starting").into())));
                     enter_queue();
                     let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| work(&ctx)))
@@ -329,7 +329,18 @@ impl Jobs {
     /// Queue a job that changes things: it runs after the ones queued before it.
     pub fn queue(&mut self, title: impl Into<String>, work: impl FnOnce(&Ctx) -> Result<String, String> + Send + 'static) -> usize {
         let id = self.add(title.into());
-        let _ = self.queue.send((id, Box::new(work)));
+        let _ = self.queue.send((id, Box::new(work), None));
+        id
+    }
+
+    /// The same for one the player can cancel: it looks at Ctx::cancelled.
+    pub fn queue_cancellable(&mut self, title: impl Into<String>, work: impl FnOnce(&Ctx) -> Result<String, String> + Send + 'static) -> usize {
+        let id = self.add(title.into());
+        let cancel = Some(Arc::new(AtomicBool::new(false)));
+        if let Some(j) = self.list.iter_mut().find(|j| j.id == id) {
+            j.cancel = cancel.clone();
+        }
+        let _ = self.queue.send((id, Box::new(work), cancel));
         id
     }
 

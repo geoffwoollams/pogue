@@ -296,7 +296,7 @@ pub fn pad_map_env(controls: &std::collections::BTreeMap<String, String>) -> Str
 }
 
 /// The CD images a game uses: those chosen, or else the .cue sheets in its program's folder (their .bin files
-/// beside them), or else its .iso images; sorted by name, so the first disc is first.
+/// beside them), or else its .iso or .chd images; sorted by name, so the first disc is first.
 pub fn cd_images(g: &WinGame) -> Vec<PathBuf> {
     if !g.cd_image.trim().is_empty() {
         return g.cd_image.split(';').map(str::trim).filter(|s| !s.is_empty()).map(PathBuf::from).collect();
@@ -307,7 +307,8 @@ pub fn cd_images(g: &WinGame) -> Vec<PathBuf> {
         return Vec::new();
     }
     let mut found: Vec<PathBuf> = Vec::new();
-    for ext in ["cue", "iso"] {
+    // (only DOSBox reads the last)
+    for ext in ["cue", "iso", "chd"].into_iter().take(if g.kind() == GameKind::Dos { 3 } else { 2 }) {
         found = std::fs::read_dir(dir).into_iter().flatten().flatten().map(|e| e.path())
             .filter(|p| p.is_file() && p.extension().map(|e| e.eq_ignore_ascii_case(ext)).unwrap_or(false))
             .collect();
@@ -1323,7 +1324,8 @@ pub fn add_found(rt: &Runtime, dir: &Path, console: &str) -> Result<(Option<Stri
     let prefix = new_prefix_for(crate::settings::Settings::load().own_prefixes, &title, &exe);
     let created_prefix = !paths::is_shared_prefix(&prefix) && !prefix.join("system.reg").exists();
     let old = console == crate::gamesdir::WINDOWS_9X && GameKind::of(&exe) == GameKind::Windows;
-    let g = WinGame { id: new_id(&title), title: title.clone(), exe, prefix, created_prefix, winver: old.then(|| "win98".into()), ..Default::default() };
+    let args = crate::dosgame::arguments(&dir, &exe);
+    let g = WinGame { id: new_id(&title), title: title.clone(), exe, args, prefix, created_prefix, winver: old.then(|| "win98".into()), ..Default::default() };
     add(&Ctx::quiet(), rt, &g, false)?;
     Ok((Some(format!("win:{}", g.id)), Some(load(&g.id).map_or(title, |g| g.title))))
 }

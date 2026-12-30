@@ -43,6 +43,13 @@ pub struct Entry {
     at: u64,
 }
 
+/// The letters DOS has beyond ASCII (code page 437).
+const LETTERS: &str = "ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜ¢£¥₧ƒáíóúñÑªº¿⌐¬½¼¡«»░▒▓│┤╡╢╖╕╣║╗╝╜╛┐└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀αßΓπΣσµτΦΘΩδ∞φε∩≡±≥≤⌠⌡÷≈°∙·√ⁿ²■\u{a0}";
+
+fn letter(c: u8) -> char {
+    if c < 0x80 { c as char } else { LETTERS.chars().nth(c as usize - 0x80).unwrap_or('?') }
+}
+
 fn le16(b: &[u8], at: usize) -> u64 {
     u16::from_le_bytes([b[at], b[at + 1]]) as u64
 }
@@ -108,6 +115,9 @@ impl Fat {
         if (bits == 32) != (root_entries == 0) {
             return None;
         }
+        // (one that says it is larger than its file has nothing there)
+        let has = file.metadata().map_or(0, |m| m.len()) / (sector * per_cluster);
+        let clusters = if has > 0 { clusters.min(has.min(u32::MAX as u64) as u32) } else { clusters };
         Some(Fat {
             file: file.try_clone().ok()?,
             base,
@@ -135,6 +145,11 @@ impl Fat {
 
     /// The cluster after `c` in its chain, None at its end.
     fn next(&mut self, c: u32) -> Option<u32> {
+        self.step(c).flatten()
+    }
+
+    /// The same, None where the chain is damaged: it goes on to a cluster that isn't used or isn't there.
+    fn step(&mut self, c: u32) -> Option<Option<u32>> {
         let (at, mask, end) = match self.bits {
             12 => (c as u64 * 3 / 2, 0xfff, 0xff8),
             16 => (c as u64 * 2, 0xffff, 0xfff8),
@@ -146,7 +161,7 @@ impl Fat {
             v = if c & 1 == 1 { (v & 0xffff) >> 4 } else { v & 0xfff };
         }
         let v = v & mask;
-        (v >= 2 && v < end && v < self.clusters + 2).then_some(v)
+        if v >= end { Some(None) } else { (v >= 2 && v < self.clusters + 2).then_some(Some(v)) }
     }
 
     /// A chain's contents, at most `max` bytes.
@@ -212,8 +227,8 @@ impl Fat {
             if attr & 0x0f == 0x0f || attr & 0x08 != 0 {
                 continue;
             }
-            let base: String = e[0..8].iter().map(|&c| c as char).collect::<String>().trim_end().to_string();
-            let ext: String = e[8..11].iter().map(|&c| c as char).collect::<String>().trim_end().to_string();
+            let base: String = e[0..8].iter().map(|&c| letter(c)).collect::<String>().trim_end().to_string();
+            let ext: String = e[8..11].iter().map(|&c| letter(c)).collect::<String>().trim_end().to_string();
             if base == "." || base == ".." {
                 continue;
             }
@@ -242,6 +257,39 @@ impl Fat {
             return self.root();
         }
         self.dir_raw(dir.first).map(|(r, at)| Fat::parse_dir(&r, &at)).unwrap_or_default()
+    }
+
+    /// The entries of a folder (None: the root folder), when all of it can be read.
+    pub fn whole_list(&mut self, dir: Option<&Entry>) -> Option<Vec<Entry>> {
+        let first = match dir {
+            Some(d) if !d.dir || d.first == 0 => return None,
+            Some(d) => d.first,
+            None if self.bits != 32 => return self.dir_raw(0).map(|(r, at)| Fat::parse_dir(&r, &at)),
+            None => self.root_cluster,
+        };
+        let mut left = 4 << 20;
+        let mut c = Some(first).filter(|c| *c >= 2 && *c < self.clusters + 2)?;
+        while let Some(next) = self.step(c)? {
+            left = u64::checked_sub(left, self.cluster)?;
+            c = next;
+        }
+        self.dir_raw(first).map(|(r, at)| Fat::parse_dir(&r, &at))
+    }
+
+    /// Copy a file's contents, bit by bit: None if not all of it can be read. `stop` is asked in between.
+    pub fn copy(&mut self, e: &Entry, out: &mut dyn Write, stop: &dyn Fn() -> bool) -> Option<std::io::Result<()>> {
+        let (mut left, mut c) = (e.size, Some(e.first));
+        while left > 0 && !stop() {
+            let cl = c.filter(|c| *c >= 2 && *c < self.clusters + 2)?;
+            let n = left.min(self.cluster);
+            let part = self.read_at(self.data_start + (cl as u64 - 2) * self.cluster, n as usize)?;
+            if let Err(e) = out.write_all(&part) {
+                return Some(Err(e));
+            }
+            left -= n;
+            c = if left > 0 { self.step(cl)? } else { None };
+        }
+        Some(Ok(()))
     }
 
     /// A file or folder by its path from the root, each name compared without regard to case.
@@ -572,7 +620,7 @@ mod tests {
         };
         let raw = [entry(b"GOOD    TXT"), entry(b"../../AB   "), entry(b"/TMP/AB XYZ"), entry(b"A\\B     TXT"), entry(b"..      /X "), entry(b"NOEXT      "), entry(b"B\x9aRO    WRI"), entry(b"\x05A      TXT")].concat();
         let names: Vec<String> = Fat::parse_dir(&raw, &[]).into_iter().map(|e| e.name).collect();
-        assert_eq!(names, ["GOOD.TXT", "NOEXT", "B\u{9a}RO.WRI", "\u{5}A.TXT"]);
+        assert_eq!(names, ["GOOD.TXT", "NOEXT", "BÜRO.WRI", "\u{5}A.TXT"]);
     }
 
     #[test]

@@ -24,7 +24,6 @@ use std::time::{Duration, Instant};
 
 pub mod detect;
 pub mod extras;
-pub mod updates;
 pub mod system;
 pub use system::System;
 

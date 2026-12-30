@@ -14,10 +14,11 @@ use common::{chosen, dead_share, ours};
 const PS1: &[u8] = include_bytes!("../src/testdata/psx.chd");
 const PS2: &[u8] = include_bytes!("../src/testdata/ps2.chd");
 
-/// What a console's runner says of a game.
+/// What a console's runner says of its games: a disc is told by its size.
 const RUNNER: &str = r#"#!/bin/bash
 case "$1" in
-  info) f=$2; [ -d "$f" ] && f=$(ls "$f"/*.chd); n=$(basename "$f" .chd); printf '[{"path":"%s","name":"%s","id":"SLES-%05d"}]' "$f" "$n" "$(printf %s "$n" | cksum | cut -c1-5)" ;;
+  info) printf '['; s=; while read -r f; do [ "$(stat -c %s "$f")" = SIZE ] || continue; n=$(basename "$f" .chd); printf '%s{"path":"%s","name":"%s","id":"SLES-%05d"}' "$s" "$f" "$n" "$(printf %s "$n" | cksum | cut -c1-5)"; s=,
+        done < <(find "$2" -name '*.chd' | sort); echo ']' ;;
   *) echo '[]' ;;
 esac
 "#;
@@ -106,9 +107,11 @@ impl Home {
             let p = h.put(&format!("wine/{f}"), if f.starts_with("bin") { b"#!/bin/sh\n" } else { b"" });
             std::fs::set_permissions(&p, std::fs::Permissions::from_mode(0o755)).unwrap();
         }
-        for ps in ["psx", "ps2"] {
-            let p = h.put(&format!(".local/share/pogue/{ps}/runtime/{ps}-pogue"), RUNNER.as_bytes());
+        assert_ne!(PS1.len(), PS2.len());
+        for (ps, size) in [("psx", PS1.len()), ("ps2", PS2.len())] {
+            let p = h.put(&format!(".local/share/pogue/{ps}/runtime/{ps}-pogue"), RUNNER.replace("SIZE", &size.to_string()).as_bytes());
             std::fs::set_permissions(&p, std::fs::Permissions::from_mode(0o755)).unwrap();
+            h.put(&format!(".local/share/pogue/{ps}/installed.json"), br#"{"ready":true}"#);
         }
         // (the shared prefixes, as they are once set up)
         for p in [".wine", ".local/share/pogue/prefixes/default", ".local/share/pogue/prefixes/retro"] {
@@ -320,15 +323,15 @@ fn half_done_unpackings() {
     h.put("Games/Pogue/DOS/Hills.zip", &zip_of(&[("HILLS.EXE", &exe(""))]));
     // one by another computer on the same disk, whose process number means nothing here
     let other = h.put("Games/Pogue/DOS/.pogue-unpacking-4000000-hills/HILLS.EXE", b"x");
-    // one that was noted here, by a Pogue that is gone; and one whose name is another folder's by now
-    use std::os::unix::fs::MetadataExt;
-    let note = |n: &str, more: u64| {
-        let f = h.put(&format!("Games/Pogue/DOS/.pogue-unpacking-{n}/a"), b"x");
-        let d = f.parent().unwrap();
-        h.put(&format!(".local/share/pogue/locks/unpacking-{n}"), json!([d, d.metadata().unwrap().ino() + more]).to_string().as_bytes());
+    // one that was noted here, by a Pogue that is gone; one without its mark; and one that is under way
+    let note = |n: &str, mark: &str| {
+        let f = h.put(&format!("Games/Pogue/DOS/.pogue-unpacking-{n}/all/a"), b"x");
+        let d = f.parent().unwrap().parent().unwrap();
+        h.put(&format!("Games/Pogue/DOS/.pogue-unpacking-{n}/pogue"), mark.as_bytes());
+        h.put(&format!(".local/share/pogue/locks/unpacking-{n}"), d.as_os_str().as_encoded_bytes());
         f
     };
-    let (left, taken, busy) = (note("aa", 0), note("bb", 1), note("cc", 0));
+    let (left, taken, busy) = (note("aa", "aa"), note("bb", "another's"), note("cc", "cc"));
     let lock = std::fs::File::open(h.p(".local/share/pogue/locks/unpacking-cc")).unwrap();
     lock.lock().unwrap();
     let o = h.command(&["--test-unpack", h.p("Games/Pogue/DOS/Hills.zip").to_str().unwrap()]).output().unwrap();
@@ -874,4 +877,256 @@ fn started_from_a_menu() {
     h.remembers(json!({ "psx:kites": "gone" }));
     h.put("Mine/kites.chd", PS1);
     assert!(!run().1.contains("Its files aren't in their folder"));
+}
+
+/// The image of a small disk (FAT12) with these files, and one folder with these.
+fn dos_disk(top: &[(&str, &[u8])], folder: &str, files: &[(&str, &[u8])]) -> Vec<u8> {
+    let mut img = vec![0u8; 2880 * 512];
+    img[..3].copy_from_slice(&[0xeb, 0x3c, 0x90]);
+    // (512 bytes in a sector, one in a cluster, one before the two FATs of 9, 224 names at the top, 2880 sectors)
+    img[11..24].copy_from_slice(&[0, 2, 1, 1, 0, 2, 224, 0, 0x40, 0x0b, 0xf0, 9, 0]);
+    img[510..512].copy_from_slice(&[0x55, 0xaa]);
+    let (root, data) = (19 * 512, 33 * 512);
+    let mut next = 2usize;
+    let mut entry = |img: &mut Vec<u8>, at: usize, name: &str, kind: u8, body: &[u8]| -> usize {
+        assert!(body.len() <= 512);
+        let (base, ext) = name.split_once('.').unwrap_or((name, ""));
+        let c = next;
+        next += 1;
+        img[at..at + 11].copy_from_slice(format!("{base:<8}{ext:<3}").as_bytes());
+        img[at + 11] = kind;
+        img[at + 26..at + 28].copy_from_slice(&(c as u16).to_le_bytes());
+        img[at + 28..at + 32].copy_from_slice(&(if kind == 0x10 { 0 } else { body.len() as u32 }).to_le_bytes());
+        let from = data + (c - 2) * 512;
+        img[from..from + body.len()].copy_from_slice(body);
+        // each is one cluster long
+        for fat in [512, 10 * 512] {
+            let at = fat + c * 3 / 2;
+            if c % 2 == 1 { img[at] |= 0xf0; img[at + 1] = 0xff; } else { img[at] = 0xff; img[at + 1] |= 0x0f; }
+        }
+        from
+    };
+    for (i, (name, body)) in top.iter().enumerate() {
+        entry(&mut img, root + 32 * i, name, 0x20, body);
+    }
+    let inside = entry(&mut img, root + 32 * top.len(), folder, 0x10, b"");
+    for (i, (name, body)) in files.iter().enumerate() {
+        entry(&mut img, inside + 32 * i, name, 0x20, body);
+    }
+    img
+}
+
+/// An archive that is dropped goes into the folder of games by itself, by what it is for and its game, and stays where it is.
+#[test]
+fn dropped_archives_go_where_they_belong() {
+    use std::os::unix::fs::MetadataExt;
+    let h = Home::new("dropped");
+    let take = |all: &[&str]| {
+        let all: Vec<String> = all.iter().map(|p| h.p(p).display().to_string()).collect();
+        h.command(&[&["--test-archives"], &all.iter().map(String::as_str).collect::<Vec<_>>()[..]].concat()).output().unwrap()
+    };
+    let good = |all: &[&str]| {
+        let o = take(all);
+        assert!(o.status.success(), "{all:?}: {}", text(&o));
+        assert!(all.iter().all(|p| h.p(p).is_file()), "{all:?}");
+        text(&o)
+    };
+    // every file in the folder of games
+    let there = || {
+        let o = Command::new("find").arg(h.p("Games/Pogue")).args(["-type", "f", "-not", "-name", ".pogue-*", "-printf", "%P\n"]).output().unwrap();
+        let mut all: Vec<String> = String::from_utf8(o.stdout).unwrap().lines().map(String::from).collect();
+        all.sort();
+        all
+    };
+    let mut all: Vec<String> = Vec::new();
+    let mut now = |new: &[&str], why: &str| {
+        all.extend(new.iter().map(|n| n.to_string()));
+        all.sort();
+        assert_eq!(there(), all, "{why}");
+    };
+
+    // a console's, and programs of each kind: loose or in a folder of their own
+    h.put("in/x.zip", &zip_of(&[("Lakes (Europe)/lakes.chd", PS2), ("Lakes (Europe)/read me.txt", b"1")]));
+    h.put("in/Hills (1991).zip", &zip_of(&[("HILLS.EXE", &exe("")), ("LEVELS\\1.DAT", b"1")]));
+    h.put("in/k.zip", &zip_of(&[("Kites/kites.exe", &exe("PE")), ("Kites/unins000.exe", &exe("PE"))]));
+    h.put("in/Fish.zip", &zip_of(&[("FISH.EXE", &exe("NE"))]));
+    let four = ["in/x.zip", "in/Hills (1991).zip", "in/k.zip", "in/Fish.zip"];
+    let said = good(&four);
+    for line in ["Not needed any more, and can be deleted or moved: x.zip, Hills (1991).zip, k.zip, Fish.zip", "lakes is in your library", "Hills is in the library", "Kites is in the library", "Fish is in the library"] {
+        assert!(said.contains(line), "{line}: {said}");
+    }
+    now(&["PlayStation 2/lakes/lakes.chd", "PlayStation 2/lakes/read me.txt", "DOS/Hills/HILLS.EXE", "DOS/Hills/LEVELS/1.DAT", "Windows/Kites/kites.exe", "Windows/Kites/unins000.exe",
+          "Windows 3.x/Fish/FISH.EXE"], "each has its folder");
+    assert_eq!((h.windows().len(), h.games_of("ps2")), (3, 1));
+    // the same again: nothing new, and it is said
+    let said = good(&four);
+    assert!(said.contains("lakes is in the library already.") && said.contains("deleted or moved: x.zip, Hills (1991).zip, k.zip, Fish.zip"), "{said}");
+    now(&[], "no second copy");
+    assert_eq!((h.windows().len(), h.games_of("ps2")), (3, 1));
+    // another game of that name goes beside it
+    h.put("in/2/Kites.zip", &zip_of(&[("kites.exe", &exe("PE")), ("new.dat", b"1")]));
+    good(&["in/2/Kites.zip"]);
+    now(&["Windows/Kites (2)/kites.exe", "Windows/Kites (2)/new.dat"], "another of that name");
+
+    // several games: each has its own folder, unless something is there that could be any's
+    h.put("in/two.zip", &zip_of(&[("boats.chd", PS1), ("Stars/disc/stars.chd", PS2), ("about.nfo", b"1")]));
+    h.put("in/Set (3).zip", &zip_of(&[("birds.chd", PS1), ("caves.chd", PS1), ("extra.bin", b"1")]));
+    good(&["in/two.zip", "in/Set (3).zip"]);
+    now(&["PlayStation/boats/boats.chd", "PlayStation 2/stars/disc/stars.chd", "PlayStation/boats/about.nfo", "PlayStation 2/stars/about.nfo", "PlayStation/Set/birds.chd", "PlayStation/Set/caves.chd", "PlayStation/Set/extra.bin"], "several games");
+    assert_eq!((h.games_of("psx"), h.games_of("ps2")), (3, 2));
+    // a game that is called as one of the folders
+    h.put("in/dlc.zip", &zip_of(&[("DLC.chd", PS1)]));
+    good(&["in/dlc.zip"]);
+    now(&["PlayStation/DLC game/DLC.chd"], "a folder's name");
+
+    // which program is the game isn't clear: the player says so, once it is there
+    h.put("in/Two.zip", &zip_of(&[("one.exe", &exe("PE")), ("other.exe", &exe("PE"))]));
+    let said = good(&["in/Two.zip"]);
+    assert!(said.contains("Two.zip Some("), "{said}");
+    now(&["Windows/Two/one.exe", "Windows/Two/other.exe"], "programs to choose from");
+    h.put("in/Three.zip", &zip_of(&[("ONE.EXE", &exe("")), ("OTHER.EXE", &exe(""))]));
+    good(&["in/Three.zip"]);
+    now(&["DOS/Three/ONE.EXE", "DOS/Three/OTHER.EXE"], "the same for DOS");
+
+    // a whole DOS hard disk with a game on it: the game alone, with the disc beside it
+    let auto = b"@ECHO OFF\r\nLH C:\\DOS\\MOUSE\r\nCD PONDS\r\nRUNGAME\r\n\x1a";
+    let small = [b"MZ".as_slice(), &[0; 98]].concat();
+    let disk = dos_disk(&[("COMMAND.COM", b"x"), ("AUTOEXEC.BAT", auto)], "PONDS", &[("RUNGAME.BAT", b"@echo off\r\nsysctl SYS 90Mhz > NUL\r\nP /fast\r\n"), ("P.EXE", &small), ("OTHER.EXE", &small)]);
+    h.put("in/Ponds.zip", &zip_of(&[("config/A.CFG", b"x"), ("_DOS/Ponds.mgl", b"x"), ("games/a/media/ponds/ponds.vhd", &disk), ("games/a/media/ponds/ponds.chd", b"a disc")]));
+    let said = good(&["in/Ponds.zip"]);
+    assert!(said.contains("Ponds is in the library") && said.contains("taken out of the disk image ponds.vhd") && !said.contains("needed any more"), "{said}");
+    now(&["DOS/Ponds/RUNGAME.BAT", "DOS/Ponds/P.EXE", "DOS/Ponds/OTHER.EXE", "DOS/Ponds/ponds.chd"], "a DOS hard disk");
+    let said = good(&["in/Ponds.zip"]);
+    assert!(said.contains("Ponds is in the library already") && !said.contains("needed any more"), "{said}");
+    let ponds: Value = serde_json::from_slice(&std::fs::read(h.p(".local/share/pogue/windows/ponds.json")).unwrap()).unwrap();
+    assert!(ponds["exe"].as_str().unwrap().ends_with("/P.EXE") && ponds["args"] == "/fast" && ponds["kind"] == "Dos", "{ponds}");
+
+    // with more on it nothing is guessed: all of it comes, and the image too
+    let auto = b"CD MOORS\r\nMOORS\r\n";
+    let disk = dos_disk(&[("COMMAND.COM", b"x"), ("AUTOEXEC.BAT", auto), ("OTHER.COM", b"a tool")], "MOORS", &[("MOORS.EXE", &small)]);
+    h.put("in/Moors.zip", &zip_of(&[("moors.vhd", &disk), ("a/manual.pdf", b"1"), ("a/x.mgl", b"1")]));
+    assert!(good(&["in/Moors.zip"]).contains("needed any more"));
+    now(&["DOS/Moors/moors.vhd", "DOS/Moors/MOORS/MOORS.EXE", "DOS/Moors/OTHER.COM", "DOS/Moors/a/manual.pdf", "DOS/Moors/a/x.mgl"], "a disk with more");
+    // nor when it is only beside a game for Windows
+    h.put("in/Reefs.zip", &zip_of(&[("reefs.exe", &exe("PE")), ("boot/boot.img", &disk)]));
+    good(&["in/Reefs.zip"]);
+    now(&["Windows/Reefs/reefs.exe", "Windows/Reefs/boot/boot.img"], "a disk beside a game");
+    // a damaged one: nothing comes
+    let mut bad = disk.clone();
+    let folder = (0..224).map(|i| 19 * 512 + 32 * i).find(|at| bad[*at..*at + 5] == *b"MOORS").unwrap();
+    let c = u16::from_le_bytes([bad[folder + 26], bad[folder + 27]]) as usize;
+    let at = 512 + c * 3 / 2;
+    if c % 2 == 1 { bad[at] &= 0x0f; bad[at + 1] = 0; } else { bad[at] = 0; bad[at + 1] &= 0xf0; }
+    h.put("in/Broken.zip", &zip_of(&[("broken.vhd", &bad)]));
+    let o = take(&["in/Broken.zip"]);
+    assert!(!o.status.success() && text(&o).contains("broken.vhd is damaged"), "{}", text(&o));
+    now(&[], "a damaged disk");
+
+    // a disc that offers to install its game is left to the player
+    h.put("in/Disc.zip", &zip_of(&[("AUTORUN.EXE", &exe("PE")), ("Setup/setup.exe", &exe("PE")), ("game.exe", &exe("PE"))]));
+    assert!(text(&take(&["in/Disc.zip"])).contains("asks"));
+    now(&[], "something to install");
+    // a game for a console and one for Windows
+    h.put("in/Mix.zip", &zip_of(&[("dells.chd", PS2), ("Capes/capes.exe", &exe("PE")), ("Capes/save/1.sav", b"1")]));
+    good(&["in/Mix.zip"]);
+    now(&["PlayStation 2/dells/dells.chd", "Windows/Capes/capes.exe", "Windows/Capes/save/1.sav"], "two kinds");
+    // what the library has from another folder
+    h.put("Games/Pogue/Mires/mires.exe", &exe("PE"));
+    h.put("Games/Pogue/Mires/mires.cfg", b"1");
+    h.put(".local/share/pogue/windows/mires.json", json!({ "id": "mires", "title": "Mires", "exe": h.p("Games/Pogue/Mires/mires.exe"), "prefix": h.p(".wine") }).to_string().as_bytes());
+    h.put("in/Mires.zip", &zip_of(&[("mires.exe", &exe("PE")), ("mires.cfg", b"1")]));
+    assert!(good(&["in/Mires.zip"]).contains("Mires is in the library already"));
+    now(&["Mires/mires.exe", "Mires/mires.cfg"], "in the library from elsewhere");
+    // with a difference in any file it is another one, also when that has the same size
+    h.put("Games/Pogue/Mires/mires.cfg", b"2");
+    assert!(!good(&["in/Mires.zip"]).contains("library already"));
+    now(&["Windows/Mires/mires.exe", "Windows/Mires/mires.cfg"], "a changed copy");
+    assert!(good(&["in/Mires.zip"]).contains("Mires is in the library already"));
+
+    // programs beside a console's game of which none is clear are named, and come by themselves if the game is there
+    let more = ("More/one.exe", exe("PE"));
+    let other = ("More/other.exe", exe("PE"));
+    h.put("in/Fens.zip", &zip_of(&[("fens.chd", PS2), (more.0, &more.1), (other.0, &other.1)]));
+    let said = good(&["in/Fens.zip"]);
+    assert!(said.contains("There are also programs in") && said.contains("PlayStation 2/fens/More."), "{said}");
+    now(&["PlayStation 2/fens/fens.chd", "PlayStation 2/fens/More/one.exe", "PlayStation 2/fens/More/other.exe"], "programs beside it");
+    let said = good(&["in/Fens.zip"]);
+    assert!(said.contains("fens is in the library already") && said.contains("Windows/More\")"), "{said}");
+    now(&["Windows/More/one.exe", "Windows/More/other.exe"], "only the programs are new");
+
+    // what the library doesn't have is named, and the archive is still needed
+    h.put("in/Lakes.zip", &zip_of(&[("lakes.chd", PS2), ("save.mcr", b"save"), ("read me.txt", b"1")]));
+    let said = good(&["in/Lakes.zip"]);
+    assert!(said.contains("lakes is in the library already") && said.contains("Not unpacked from Lakes.zip: ") && said.contains("save.mcr") && !said.contains("deleted"), "{said}");
+    now(&[], "beside a game that is there");
+
+    // what was left half done goes with the next, also on a disk that was away. One on a disk that is still away stays noted
+    let (back, away) = (h.p("disk/back/.pogue-unpacking-1"), h.p("disk/away/.pogue-unpacking-2"));
+    h.put("disk/back/.pogue-unpacking-1/all/a", b"1");
+    std::fs::create_dir_all(away.parent().unwrap()).unwrap();
+    h.put("disk/back/.pogue-unpacking-1/pogue", b"1");
+    for (n, dir) in [("1", &back), ("2", &away)] {
+        h.put(&format!(".local/share/pogue/locks/unpacking-{n}"), dir.as_os_str().as_encoded_bytes());
+    }
+    good(&["in/Mires.zip"]);
+    let noted = |n: &str| h.p(&format!(".local/share/pogue/locks/unpacking-{n}")).exists();
+    assert!(!back.exists() && !noted("1") && noted("2"));
+
+    // nobody knows what it was made for: never beside the consoles' folders
+    h.put("in/Dells.zip", &zip_of(&[("DELLS.EXE", &exe(""))]));
+    h.put("in/Riddle.zip", &zip_of(&[("riddle.001", b"1"), ("riddle.002", b"2")]));
+    let said = good(&["in/Riddle.zip", "in/Dells.zip"]);
+    assert!(said.contains("Riddle.zip went to ") && said.contains("Unknown/Riddle: it isn't clear") && !said.contains("Dells.zip went"), "{said}");
+    now(&["Unknown/Riddle/riddle.001", "Unknown/Riddle/riddle.002", "DOS/Dells/DELLS.EXE"], "unknown");
+
+    // damaged, or with names that lead out of it: nothing is left, and the others are taken
+    h.put("in/bad.zip", &zip_of(&[("GOOD.EXE", &exe("")), ("a/../../../out.exe", b"x")]));
+    let mut cut = zip_of(&[("GOOD.EXE", &exe(""))]);
+    cut.truncate(cut.len() / 2);
+    h.put("in/cut.zip", &cut);
+    h.put("in/Dunes.zip", &zip_of(&[("DUNES.EXE", &exe(""))]));
+    for bad in ["in/bad.zip", "in/cut.zip"] {
+        let o = take(&[bad]);
+        assert!(!o.status.success() && !text(&o).contains("done "), "{bad}: {}", text(&o));
+    }
+    now(&[], "nothing is left");
+    let said = good(&["in/bad.zip", "in/Dunes.zip"]);
+    assert!(said.contains("deleted or moved: Dunes.zip") && said.contains("bad.zip: "), "{said}");
+    now(&["DOS/Dunes/DUNES.EXE"], "the others are taken");
+    let hidden = Command::new("find").arg(h.p("Games/Pogue")).args(["-name", ".pogue-unpacking*"]).output().unwrap();
+    assert!(hidden.stdout.is_empty());
+
+    // a console's folder on another disk
+    let shm = PathBuf::from(format!("/dev/shm/pogue-put-{}", std::process::id()));
+    if std::fs::create_dir(&shm).is_ok() {
+        if shm.metadata().unwrap().dev() != h.0.metadata().unwrap().dev() {
+            std::fs::create_dir_all(h.p("Games/Pogue")).unwrap();
+            let _ = std::fs::remove_dir(h.p("Games/Pogue/PSP"));
+            std::os::unix::fs::symlink(&shm, h.p("Games/Pogue/Windows 9x")).or_else(|_| std::fs::remove_dir(h.p("Games/Pogue/Windows 9x")).and_then(|()| std::os::unix::fs::symlink(&shm, h.p("Games/Pogue/Windows 9x")))).unwrap();
+            std::fs::write(shm.join("Snow.zip"), zip_of(&[("SNOW.EXE", &exe("PE")), ("a/b.dat", b"1")])).unwrap();
+            let o = h.command(&["--test-archives", h.p("Games/Pogue/Windows 9x/Snow.zip").to_str().unwrap()]).output().unwrap();
+            assert!(o.status.success() && shm.join("Snow/SNOW.EXE").is_file() && shm.join("Snow/a/b.dat").is_file(), "{}", text(&o));
+        }
+        std::fs::remove_dir_all(&shm).unwrap();
+    }
+    now(&[], "on the other disk");
+
+    // removed with its files: its folder goes, and what the player has beside it stays
+    h.put("Games/Pogue/DOS/mine.txt", b"1");
+    let id = std::fs::read_dir(h.p(".local/share/pogue/windows")).unwrap().flatten().map(|e| e.file_name().to_string_lossy().to_string())
+        .find(|n| n.starts_with("hills") && n.ends_with(".json")).unwrap();
+    let o = h.command(&["--test-remove-game", &format!("win:{}", id.trim_end_matches(".json")), "files", "--go"]).output().unwrap();
+    assert!(o.status.success() && !h.p("Games/Pogue/DOS/Hills").exists(), "{}", text(&o));
+    assert!(h.p("Games/Pogue/DOS/mine.txt").is_file() && h.p("Games/Pogue/DOS/Dunes/DUNES.EXE").is_file() && h.p("in/Hills (1991).zip").is_file());
+
+    // with a file of the player's in it: that stays
+    h.put("Games/Pogue/DOS/Dunes/my notes.txt", b"1");
+    let o = h.command(&["--test-remove-game", "win:dunes", "files", "--go"]).output().unwrap();
+    assert!(h.p("Games/Pogue/DOS/Dunes/my notes.txt").is_file(), "{}", text(&o));
+
+    // something to install, and a folder of games that isn't there: the player is asked first
+    h.put("in/Setup.zip", &zip_of(&[("setup.exe", &exe("PE")), ("data.cab", b"1")]));
+    assert!(good(&["in/Setup.zip"]).contains("asks"));
+    h.settings(json!({"games_folder": h.p("disk/G").to_str().unwrap()}));
+    assert!(good(&["in/Fish.zip"]).contains("asks"));
 }

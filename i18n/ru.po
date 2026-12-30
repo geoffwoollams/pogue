@@ -11796,11 +11796,32 @@ msgstr[0] "Добавлен {n} файл обновлений и дополне�
 msgstr[1] "Добавлено {n} файла обновлений и дополнений"
 msgstr[2] "Добавлено {n} файлов обновлений и дополнений"
 
-msgid "Unpacking updates"
-msgstr "Распаковка обновлений"
-
 msgid "It is unpacked in {folder}: the archive isn't needed any more, and can be deleted or moved."
-msgid_plural "They are unpacked in {folder}: the {n} archives aren't needed any more, and can be deleted or moved."
-msgstr[0] "Распаковано в {folder}. Больше не нужен {n} архив: его можно удалить или переместить."
-msgstr[1] "Распаковано в {folder}. Больше не нужны {n} архива: их можно удалить или переместить."
-msgstr[2] "Распаковано в {folder}. Больше не нужны {n} архивов: их можно удалить или переместить."
+msgstr "Распаковано в {folder}. Архив больше не нужен: его можно удалить или переместить."
+
+msgid "The game was taken out of the disk image {image}. The image isn't kept with it, so keep the archive if you want that too."
+msgstr "Игра извлечена из образа диска {image}. Сам образ с ней не хранится, поэтому сохраните архив, если он вам тоже нужен."
+
+msgid "It is unpacked in {folder}."
+msgstr "Распаковано в {folder}."
+
+msgid "Links in {name} that lead to somewhere else were left out."
+msgstr "Ссылки в {name}, ведущие в другое место, пропущены."
+
+msgid "Pogue can't write to {folder}."
+msgstr "Pogue не может записывать в {folder}."
+
+msgid "There are also programs in {folder}."
+msgstr "В {folder} есть также программы."
+
+msgid "Unpacked in {folder}."
+msgstr "Распаковано в {folder}."
+
+msgid "Not needed any more, and can be deleted or moved: {names}"
+msgstr "Больше не нужно, можно удалить или переместить: {names}"
+
+msgid "Not unpacked from {name}: {files}"
+msgstr "Не распаковано из {name}: {files}"
+
+msgid "{name} went to {folder}: it isn't clear what it is for."
+msgstr "{name} теперь в {folder}: непонятно, для чего это."

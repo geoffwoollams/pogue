@@ -50,7 +50,7 @@ const SELDOM: Duration = Duration::from_secs(1800);
 const QUIET: Duration = Duration::from_secs(2);
 /// What is remembered is from another way of telling games apart: looked at again. Raise it with every kind of game that
 /// is recognised newly.
-const EDITION: u32 = 5;
+const EDITION: u32 = 6;
 
 /// ... and by what is here to be asked.
 fn edition() -> u32 {
@@ -214,7 +214,10 @@ pub fn clear_program(dir: &Path, console: &str) -> Option<PathBuf> {
     }
     if fit.len() > 1 {
         let db = crate::knownapps::load();
-        fit.retain(|p| crate::knownapps::known_entry(&db, p).is_some());
+        let known: Vec<PathBuf> = fit.iter().filter(|p| crate::knownapps::known_entry(&db, p).is_some()).cloned().collect();
+        // (a DOS game often has programs for its sound and its maps beside it)
+        let dos = || if fit.iter().all(|p| kind(p) == ExeKind::Dos) { crate::dosgame::clear(dir, &fit) } else { None };
+        fit = if known.is_empty() { dos().into_iter().collect() } else { known };
     }
     (fit.len() == 1).then(|| fit.remove(0))
 }
@@ -313,7 +316,7 @@ pub fn console_of(p: &Path) -> Option<&'static str> {
 }
 
 /// A disc with something to install or start on it: not a film's, nor a Linux's.
-fn is_pc_disc(p: &Path) -> bool {
+pub fn is_pc_disc(p: &Path) -> bool {
     if !["iso", "cue", "mds", "ccd"].iter().any(|e| has_ext(p, e)) {
         return false;
     }
@@ -535,7 +538,9 @@ impl Walk<'_> {
         }
         let of_console = of_games && self.console.is_some_and(|c| !c.is_empty());
         let programs_here = self.console.is_some_and(|c| PROGRAMS.contains(&c));
-        let top = top || is_games || of_console;
+        // (as good as directly in the folder of games)
+        let unknown = of_games && dir.file_name().is_some_and(|n| n.eq_ignore_ascii_case(gamesdir::UNKNOWN));
+        let top = top || is_games || of_console || unknown;
         self.dirs.push(dir.to_path_buf());
         let (mut folders, mut files): (Vec<PathBuf>, Vec<PathBuf>) = Default::default();
         for e in list.flatten() {

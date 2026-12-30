@@ -293,6 +293,80 @@ fn one_file_that_is_dropped() {
     assert!(!run(&mut h.pogue(&["--test-consoles", other.to_str().unwrap()])).contains("Psp"));
 }
 
+fn zip_of(files: &[(&str, &[u8])]) -> Vec<u8> {
+    use std::io::Write;
+    let mut z = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+    for (n, what) in files {
+        z.start_file(*n, zip::write::SimpleFileOptions::default()).unwrap();
+        z.write_all(what).unwrap();
+    }
+    z.finish().unwrap().into_inner()
+}
+
+/// Archives with content, with a game or without: each goes into the folder of its kind, and the game starts with it.
+#[test]
+fn archives_with_content() {
+    let h = Home::new("archives");
+    let take = |all: &[(&str, &[(&str, &[u8])])]| {
+        let all: Vec<String> = all.iter().map(|(n, files)| h.put(&format!("in/{n}"), &zip_of(files)).display().to_string()).collect();
+        run(h.pogue(&["--test-archives"]).args(&all))
+    };
+    let games = h.0.join(ours("Games/Pogue"));
+    let there = || files(&games).into_iter().map(|f| f.0.strip_prefix(&games).unwrap().display().to_string()).filter(|f| !f.contains(".pogue-")).collect::<Vec<_>>();
+    // the game has the archive's content and update with it
+    let (xbe, meta) = (of(b"XBEH", "UPDATE|54530010|"), xbox_content("CONTENT|54530010|Streets"));
+    let xbox: &[(&str, &[u8])] = &[("Kites/kites.iso", &disc("xbox", "GAME|54530010|Kites")), ("Kites/TDATA/54530010/$c/5453001000000001/ContentMeta.xbx", &meta),
+                                   ("Kites/TDATA/54530010/$c/5453001000000001/a.dat", b"1"), ("Kites/TDATA/54530010/$u/default.xbe", &xbe)];
+    let said = take(&[("Kites.zip", xbox)]);
+    assert!(said.contains("Streets is added to Kites") && said.contains("isn't needed any more"), "{said}");
+    let of_xbox = ["Xbox/DLC/Kites/Kites/TDATA/54530010/$c/5453001000000001/ContentMeta.xbx", "Xbox/DLC/Kites/Kites/TDATA/54530010/$c/5453001000000001/a.dat", "Xbox/Kites/kites.iso",
+                   "Xbox/Updates/Kites/Kites/TDATA/54530010/$u/default.xbe"];
+    assert_eq!(there(), of_xbox);
+    assert_eq!(h.given("xbox", "54530010"), [games.join("Xbox/DLC/Kites/Kites/TDATA/54530010/$c/5453001000000001"), games.join("Xbox/Updates/Kites/Kites/TDATA/54530010/$u")]);
+    take(&[("Kites.zip", xbox)]);
+    assert_eq!(there(), of_xbox);
+    // two that have no folder of their own don't end up in one another
+    let loose = |says: &str| xbox_content(&format!("CONTENT|54530010|{says}"));
+    take(&[("One.zip", &[("ContentMeta.xbx", &loose("One")), ("b.dat", b"1")]), ("Two.zip", &[("ContentMeta.xbx", &loose("Two")), ("b.dat", b"2")])]);
+    let own = |n: &str| games.join(format!("Xbox/DLC/Kites/{n}"));
+    assert!(own("One/ContentMeta.xbx").is_file() && own("Two/b.dat").is_file() && h.given("xbox", "54530010").len() == 4, "{:?}", there());
+    // content whose game isn't here: several games of one console, one of which it may be
+    let (words, both, songs) = (psp_package("CONTENT|TEST00001|Words"), [("TEST00001/PBOOT.PBP", of(b"\0PBP", "UPDATE|TEST00001|1.03")), ("TEST00001/more.edat", of(b"\0PSPEDAT", "CONTENT|TEST00001|More"))], wii_content("CONTENT|sZAE|Songs"));
+    let both: Vec<(&str, &[u8])> = both.iter().map(|(n, d)| (*n, &d[..])).collect();
+    let said = take(&[("words.zip", &[("words.pkg", &words)]), ("both.zip", &both), ("songs.zip", &[("songs.wad", &songs)])]);
+    assert!(said.contains("Not needed any more, and can be deleted or moved: words.zip, both.zip, songs.zip"), "{said}");
+    let now = there();
+    for f in ["PSP/DLC/Its Game/words.pkg", "PSP/Updates/Its Game/TEST00001/PBOOT.PBP", "PSP/Updates/Its Game/TEST00001/more.edat", "Wii/DLC/Its Game/songs.wad"] {
+        assert!(now.iter().any(|n| n == f), "{f}: {now:?}");
+    }
+    // (its game comes later)
+    h.add("gamecube", &h.put("band.iso", &disc("gamecube", "GAME|SZBE69|Band")));
+    assert_eq!(h.given("gamecube", "SZBE69"), [games.join("Wii/DLC/Its Game/songs.wad")]);
+}
+
+/// The entry of a game that isn't here goes with its content, and the folders made for that; the archive brings all of it back.
+#[test]
+#[cfg_attr(feature = "dev", ignore = "PogueDev only deletes in its own folders")]
+fn content_that_comes_back() {
+    let h = Home::new("back");
+    let zip = h.put("in/words.zip", &zip_of(&[("words.pkg", &psp_package("CONTENT|TEST00001|Words"))]));
+    let (dlc, out) = (h.0.join(ours("Games/Pogue/PSP/DLC")), h.0.join(ours(".local/share/pogue/folders/extras.json")));
+    let take = || run(&mut h.pogue(&["--test-archives", zip.to_str().unwrap()]));
+    let is_out = || h.read(out.clone()).to_string().contains("test00001");
+    for _ in 0..2 {
+        take();
+        assert!(dlc.join("Its Game/words.pkg").is_file() && !is_out());
+        let said = run(&mut h.pogue(&["--test-remove-game", "psp:test00001", "extras", "--go"]));
+        assert!(!dlc.join("Its Game").exists() && is_out(), "{said}");
+    }
+    // also when it was there all the time
+    take();
+    run(&mut h.pogue(&["--test-remove-game", "psp:test00001", "--go"]));
+    assert!(is_out() && dlc.join("Its Game/words.pkg").is_file());
+    take();
+    assert!(!is_out());
+}
+
 /// Content that is for several games is given to each of them.
 #[test]
 fn for_several_games() {

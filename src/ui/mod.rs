@@ -873,7 +873,10 @@ impl Gui {
     fn job_notices(&mut self) {
         let mut hidden = self.overlay_jobs();
         hidden.extend(self.ready_jobs());
-        let going: Vec<(usize, String)> = self.jobs.list.iter().filter(|j| matches!(j.state, JobState::Queued | JobState::Running))
+        // (what ended before it was seen here says how it ended all the same, unless that is told elsewhere)
+        let ended: Vec<usize> = self.jobs.list.iter().filter(|j| matches!(j.state, JobState::Failed(_)) || matches!(j.state, JobState::Done(_)) && hidden.contains(&j.id)).map(|j| j.id).collect();
+        self.noticed_jobs.extend(ended);
+        let going: Vec<(usize, String)> = self.jobs.list.iter().filter(|j| matches!(j.state, JobState::Queued | JobState::Running) || !self.noticed_jobs.contains(&j.id))
             .map(|j| (j.id, j.title.clone())).collect();
         for (id, title) in notes::hold_back(&mut self.banners, &hidden, going) {
             if self.noticed_jobs.contains(&id) {
@@ -905,6 +908,10 @@ impl Gui {
                         b.text = b.text.replace(n.as_str(), t);
                     }
                     b.shown = 0.0;
+                    // (which archives can go isn't said again: the next ones that are unpacked don't take its place)
+                    if *title == t!("Unpacking") {
+                        b.about = About::Of("unpacked", id.to_string());
+                    }
                     b.job = None;
                 }
                 Some((JobState::Failed(_), _)) | None => {
@@ -1487,7 +1494,7 @@ impl Gui {
                         self.dialog = Some(Dialog::Found { items: f.into_iter().map(|x| { let other = names.contains(&x.info.name); (x, !other) }).collect(), launcher: self.settings.install_launcher });
                     }
                 }
-                UiEvent::Updates { archive, console } => self.take_updates(archive, console),
+                UiEvent::Incoming(archive) => self.take_archive(archive),
                 UiEvent::Taken(archive) => self.archive_taken(archive),
                 UiEvent::Archive { archive, size: Ok(Some(size)), free } => self.ask_to_unpack(archive, size, free),
                 UiEvent::Archive { archive, size: Ok(None), .. } => self.not_ours(&archive),
@@ -2243,11 +2250,14 @@ impl Gui {
         }
         if p.is_file() && crate::archives::is_archive(&p) {
             let ctx = self.jobs.ctx();
-            std::thread::spawn(move || ctx.ui(if let Some(console) = crate::consoles::updates::is_one(&p) {
-                UiEvent::Updates { archive: p, console }
-            } else {
-                UiEvent::Archive { size: crate::archives::size_with_game(&p), free: p.parent().and_then(crate::bundle::free_space), archive: p }
-            }));
+            std::thread::spawn(move || {
+                let size = crate::archives::size_with_game(&p);
+                ctx.ui(if matches!(size, Ok(Some(_))) && crate::incoming::takes(&p) {
+                    UiEvent::Incoming(p)
+                } else {
+                    UiEvent::Archive { size, free: p.parent().and_then(crate::bundle::free_space), archive: p }
+                });
+            });
             return;
         }
         // a whole Windows installation: a hard disk image of Windows 3.x, 95, 98 or ME, or Windows 3.x's C: folder

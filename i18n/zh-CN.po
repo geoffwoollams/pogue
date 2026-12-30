@@ -11662,9 +11662,32 @@ msgid "{n} update or extra content file was added"
 msgid_plural "{n} updates and extra content files were added"
 msgstr[0] "已添加 {n} 个更新和附加内容文件"
 
-msgid "Unpacking updates"
-msgstr "正在解压更新"
-
 msgid "It is unpacked in {folder}: the archive isn't needed any more, and can be deleted or moved."
-msgid_plural "They are unpacked in {folder}: the {n} archives aren't needed any more, and can be deleted or moved."
-msgstr[0] "已解压到 {folder}：不再需要 {n} 个压缩文件，可以删除或移走。"
+msgstr "已解压到 {folder}：不再需要压缩文件，可以删除或移走。"
+
+msgid "The game was taken out of the disk image {image}. The image isn't kept with it, so keep the archive if you want that too."
+msgstr "已从磁盘镜像 {image} 中取出游戏。镜像不会随游戏保留，如果还需要它，请保留压缩文件。"
+
+msgid "It is unpacked in {folder}."
+msgstr "已解压到 {folder}。"
+
+msgid "Links in {name} that lead to somewhere else were left out."
+msgstr "{name} 中指向其他位置的链接已略过。"
+
+msgid "Pogue can't write to {folder}."
+msgstr "Pogue 无法写入 {folder}。"
+
+msgid "There are also programs in {folder}."
+msgstr "{folder} 中还有一些程序。"
+
+msgid "Unpacked in {folder}."
+msgstr "已解压到 {folder}。"
+
+msgid "Not needed any more, and can be deleted or moved: {names}"
+msgstr "不再需要，可以删除或移走：{names}"
+
+msgid "Not unpacked from {name}: {files}"
+msgstr "未从 {name} 解压：{files}"
+
+msgid "{name} went to {folder}: it isn't clear what it is for."
+msgstr "{name} 已放入 {folder}：不清楚它是给什么用的。"

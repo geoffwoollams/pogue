@@ -3,11 +3,12 @@
 //!
 //! What is in an archive may be made to do harm: nothing is unpacked from one with a name that leads out of its folder, and
 //! no link that leads out of it stays. It is unpacked to a hidden folder first, so that nothing half done is taken for a game.
-use crate::consoles::{detect, Console};
+use crate::consoles::detect;
 use crate::jobs::Ctx;
 use crate::{bundle, gamesdir, util, wingames};
 use std::io::Read;
-use std::os::unix::fs::{MetadataExt, PermissionsExt};
+use std::os::unix::ffi::{OsStrExt, OsStringExt};
+use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
@@ -148,21 +149,27 @@ pub fn size_with_game(p: &Path) -> Result<Option<u64>, String> {
     Ok(["", "any console's"].iter().any(|c| any_game(&all, Some(c))).then(|| all.iter().fold(0u64, |n, e| n.saturating_add(e.size))))
 }
 
-/// The console whose updates are all there is in it, by their names. (What is said about them beside them is no matter.)
-pub fn only_updates(p: &Path) -> Option<Console> {
-    let (_, all) = list(p).ok()?;
-    let text = |f: &Path| ["txt", "nfo", "url", "htm", "html", "jpg", "png"].contains(&ext(f).as_str());
-    let update = |f: &Path| f.file_name().is_some_and(|n| detect::is_update_name(&n.to_string_lossy()))
-        || f.parent().and_then(Path::file_name).is_some_and(|d| d.eq_ignore_ascii_case("000b0000")) && ext(f).is_empty();
-    let mut files = all.iter().filter(|e| !e.folder).filter(|e| !text(Path::new(&e.name))).peekable();
-    (files.peek().is_some() && files.all(|e| !e.link && update(Path::new(&e.name)))).then_some(Console::Xbox360)
+/// Whether what is in it has to be installed, as far as the names in it say: the player is asked before it is unpacked.
+pub fn is_to_install(p: &Path) -> bool {
+    let Ok((_, all)) = list(p) else { return false };
+    let program = |f: &Path| ["exe", "com", "bat", "msi"].contains(&ext(f).as_str()) && !detect::is_program_name(&name_of(f));
+    let files = || all.iter().filter(|e| !e.folder && !e.link).map(|e| Path::new(&e.name));
+    let programs: Vec<&Path> = files().filter(|f| program(f)).collect();
+    // (a disc with a program that offers to install it is one, whatever else is on it)
+    let stem = |f: &Path| f.file_stem().unwrap_or_default().to_string_lossy().to_lowercase();
+    let offers = files().any(|f| ["exe", "inf", "bat", "com"].contains(&ext(f).as_str()) && ["autorun", "autoplay", "autostart"].contains(&stem(f).as_str()));
+    let starts = |f: &Path| ["start", "launch", "launcher", "menu"].contains(&stem(f).as_str());
+    // (without them there may be games in it)
+    let others: Vec<Entry> = all.iter().filter(|e| !program(Path::new(&e.name))).cloned().collect();
+    let installer = |f: &Path| wingames::looks_like_installer(f) && !name_of(f).to_lowercase().starts_with("unins");
+    programs.iter().any(|f| installer(f)) && (offers || programs.iter().all(|f| wingames::looks_like_installer(f) || wingames::is_helper(f) || starts(f))) && !any_game(&others, None)
 }
 
 fn any_game(all: &[Entry], console: Option<&str>) -> bool {
     let files = || all.iter().filter(|e| !e.folder && !e.link).map(|e| Path::new(&e.name));
     // these say by their name what they are
     let sure = |f: &Path| ["iso", "chd", "cue", "gdi", "cdi", "rvz", "wbfs", "gcz", "gcm", "wia", "ciso", "cso", "pbp", "ccd", "mds", "nes", "sfc", "smc", "z64", "n64", "v64", "gb",
-                           "gbc", "gba", "nds", "sms", "smd", "swf", "dcr", "apk", "xapk", "appimage", "edat"].contains(&ext(f).as_str())
+                           "gbc", "gba", "nds", "sms", "smd", "swf", "dcr", "apk", "xapk", "appimage", "vhd", "edat"].contains(&ext(f).as_str())
         || f.file_name().is_some_and(|n| detect::is_program_name(&n.to_string_lossy()) || detect::is_package_name(&n.to_string_lossy()) || detect::is_of_folder(&n.to_string_lossy()))
         // the folders an Xbox 360 keeps its packages in, by their kind
         || f.parent().and_then(|d| d.file_name()).is_some_and(|d| ["00000002", "00007000", "000b0000", "000d0000"].iter().any(|k| d.eq_ignore_ascii_case(k)));
@@ -183,21 +190,26 @@ fn name_of(p: &Path) -> String {
 }
 
 /// The folder something is being unpacked in: made here, under a name nobody else has, and noted in a file that is locked
-/// until this is done, so that another Pogue tells it from one that was left half done.
+/// until this is done, so that another Pogue tells it from one that was left half done. What is unpacked is in a folder in it,
+/// beside a mark.
 struct Coming {
-    dir: PathBuf,
+    hidden: PathBuf,
+    all: PathBuf,
     note: PathBuf,
     _lock: util::Alone,
 }
 
 const NOTES: &str = "unpacking-";
+/// The file beside what is unpacked that says it is ours, by the number the folder has in its name.
+const MARK: &str = "pogue";
+const ALL: &str = "all";
 
 /// Whether this is such a folder itself, not one in it.
 pub fn is_unpacking(dir: &Path) -> bool {
-    name_of(dir).starts_with(UNPACKING)
+    name_of(dir) == ALL && dir.parent().is_some_and(|d| name_of(d).starts_with(UNPACKING))
 }
 
-fn random() -> String {
+pub fn random() -> String {
     let mut b = [0u8; 12];
     getrandom::fill(&mut b).expect("the system's random numbers");
     b.iter().map(|b| format!("{b:02x}")).collect()
@@ -210,47 +222,77 @@ fn notes() -> PathBuf {
 impl Coming {
     fn new(home: &Path) -> Result<Coming, String> {
         let id = random();
-        let (dir, note) = (home.join(format!("{UNPACKING}{id}")), notes().join(format!("{NOTES}{id}")));
+        let (hidden, note) = (home.join(format!("{UNPACKING}{id}")), notes().join(format!("{NOTES}{id}")));
         let lock = util::alone_unless(&format!("{NOTES}{id}"), &|| true)?.ok_or_else(|| note.display().to_string())?;
-        let bad = |e: std::io::Error| format!("{}: {e}", dir.display());
-        let made = std::fs::create_dir(&dir).and_then(|()| dir.symlink_metadata());
-        let written = made.and_then(|m| std::fs::write(&note, serde_json::json!([dir, m.ino()]).to_string()));
-        if let Err(e) = written {
-            let _ = std::fs::remove_dir(&dir);
-            let _ = std::fs::remove_file(&note);
-            return Err(bad(e));
+        let coming = Coming { all: hidden.join(ALL), hidden, note, _lock: lock };
+        // (noted first: whatever comes after it can be cleaned up)
+        let made = std::fs::write(&coming.note, coming.hidden.as_os_str().as_bytes()).and_then(|()| std::fs::create_dir(&coming.hidden));
+        if let Err(e) = made {
+            let _ = std::fs::remove_file(&coming.note);
+            return Err(plain(&e, home));
         }
-        Ok(Coming { dir, note, _lock: lock })
+        std::fs::write(coming.hidden.join(MARK), &id).map_err(|e| plain(&e, home))?;
+        Ok(coming)
     }
 }
 
 impl Drop for Coming {
     fn drop(&mut self) {
-        let _ = std::fs::remove_dir_all(&self.dir);
-        let _ = std::fs::remove_file(&self.note);
+        clear(vec![(self.hidden.clone(), self.note.clone())]);
     }
 }
 
-/// What a Pogue that has ended left half done: only the folders that one noted, as long as they are the same.
+/// Remove such folders, and the notes of those that are gone. A disk that doesn't answer isn't waited for: its note stays.
+fn clear(all: Vec<(PathBuf, PathBuf)>) {
+    let dirs: Vec<PathBuf> = all.iter().map(|a| a.0.clone()).collect();
+    let how = crate::reach::How { patience: crate::reach::patience().min(std::time::Duration::from_secs(3)), ..crate::reach::How::patient() };
+    crate::reach::each(&dirs, how, |d, _| is_cleared(d), |d, gone| if gone == Ok(true) {
+        all.iter().filter(|a| a.0 == d).for_each(|a| { let _ = std::fs::remove_file(&a.1); });
+    });
+}
+
+/// Remove one, if it has our mark, which goes last. (One that isn't there may be on a disk that is away.)
+fn is_cleared(hidden: &Path) -> bool {
+    let is_folder = |d: &Path| d.symlink_metadata().is_ok_and(|m| m.is_dir());
+    let Some(id) = name_of(hidden).strip_prefix(UNPACKING).map(str::to_string).filter(|_| is_folder(hidden)) else { return false };
+    if std::fs::read(hidden.join(MARK)).is_ok_and(|m| m == id.as_bytes()) {
+        let all = hidden.join(ALL);
+        if all.symlink_metadata().is_ok() && !(is_folder(&all) && removed(&all)) && std::fs::remove_file(&all).is_err() {
+            return false;
+        }
+        let _ = std::fs::remove_file(hidden.join(MARK));
+    }
+    // (nothing but an empty one goes by this)
+    std::fs::remove_dir(hidden).is_ok()
+}
+
+/// Remove a folder with all in it. (Its disk answers all the while, however long it takes.)
+fn removed(dir: &Path) -> bool {
+    for e in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+        crate::reach::beat();
+        if e.file_type().is_ok_and(|t| t.is_dir()) { removed(&e.path()); } else { let _ = std::fs::remove_file(e.path()); }
+    }
+    std::fs::remove_dir(dir).is_ok()
+}
+
+/// What a Pogue that has ended, or a disk that went away, left half done: only the folders that one noted.
 fn clean() {
+    let mut left = Vec::new();
     for e in std::fs::read_dir(notes()).into_iter().flatten().flatten() {
         let name = e.file_name().to_string_lossy().to_string();
-        if !name.starts_with(NOTES) {
+        // (one that is locked is under way)
+        if !name.starts_with(NOTES) || !matches!(util::alone_unless(&name, &|| true), Ok(Some(_))) {
             continue;
         }
-        let Ok(Some(_lock)) = util::alone_unless(&name, &|| true) else { continue };
-        let Ok((dir, inode)) = std::fs::read(e.path()).map_err(|e| e.to_string()).and_then(|d| serde_json::from_slice::<(PathBuf, u64)>(&d).map_err(|e| e.to_string())) else {
-            let _ = std::fs::remove_file(e.path());
-            continue;
-        };
-        let is = dir.symlink_metadata();
-        if is.as_ref().is_ok_and(|m| m.is_dir() && m.ino() == inode) && name_of(&dir).starts_with(UNPACKING) {
-            let _ = std::fs::remove_dir_all(&dir);
+        // (a disk that never comes back is forgotten some day)
+        let old = e.metadata().and_then(|m| m.modified()).ok().and_then(|t| t.elapsed().ok()).is_some_and(|t| t.as_secs() > 180 * 24 * 3600);
+        match std::fs::read(e.path()) {
+            Ok(dir) if !dir.is_empty() && !old => left.push((PathBuf::from(std::ffi::OsString::from_vec(dir)), e.path())),
+            _ => { let _ = std::fs::remove_file(e.path()); }
         }
-        // (one on a disk that isn't there now stays noted)
-        if dir.symlink_metadata().is_err() && dir.parent().is_some_and(Path::is_dir) || is.is_ok_and(|m| m.ino() != inode) {
-            let _ = std::fs::remove_file(e.path());
-        }
+    }
+    if !left.is_empty() {
+        clear(left);
     }
 }
 
@@ -263,32 +305,131 @@ pub fn unpack(ctx: &Ctx, p: &Path) -> Result<PathBuf, String> {
 }
 
 fn unpack_to(ctx: &Ctx, p: &Path, home: &Path) -> Result<PathBuf, String> {
-    unpack_in(ctx, p, home, &|from, name| {
-        let name = if name.is_empty() || gamesdir::named(name.as_ref()).is_some() { format!("{name} game").trim().to_string() } else { name.to_string() };
-        for n in 1u32.. {
-            let to = home.join(if n == 1 { name.clone() } else { format!("{name} ({n})") });
-            // (made here, so that nobody else takes it; what is moved takes the place of an empty folder)
-            match std::fs::create_dir(&to) {
-                Ok(()) => {
-                    let all = crate::removal::all_in(from).unwrap_or_default();
-                    std::fs::rename(from, &to).map_err(|e| {
-                        let _ = std::fs::remove_dir(&to);
-                        format!("{}: {e}", to.display())
-                    })?;
-                    crate::removal::note(&to, &all, false);
-                    return Ok(to);
-                }
-                Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {}
-                Err(e) => return Err(format!("{}: {e}", to.display())),
-            }
-        }
-        unreachable!()
+    unpack_in(ctx, p, home, &|from, name, _| {
+        let name = if name.is_empty() || gamesdir::is_for_many(name.as_ref()) { format!("{name} game").trim().to_string() } else { name.to_string() };
+        settle(ctx, from, home, &name, false)
     })
 }
 
+/// What went wrong with a file, for the player. (Never by the name of the folder it is unpacked in.)
+pub fn plain(e: &std::io::Error, at: &Path) -> String {
+    match e.raw_os_error() {
+        Some(libc::ENOSPC | libc::EDQUOT) => t!("There isn't enough room for it.").into(),
+        Some(libc::EIO | libc::ENOTCONN | libc::ESTALE | libc::EHOSTDOWN | libc::EHOSTUNREACH | libc::ETIMEDOUT | libc::ENODEV | libc::ENXIO | libc::ENOLINK) => away(at),
+        _ if at.symlink_metadata().is_ok_and(|m| m.is_symlink()) && !at.exists() => away(at),
+        Some(libc::EROFS | libc::EACCES | libc::EPERM) => t!("Pogue can't write to {folder}.", folder = util::short(shown(at.parent().unwrap_or(at)))).into(),
+        _ => format!("{}: {e}", name_of(at)),
+    }
+}
+
+/// Not the folder something is unpacked in, but the one that is in.
+fn shown(at: &Path) -> &Path {
+    at.ancestors().find(|d| !d.components().any(|c| c.as_os_str().to_string_lossy().starts_with(UNPACKING))).unwrap_or(at)
+}
+
+fn away(at: &Path) -> String {
+    t!("{folder} isn't there at the moment. Connect its disk, or choose another folder for new games in Settings.", folder = shown(at).display())
+}
+
+/// Put a folder into another, under this name, or with a number if that is taken. `one`: it has one game in it.
+pub fn settle(ctx: &Ctx, from: &Path, home: &Path, name: &str, one: bool) -> Result<PathBuf, String> {
+    for n in 1u32.. {
+        let to = home.join(if n == 1 { name.to_string() } else { format!("{name} ({n})") });
+        // (made here, so that nobody else takes it; what is moved takes the place of an empty folder)
+        match std::fs::create_dir(&to) {
+            Ok(()) => {
+                let all = crate::removal::all_in(from).unwrap_or_default();
+                match std::fs::rename(from, &to) {
+                    Ok(()) => {}
+                    Err(e) => {
+                        // (never a folder of that name that has nothing in it while the files come)
+                        let _ = std::fs::remove_dir(&to);
+                        if e.raw_os_error() != Some(libc::EXDEV) {
+                            return Err(plain(&e, &to));
+                        }
+                        let (_coming, near) = come_near(ctx, from, home)?;
+                        std::fs::create_dir(&to).or_else(|e| if e.kind() == std::io::ErrorKind::AlreadyExists { Ok(()) } else { Err(e) }).map_err(|e| plain(&e, &to))?;
+                        // (one that somebody else has made since isn't empty)
+                        if std::fs::rename(&near, &to).is_err() {
+                            return settle(ctx, &near, home, name, one);
+                        }
+                    }
+                }
+                crate::removal::note(&to, &all, one);
+                return Ok(to);
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {}
+            Err(e) => return Err(plain(&e, &to)),
+        }
+    }
+    unreachable!()
+}
+
+/// Move a file or folder to a place where nothing is, to another disk too (a console's folder can be a link to one). It is
+/// there under its name once all of it is.
+pub fn bring(ctx: &Ctx, from: &Path, to: &Path) -> Result<(), String> {
+    match std::fs::rename(from, to) {
+        Err(e) if e.raw_os_error() == Some(libc::EXDEV) => {}
+        r => return r.map_err(|e| plain(&e, to)),
+    }
+    let (_coming, near) = come_near(ctx, from, to.parent().unwrap_or(to))?;
+    std::fs::rename(&near, to).map_err(|e| plain(&e, to))
+}
+
+/// Copy something to the disk that `home` is on, into a hidden folder there: it goes with what is returned, unless it was moved.
+fn come_near(ctx: &Ctx, from: &Path, home: &Path) -> Result<(Coming, PathBuf), String> {
+    let size = crate::sizes::folder_size(from);
+    if let Some(free) = bundle::free_space(home).filter(|f| *f < size.saturating_add(256 << 20)) {
+        return Err(no_room(size, free));
+    }
+    let coming = Coming::new(home)?;
+    let near = coming.all.clone();
+    copy(ctx, from, &near).map_err(|e| if ctx.cancelled() { t!("cancelled").to_string() } else { short_of(&e, &near, size) })?;
+    Ok((coming, near))
+}
+
+fn no_room(size: u64, free: u64) -> String {
+    t!("There isn't room: unpacked, it takes about {size}, and {free} are free.", size = util::human_size(size), free = util::human_size(free)).into()
+}
+
+/// The same as `plain`, with what all of it takes if the disk is full.
+fn short_of(e: &std::io::Error, at: &Path, size: u64) -> String {
+    match e.raw_os_error() {
+        Some(libc::ENOSPC | libc::EDQUOT) => no_room(size, at.ancestors().find(|d| d.is_dir()).and_then(bundle::free_space).unwrap_or(0)),
+        _ => plain(e, at),
+    }
+}
+
+/// Copy a file or folder. It ends early, with an error, when the player has had enough.
+pub fn copy(ctx: &Ctx, from: &Path, to: &Path) -> std::io::Result<()> {
+    let stop = || if ctx.cancelled() { Err(std::io::Error::other(t!("cancelled"))) } else { Ok(()) };
+    stop()?;
+    let m = from.symlink_metadata()?;
+    if m.is_symlink() {
+        return std::os::unix::fs::symlink(std::fs::read_link(from)?, to);
+    }
+    if !m.is_dir() {
+        let (mut a, mut b) = (std::fs::File::open(from)?, std::fs::File::options().write(true).create_new(true).open(to)?);
+        let mut part = vec![0u8; 1 << 20];
+        loop {
+            stop()?;
+            let n = a.read(&mut part)?;
+            if n == 0 {
+                break;
+            }
+            std::io::Write::write_all(&mut b, &part[..n])?;
+        }
+        let _ = b.set_permissions(m.permissions());
+        let _ = m.modified().and_then(|t| b.set_modified(t));
+        return Ok(());
+    }
+    std::fs::create_dir_all(to)?;
+    std::fs::read_dir(from)?.try_for_each(|e| e.and_then(|e| copy(ctx, &e.path(), &to.join(e.file_name()))))
+}
+
 /// Unpack it for a moment into a folder in `home`, which goes again: `then` gets that folder and a name for what is in it,
-/// and moves what is to stay.
-pub fn unpack_in<T>(ctx: &Ctx, p: &Path, home: &Path, then: &dyn Fn(&Path, &str) -> Result<T, String>) -> Result<T, String> {
+/// and moves what is to stay. It is told too whether something in the archive couldn't be taken (a link that leads out of it).
+pub fn unpack_in<T>(ctx: &Ctx, p: &Path, home: &Path, then: &dyn Fn(&Path, &str, bool) -> Result<T, String>) -> Result<T, String> {
     let file = name_of(p);
     ctx.step(t!("Unpacking {title}", title = file));
     let (tool, all) = list(p)?;
@@ -308,13 +449,14 @@ pub fn unpack_in<T>(ctx: &Ctx, p: &Path, home: &Path, then: &dyn Fn(&Path, &str)
     }
     let total: u64 = all.iter().fold(0, |n, e| n.saturating_add(e.size));
     if let Some(free) = bundle::free_space(home).filter(|f| *f < total.saturating_add(256 << 20)) {
-        return Err(t!("There isn't room: unpacked, it takes about {size}, and {free} are free.", size = util::human_size(total), free = util::human_size(free)));
+        return Err(no_room(total, free));
     }
     let stem = p.file_stem().unwrap_or_default().to_string_lossy().to_string();
     let stem = stem.strip_suffix(".part1").or(stem.strip_suffix(".part01")).unwrap_or(&stem).trim_start_matches('.').to_string();
     clean();
     let coming = Coming::new(home)?;
-    let dir = &coming.dir;
+    let dir = &coming.all;
+    std::fs::create_dir(dir).map_err(|e| plain(&e, home))?;
     match tool {
         None => of_zip(ctx, p, dir, total)?,
         Some(t) => {
@@ -333,14 +475,14 @@ pub fn unpack_in<T>(ctx: &Ctx, p: &Path, home: &Path, then: &dyn Fn(&Path, &str)
         (Some(d), None) if d.symlink_metadata().is_ok_and(|m| m.is_dir()) => {
             // (under a name that no link in it can know: "../Kites" would lead to another game's folder once this is "Kites (2)")
             let from = dir.join(random());
-            std::fs::rename(&d, &from).map_err(|e| format!("{}: {e}", d.display()))?;
+            std::fs::rename(&d, &from).map_err(|e| plain(&e, &d))?;
             (from, name_of(&d).trim_start_matches('.').to_string())
         }
         (None, _) => return Err(t!("{file} is damaged, or locked with a password", file)),
         _ => (dir.clone(), stem),
     };
-    tidy(&from)?;
-    then(&from, &name)
+    let cut = tidy(&from)?;
+    then(&from, &name, cut)
 }
 
 /// Until a program has unpacked it, or the player has had enough.
@@ -349,7 +491,8 @@ fn wait(ctx: &Ctx, c: &mut Command, dir: &Path, total: u64) -> Result<(), String
     let mut n = 0u32;
     loop {
         if let Some(s) = child.try_wait().map_err(|e| e.to_string())? {
-            return if s.success() { Ok(()) } else { Err(t!("it couldn't be unpacked: it may be damaged, or locked with a password").into()) };
+            let free = bundle::free_space(dir).filter(|f| *f < 16 << 20);
+            return if s.success() { Ok(()) } else if let Some(free) = free { Err(no_room(total, free)) } else { Err(t!("it couldn't be unpacked: it may be damaged, or locked with a password").into()) };
         }
         let over = n % 20 == 19 && {
             let is = crate::sizes::folder_size(dir);
@@ -378,7 +521,12 @@ fn of_zip(ctx: &Ctx, p: &Path, dir: &Path, total: u64) -> Result<(), String> {
         let mut f = z.by_index(i).map_err(|e| e.to_string())?;
         let name = f.name().map_err(|e| e.to_string())?.replace('\\', "/");
         let to = dir.join(bundle::safe_relative(&name).ok_or_else(|| t!("a file that can't be put anywhere safe: {file}", file = name))?);
-        let bad = |e: std::io::Error| format!("{name}: {e}");
+        // (a file and a folder of one name, or two files)
+        let bad = |e: std::io::Error| if [Some(libc::EEXIST), Some(libc::ENOTDIR), Some(libc::EISDIR)].contains(&e.raw_os_error()) {
+            t!("{file} is damaged, or locked with a password", file = name_of(p)).into()
+        } else {
+            short_of(&e, &to, total)
+        };
         if f.is_dir() || name.ends_with('/') {
             std::fs::create_dir_all(&to).map_err(bad)?;
             continue;
@@ -396,7 +544,8 @@ fn of_zip(ctx: &Ctx, p: &Path, dir: &Path, total: u64) -> Result<(), String> {
         let mut b = vec![0u8; 1 << 20];
         let mut left = size;
         loop {
-            let n = f.read(&mut b).map_err(bad)?;
+            // (what can't be read here is the archive's fault)
+            let n = f.read(&mut b).map_err(|_| t!("{file} is damaged, or locked with a password", file = name_of(p)))?;
             if n == 0 {
                 break;
             }
@@ -419,16 +568,18 @@ fn of_zip(ctx: &Ctx, p: &Path, dir: &Path, total: u64) -> Result<(), String> {
 }
 
 /// No link that leads out of it stays, nothing runs that the player hasn't allowed, and everything can be read and deleted.
-fn tidy(dir: &Path) -> Result<(), String> {
+/// Whether a link had to go is said.
+pub fn tidy(dir: &Path) -> Result<bool, String> {
     let real = dir.canonicalize().map_err(|e| e.to_string())?;
-    let mut todo = vec![dir.to_path_buf()];
+    let (mut todo, mut cut) = (vec![dir.to_path_buf()], false);
     while let Some(d) = todo.pop() {
         for e in std::fs::read_dir(&d).into_iter().flatten().flatten() {
             let (p, Ok(m)) = (e.path(), e.path().symlink_metadata()) else { continue };
             if m.is_symlink() {
                 let inside = std::fs::read_link(&p).is_ok_and(|t| t.is_relative()) && p.canonicalize().is_ok_and(|t| t.starts_with(&real));
                 if !inside {
-                    std::fs::remove_file(&p).map_err(|e| format!("{}: {e}", p.display()))?;
+                    cut = true;
+                    std::fs::remove_file(&p).map_err(|e| plain(&e, &p))?;
                 }
             } else if m.is_dir() {
                 let _ = std::fs::set_permissions(&p, std::fs::Permissions::from_mode(0o755));
@@ -436,11 +587,11 @@ fn tidy(dir: &Path) -> Result<(), String> {
             } else if m.is_file() {
                 let _ = std::fs::set_permissions(&p, std::fs::Permissions::from_mode(0o644));
             } else {
-                std::fs::remove_file(&p).map_err(|e| format!("{}: {e}", p.display()))?;
+                std::fs::remove_file(&p).map_err(|e| plain(&e, &p))?;
             }
         }
     }
-    Ok(())
+    Ok(cut)
 }
 
 #[cfg(test)]

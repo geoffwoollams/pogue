@@ -118,7 +118,7 @@ fn holds_many_there(name: &str) -> bool {
 /// Whether a folder (`place`) lies directly in one of the consoles' folders of Pogue's own folders of games: it was put there as
 /// a game.
 pub fn is_put_as_a_game(at: &Path) -> bool {
-    let Some(kind) = at.parent().filter(|k| k.file_name().is_some_and(|n| crate::gamesdir::named(n).is_some())) else { return false };
+    let Some(kind) = at.parent().filter(|k| k.file_name().is_some_and(|n| crate::gamesdir::is_for_many(n))) else { return false };
     !is_link(at) && !holds_many_there(&name(at)) && crate::gamesdir::all().iter().any(|g| kind.parent() == Some(trail(g).1.as_path()))
 }
 

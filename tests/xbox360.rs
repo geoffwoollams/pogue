@@ -11,13 +11,13 @@ const FAKE: &str = r#"#!/bin/bash
 # what xenia-pogue does, without a console: a game is any .iso, named as its file, and `launch` runs until it is stopped
 D=$XENIA_POGUE_DATA; mkdir -p "$D"; echo "$*" >> "$D/calls"
 case "$1" in
-  info) [ -z "$(find "$2" -maxdepth 1 -name '*.iso' -type f)" ] && { echo "xenia-pogue: no Xbox 360 game was found there" >&2; exit 1; }
-        printf '['; s=; for f in "$2" "$2"/*; do case "$f" in *.iso) ;; *) continue;; esac; [ -f "$f" ] || continue
+  info) [ -z "$(find "$2" -maxdepth 2 -name '*.iso' -type f)" ] && { echo "xenia-pogue: no Xbox 360 game was found there" >&2; exit 1; }
+        printf '['; s=; for f in "$2" "$2"/* "$2"/*/*; do case "$f" in *.iso) ;; *) continue;; esac; [ -f "$f" ] || continue
           n=$(basename "$f" .iso); printf '%s{"path":"%s","name":"%s","title_id":"%s","media_id":"1","hash":"%s","icon":null,"discs":[]}' "$s" "$f" "${n%% disc*}" "$(tail -c 8 "$f")" "$n"; s=,; done; echo ']' ;;
-  content) printf '['; s=; for f in "$3" "$3"/* "$3"/*/*; do [ -f "$f" ] && grep -q "^EXTRA" "$f" 2> /dev/null || continue
+  content) printf '['; s=; for f in "$3" "$3"/* "$3"/*/* "$3"/*/*/* "$3"/*/*/*/*; do [ -f "$f" ] && grep -Eaq "^(LIVE)?EXTRA" "$f" 2> /dev/null || continue
           w=true; grep -q broken "$f" && w=false; k=dlc; grep -q UPDATE "$f" && k=update
           fits=unknown; [ "$4" = --game ] && { fits=no; grep -q "$(basename "$5")" "$f" && fits=yes; }; x=false; grep -q EXACT "$f" && x=true
-          printf '%s{"kind":"%s","title_id":"%s","name":"%s","game":"Its Game","path":"%s","file":"%s","whole":%s,"fits":"%s","exact":%s}' "$s" $k "$(sed -n 2p "$f")" "$(basename "$f")" "$f" "$(sha1sum < "$f" | head -c 40)" $w $fits $x; s=,; done; echo ']' ;;
+          printf '%s{"kind":"%s","title_id":"%s","name":"%s","game":"Its Game","path":"%s","file":"%s","whole":%s,"fits":"%s","exact":%s}' "$s" $k "$(sed -n 2p "$f" | tr -d "\0")" "$(basename "$f")" "$f" "$(sha1sum < "$f" | head -c 40)" $w $fits $x; s=,; done; echo ']' ;;
   settings) cat "$D/knows" 2> /dev/null || echo '[]' ;;
   controllers) echo '[{"id":"0300","name":"Pad"}]' ;;
   launch) case "$2" in *Broken*) echo "xenia-pogue: disc 2 of the game is missing" >&2; exit 1;; esac
@@ -622,9 +622,9 @@ fn removing_a_game_leaves_the_players_files() {
     assert_eq!(h.given().len(), 2);
 }
 
-/// Archives with nothing but updates go into the folder of games by themselves, and nothing there is replaced.
+/// What is in an archive goes into the folder of games by themselves, and nothing there is replaced.
 #[test]
-fn dropped_updates_go_into_the_folder_of_games() {
+fn dropped_archives_are_sorted() {
     use std::io::Write;
     let h = Home::new("updates");
     run(&mut h.pogue(&["--test-xbox360-setup"]));
@@ -633,7 +633,14 @@ fn dropped_updates_go_into_the_folder_of_games() {
         let mut z = zip::ZipWriter::new(std::fs::File::create(&f).unwrap());
         for (n, what) in files {
             z.start_file(*n, zip::write::SimpleFileOptions::default()).unwrap();
-            z.write_all(what.as_bytes()).unwrap();
+            // (a package of the console's has its kind in its header)
+            let mut d = what.as_bytes().to_vec();
+            if what.starts_with("EXTRA") {
+                d.splice(..0, *b"LIVE");
+                d.resize(0x344, 0);
+                d.extend(if what.contains("UPDATE") { 0xB0000u32 } else { 2 }.to_be_bytes());
+            }
+            z.write_all(&d).unwrap();
         }
         z.finish().unwrap();
         f.display().to_string()
@@ -651,12 +658,12 @@ fn dropped_updates_go_into_the_folder_of_games() {
     let own = "EXTRA UPDATE EXACT Wet: 2.iso\n425307DB\n";
     let both = zip("wet.zip", &[("TU 1 - A/TU_1.00000000000G1", own), ("TU 1 - B/TU_1.00000000000G2", "EXTRA UPDATE Wet: 2.iso\n425307DB\n"), ("TU 1 - C/TU_1.00000000000G7", "EXTRA UPDATE\n425307DB\n"), ("readme.txt", "x")]);
     let other = zip("other.zip", &[("4D530001/000B0000/tu00000001_00000000", "EXTRA UPDATE\n4D530001\n")]);
-    let said = text(&run(&mut h.pogue(&["--test-updates", &both, &other])));
-    for line in ["TU_1.00000000000G1 is added to Wet: 2", "tu00000001_00000000 is added, but its game isn't in your library yet: Its Game", "the 2 archives aren't needed any more", &format!("done {both}")] {
+    let said = text(&run(&mut h.pogue(&["--test-archives", &both, &other])));
+    for line in ["TU_1.00000000000G1 is added to Wet: 2", "tu00000001_00000000 is added, but its game isn't in your library yet: Its Game", "Not needed any more, and can be deleted or moved: wet.zip, other.zip", &format!("done {both}")] {
         assert!(said.contains(line), "{line}: {said}");
     }
     assert!(!said.contains("G2 is added") && !said.contains("was made for another"), "{said}");
-    let there = ["Updates/Its Game/4D530001/000B0000/tu00000001_00000000", "Updates/Wet 2/TU 1 - A/TU_1.00000000000G1", "Updates/Wet 2/TU 1 - B/TU_1.00000000000G2", "Updates/Wet 2/TU 1 - C/TU_1.00000000000G7"];
+    let there = ["Updates/Its Game/4D530001/000B0000/tu00000001_00000000", "Updates/Wet 2/TU 1 - A/TU_1.00000000000G1", "Updates/Wet 2/TU 1 - B/TU_1.00000000000G2", "Updates/Wet 2/TU 1 - C/TU_1.00000000000G7", "Updates/Wet 2/readme.txt"];
     assert_eq!(all(), there);
     assert!(Path::new(&both).is_file() && Path::new(&other).is_file());
     // the game starts with the one made for it
@@ -668,30 +675,51 @@ fn dropped_updates_go_into_the_folder_of_games() {
     let last = calls.lines().rfind(|l| l.starts_with("launch")).unwrap();
     assert!(last.contains("/TU_1.00000000000G1") && !last.contains("G2"), "{last}");
     // the same again: no second copy. Another of that name goes beside it
-    run(&mut h.pogue(&["--test-updates", &both]));
+    run(&mut h.pogue(&["--test-archives", &both]));
     assert_eq!(all(), there);
     let changed = zip("changed.zip", &[("TU 1 - A/TU_1.00000000000G1", "EXTRA UPDATE\n425307DB\nnew\n")]);
-    run(&mut h.pogue(&["--test-updates", &changed]));
-    assert_eq!((all().len(), std::fs::read_to_string(updates.join(there[1].strip_prefix("Updates/").unwrap())).unwrap().as_str()), (5, own));
+    run(&mut h.pogue(&["--test-archives", &changed]));
+    assert_eq!((all().len(), std::fs::read_to_string(updates.join(there[1].strip_prefix("Updates/").unwrap())).unwrap().contains(own)), (6, true));
     assert!(updates.join("Wet 2/2/TU 1 - A/TU_1.00000000000G1").is_file());
     // a damaged one: nothing of it stays, it isn't said to be done with, and the others are taken
     let before = all();
     let bad = zip("bad.zip", &[("a/TU_1.00000000000G3", "EXTRA UPDATE\n425307DB\n"), ("b/TU_1.00000000000G4", "EXTRA UPDATE broken\n425307DB\n")]);
-    let o = h.pogue(&["--test-updates", &bad]).output().unwrap();
+    let o = h.pogue(&["--test-archives", &bad]).output().unwrap();
     assert!(!o.status.success() && text(&o).contains("bad.zip: its files are damaged or incomplete") && !text(&o).contains("done "), "{}", text(&o));
     assert_eq!(all(), before);
-    let said = text(&run(&mut h.pogue(&["--test-updates", &bad, &both])));
-    assert!(said.contains("the archive isn't needed any more") && said.contains("bad.zip: its files") && !said.contains(&format!("done {bad}")), "{said}");
+    let said = text(&run(&mut h.pogue(&["--test-archives", &bad, &both])));
+    assert!(said.contains("deleted or moved: wet.zip") && said.contains("bad.zip: its files") && !said.contains(&format!("done {bad}")), "{said}");
     // a name that leads elsewhere
     let away = zip("away.zip", &[("../../TU_1.00000000000G5", "EXTRA UPDATE\n425307DB\n")]);
-    assert!(!h.pogue(&["--test-updates", &away]).status().unwrap().success());
+    assert!(!h.pogue(&["--test-archives", &away]).status().unwrap().success());
     assert_eq!(all(), before);
     assert!(std::fs::read_dir(&updates).unwrap().all(|e| !e.unwrap().file_name().to_string_lossy().starts_with('.')));
-    // anything else beside updates: the player is asked
-    for with in ["More", "game.iso", "0123456789ABCDEF0123456789ABCDEF0123456789"] {
-        let mixed = zip("mixed.zip", &[("TU_1.00000000000G1", own), (with, "EXTRA\n425307DB\n")]);
-        assert!(text(&run(&mut h.pogue(&["--test-updates", &mixed]))).contains("asks"), "{with}");
-    }
+    // everything in one: the game, its content and its updates each go where such things are
+    // (a disc with the program that makes it a game's, and its title id at the end)
+    let mut dry = vec![0u8; 0x10000];
+    dry.extend(b"MICROSOFT*XBOX*MEDIA");
+    dry.extend([33u32, 2048].map(u32::to_le_bytes).concat());
+    dry.resize(33 * 2048, 0);
+    dry.extend([0u8; 13]);
+    dry.push(11);
+    dry.extend(b"default.xex");
+    dry.resize(35 * 2048, 0);
+    dry.extend(b"4D530009");
+    let dry = String::from_utf8(dry).unwrap();
+    let all_in = zip("all.zip", &[("Dry/Dry.iso", &dry), ("Dry/TU_1.00000000000G8", "EXTRA UPDATE Dry.iso\n4D530009\n"), ("Dry/dlc/0123456789ABCDEF0123456789ABCDEF0123456789", "EXTRA\n4D530009\n")]);
+    // extra content alone, for a game that isn't here
+    let more = zip("more.zip", &[("4D530001/00000002/0123456789ABCDEF0123456789ABCDEF0123456780", "EXTRA\n4D530001\n")]);
+    let said = text(&run(&mut h.pogue(&["--test-archives", &all_in, &more])));
+    assert!(said.contains("Dry is in your library") && said.contains("deleted or moved: all.zip, more.zip"), "{said}");
+    let mut now = before.clone();
+    now.extend(["Dry/Dry.iso", "Updates/Dry/Dry/TU_1.00000000000G8", "DLC/Dry/Dry/dlc/0123456789ABCDEF0123456789ABCDEF0123456789",
+                "DLC/Its Game/4D530001/00000002/0123456789ABCDEF0123456789ABCDEF0123456780"].map(String::from));
+    now.sort();
+    assert_eq!(all(), now, "{said}");
+    // again: nothing new
+    let said = text(&run(&mut h.pogue(&["--test-archives", &all_in, &more])));
+    assert!(said.contains("Dry is in the library already."), "{said}");
+    assert_eq!(all(), now);
 }
 
 /// Extra content whose game isn't there has an entry of its own, until the game comes. One the player took out comes back only
@@ -737,10 +765,13 @@ fn unpacked_updates_wait_for_their_game() {
     let mut z = zip::ZipWriter::new(std::fs::File::create(&archive).unwrap());
     for (n, title) in [("TU 1 - A/TU_1.00000000000G1", "425307DB"), ("TU 1 - B/TU_1.00000000000G2", "425307DB")] {
         z.start_file(n, zip::write::SimpleFileOptions::default()).unwrap();
-        z.write_all(format!("EXTRA UPDATE {n}\n{title}\n").as_bytes()).unwrap();
+        let mut d = format!("LIVEEXTRA UPDATE {n}\n{title}\n").into_bytes();
+        d.resize(0x344, 0);
+        d.extend(0xB0000u32.to_be_bytes());
+        z.write_all(&d).unwrap();
     }
     z.finish().unwrap();
-    let take = || { run(&mut h.pogue(&["--test-updates", archive.to_str().unwrap()])); };
+    let take = || { run(&mut h.pogue(&["--test-archives", archive.to_str().unwrap()])); };
     let entries = || text(&run(&mut h.pogue(&["--list-games", "all"]))).lines().filter(|l| l.starts_with("xbox360:")).map(|l| l.split('\t').take(2).collect::<Vec<_>>().join(" ")).collect::<Vec<_>>();
     let remove = |on: &[&str]| text(&run(&mut h.pogue(&[&["--test-remove-game", "xbox360:425307db", "--go"], on].concat())));
     let games = h.0.join(ours("Games/Pogue/Xbox 360"));
