@@ -391,8 +391,10 @@ fn who_takes_nothing_goes() {
     assert!(matches!(ch.recv_json(1000), Ok(Msg::Lacks { later: true })));
     let part = d.0.join("part");
     let start = Instant::now();
-    assert_eq!(round(&[&a], &sum).get(&sum, &part, Else::Nothing, &|| false, &mut |_| {}), Ok(()));
-    assert!(start.elapsed() < Duration::from_secs(20), "{:?}", start.elapsed());
+    // (until it begins to come: all of it takes as long as this computer needs)
+    let mut waited = None;
+    assert_eq!(round(&[&a], &sum).get(&sum, &part, Else::Nothing, &|| false, &mut |_| { waited.get_or_insert_with(|| start.elapsed()); }), Ok(()));
+    assert!(waited.is_some_and(|w| w < Duration::from_secs(20)), "{waited:?}");
     let last = held.iter_mut().map(|ch| loop {
         match ch.recv(proto::SMALL_LIMIT) {
             Ok(Frame::Data { .. }) => {}
