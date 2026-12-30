@@ -3,9 +3,10 @@
 //!
 //! `downloads_xenia.txt` in xenia-pogue's repository lists the program and `patches`: the game patches xenia's community
 //! keeps (a higher frame rate, no motion blur ...), from their own repository.
-use crate::consoles::{extras, last_line, title_key, Console, Extra, Known, Options, Part, Runner, RUNTIME};
+use crate::consoles::{detect, extras, last_line, title_key, Console, Extra, Known, Options, Part, Runner, RUNTIME};
 use std::collections::BTreeMap;
 use std::ffi::OsString;
+use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
 
 pub struct XeniaPogue;
@@ -73,13 +74,15 @@ impl Runner for XeniaPogue {
         Ok(extras::given(c, k))
     }
 
-    /// The discs of one game, dropped one by one, are one game.
+    /// The discs of one game, dropped one by one, are one game. Two games with one title id are two.
     fn keep(&self, all: &mut BTreeMap<String, Known>, mut k: Known) -> String {
-        let id = title_key(&k);
-        if let Some(before) = all.get(&id).filter(|b| b.path != k.path && b.path.is_file() && b.hash != k.hash) {
-            let mut discs = if before.discs.is_empty() { vec![before.path.clone()] } else { before.discs.clone() };
-            discs.extend(if k.discs.is_empty() { vec![k.path.clone()] } else { k.discs.clone() }.into_iter().filter(|d| !before.discs.contains(d)));
-            k = Known { discs, ..before.clone() };
+        let Some((id, fit)) = its_place(all, &k, &|p| p.is_file()) else {
+            let id = free_id(all, &k);
+            all.insert(id.clone(), k);
+            return id;
+        };
+        if fit == Fit::Disc {
+            k = with_discs(&all[&id], &k, true, &|p| p.is_file());
         }
         all.insert(id.clone(), k);
         id
@@ -184,6 +187,197 @@ impl Runner for XeniaPogue {
     }
 }
 
+// ------------------------------------------------------------------------------------------------- which files are one game
+
+/// What a game that was found is to one in the library.
+#[derive(Clone, Copy, PartialEq, Debug)]
+enum Fit {
+    Same,
+    /// It has a disc, or discs, of that game.
+    Disc,
+}
+
+fn files(k: &Known) -> Vec<PathBuf> {
+    if k.discs.is_empty() { vec![k.path.clone()] } else { k.discs.clone() }
+}
+
+/// Its discs with their numbers, as far as its runner said those.
+fn numbered(k: &Known) -> Option<BTreeMap<u32, PathBuf>> {
+    let files = files(k);
+    (files.len() == k.disc_numbers.len()).then(|| k.disc_numbers.iter().copied().zip(files).collect())
+}
+
+/// A title id isn't one game's alone: some have one with another game, or with another edition. Discs of a set say so.
+fn fit(old: &Known, k: &Known, here: &dyn Fn(&Path) -> bool) -> Option<Fit> {
+    if files(old).contains(&k.path) {
+        // (one of several that comes again takes the place of none of the others)
+        return Some(if files(k).len().max(files(old).len()) > 1 { Fit::Disc } else { Fit::Same });
+    }
+    let Some(new) = numbered(k) else {
+        // (an older runner, which doesn't say)
+        return Some(if old.hash != k.hash && here(&old.path) { Fit::Disc } else { Fit::Same });
+    };
+    let Some(there) = numbered(old) else {
+        return if k.disc_count > 1 { Some(Fit::Disc) } else { (old.hash == k.hash).then_some(Fit::Same) };
+    };
+    if k.disc_count < 2 {
+        return (old.disc_count < 2 && old.hash == k.hash).then_some(Fit::Same);
+    }
+    let first = |all: &BTreeMap<u32, PathBuf>| all.keys().next().copied();
+    let another = first(&new) == first(&there) && old.hash != k.hash;
+    (old.disc_count == k.disc_count && !another).then_some(Fit::Disc)
+}
+
+/// The game in the library that it is, or is a disc of.
+fn its_place(all: &BTreeMap<String, Known>, k: &Known, here: &dyn Fn(&Path) -> bool) -> Option<(String, Fit)> {
+    let key = title_key(k);
+    let fits: Vec<(&String, &Known, Fit)> = all.iter().filter(|(_, o)| title_key(o) == key).filter_map(|(id, o)| Some((id, o, fit(o, k, here)?))).collect();
+    let best = fits.iter().find(|(_, o, _)| files(o).contains(&k.path)).or(fits.iter().find(|f| f.2 == Fit::Same)).or(fits.first())?;
+    Some((best.0.clone(), best.2))
+}
+
+fn free_id(all: &BTreeMap<String, Known>, k: &Known) -> String {
+    let first = title_key(k);
+    std::iter::once(first.clone()).chain((2..).map(|n| format!("{first}-{n}"))).find(|id| !all.contains_key(id)).unwrap_or(first)
+}
+
+/// A game with the discs of both, in their order. `new`: of a disc that both have, the second's is taken.
+fn with_discs(old: &Known, k: &Known, new: bool, here: &dyn Fn(&Path) -> bool) -> Known {
+    let (Some(mut discs), Some(more)) = (numbered(old), numbered(k)) else {
+        let mut discs = files(old);
+        discs.extend(files(k).into_iter().filter(|d| !files(old).contains(d)));
+        return Known { discs, disc_numbers: Vec::new(), ..old.clone() };
+    };
+    for (n, p) in more {
+        if new || !discs.get(&n).is_some_and(|d| here(d)) {
+            discs.insert(n, p);
+        }
+    }
+    let path = discs.values().find(|p| here(p)).or(discs.values().next()).unwrap_or(&k.path).clone();
+    let hash = if path == k.path { &k.hash } else { &old.hash }.clone();
+    let (disc_numbers, discs) = discs.into_iter().unzip();
+    Known { path, hash, discs, disc_numbers, icon: old.icon.clone().or(k.icon.clone()), ..old.clone() }
+}
+
+/// A game that was found in a library folder, among those there are: `join` of the other consoles'.
+pub fn join(all: &mut BTreeMap<String, Known>, k: Known, here: &dyn Fn(&str, &Path) -> bool) -> (String, bool) {
+    let there = |p: &Path| p.exists() && detect::content_of(p).is_none();
+    let Some((id, fit)) = its_place(all, &k, &there) else {
+        let id = free_id(all, &k);
+        all.insert(id.clone(), k);
+        return (id, true);
+    };
+    let old = all[&id].clone();
+    // (the folders know of a game's first file whether it is only away)
+    let here = |p: &Path| if p == old.path { here(&id, p) && detect::content_of(p).is_none() } else { there(p) };
+    let now = match fit {
+        Fit::Disc => with_discs(&old, &k, false, &here),
+        Fit::Same if files(&old).iter().any(|p| here(p)) => return (id, false),
+        Fit::Same => Known { icon: k.icon.clone().or(old.icon.clone()), ..k },
+    };
+    all.insert(id.clone(), now);
+    (id, false)
+}
+
+/// What a game is called by among those that were taken out of the library: another with its title id isn't it.
+pub fn out_as(k: &Known) -> String {
+    let base = title_key(k);
+    if k.disc_count < 2 && !k.disc_numbers.is_empty() && !k.hash.is_empty() { format!("{base}.{}", k.hash) } else { base }
+}
+
+/// Ask about the discs of games from before their numbers were known: those with several files, which may be several games,
+/// and those with one of these title ids. Whether any game was more than one.
+pub fn sort_out(c: Console, ids: &[String]) -> bool {
+    let unknown = |k: &Known| k.disc_numbers.is_empty() && (k.discs.len() > 1 || ids.iter().any(|t| t.eq_ignore_ascii_case(&k.title_id)));
+    let todo: Vec<(String, Known)> = c.games().into_iter().filter(|(_, k)| unknown(k)).collect();
+    if todo.is_empty() || !c.installed() {
+        return false;
+    }
+    let all: Vec<PathBuf> = todo.iter().flat_map(|(_, k)| files(k)).collect();
+    // (a runner that is asked about a disk that doesn't answer never ends)
+    let there = crate::reach::look(&all, crate::reach::How::patient());
+    let mut parted = false;
+    for (id, k) in todo {
+        let its = files(&k);
+        if !its.iter().all(|p| there.get(p).is_some_and(|a| a.as_ref().is_ok_and(|a| a.here))) {
+            continue;
+        }
+        let found: Vec<Known> = its.iter().filter_map(|p| c.info(p).ok()?.into_iter().find(|f| f.path == *p)).collect();
+        if found.len() != its.len() || found.iter().any(|f| f.disc_numbers.is_empty()) {
+            continue;
+        }
+        let _one = crate::consoles::lock_games();
+        let Ok(mut all) = c.games_to_change() else { return parted };
+        if all.get(&id) != Some(&k) {
+            continue;
+        }
+        let before = all.clone();
+        part(&mut all, &id, found);
+        if crate::consoles::write_json(&c.games_file(), &all).is_err() {
+            continue;
+        }
+        parted |= all.len() > before.len();
+        // (its launcher may have another's name)
+        let of = |id: &String| format!("{}:{id}", c.source().key());
+        if all.len() > before.len() && crate::others::launcher_file(&of(&id)).exists() {
+            for (i, k) in all.iter().filter(|(i, _)| **i == id || !before.contains_key(*i)) {
+                let _ = crate::others::write_launcher(&of(i), &k.name, k.icon.as_deref());
+            }
+        }
+        if let Some(i) = k.icon.as_ref().filter(|i| all.values().all(|k| k.icon.as_ref() != Some(i))) {
+            let _ = std::fs::remove_file(i);
+        }
+    }
+    parted
+}
+
+/// The same for the whole library, once with each runner and list of games: a disk may be away, or the runner too old to tell.
+pub fn part_games() -> bool {
+    type Stamp = Option<(u64, i64, i64)>;
+    static LAST: std::sync::Mutex<Option<(Stamp, Stamp)>> = std::sync::Mutex::new(None);
+    let c = Console::Xbox360;
+    // (every version of a runner's program has the same date)
+    let of = |p: &Path| p.metadata().ok().map(|m| (m.ino(), m.ctime(), m.ctime_nsec()));
+    let now = Some((of(&c.binary()), of(&c.games_file())));
+    if std::mem::replace(&mut *LAST.lock().unwrap_or_else(|e| e.into_inner()), now) == now {
+        return false;
+    }
+    let parted = sort_out(c, &[]);
+    if parted {
+        c.ask_about_updates();
+    }
+    parted
+}
+
+/// One game of the library as these, which are its files: the one it was begun with keeps its place.
+fn part(all: &mut BTreeMap<String, Known>, id: &str, mut found: Vec<Known>) {
+    let Some(old) = all.remove(id) else { return };
+    let first = found.iter().position(|f| f.hash == old.hash && !f.hash.is_empty()).or(found.iter().position(|f| f.path == old.path)).unwrap_or(0);
+    let k = found.remove(first);
+    // (its name and picture may be another's of them)
+    all.insert(id.to_string(), Known { icon: k.icon.clone().or(old.icon), ..k });
+    for k in found {
+        join(all, k, &|_, p| p.exists());
+    }
+}
+
+/// A game as it is from each of its discs: itself, for one with a single file.
+pub fn by_disc(k: &Known) -> Vec<Known> {
+    match numbered(k).filter(|d| d.len() > 1) {
+        Some(discs) => discs.into_values().map(|path| Known { path, ..k.clone() }).collect(),
+        None => vec![k.clone()],
+    }
+}
+
+/// The game started from another of its discs.
+pub fn on_disc(k: &Known, n: u32) -> Option<PathBuf> {
+    numbered(k)?.remove(&n)
+}
+/// The discs it can be started from besides the one it starts from by itself.
+pub fn other_discs(k: &Known) -> Vec<u32> {
+    numbered(k).filter(|d| d.len() > 1).into_iter().flatten().filter(|(_, p)| *p != k.path).map(|(n, _)| n).collect()
+}
+
 fn entries(folder: &Path) -> Vec<PathBuf> {
     std::fs::read_dir(folder).into_iter().flatten().flatten().map(|e| e.path()).collect()
 }
@@ -212,6 +406,55 @@ mod tests {
         // options kept by a Pogue without these
         assert!(serde_json::from_str::<Options>(r#"{"windowed":true}"#).unwrap().vibration);
         assert_eq!(title_key(&Known { name: "My Game".into(), title_id: "00000000".into(), ..Default::default() }), crate::util::slug("My Game"));
+    }
+
+    #[test]
+    fn one_title_id_can_be_several_games() {
+        let d = std::env::temp_dir().join(format!("pogue-xbox360-discs-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        // (a file is named as its program's checksum here)
+        let game = |file: &str, n: u32, count: u32| {
+            std::fs::write(d.join(file), file).unwrap();
+            Known { path: d.join(file), name: file.into(), title_id: "4D530001".into(), hash: file.into(), discs: vec![d.join(file)], disc_numbers: vec![n], disc_count: count, ..Default::default() }
+        };
+        let here = |_: &str, p: &Path| p.exists();
+        let seen = |all: &BTreeMap<String, Known>| all.iter().map(|(id, k)| format!("{id} {} {:?}", k.name, k.disc_numbers)).collect::<Vec<_>>();
+        for dropped in [true, false] {
+            let add = |all: &mut BTreeMap<String, Known>, k: Known| if dropped { XeniaPogue.keep(all, k) } else { join(all, k, &here).0 };
+            // two games, whichever comes first, and each again
+            let mut all = BTreeMap::new();
+            for (k, id) in [(game("a", 1, 1), "4d530001"), (game("b", 1, 1), "4d530001-2"), (game("a", 1, 1), "4d530001"), (game("b", 1, 1), "4d530001-2"), (game("old", 0, 0), "4d530001-3")] {
+                assert_eq!(add(&mut all, k), id);
+            }
+            // two discs, the second first, and another edition's first
+            let mut all = BTreeMap::new();
+            for k in [game("two", 2, 2), game("one", 1, 2), game("one", 1, 2), game("another", 1, 2), game("single", 1, 1)] {
+                add(&mut all, k);
+            }
+            assert_eq!(seen(&all), ["4d530001 two [1, 2]", "4d530001-2 another [1]", "4d530001-3 single [1]"]);
+            let k = &all["4d530001"];
+            assert_eq!((k.path.clone(), k.hash.as_str(), other_discs(k), on_disc(k, 2), on_disc(k, 3)), (d.join("one"), "one", vec![2], Some(d.join("two")), None));
+            assert!(other_discs(&all["4d530001-3"]).is_empty());
+        }
+        // one that was moved is the same, and one that came where another was isn't
+        let mut all = BTreeMap::new();
+        join(&mut all, game("a", 1, 1), &here);
+        std::fs::remove_file(d.join("a")).unwrap();
+        let moved = Known { hash: "a".into(), ..game("elsewhere", 1, 1) };
+        assert_eq!(join(&mut all, moved, &here), ("4d530001".into(), false));
+        std::fs::remove_file(d.join("elsewhere")).unwrap();
+        assert_eq!(join(&mut all, game("b", 1, 1), &here), ("4d530001-2".into(), true));
+        // two that an earlier Pogue took for discs of one, and two that are
+        for (all_of, now) in [(vec![game("a", 1, 1), game("b", 1, 1)], vec!["4d530001 b [1]", "4d530001-2 a [1]"]), (vec![game("one", 1, 2), game("two", 2, 2)], vec!["4d530001 two [1, 2]"])] {
+            let old = Known { discs: all_of.iter().map(|k| k.path.clone()).collect(), disc_numbers: Vec::new(), disc_count: 0, ..all_of[1].clone() };
+            let mut all = BTreeMap::from([("4d530001".to_string(), old)]);
+            part(&mut all, "4d530001", all_of);
+            assert_eq!(seen(&all), now);
+        }
+        // only the one that was taken out stays out, but all of a set
+        assert!(out_as(&game("a", 1, 1)) != out_as(&game("b", 1, 1)) && out_as(&game("one", 1, 2)) == out_as(&game("two", 2, 2)));
+        std::fs::remove_dir_all(&d).unwrap();
     }
 
     #[test]

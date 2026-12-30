@@ -430,7 +430,7 @@ fn found_in_the_folder_of_games() {
     let count = |key: &str| h.read(h.of(key, "extras.json")).as_array().map_or(0, |a| a.len());
     let until = Instant::now() + Duration::from_secs(40);
     // (and asked whether the games take their updates)
-    let asked = || ["xbox", "psp"].iter().all(|key| h.read(h.of(key, "extras.json")).as_array().is_some_and(|a| a.iter().all(|e| e["kind"] == "dlc" || !e["asked"].is_null())));
+    let asked = || ["xbox", "psp"].iter().all(|key| h.read(h.of(key, "extras.json")).as_array().is_some_and(|a| a.iter().all(|e| e["kind"] == "dlc" || !e["answers"].is_null())));
     while h.games() != ["gamecube:wtse01", "psp:test00001", "xbox:54530010"] || (count("xbox"), count("psp"), count("gamecube")) != (4, 2, 2) || !asked() {
         assert!(Instant::now() < until, "{:?} {:?}", h.games(), ALL.map(|(key, ..)| h.read(h.of(key, "extras.json"))));
         std::thread::sleep(Duration::from_millis(100));

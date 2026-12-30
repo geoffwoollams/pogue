@@ -595,13 +595,17 @@ pub fn force_stop(key: &str) {
 /// Start a game from the GUI: a detached `--run` process, so it keeps running (and keeps time) if the GUI closes.
 /// Start a game from the library. `fullscreen`: fullscreen whatever its own "Start in a window" says (the library is
 /// fullscreen): its settings file leaves WINE_CORE_WINDOWED unset when UWP_GUI_FULLSCREEN=1 (apps.rs).
-/// `several`: for the players chosen for it (instances.rs), with where the library's window is.
-pub fn start(app: &App, fullscreen: bool, several: Option<Option<(i32, i32)>>) -> Result<(), String> {
-    start_with(app, fullscreen, several, &[], &[])
+/// `several`: for the players chosen for it (instances.rs), with where the library's window is. `disc`: from this one of its discs.
+pub fn start(app: &App, fullscreen: bool, several: Option<Option<(i32, i32)>>, disc: Option<u32>) -> Result<(), String> {
+    start_from(app, fullscreen, several, &[], &[], disc)
 }
 
 /// `with`: who else it starts for, from a lobby in arcade mode. `more`: options of `--run` (controllers.rs).
 pub fn start_with(app: &App, fullscreen: bool, several: Option<Option<(i32, i32)>>, with: &[String], more: &[String]) -> Result<(), String> {
+    start_from(app, fullscreen, several, with, more, None)
+}
+
+fn start_from(app: &App, fullscreen: bool, several: Option<Option<(i32, i32)>>, with: &[String], more: &[String], disc: Option<u32>) -> Result<(), String> {
     // exe_path: Pogue's file may have been replaced (an update, a new build) since it started
     let exe = crate::selfinstall::exe_path().ok_or_else(|| t!("couldn't find Pogue's own program file").to_string())?;
     let mut cmd = Command::new(exe);
@@ -618,6 +622,10 @@ pub fn start_with(app: &App, fullscreen: bool, several: Option<Option<(i32, i32)
     match several {
         Some(at) => cmd.env(crate::instances::SEVERAL_VAR, at.map(|(x, y)| format!("{x},{y}")).unwrap_or_default()),
         None => cmd.env_remove(crate::instances::SEVERAL_VAR),
+    };
+    match disc {
+        Some(n) => cmd.env(crate::consoles::DISC_VAR, n.to_string()),
+        None => cmd.env_remove(crate::consoles::DISC_VAR),
     };
     util::restore_env(&mut cmd)
         .args(["--run", &app.id(), "--from-gui"])

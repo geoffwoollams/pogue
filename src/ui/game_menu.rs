@@ -156,6 +156,9 @@ impl Gui {
             } else if item(ui, on && !self.starting.contains_key(&a.play_key()), t!("▶  Play")) {
                 self.play(a);
                 return true;
+            } else if let Some(n) = super::consoles::discs_of(a).into_iter().find(|n| item(ui, on && !self.starting.contains_key(&a.play_key()), &t!("Start disc {n}", n))) {
+                self.start_disc(a, n);
+                return true;
             } else if self.offers_several(a) && item(ui, on && !self.starting.contains_key(&a.play_key()), t!("Several players…")) {
                 self.ask_several(a);
                 return true;

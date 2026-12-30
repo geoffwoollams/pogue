@@ -13,7 +13,9 @@ D=$XENIA_POGUE_DATA; mkdir -p "$D"; echo "$*" >> "$D/calls"
 case "$1" in
   info) [ -z "$(find "$2" -maxdepth 2 -name '*.iso' -type f)" ] && { echo "xenia-pogue: no Xbox 360 game was found there" >&2; exit 1; }
         printf '['; s=; for f in "$2" "$2"/* "$2"/*/*; do case "$f" in *.iso) ;; *) continue;; esac; [ -f "$f" ] || continue
-          n=$(basename "$f" .iso); printf '%s{"path":"%s","name":"%s","title_id":"%s","media_id":"1","hash":"%s","icon":null,"discs":[]}' "$s" "$f" "${n%% disc*}" "$(tail -c 8 "$f")" "$n"; s=,; done; echo ']' ;;
+          n=$(basename "$f" .iso); which='"discs":[]'
+          [[ $n =~ disc\ ([0-9])of([0-9]) && ! -e "$D/old" ]] && which="\"discs\":[\"$f\"],\"disc_numbers\":[${BASH_REMATCH[1]}],\"disc_count\":${BASH_REMATCH[2]}"
+          printf '%s{"path":"%s","name":"%s","title_id":"%s","media_id":"1","hash":"%s","icon":null,%s}' "$s" "$f" "${n%% disc*}" "$(tail -c 8 "$f")" "$n" "$which"; s=,; done; echo ']' ;;
   content) printf '['; s=; for f in "$3" "$3"/* "$3"/*/* "$3"/*/*/* "$3"/*/*/*/*; do [ -f "$f" ] && grep -Eaq "^(LIVE)?EXTRA" "$f" 2> /dev/null || continue
           w=true; grep -q broken "$f" && w=false; k=dlc; grep -q UPDATE "$f" && k=update
           fits=unknown; [ "$4" = --game ] && { fits=no; grep -q "$(basename "$5")" "$f" && fits=yes; }; x=false; grep -q EXACT "$f" && x=true
@@ -214,6 +216,100 @@ fn discs_of_one_game_are_one_game() {
     assert_eq!(h.games().matches("Quest").count(), h.games().lines().filter(|l| l.contains("11223344")).count() * h.games().lines().next().unwrap().matches("Quest").count());
     let games = std::fs::read_to_string(h.data("xbox360/games.json")).unwrap();
     assert_eq!((games.matches("Quest disc 2.iso").count(), games.matches("\"path\"").count()), (1, 1), "{games}");
+    assert!(games.contains("Quest disc 1.iso"), "{games}");
+}
+
+#[test]
+fn two_games_with_one_title_id() {
+    let h = Home::new("one-id");
+    run(&mut h.pogue(&["--test-xbox360-setup"]));
+    std::fs::create_dir_all(h.data("xbox360/data")).unwrap();
+    // an earlier runner didn't say which disc a file is: the two were one game
+    std::fs::write(h.data("xbox360/data/old"), "").unwrap();
+    let files = [h.iso("Harbour disc 1of1", "11223344"), h.iso("Lighthouse disc 1of1", "11223344")];
+    files.iter().for_each(|f| drop(run(&mut h.pogue(&["--test-xbox360-add", f]))));
+    let games = || -> std::collections::BTreeMap<String, serde_json::Value> { serde_json::from_slice(&std::fs::read(h.data("xbox360/games.json")).unwrap()).unwrap() };
+    assert_eq!(games().len(), 1);
+    std::fs::remove_file(h.data("xbox360/data/old")).unwrap();
+    run(&mut h.pogue(&["--test-xbox360-add", &files[0]]));
+    let names = || games().iter().map(|(id, k)| format!("{id} {} {}", k["name"].as_str().unwrap(), k["discs"].as_array().unwrap().len())).collect::<Vec<_>>();
+    assert_eq!(names(), ["11223344 Harbour 1", "11223344-2 Lighthouse 1"]);
+
+    // an update of each: neither game is started with the other's
+    let updates = ["Harbour disc 1of1", "Lighthouse disc 1of1"].map(|n| {
+        let f = h.0.join("games").join(format!("TU {}", &n[..n.len() - 10]));
+        std::fs::write(&f, format!("EXTRA UPDATE EXACT {n}.iso\n11223344\n")).unwrap();
+        f.display().to_string()
+    });
+    updates.iter().for_each(|u| drop(run(&mut h.pogue(&["--test-xbox360-add", u]))));
+    let start = |id: &str, disc: &str| {
+        let running = h.data("xbox360/data/running");
+        let mut game = h.pogue(&["--run", id, "--from-gui"]).env("POGUE_START_DISC", disc).spawn().unwrap();
+        h.wait("the game to start", || running.exists());
+        run(&mut h.pogue(&["--stop", id]));
+        game.wait().unwrap();
+        h.calls().lines().rfind(|l| l.starts_with("launch")).unwrap().to_string()
+    };
+    for (id, mine, other) in [("xbox360:11223344", 0, 1), ("xbox360:11223344-2", 1, 0)] {
+        let said = start(id, "");
+        assert!(said.starts_with(&format!("launch {} ", files[mine])) && said.contains(&format!("--content {}", updates[mine])), "{said}");
+        assert!(!said.contains(&files[other]) && !said.contains(&format!("--content {}", updates[other])), "{said}");
+    }
+
+    // two discs are one game, which can be started from either
+    let (two, one) = (h.iso("Quest disc 2of2", "55667788"), h.iso("Quest disc 1of2", "55667788"));
+    [&two, &one].map(|f| run(&mut h.pogue(&["--test-xbox360-add", f])));
+    assert_eq!(names()[2..], ["55667788 Quest 2"]);
+    for (disc, file) in [("", &one), ("2", &two), ("1", &one)] {
+        let said = start("xbox360:55667788", disc);
+        assert!(said.starts_with(&format!("launch {file} ")) && said.contains(&format!("--disc {one} --disc {two}")), "{said}");
+    }
+
+    // one of the two is taken out: the other stays, with its launcher
+    run(&mut h.pogue(&["--test-xbox360-remove", "11223344"]));
+    assert_eq!(names(), ["11223344-2 Lighthouse 1", "55667788 Quest 2"]);
+    assert!(h.0.join(ours(".local/share/applications/pogue-xbox360-11223344-2.desktop")).exists());
+}
+
+/// The library as an earlier Pogue left it: two games with one id as one, and a real set, both without the discs' numbers.
+#[test]
+fn games_an_earlier_pogue_took_for_one() {
+    let h = Home::new("parted");
+    run(&mut h.pogue(&["--test-xbox360-setup"]));
+    let two = [h.iso("Harbour disc 1of1", "11223344"), h.iso("Lighthouse disc 1of1", "11223344")];
+    let set = [h.iso("Quest disc 1of2", "55667788"), h.iso("Quest disc 2of2", "55667788")];
+    let entry = |name: &str, hash: &str, id: &str, discs: &[String; 2]| serde_json::json!({ "path": discs[0], "name": name, "title_id": id, "hash": hash, "icon": null, "discs": discs });
+    let old = serde_json::json!({ "11223344": entry("Harbour", "Harbour disc 1of1", "11223344", &two), "55667788": entry("Quest", "Quest disc 1of2", "55667788", &set) });
+    let list = h.data("xbox360/games.json");
+    std::fs::write(&list, old.to_string()).unwrap();
+    let kept = [("xbox360/options.json", r#"{"11223344":{"windowed":true},"55667788":{"vibration":false}}"#), ("play/xbox360:11223344.json", r#"{"seconds":5400}"#),
+                ("play/xbox360:55667788.json", r#"{"seconds":60}"#), ("xbox360/data/content/E030000000000001/11223344/00000001/save", "a save")];
+    for (p, text) in kept {
+        std::fs::create_dir_all(h.data(p).parent().unwrap()).unwrap();
+        std::fs::write(h.data(p), text).unwrap();
+    }
+    let part = || text(&run(&mut h.pogue(&["--test-xbox360-part"]))).trim().to_string();
+    let games = || -> serde_json::Value { serde_json::from_slice(&std::fs::read(&list).unwrap()).unwrap() };
+
+    // a runner that doesn't say, and a disc that is away: all stays as it was
+    std::fs::write(h.data("xbox360/data/old"), "").unwrap();
+    assert_eq!((part().as_str(), games()), ("false", old.clone()));
+    std::fs::remove_file(h.data("xbox360/data/old")).unwrap();
+    let away = format!("{}.away", two[1]);
+    std::fs::rename(&two[1], &away).unwrap();
+    assert_eq!((part().as_str(), &games()["11223344"]), ("false", &old["11223344"]));
+    std::fs::rename(&away, &two[1]).unwrap();
+
+    assert_eq!(part(), "true");
+    let now = games();
+    assert_eq!(now.as_object().unwrap().keys().collect::<Vec<_>>(), ["11223344", "11223344-2", "55667788"]);
+    for (id, name, discs) in [("11223344", "Harbour", &two[..1]), ("11223344-2", "Lighthouse", &two[1..]), ("55667788", "Quest", &set[..])] {
+        assert_eq!((&now[id]["name"], &now[id]["discs"], &now[id]["path"]), (&name.into(), &serde_json::json!(discs), &discs[0].as_str().into()), "{now}");
+    }
+    for (p, text) in kept {
+        assert_eq!(std::fs::read_to_string(h.data(p)).unwrap(), text, "{p}");
+    }
+    assert_eq!((part().as_str(), games()), ("false", now));
 }
 
 #[test]

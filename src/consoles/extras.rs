@@ -5,6 +5,7 @@ use crate::jobs::Ctx;
 use crate::reach::{self, How, Not};
 use crate::util;
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
@@ -28,17 +29,9 @@ pub struct Extra {
     pub place: String,
     /// The disk it is on.
     pub disk: u64,
-    /// The copy of the game that was asked whether it takes this update, and its answer.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub asked: Option<PathBuf>,
-    #[serde(skip_serializing_if = "std::ops::Not::not")]
-    pub unfit: bool,
-    /// It was made for that very edition of the game.
-    #[serde(skip_serializing_if = "std::ops::Not::not")]
-    pub exact: bool,
-    /// That is because it is no newer than the game. (Otherwise it was made for another edition.)
-    #[serde(skip_serializing_if = "std::ops::Not::not")]
-    pub older: bool,
+    /// The games, by where they are, that were asked whether they take this update, and their answers. (Two can have one id.)
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub answers: BTreeMap<PathBuf, Takes>,
     /// The game was started without it, since it is away: the player knows.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub without: bool,
@@ -51,9 +44,9 @@ pub struct Extra {
     /// The player deleted it, or moved it. (One whose disk is away comes back.)
     #[serde(skip)]
     pub gone: bool,
-    /// The game would take it, but has one that was made for its very edition (`settle`).
+    /// These games would take it, but have one that was made for their very edition (`settle`).
     #[serde(skip)]
-    pub gives_way: bool,
+    pub gives_way: Vec<PathBuf>,
 }
 
 impl Extra {
@@ -83,13 +76,18 @@ impl Extra {
     }
     /// This copy of the game doesn't take it.
     pub fn is_refused_by(&self, k: &Known) -> bool {
-        (self.unfit || self.gives_way) && self.asked.as_ref() == Some(&k.path)
+        matches!(self.answers.get(&k.path), Some(Takes::No | Takes::NotNewer)) || self.gives_way.contains(&k.path)
+    }
+    /// The game that it is used with, or else one that it is for.
+    fn game_in<'a>(&self, all: &'a [Known]) -> Option<&'a Known> {
+        let its = || all.iter().filter(|k| self.is_for(k));
+        its().find(|k| !self.is_refused_by(k)).or_else(|| its().next())
     }
     /// What to say once it is known.
     fn added(&self, all: &[Known]) -> String {
         let name = self.title();
-        match all.iter().find(|k| self.is_for(k)) {
-            Some(k) if self.is_refused_by(k) && self.older => t!("{name} is no newer than {title}: the game starts without it", name, title = k.name),
+        match self.game_in(all) {
+            Some(k) if self.is_refused_by(k) && self.answers.get(&k.path) == Some(&Takes::NotNewer) => t!("{name} is no newer than {title}: the game starts without it", name, title = k.name),
             Some(k) if self.is_refused_by(k) => t!("{name} was made for another edition of {title}: the game starts without it", name, title = k.name),
             Some(k) => t!("{name} is added to {title}", name, title = k.name),
             None => t!("{name} is added, but its game isn't in your library yet: {title}", name, title = self.game_title()),
@@ -107,8 +105,8 @@ pub fn added(c: Console, found: &[Extra]) -> Vec<String> {
     let mut now = c.all_extras();
     games.iter().for_each(|k| settle(&mut now, k));
     // (of an update that came for several editions, the one that is used matters)
-    let quiet = |e: &Extra| e.gives_way
-        && now.iter().any(|o| o.exact && o.title_id.eq_ignore_ascii_case(&e.title_id) && found.iter().any(|f| f.path == o.path));
+    let quiet = |e: &Extra| !e.gives_way.is_empty() && e.game_in(&games).is_some_and(|k| e.is_refused_by(k))
+        && now.iter().any(|o| o.answers.values().any(|a| *a == Takes::Exact) && o.title_id.eq_ignore_ascii_case(&e.title_id) && found.iter().any(|f| f.path == o.path));
     let (mut said, mut odd): (Vec<String>, Vec<String>) = Default::default();
     let mut away = std::collections::HashSet::new();
     for e in found {
@@ -120,7 +118,7 @@ pub fn added(c: Console, found: &[Extra]) -> Vec<String> {
         let line = e.added(&games);
         if !said.contains(&line) {
             // (what isn't as expected is worth a line, however many there are)
-            if games.iter().find(|k| e.is_for(k)).is_none_or(|k| e.is_refused_by(k)) {
+            if e.game_in(&games).is_none_or(|k| e.is_refused_by(k)) {
                 odd.push(line.clone());
             }
             said.push(line);
@@ -137,9 +135,9 @@ pub fn added(c: Console, found: &[Extra]) -> Vec<String> {
 
 /// Where one of the updates was made for this very copy of the game, those for other editions aren't used.
 fn settle(all: &mut [Extra], k: &Known) {
-    let its = |e: &Extra| e.is_update() && e.is_for(k) && e.asked.as_ref() == Some(&k.path);
-    if all.iter().any(|e| its(e) && e.exact && !e.gone) {
-        all.iter_mut().filter(|e| its(e) && !e.exact).for_each(|e| e.gives_way = true);
+    let its = |e: &Extra| e.answers.get(&k.path).filter(|_| e.is_update() && e.is_for(k)).copied();
+    if all.iter().any(|e| its(e) == Some(Takes::Exact) && !e.gone) {
+        all.iter_mut().filter(|e| its(e).is_some_and(|a| a != Takes::Exact)).for_each(|e| e.gives_way.push(k.path.clone()));
     }
 }
 
@@ -178,7 +176,8 @@ fn too_old(c: Console) -> String {
 }
 
 /// Whether a game takes an update.
-#[derive(Clone, Copy, PartialEq, Debug)]
+#[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Debug)]
+#[serde(rename_all = "kebab-case")]
 pub enum Takes {
     /// It was made for its very edition: others that fit give way to it.
     Exact,
@@ -356,7 +355,7 @@ impl Console {
         let before = all.clone();
         for e in found {
             match all.iter_mut().find(|a| a.path == e.path) {
-                Some(a) if a.place == e.place => *a = Extra { asked: a.asked.take(), unfit: a.unfit, exact: a.exact, older: a.older, ..e.clone() },
+                Some(a) if a.place == e.place => *a = Extra { answers: std::mem::take(&mut a.answers), ..e.clone() },
                 Some(a) => *a = e.clone(),
                 None => all.push(e.clone()),
             }
@@ -366,18 +365,21 @@ impl Console {
     }
 
     /// Ask the games that weren't asked yet whether they take their updates, which are made for one edition of a game each.
-    pub(super) fn ask_about_updates(self) {
+    pub(crate) fn ask_about_updates(self) {
         let games = self.games();
-        let waits = |e: &Extra, k: &Known| e.is_update() && e.is_for(k) && e.asked.as_ref() != Some(&k.path);
+        let waits = |e: &Extra, k: &Known| e.is_update() && e.is_for(k) && !e.answers.contains_key(&k.path);
         // (a runner that is asked about a disk that doesn't answer never ends)
-        for e in self.all_extras().into_iter().filter(|e| e.there) {
-            let Some(k) = games.values().find(|k| e.is_for(k)).filter(|k| waits(&e, k)) else { continue };
-            let Some(takes) = self.runner().takes_update(self, k, &e) else { continue };
+        // (a disc that a game is started from may take another than its first does)
+        let copies: Vec<Known> = games.values().flat_map(crate::xbox360::by_disc).collect();
+        let all = self.all_extras();
+        for (e, k) in all.iter().filter(|e| e.there).flat_map(|e| copies.iter().filter(move |k| waits(e, k)).map(move |k| (e, k))) {
+            let Some(takes) = self.runner().takes_update(self, k, e) else { continue };
             let _one = lock_games();
             let Ok(mut all) = util::json_to_change::<Vec<Extra>>(&self.extras_file()) else { return };
             if let Some(a) = all.iter_mut().find(|a| a.path == e.path) {
-                (a.asked, a.unfit) = (Some(k.path.clone()), matches!(takes, Takes::No | Takes::NotNewer));
-                (a.exact, a.older) = (takes == Takes::Exact, takes == Takes::NotNewer);
+                // (of a game that is there no longer)
+                a.answers.retain(|p, _| copies.iter().any(|k| k.path == *p));
+                a.answers.insert(k.path.clone(), takes);
                 let _ = write_json(&self.extras_file(), &all);
             }
         }
@@ -426,7 +428,7 @@ impl Console {
         // (what is there in another place isn't missing)
         let there = |e: &Extra| e.there || e.unsure || all.iter().any(|o| o.there && o.place.eq_ignore_ascii_case(&e.place));
         for e in &all {
-            let to = if e.is_refused_by(k) { if e.older { &mut older } else { &mut unfit } } else if there(e) { &mut used } else { &mut away };
+            let to = if e.is_refused_by(k) { if e.answers.get(&k.path) == Some(&Takes::NotNewer) { &mut older } else { &mut unfit } } else if there(e) { &mut used } else { &mut away };
             let name = e.title();
             if !to.contains(&name) {
                 to.push(name);

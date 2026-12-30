@@ -744,7 +744,10 @@ pub struct Known {
     /// Every disc of a game on several.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub discs: Vec<PathBuf>,
-    /// The PlayStations: how many discs the game has.
+    /// The Xbox 360: which disc each of those is. (0: it doesn't say. None at all: its runner didn't.)
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub disc_numbers: Vec<u32>,
+    /// The PlayStations and the Xbox 360: how many discs the game has.
     #[serde(skip_serializing_if = "is_zero")]
     pub disc_count: u32,
     #[serde(skip_serializing_if = "String::is_empty")]
@@ -856,7 +859,7 @@ pub fn askable() -> u32 {
 
 /// Held while a list of games is read, changed and written: games are added by several threads.
 /// Another copy of Pogue may add some at the same time, too.
-fn lock_games() -> (std::sync::MutexGuard<'static, ()>, Option<util::Alone>) {
+pub(crate) fn lock_games() -> (std::sync::MutexGuard<'static, ()>, Option<util::Alone>) {
     static ONE: std::sync::Mutex<()> = std::sync::Mutex::new(());
     (ONE.lock().unwrap_or_else(|e| e.into_inner()), util::alone("games"))
 }
@@ -889,7 +892,7 @@ pub fn read_json<T: serde::de::DeserializeOwned + Default>(file: &Path) -> T {
 }
 
 impl Console {
-    fn games_file(self) -> PathBuf {
+    pub(crate) fn games_file(self) -> PathBuf {
         self.dir().join("games.json")
     }
     pub fn games(self) -> BTreeMap<String, Known> {
@@ -925,7 +928,7 @@ impl Console {
         }
     }
 
-    fn games_to_change(self) -> Result<BTreeMap<String, Known>, String> {
+    pub(crate) fn games_to_change(self) -> Result<BTreeMap<String, Known>, String> {
         util::json_to_change(&self.games_file())
     }
 
@@ -1047,11 +1050,12 @@ impl Console {
                     Err(e) => failed.push(t!("{name}: {message}", name = title, message = e)),
                 }
             }
+            self.sort_out(&some);
             let one = lock_games();
             let mut all = self.games_to_change()?;
             for k in some {
-                let base = self.base(&k);
-                crate::folders::Kept::change(|kept| kept.removed.retain(|r| r.0 != self.source().key() || r.1 != base));
+                let out = [self.base(&k), self.out_as(&k)];
+                crate::folders::Kept::change(|kept| kept.removed.retain(|r| r.0 != self.source().key() || !out.contains(&r.1)));
                 let id = self.runner().keep(&mut all, k);
                 let game = self.to_game(&id, &all[&id]);
                 added.retain(|g| g.id != game.id);
@@ -1170,10 +1174,12 @@ impl Console {
                         continue;
                     }
                 };
-                if crate::folders::Kept::load().has(key, &self.base(&k)) {
+                let kept = crate::folders::Kept::load();
+                if kept.has(key, &self.base(&k)) || kept.has(key, &self.out_as(&k)) {
                     continue;
                 }
                 let name = k.name.clone();
+                self.sort_out(std::slice::from_ref(&k));
                 let _one = lock_games();
                 let mut all = match self.games_to_change() {
                     Ok(all) => all,
@@ -1198,8 +1204,23 @@ impl Console {
         self.ask_about_updates();
     }
 
+    /// What a game is called by among those the player took out.
+    fn out_as(self, k: &Known) -> String {
+        if self == Console::Xbox360 { crate::xbox360::out_as(k) } else { self.base(k) }
+    }
+
+    /// Before these are put among the games there are: which discs those with their ids are.
+    fn sort_out(self, with: &[Known]) {
+        if self == Console::Xbox360 && !with.is_empty() {
+            crate::xbox360::sort_out(self, &with.iter().map(|k| k.title_id.clone()).collect::<Vec<_>>());
+        }
+    }
+
     /// Put a game that was found among those there are. Its id, and whether it is new. `there`: whether a game's file is.
     fn join(self, all: &mut BTreeMap<String, Known>, mut k: Known, there: &dyn Fn(&str, &Path) -> bool) -> (String, bool) {
+        if self == Console::Xbox360 {
+            return crate::xbox360::join(all, k, there);
+        }
         let base = self.base(&k);
         let files = |k: &Known| if k.discs.is_empty() { vec![k.path.clone()] } else { k.discs.clone() };
         // (the original Xbox's games come in editions, which are games of their own)
@@ -1218,15 +1239,14 @@ impl Console {
             return (id, false);
         }
         let new: Vec<PathBuf> = files(&k).into_iter().filter(|f| !here.contains(f) && !here.iter().any(|h| same_disc(h, f))).collect();
-        let another = k.disc_count > 1 || self == Console::Xbox360 && k.hash != old.hash;
-        if !new.is_empty() && another {
+        if !new.is_empty() && k.disc_count > 1 {
             // (one that was moved takes the place of the one that is gone)
             let moved = |g: &&PathBuf| new.iter().any(|n| n.file_name() == g.file_name());
             let mut discs: Vec<PathBuf> = here.iter().chain(gone.iter().filter(|g| !moved(g))).chain(&new).cloned().collect();
             discs.sort_by_key(|d| d.file_name().map(|n| n.to_string_lossy().to_lowercase()));
             let mut o = old.clone();
             o.disc_count = o.disc_count.max(k.disc_count);
-            o.path = if self == Console::Xbox360 && here.contains(&old.path) { old.path.clone() } else { discs.iter().find(|d| !gone.contains(d)).unwrap_or(&discs[0]).clone() };
+            o.path = discs.iter().find(|d| !gone.contains(d)).unwrap_or(&discs[0]).clone();
             o.discs = discs;
             all.insert(id.clone(), o);
         } else if !here.contains(&old.path) {
@@ -1380,7 +1400,7 @@ impl Console {
         let settings = crate::settings::Settings::load();
         if settings.watch_games_folder || !settings.library_folders.is_empty() {
             crate::folders::Kept::change(|kept| {
-                kept.removed.insert((self.source().key().into(), self.base(&k), k.name.clone()));
+                kept.removed.insert((self.source().key().into(), self.out_as(&k), k.name.clone()));
             });
         }
         if let Some(i) = k.icon.as_ref().filter(|i| all.values().all(|o| o.icon.as_ref() != Some(i))) {
@@ -1824,6 +1844,12 @@ pub fn overlay_env_of(icon: Option<PathBuf>) -> Vec<(&'static str, String)> {
     vars
 }
 
+/// The disc `--run` was asked to start the game from, when that isn't the one it starts from by itself.
+pub const DISC_VAR: &str = "POGUE_START_DISC";
+fn disc_asked_for() -> Option<u32> {
+    std::env::var(DISC_VAR).ok()?.parse().ok()
+}
+
 /// Play a game from `--run`.
 pub fn run(c: Console, g: &Game) -> play::Outcome {
     let (key, player) = (controllers::key(&g.id), controllers::player());
@@ -1840,8 +1866,9 @@ pub fn run(c: Console, g: &Game) -> play::Outcome {
         }
         return session.failed(1, t!("what {console} games run on isn't here: open Pogue and start it from there", console = c.name()), None);
     }
-    if !k.path.exists() {
-        return session.failed(1, t!("its files aren't where they were: {path}", path = k.path.display()), None);
+    let on = disc_asked_for().map_or_else(|| k.path.clone(), |n| crate::xbox360::on_disc(&k, n).unwrap_or_default());
+    if !on.exists() {
+        return session.failed(1, t!("its files aren't where they were: {path}", path = on.display()), None);
     }
     #[cfg(feature = "dev")]
     if let Err(e) = crate::dev::check((c == Console::Linux).then_some(k.path.as_path())) {
@@ -1871,6 +1898,7 @@ pub fn run(c: Console, g: &Game) -> play::Outcome {
     let settings = crate::settings::Settings::load();
     let for_all = c.runner().for_every_game(&settings).into_iter().chain(crate::instances::peers_set(c, &settings));
     let mut more: Vec<std::ffi::OsString> = for_all.flat_map(|s| ["--set".into(), s.into()]).collect();
+    k.path = on;
     match c.runner().start_with(c, &k, &options) {
         Ok(a) => more.extend(a),
         Err(e) => return session.failed(1, e, None),

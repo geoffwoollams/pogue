@@ -612,7 +612,10 @@ fn console(w: &World, c: Console, id: &str, k: &Known) -> Offer {
     };
     // (what came with it from another computer is in the console's own folder, and has the box for what is installed)
     let own_data = c.own_data();
-    let its: Vec<Extra> = c.known_extras().into_iter().filter(|e| e.is_for(k) && !e.path.starts_with(&own_data)).collect();
+    // (another game with its id may have updates of its own)
+    let others: Vec<Known> = c.games().into_iter().filter(|(i, _)| i != id).map(|(_, x)| x).collect();
+    let is_anothers = |e: &Extra| e.is_refused_by(k) && others.iter().any(|x| e.is_for(x) && !e.is_refused_by(x));
+    let its: Vec<Extra> = c.known_extras().into_iter().filter(|e| e.is_for(k) && !is_anothers(e) && !e.path.starts_with(&own_data)).collect();
     let game: Vec<PathBuf> = std::iter::once(&k.path).chain(&k.discs).cloned().collect();
     let unsure;
     (o.extras, unsure) = extra_files(w, &k.name, &its, &game);

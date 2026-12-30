@@ -370,6 +370,8 @@ pub struct Gui {
     /// Games running or still shutting their prefix down: one that leaves it has its session recorded.
     alive: HashSet<String>,
     starting: HashMap<String, Instant>,
+    /// The disc a game was last started from, when it wasn't the first (`start_disc`): it may have to be started again.
+    from_disc: HashMap<String, u32>,
     /// The running games of which it was said that some of their extra content is missing.
     without: HashSet<String>,
     last_poll: Instant,
@@ -618,6 +620,7 @@ impl Gui {
             untold: HashSet::new(),
             alive: HashSet::new(),
             starting: HashMap::new(),
+            from_disc: HashMap::new(),
             without: HashSet::new(),
             last_poll: Instant::now() - Duration::from_secs(10),
             dialog: None,
@@ -1360,6 +1363,13 @@ impl Gui {
             crate::knownapps::decorate(&crate::knownapps::load(), &mut list);
             let _ = tx.send(list);
             wake();
+            // (two games that an earlier Pogue had as one)
+            if crate::xbox360::part_games() {
+                let mut list: Vec<App> = crate::others::scan(&on).iter().map(crate::others::to_app).collect();
+                crate::knownapps::decorate(&crate::knownapps::load(), &mut list);
+                let _ = tx.send(list);
+                wake();
+            }
             // (those that have none yet, after the library is on the screen)
             let icons = crate::gameicon::fill();
             if !icons.is_empty() {
@@ -1506,7 +1516,8 @@ impl Gui {
                 }
                 UiEvent::Start { id, several } => {
                     if let Some(a) = self.apps.iter().find(|a| a.id() == id).cloned() {
-                        self.start(&a, several);
+                        // (after a question about its start)
+                        self.start_as_asked(&a, several);
                     }
                 }
                 UiEvent::Beside { more, asked } => self.beside_consoles(more, asked),
@@ -1977,6 +1988,17 @@ impl Gui {
 
     /// `several`: for the players chosen for it, each with a console of their own.
     pub(super) fn start(&mut self, a: &App, several: bool) {
+        self.from_disc.remove(&a.play_key());
+        self.start_as_asked(a, several);
+    }
+
+    /// Start a game from another of its discs.
+    pub(super) fn start_disc(&mut self, a: &App, disc: u32) {
+        self.from_disc.insert(a.play_key(), disc);
+        self.start_as_asked(a, false);
+    }
+
+    fn start_as_asked(&mut self, a: &App, several: bool) {
         match playable::why(a) {
             Some(why @ playable::Why::Extras) => self.refuse(a, why),
             // (that may be over: it is asked now)
@@ -2004,7 +2026,7 @@ impl Gui {
         let at = self.ctx.input(|i| i.viewport().outer_rect.map(|r| r.center() * i.viewport().native_pixels_per_point.unwrap_or(1.0)));
         // (looked at before it starts: from then on it has its runner)
         let waited_for = a.id().strip_prefix("win:").and_then(crate::wingames::load).and_then(|g| crate::runners::waited_for(&g));
-        match play::start(a, fullscreen, several.then(|| at.map(|p| (p.x as i32, p.y as i32)))) {
+        match play::start(a, fullscreen, several.then(|| at.map(|p| (p.x as i32, p.y as i32))), self.from_disc.get(&a.play_key()).copied()) {
             Ok(()) => {
                 self.withdraw(&About::Game(a.play_key()));
                 self.starting.insert(a.play_key(), Instant::now());

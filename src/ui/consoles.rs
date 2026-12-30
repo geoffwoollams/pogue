@@ -78,6 +78,14 @@ pub(super) fn console_of(app: &App) -> Option<Console> {
     Console::of(app.other_source()?)
 }
 
+/// The discs a game can also be started from.
+pub(super) fn discs_of(app: &App) -> Vec<u32> {
+    if console_of(app) != Some(Console::Xbox360) {
+        return Vec::new();
+    }
+    crate::bundle::console_game(app).map(|(_, k)| crate::xbox360::other_discs(&k)).unwrap_or_default()
+}
+
 impl Gui {
     /// Add the consoles' games at these places (opened, dropped, picked or given to Pogue); what has none stays in
     /// `paths`. A disc that is damaged or has no game gets a message.

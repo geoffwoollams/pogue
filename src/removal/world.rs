@@ -538,7 +538,7 @@ impl World {
                     self.uses(&title, p, false);
                     self.uses_listed(&title, p);
                 }
-                for e in extras.iter().filter(|e| e.is_for(k)) {
+                for e in extras.iter().filter(|e| e.is_for(k) && !e.is_refused_by(k)) {
                     self.uses(&title, &e.path, e.path.is_dir());
                 }
                 for p in console_files(c, k).unwrap_or_default().iter().chain(&k.within) {

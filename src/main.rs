@@ -613,6 +613,12 @@ fn main() {
                 }
             }
             #[cfg(debug_assertions)]
+            "--test-xbox360-part" => {
+                // for testing: games that an earlier Pogue had as one are parted, as when the library is read. Says whether any were.
+                println!("{}", xbox360::part_games());
+                return;
+            }
+            #[cfg(debug_assertions)]
             "--test-icons" => {
                 // for testing: games without an icon get their program's, as when the library is read. Says which did.
                 let mut others = others::scan(&settings::Settings::load().sources_on);

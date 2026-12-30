@@ -233,6 +233,12 @@ impl Gui {
             if ui.add_enabled(!starting && off.is_none(), b).clicked() {
                 self.play(app)
             }
+            for n in super::consoles::discs_of(app) {
+                let b = egui::Button::new(t!("Start disc {n}", n)).min_size(egui::vec2(w, theme::HIGH));
+                if ui.add_enabled(!starting && off.is_none(), b).clicked() {
+                    self.start_disc(app, n);
+                }
+            }
             if self.offers_several(app) {
                 let b = egui::Button::new(t!("Several players…")).min_size(egui::vec2(w, theme::HIGH));
                 let mut b = ui.add_enabled(!starting && off.is_none(), b);
