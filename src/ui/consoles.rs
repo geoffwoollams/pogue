@@ -297,10 +297,7 @@ impl Gui {
         changed |= super::net_choice(ui, &mut o.net, None, all);
         let setting = c.setting_size(&self.settings);
         if !c.runner().resolutions().is_empty() {
-            let about = match c {
-                Console::Xbox360 => t!("Higher is sharper, and more work for the graphics card. Automatic is 2x on a graphics card with enough memory, and the console's own on a processor's built-in graphics. If a game is slow, or something looks wrong in it, try the console's own resolution."),
-                _ => t!("Higher is sharper, and more work for the graphics card. Automatic goes by the display on a graphics card with enough memory, and is the console's own on a processor's built-in graphics. If a game is slow, or something looks wrong in it, try the console's own resolution."),
-            };
+            let about = t!("Higher is sharper, and more work for the graphics card. Automatic is 2x on a graphics card with plenty of memory, and the console's own on all others. If a game is slow, or something looks wrong in it, try the console's own resolution.");
             changed |= size_ui(ui, c, &id, o, setting, about);
         }
         let extras = extras.lock().unwrap().clone();

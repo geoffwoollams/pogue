@@ -546,6 +546,12 @@ fn fitting(c: Console, part: (u32, u32), strong: bool) -> &'static str {
 /// The options each player's console is started with: with a smaller picture for a part of a screen, unless the game has a
 /// size of its own (`Console::in_force`).
 fn for_part(c: Console, o: &Options, setting: &str, part: Option<(u32, u32)>, strong: bool) -> Options {
+    let left = c.in_force(o, setting, None);
+    // (Automatic of the heavier consoles is small enough for any part, and their runners know it best)
+    let heavy = matches!(c, Console::Xbox | Console::Xbox360 | Console::Ps2 | Console::Ps3 | Console::Nintendo);
+    if heavy && c.own_size(&left).is_none() {
+        return left;
+    }
     c.in_force(o, setting, part.map(|p| fitting(c, p, strong)))
 }
 
@@ -850,16 +856,16 @@ mod tests {
         let part = Some((960, 540));
         let mut o = Options::default();
         assert_eq!(for_part(Console::Xbox, &o, "auto", None, true), o);
-        assert_eq!((for_part(Console::Xbox, &o, "auto", part, true).resolution, for_part(Console::Ps2, &o, "auto", part, true).set["resolution"].as_str()), (2, "2"));
+        assert_eq!((for_part(Console::Xbox, &o, "auto", part, true).resolution, for_part(Console::Psx, &o, "auto", part, true).set["resolution"].as_str()), (0, "3"));
         // the console's setting is never made larger for a part of a screen, and may be made smaller
         assert_eq!((for_part(Console::Xbox, &o, "1", part, true).resolution, for_part(Console::Xbox, &o, "4", part, true).resolution), (1, 2));
         assert_eq!(for_part(Console::Xbox, &o, "4", None, true).resolution, 4);
         assert_eq!(for_part(Console::Ps3, &o, "3", Some((1920, 1080)), true).set["resolution"], "1.5");
         o.resolution = 4;
         assert_eq!(for_part(Console::Xbox, &o, "1", part, true).resolution, 4);
-        // Automatic for this game fits the part too, whatever the console's setting
+        // Automatic for this game is Automatic in a part too, whatever the console's setting
         o.resolution = crate::consoles::AUTOMATIC;
-        assert_eq!((for_part(Console::Xbox, &o, "1", part, true).resolution, for_part(Console::Xbox, &o, "1", None, true).resolution), (2, 0));
+        assert_eq!((for_part(Console::Xbox, &o, "1", part, true).resolution, for_part(Console::Xbox, &o, "1", None, true).resolution), (0, 0));
         let screens = [("A", (0, 0)), ("B", (1920, 0))].map(|(n, at)| Screen { name: n.into(), at, size: hd });
         assert_eq!((screen_at(&screens, (1920, 5)).unwrap().name.as_str(), screen_at(&screens, (0, 1080))), ("B", None));
     }
