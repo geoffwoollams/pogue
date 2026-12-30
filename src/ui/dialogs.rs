@@ -257,9 +257,14 @@ impl Gui {
                         .on_hover_text(t!("The app's data folder (LocalState and the rest). Without it the copy starts as if new."));
                     if let Some(n) = net {
                         ui.label(t!("Network:")).on_hover_text(t!("What the copy can reach. BLOCK_NET, LOCAL_NET and INTERNET_ONLY in game.conf change it later."));
-                        ui.indent("net", |ui| for each in Net::ALL {
-                            theme::radio(ui, n, each, crate::i18n::tr(each.label())).on_hover_text(crate::i18n::tr(each.about()));
+                        let game = app.id().strip_prefix("win:").and_then(crate::wingames::load);
+                        let (here, may) = game.map_or((*n, &Net::ALL[..]), |g| self.export_nets(&g));
+                        ui.indent("net", |ui| for each in may {
+                            theme::radio(ui, n, *each, crate::i18n::tr(each.label())).on_hover_text(crate::i18n::tr(each.about()));
                         });
+                        if !may.contains(&here) {
+                            ui.dim(crate::export::whole_or_none());
+                        }
                     }
                     if store {
                         super::check(ui, appimage, t!("Make one AppImage file"))

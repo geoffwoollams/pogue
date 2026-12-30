@@ -76,10 +76,21 @@ pub fn conf_text(rt: &Runtime, name: &str) -> Option<String> {
     BUILTIN_CONFS.iter().find(|(n, _)| *n == name).map(|(_, t)| t.to_string())
 }
 
+/// All that a copy of a game in DOSBox can be kept to.
+pub const WHOLE_OR_NONE: [Net; 2] = [Net::Internet, Net::None];
+
+pub fn whole_or_none() -> String {
+    t!("Copies of DOS and Windows 3.x games and old Windows installations can only have the whole network or none. Choose \"{internet}\" or \"{none}\" for the copy.",
+       internet = crate::i18n::tr(Net::Internet.label()), none = crate::i18n::tr(Net::None.label()))
+}
+
 /// Whether a copy keeps its game to this level: its Wine does that, not Pogue. `native`: a DOS or Windows 3.x game or a whole
 /// Windows, whose DOSBox isn't one of Wine's programs; start.sh can only cut that off from the network altogether.
 fn can_keep_to(rt: &Runtime, net: Net, native: bool) -> Result<(), String> {
-    if matches!(net, Net::Remote | Net::Lan) && (native || !rt.knows_net(net)) {
+    if native && !WHOLE_OR_NONE.contains(&net) {
+        return Err(whole_or_none());
+    }
+    if matches!(net, Net::Remote | Net::Lan) && !rt.knows_net(net) {
         return Err(t!("This wine-pogue can't limit a game to \"{level}\" by itself, and in a copy Pogue doesn't do it. Update wine-pogue in Settings, or choose another network setting for the copy.", level = crate::i18n::tr(net.label())));
     }
     Ok(())

@@ -1559,6 +1559,10 @@ msgstr "{title} のアドオンコードをコピーしました：{entry}"
 msgid "Copies of the game on other computers in your network are found by themselves, for games that can be played together that way"
 msgstr "同じネットワーク上の他のコンピューターで動いている同じゲームを自動で見つけます。この方法で一緒に遊べるゲームが対象です"
 
+#: src/export.rs:84
+msgid "Copies of DOS and Windows 3.x games and old Windows installations can only have the whole network or none. Choose \"{internet}\" or \"{none}\" for the copy."
+msgstr "DOS や Windows 3.x のゲームと、昔の Windows 一式のコピーでは、ネットワークをすべて使うか、まったく使わないかのどちらかしか選べません。コピーには「{internet}」か「{none}」を選んでください。"
+
 #: src/ui/dialogs.rs:254
 msgid "Copies the game, Wine and everything they need into a folder of their own, to play without Pogue or move to another computer. A folder named after the game is made where you choose."
 msgstr "ゲームと Wine、必要なものすべてを専用のフォルダーにコピーし、Pogue なしでプレイしたり、別のコンピューターに移したりできるようにします。選んだ場所にゲーム名のフォルダーが作られます。"

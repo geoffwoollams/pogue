@@ -3316,10 +3316,17 @@ impl Gui {
         }
     }
 
-    /// What an exported copy begins with: the game's level here.
+    /// What a game may reach here, and what a copy of it can be kept to.
+    pub(super) fn export_nets(&self, g: &crate::wingames::WinGame) -> (crate::netlimit::Net, &'static [crate::netlimit::Net]) {
+        let may: &[_] = if g.kind() == crate::wingames::GameKind::Windows { &crate::netlimit::Net::ALL } else { &crate::export::WHOLE_OR_NONE };
+        (g.net.unwrap_or(self.settings.net_on(crate::netlimit::On::of_game(g))), may)
+    }
+
+    /// What an exported copy begins with: the game's level here, or no network where a copy can't be kept to that.
     pub(super) fn export_net(&mut self, a: &App) -> Option<crate::netlimit::Net> {
         if let Some(g) = a.id().strip_prefix("win:").and_then(crate::wingames::load) {
-            return Some(g.net.unwrap_or(self.settings.net_on(crate::netlimit::On::of_game(&g))));
+            let (net, may) = self.export_nets(&g);
+            return Some(if may.contains(&net) { net } else { crate::netlimit::Net::None });
         }
         a.is_uwp().then(|| {
             let all = self.settings.net_on(crate::netlimit::On::WinePogue);

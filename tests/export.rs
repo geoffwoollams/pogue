@@ -202,7 +202,10 @@ fn a_copy_keeps_to_its_network() {
 
     // DOSBox isn't one of Wine's programs: all or nothing
     assert_eq!(copy("internet", "", "Win3x", &[]).unwrap(), "  reached");
-    assert!(copy("lan", "", "Win3x", &[]).unwrap_err().contains("Local network only") && !h.0.join("out/Kites").exists());
+    for (all, options) in [("lan", &[][..]), ("internet", &["--internet-only"][..]), ("internet", &["--local-net"][..])] {
+        let said = copy(all, "", "Win3x", options).unwrap_err();
+        assert!(said.contains(r#"Choose "Internet" or "No network" for the copy"#) && !said.contains("Update") && !h.0.join("out/Kites").exists(), "{said}");
+    }
     let can = Command::new("unshare").args(["--map-current-user", "--net", "true"]).stderr(Stdio::null()).status().is_ok_and(|s| s.success());
     match copy("internet", "none", "Win3x", &[]) {
         Ok(s) => assert!(can && s == " 1 cut", "{s}"),

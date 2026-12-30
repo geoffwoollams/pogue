@@ -1568,6 +1568,10 @@ msgstr "Code d'extension du jeu {title} copié : {entry}"
 msgid "Copies of the game on other computers in your network are found by themselves, for games that can be played together that way"
 msgstr "Le jeu est détecté tout seul sur les autres ordinateurs de votre réseau, s'il permet de jouer ensemble de cette façon"
 
+#: src/export.rs:84
+msgid "Copies of DOS and Windows 3.x games and old Windows installations can only have the whole network or none. Choose \"{internet}\" or \"{none}\" for the copy."
+msgstr "Les copies de jeux DOS et Windows 3.x et d'installations d'anciens Windows ne peuvent utiliser que tout le réseau ou aucun. Choisissez « {internet} » ou « {none} » pour la copie."
+
 #: src/ui/dialogs.rs:254
 msgid "Copies the game, Wine and everything they need into a folder of their own, to play without Pogue or move to another computer. A folder named after the game is made where you choose."
 msgstr "Copie le jeu, Wine et tout ce dont ils ont besoin dans un dossier à part, pour jouer sans Pogue ou le déplacer sur un autre ordinateur. Un dossier au nom du jeu est créé à l'endroit choisi."
