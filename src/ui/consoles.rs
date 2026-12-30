@@ -16,6 +16,9 @@ use eframe::egui::{self, RichText};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
+/// What to know about a game, and how much room it takes on the console's hard disk. Whether they were looked up.
+type Facts = Arc<Mutex<(Vec<String>, Option<u64>, bool)>>;
+
 /// One console's.
 #[derive(Default)]
 pub(super) struct ConsoleUi {
@@ -25,7 +28,7 @@ pub(super) struct ConsoleUi {
     /// The game whose options the sidebar shows, its options, and what there is for it alone (None: being read).
     edit: Option<(String, Options, Arc<Mutex<Option<Extras>>>)>,
     /// What to know about a game, how much room it takes on the console's hard disk, and when that was looked up.
-    facts: Option<(String, Vec<String>, Option<u64>, std::time::Instant)>,
+    facts: Option<(String, Facts, std::time::Instant)>,
     players: Option<Players>,
     /// How much room each game's files take, once it was shown. None while it is counted.
     sizes: Arc<Mutex<std::collections::HashMap<String, Option<Option<u64>>>>>,
@@ -383,11 +386,22 @@ impl Gui {
     /// What the player should know about a game, and how much room it takes on the console's hard disk. Looked up again
     /// every few seconds: a game that was played changes both.
     pub(super) fn console_facts(&mut self, c: Console, id: &str) -> (Vec<String>, Option<u64>) {
+        let wake = self.wake();
         let f = &mut self.consoles[c as usize].facts;
-        if f.as_ref().is_none_or(|(i, .., at)| i != id || at.elapsed() > std::time::Duration::from_secs(10)) {
-            *f = Some((id.to_string(), c.notes(id), c.installed_size(id), std::time::Instant::now()));
+        // (on the side: what they are told by may be on a disk that takes its time)
+        let old = f.as_ref().filter(|f| f.0 == id).map(|(_, now, at)| (now.lock().unwrap().clone(), at.elapsed()));
+        if old.as_ref().is_none_or(|(now, at)| now.2 && *at > std::time::Duration::from_secs(10)) {
+            // (what was known is shown until then)
+            let to: Facts = Arc::new(Mutex::new(old.map(|(o, _)| (o.0, o.1, false)).unwrap_or_default()));
+            *f = Some((id.to_string(), to.clone(), std::time::Instant::now()));
+            let id = id.to_string();
+            std::thread::spawn(move || {
+                let new = std::panic::catch_unwind(|| (c.notes(&id), c.installed_size(&id))).unwrap_or_default();
+                *to.lock().unwrap() = (new.0, new.1, true);
+                wake();
+            });
         }
-        f.as_ref().map(|f| (f.1.clone(), f.2)).unwrap_or_default()
+        f.as_ref().map(|f| f.1.lock().unwrap().clone()).map(|f| (f.0, f.1)).unwrap_or_default()
     }
 
     /// Whether a game can be started: a PlayStation 2 game needs a BIOS, which is asked for. A game that takes minutes
@@ -446,6 +460,28 @@ impl Gui {
         }).inner
     }
 
+    pub(super) fn without_dialog(&mut self, ui: &mut egui::Ui, a: &App, asks: &crate::play::Asks) -> Outcome {
+        let [question, missing, about] = crate::run_mode::without_text(&self.title_of(a), &asks.names);
+        ui.heading(question);
+        ui.label(missing);
+        ui.label(about);
+        ui.add_space(8.0);
+        ui.horizontal(|ui| {
+            if ui.button(t!("Start without them")).clicked() {
+                let (app, several, ctx) = (a.clone(), asks.several, self.jobs.ctx());
+                // (its disk may still not answer)
+                std::thread::spawn(move || {
+                    if let Some((c, k)) = crate::bundle::console_game(&app) {
+                        c.go_without_extras(&k);
+                    }
+                    ctx.ui(crate::jobs::UiEvent::Start { id: app.id(), several });
+                });
+                return Outcome::Close;
+            }
+            if ui.button(RichText::new(t!("Not now")).bold()).clicked() { Outcome::Close } else { Outcome::Keep }
+        }).inner
+    }
+
     pub(super) fn test_console_dialog(&mut self, which: &str) {
         let selected = self.selected.as_ref().and_then(|id| self.apps.iter().find(|a| &a.id() == id)).cloned();
         match (which, selected) {
@@ -460,6 +496,7 @@ impl Gui {
             ("several", Some(app)) => self.ask_several(&app),
             ("earlier", Some(app)) => self.earlier_saves(&app),
             ("unpack", _) => self.ask(Dialog::Unpack { archives: vec![("/games/A game.zip".into(), 3 << 30, None)] }),
+            ("without", Some(app)) => self.ask(Dialog::Without { app, asks: crate::play::Asks { names: vec!["Map Pack 1".into(), "Map Pack 2".into()], several: false } }),
             ("folders", _) => self.ask(Dialog::FromFolders { hidden: false }),
             ("export", Some(app)) => {
                 let net = self.export_net(&app);

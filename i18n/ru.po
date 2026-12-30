@@ -1775,6 +1775,26 @@ msgstr "Переместить в корзину и её обновления и
 msgid "To play with them again, you have to install them again."
 msgstr "Чтобы снова играть с ними, их придётся установить заново."
 
+#: src/run_mode.rs
+msgid "{title} was started without these, which aren't where they were: {names}"
+msgstr "Игра {title} запущена без них, так как их нет на прежнем месте: {names}"
+
+#: src/run_mode.rs
+msgid "Start without them"
+msgstr "Запустить без них"
+
+#: src/run_mode.rs
+msgid "If they are on another disk or a network share, connect that first. Without them, the game may not open your saves, or may harm them."
+msgstr "Если они на другом диске или в сетевой папке, сначала подключите этот диск или папку. Без них игра может не открыть ваши сохранения или повредить их."
+
+#: src/run_mode.rs
+msgid "These aren't where they were: {names}"
+msgstr "Их нет на прежнем месте: {names}"
+
+#: src/run_mode.rs
+msgid "Start {title} without all of its extra content?"
+msgstr "Запустить {title} без части дополнений?"
+
 #: src/ui/consoles.rs:226
 msgid "Also move what the game installed to the Trash ({size})"
 msgstr "Переместить в корзину и то, что установила игра ({size})"

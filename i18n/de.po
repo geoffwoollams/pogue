@@ -1766,6 +1766,26 @@ msgstr "Auch Updates und Zusatzinhalte des Spiels in den Papierkorb verschieben 
 msgid "To play with them again, you have to install them again."
 msgstr "Um wieder damit zu spielen, müssen Sie sie erneut installieren."
 
+#: src/run_mode.rs
+msgid "{title} was started without these, which aren't where they were: {names}"
+msgstr "{title} wurde ohne diese gestartet, weil sie nicht mehr da sind, wo sie waren: {names}"
+
+#: src/run_mode.rs
+msgid "Start without them"
+msgstr "Ohne sie starten"
+
+#: src/run_mode.rs
+msgid "If they are on another disk or a network share, connect that first. Without them, the game may not open your saves, or may harm them."
+msgstr "Wenn sie auf einem anderen Laufwerk oder einer Netzwerkfreigabe liegen, stellen Sie zuerst die Verbindung dazu her. Ohne sie öffnet das Spiel Ihre Spielstände vielleicht nicht oder beschädigt sie."
+
+#: src/run_mode.rs
+msgid "These aren't where they were: {names}"
+msgstr "Diese sind nicht mehr da, wo sie waren: {names}"
+
+#: src/run_mode.rs
+msgid "Start {title} without all of its extra content?"
+msgstr "{title} ohne vollständige Zusatzinhalte starten?"
+
 #: src/ui/consoles.rs:226
 msgid "Also move what the game installed to the Trash ({size})"
 msgstr "Auch in den Papierkorb verschieben, was das Spiel installiert hat ({size})"

@@ -99,6 +99,19 @@ fn run_other(id: &str, from_gui: bool) -> i32 {
     } else {
         crate::others::run(&game)
     };
+    if let Some(asks) = play::record(&crate::controllers::key(id)).last_asks {
+        // (the library asks by itself)
+        if !from_gui && ask_without(&game.title, &asks.names) {
+            if let Some((c, k)) = crate::bundle::console_game(&as_app) {
+                c.go_without_extras(&k);
+            }
+            // (a process has one window only, and the game may need one for what goes wrong)
+            if let Some(exe) = crate::selfinstall::exe_path() {
+                crate::selfinstall::restart(&exe);
+            }
+        }
+        return o.exit;
+    }
     let failed = !o.stopped && (o.error.is_some() || (o.exit != 0 && o.seconds < 20));
     crate::arcade::log::over(&o, failed);
     if failed && crate::arcade::is_on() {
@@ -205,6 +218,63 @@ pub fn main(pkg: &str, from_gui: bool, open: Option<String>) -> i32 {
         show_error(t!("{title} didn't run", title = app.title()), what, o.log, o.crash, report);
     }
     o.exit
+}
+
+/// What a player is asked before a game starts without some of its updates and extra content: the question, what is missing,
+/// and what may come of it.
+pub fn without_text(title: &str, names: &[String]) -> [String; 3] {
+    [t!("Start {title} without all of its extra content?", title),
+     t!("These aren't where they were: {names}", names = names.join(", ")),
+     t!("If they are on another disk or a network share, connect that first. Without them, the game may not open your saves, or may harm them.").to_string()]
+}
+
+struct WithoutWindow {
+    text: [String; 3],
+    yes: std::sync::Arc<std::sync::atomic::AtomicBool>,
+}
+
+impl eframe::App for WithoutWindow {
+    fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
+        crate::ui::mirror::input(ctx, raw);
+        crate::ui::theme::letters(ctx, raw);
+    }
+    fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        egui::CentralPanel::default().frame(crate::ui::theme::page(ctx)).show(ctx, |ui| {
+            ui.heading(&self.text[0]);
+            ui.label(&self.text[1]);
+            ui.label(&self.text[2]);
+            ui.add_space(8.0);
+            ui.horizontal_wrapped(|ui| {
+                let yes = ui.button(t!("Start without them")).clicked();
+                if yes {
+                    self.yes.store(true, std::sync::atomic::Ordering::SeqCst);
+                }
+                if ui.button(t!("Not now")).clicked() || yes {
+                    ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+                }
+            });
+        });
+    }
+}
+
+/// Ask that in a window of its own. No, where there can't be one.
+fn ask_without(title: &str, names: &[String]) -> bool {
+    let yes = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let (text, said) = (without_text(title, names), yes.clone());
+    let opts = eframe::NativeOptions {
+        viewport: egui::ViewportBuilder::default().with_title(title).with_app_id(crate::selfinstall::APP_ID).with_inner_size([640.0, 260.0])
+            .with_icon(std::sync::Arc::new(crate::ui::icon_data())),
+        ..Default::default()
+    };
+    let shown = eframe::run_native(crate::paths::NAME, opts, Box::new(move |cc| {
+        crate::ui::theme::setup(&cc.egui_ctx, Settings::load().theme);
+        crate::ui::fonts::language_changed(&cc.egui_ctx);
+        Ok(Box::new(WithoutWindow { text, yes }))
+    }));
+    if let Err(e) = shown {
+        eprintln!("pogue: {e}");
+    }
+    said.load(std::sync::atomic::Ordering::SeqCst)
 }
 
 /// The app, wine-pogue's version and the run's log, for "Submit Report" (crash_report.rs).

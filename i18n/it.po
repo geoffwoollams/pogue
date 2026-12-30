@@ -1766,6 +1766,26 @@ msgstr "Sposta nel cestino anche i suoi aggiornamenti e contenuti aggiuntivi ({s
 msgid "To play with them again, you have to install them again."
 msgstr "Per usarli di nuovo nel gioco, dovrai reinstallarli."
 
+#: src/run_mode.rs
+msgid "{title} was started without these, which aren't where they were: {names}"
+msgstr "{title} è stato avviato senza questi, che non sono più dov'erano: {names}"
+
+#: src/run_mode.rs
+msgid "Start without them"
+msgstr "Avvia senza"
+
+#: src/run_mode.rs
+msgid "If they are on another disk or a network share, connect that first. Without them, the game may not open your saves, or may harm them."
+msgstr "Se sono su un altro disco o su una condivisione di rete, collega prima il disco o la condivisione. Senza, il gioco potrebbe non aprire i tuoi salvataggi o danneggiarli."
+
+#: src/run_mode.rs
+msgid "These aren't where they were: {names}"
+msgstr "Questi non sono più dov'erano: {names}"
+
+#: src/run_mode.rs
+msgid "Start {title} without all of its extra content?"
+msgstr "Avviare {title} anche se mancano dei contenuti aggiuntivi?"
+
 #: src/ui/consoles.rs:226
 msgid "Also move what the game installed to the Trash ({size})"
 msgstr "Sposta nel cestino anche ciò che il gioco ha installato ({size})"

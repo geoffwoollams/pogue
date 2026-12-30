@@ -42,6 +42,8 @@ pub enum Dialog {
     FromFolders { hidden: bool },
     /// Archives that were opened, how much room each takes unpacked, and how much there is.
     Unpack { archives: Vec<(PathBuf, u64, Option<u64>)> },
+    /// A game some of whose updates and extra content aren't there: whether it is started all the same.
+    Without { app: App, asks: crate::play::Asks },
     /// A game's earlier saves, to go back to one (history.rs).
     EarlierSaves(Box<super::history::Earlier>),
     /// The first Android games: what is downloaded for them (android.rs), and how much.
@@ -437,6 +439,7 @@ impl Gui {
                     }).inner
                 })
             }
+            Dialog::Without { app, asks } => modal(ctx, "without", 520.0, |ui| self.without_dialog(ui, app, asks)),
             Dialog::Unpack { archives } => modal(ctx, "unpack", 520.0, |ui| self.unpack_dialog(ui, archives)),
             Dialog::AndroidFirst { files, size } => modal(ctx, "androidfirst", 560.0, |ui| self.android_first_dialog(ui, files, *size)),
             Dialog::ConsoleFirst { console, places, size } => modal(ctx, "consolefirst", 520.0, |ui| self.console_first_dialog(ui, *console, places, *size)),

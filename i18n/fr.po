@@ -1766,6 +1766,26 @@ msgstr "Placer aussi dans la corbeille ses mises à jour et contenus supplément
 msgid "To play with them again, you have to install them again."
 msgstr "Pour rejouer avec, il faudra les réinstaller."
 
+#: src/run_mode.rs
+msgid "{title} was started without these, which aren't where they were: {names}"
+msgstr "{title} a démarré sans ceux-ci, qui ne sont plus à leur place : {names}"
+
+#: src/run_mode.rs
+msgid "Start without them"
+msgstr "Lancer sans eux"
+
+#: src/run_mode.rs
+msgid "If they are on another disk or a network share, connect that first. Without them, the game may not open your saves, or may harm them."
+msgstr "S'ils sont sur un autre disque ou un partage réseau, connectez-le d'abord. Sans eux, le jeu risque de ne pas ouvrir vos sauvegardes, ou de les abîmer."
+
+#: src/run_mode.rs
+msgid "These aren't where they were: {names}"
+msgstr "Ceux-ci ne sont plus à leur place : {names}"
+
+#: src/run_mode.rs
+msgid "Start {title} without all of its extra content?"
+msgstr "Lancer {title} sans tous ses contenus supplémentaires ?"
+
 #: src/ui/consoles.rs:226
 msgid "Also move what the game installed to the Trash ({size})"
 msgstr "Placer aussi dans la corbeille ce que le jeu a installé ({size})"

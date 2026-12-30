@@ -1775,6 +1775,26 @@ msgstr "Przenieś do kosza także jej aktualizacje i dodatkową zawartość ({si
 msgid "To play with them again, you have to install them again."
 msgstr "Aby znów z nimi grać, trzeba je zainstalować od nowa."
 
+#: src/run_mode.rs
+msgid "{title} was started without these, which aren't where they were: {names}"
+msgstr "Gra {title} została uruchomiona bez tych elementów, bo nie ma ich tam, gdzie były: {names}"
+
+#: src/run_mode.rs
+msgid "Start without them"
+msgstr "Uruchom bez nich"
+
+#: src/run_mode.rs
+msgid "If they are on another disk or a network share, connect that first. Without them, the game may not open your saves, or may harm them."
+msgstr "Jeśli są na innym dysku lub udziale sieciowym, najpierw go podłącz. Bez nich gra może nie otworzyć twoich zapisów albo je uszkodzić."
+
+#: src/run_mode.rs
+msgid "These aren't where they were: {names}"
+msgstr "Nie ma ich tam, gdzie były: {names}"
+
+#: src/run_mode.rs
+msgid "Start {title} without all of its extra content?"
+msgstr "Uruchomić {title} bez całej dodatkowej zawartości?"
+
 #: src/ui/consoles.rs:226
 msgid "Also move what the game installed to the Trash ({size})"
 msgstr "Przenieś do kosza także to, co zainstalowała gra ({size})"

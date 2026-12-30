@@ -1757,6 +1757,26 @@ msgstr "ย้ายอัปเดตและเนื้อหาเพิ่
 msgid "To play with them again, you have to install them again."
 msgstr "หากต้องการเล่นกับสิ่งเหล่านี้อีก ต้องติดตั้งใหม่"
 
+#: src/run_mode.rs
+msgid "{title} was started without these, which aren't where they were: {names}"
+msgstr "{title} เริ่มโดยไม่มีสิ่งเหล่านี้ เพราะไม่อยู่ที่เดิมแล้ว: {names}"
+
+#: src/run_mode.rs
+msgid "Start without them"
+msgstr "เริ่มโดยไม่มีสิ่งเหล่านี้"
+
+#: src/run_mode.rs
+msgid "If they are on another disk or a network share, connect that first. Without them, the game may not open your saves, or may harm them."
+msgstr "หากอยู่ในดิสก์อื่นหรือโฟลเดอร์เครือข่าย ให้เชื่อมต่อก่อน หากไม่มีสิ่งเหล่านี้ เกมอาจเปิดเซฟของคุณไม่ได้หรือทำให้เซฟเสียหาย"
+
+#: src/run_mode.rs
+msgid "These aren't where they were: {names}"
+msgstr "สิ่งเหล่านี้ไม่อยู่ที่เดิมแล้ว: {names}"
+
+#: src/run_mode.rs
+msgid "Start {title} without all of its extra content?"
+msgstr "ต้องการเริ่ม {title} ทั้งที่เนื้อหาเพิ่มเติมไม่ครบหรือไม่?"
+
 #: src/ui/consoles.rs:226
 msgid "Also move what the game installed to the Trash ({size})"
 msgstr "ย้ายสิ่งที่เกมติดตั้งไว้ไปที่ถังขยะด้วย ({size})"

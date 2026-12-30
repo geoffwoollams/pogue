@@ -1802,6 +1802,26 @@ msgstr "نقل تحديثاتها ومحتواها الإضافي أيضاً إ�
 msgid "To play with them again, you have to install them again."
 msgstr "لاستخدام التحديثات والمحتوى الإضافي مرة أخرى، يجب تثبيتها من جديد."
 
+#: src/run_mode.rs
+msgid "{title} was started without these, which aren't where they were: {names}"
+msgstr "بدأت لعبة {title} من دون هذه، إذ لم تعد في مكانها: {names}"
+
+#: src/run_mode.rs
+msgid "Start without them"
+msgstr "البدء من دونها"
+
+#: src/run_mode.rs
+msgid "If they are on another disk or a network share, connect that first. Without them, the game may not open your saves, or may harm them."
+msgstr "إذا كانت على قرص آخر أو مشاركة شبكة، فيجب توصيل القرص أو المشاركة أولاً. من دونها قد لا تفتح اللعبة ملفات حفظك، أو قد تتلفها."
+
+#: src/run_mode.rs
+msgid "These aren't where they were: {names}"
+msgstr "لم تعد هذه في مكانها: {names}"
+
+#: src/run_mode.rs
+msgid "Start {title} without all of its extra content?"
+msgstr "هل تريد بدء {title} رغم عدم اكتمال المحتوى الإضافي؟"
+
 #: src/ui/consoles.rs:226
 msgid "Also move what the game installed to the Trash ({size})"
 msgstr "نقل ما ثبّتته اللعبة أيضاً إلى سلة المهملات ({size})"

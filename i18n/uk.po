@@ -1775,6 +1775,26 @@ msgstr "Перемістити до смітника й її оновлення 
 msgid "To play with them again, you have to install them again."
 msgstr "Щоб знову грати з ними, їх доведеться встановити заново."
 
+#: src/run_mode.rs
+msgid "{title} was started without these, which aren't where they were: {names}"
+msgstr "Гру {title} запущено без них, бо їх немає на попередньому місці: {names}"
+
+#: src/run_mode.rs
+msgid "Start without them"
+msgstr "Запустити без них"
+
+#: src/run_mode.rs
+msgid "If they are on another disk or a network share, connect that first. Without them, the game may not open your saves, or may harm them."
+msgstr "Якщо вони на іншому диску або мережевому ресурсі, спершу під'єднайте його. Без них гра може не відкрити ваші збереження або пошкодити їх."
+
+#: src/run_mode.rs
+msgid "These aren't where they were: {names}"
+msgstr "Їх немає на попередньому місці: {names}"
+
+#: src/run_mode.rs
+msgid "Start {title} without all of its extra content?"
+msgstr "Запустити {title} без частини доповнень?"
+
 #: src/ui/consoles.rs:226
 msgid "Also move what the game installed to the Trash ({size})"
 msgstr "Перемістити до смітника й те, що встановила гра ({size})"

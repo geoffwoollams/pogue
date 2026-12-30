@@ -1766,6 +1766,26 @@ msgstr "Güncellemelerini ve ek içeriğini de çöp kutusuna taşı ({size})"
 msgid "To play with them again, you have to install them again."
 msgstr "Onlarla yeniden oynamak için onları yeniden yüklemeniz gerekir."
 
+#: src/run_mode.rs
+msgid "{title} was started without these, which aren't where they were: {names}"
+msgstr "{title} şunlar olmadan başlatıldı, çünkü eski yerlerinde değiller: {names}"
+
+#: src/run_mode.rs
+msgid "Start without them"
+msgstr "Onlarsız başlat"
+
+#: src/run_mode.rs
+msgid "If they are on another disk or a network share, connect that first. Without them, the game may not open your saves, or may harm them."
+msgstr "Başka bir diskte veya ağ paylaşımındaysalar önce onu bağlayın. Onlar olmadan oyun kayıtlarınızı açamayabilir veya onlara zarar verebilir."
+
+#: src/run_mode.rs
+msgid "These aren't where they were: {names}"
+msgstr "Bunlar eski yerlerinde değil: {names}"
+
+#: src/run_mode.rs
+msgid "Start {title} without all of its extra content?"
+msgstr "{title}, ek içeriğinin tamamı olmadan başlatılsın mı?"
+
 #: src/ui/consoles.rs:226
 msgid "Also move what the game installed to the Trash ({size})"
 msgstr "Oyunun yüklediklerini de çöp kutusuna taşı ({size})"

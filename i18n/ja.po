@@ -1757,6 +1757,26 @@ msgstr "アップデートと追加コンテンツもゴミ箱に移動する（
 msgid "To play with them again, you have to install them again."
 msgstr "もう一度使って遊ぶには、再インストールが必要です。"
 
+#: src/run_mode.rs
+msgid "{title} was started without these, which aren't where they were: {names}"
+msgstr "元の場所に見つからないため、{title} はこれらを使わずに起動しました：{names}"
+
+#: src/run_mode.rs
+msgid "Start without them"
+msgstr "このまま起動する"
+
+#: src/run_mode.rs
+msgid "If they are on another disk or a network share, connect that first. Without them, the game may not open your saves, or may harm them."
+msgstr "別のディスクやネットワーク共有にある場合は、先に接続してください。これらがないと、ゲームがセーブデータを開けなかったり、破損させたりすることがあります。"
+
+#: src/run_mode.rs
+msgid "These aren't where they were: {names}"
+msgstr "元の場所に見つかりません：{names}"
+
+#: src/run_mode.rs
+msgid "Start {title} without all of its extra content?"
+msgstr "追加コンテンツが揃っていないまま {title} を起動しますか？"
+
 #: src/ui/consoles.rs:226
 msgid "Also move what the game installed to the Trash ({size})"
 msgstr "ゲームがインストールしたデータもゴミ箱に移動する（{size}）"

@@ -1766,6 +1766,26 @@ msgstr "इसके अपडेट और अतिरिक्त कॉन�
 msgid "To play with them again, you have to install them again."
 msgstr "इनके साथ फिर से खेलने के लिए इन्हें दोबारा इंस्टॉल करना होगा."
 
+#: src/run_mode.rs
+msgid "{title} was started without these, which aren't where they were: {names}"
+msgstr "{title} इनके बिना शुरू हुआ, क्योंकि ये अपनी जगह पर नहीं हैं: {names}"
+
+#: src/run_mode.rs
+msgid "Start without them"
+msgstr "इनके बिना शुरू करें"
+
+#: src/run_mode.rs
+msgid "If they are on another disk or a network share, connect that first. Without them, the game may not open your saves, or may harm them."
+msgstr "अगर ये किसी दूसरी डिस्क या नेटवर्क शेयर पर हैं, तो पहले उसे कनेक्ट करें. इनके बिना हो सकता है कि गेम आपकी सेव फ़ाइलें न खोले, या उन्हें खराब कर दे."
+
+#: src/run_mode.rs
+msgid "These aren't where they were: {names}"
+msgstr "ये अपनी जगह पर नहीं हैं: {names}"
+
+#: src/run_mode.rs
+msgid "Start {title} without all of its extra content?"
+msgstr "{title} को उसके पूरे अतिरिक्त कॉन्टेंट के बिना शुरू करें?"
+
 #: src/ui/consoles.rs:226
 msgid "Also move what the game installed to the Trash ({size})"
 msgstr "गेम ने जो इंस्टॉल किया, वह भी ट्रैश में डालें ({size})"

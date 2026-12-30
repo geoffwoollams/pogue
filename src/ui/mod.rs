@@ -60,7 +60,7 @@ use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{channel, Receiver, Sender};
 use std::sync::{Arc, Mutex};
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime};
 
 /// What the file picker offers as disc images (lower and upper case: the picker matches case on Linux).
 const DISC_EXTENSIONS: &[&str] = &["iso", "ISO", "cue", "CUE", "bin", "BIN", "img", "IMG", "mdf", "MDF", "mds", "MDS", "ccd", "CCD",
@@ -370,6 +370,8 @@ pub struct Gui {
     /// Games running or still shutting their prefix down: one that leaves it has its session recorded.
     alive: HashSet<String>,
     starting: HashMap<String, Instant>,
+    /// The running games of which it was said that some of their extra content is missing.
+    without: HashSet<String>,
     last_poll: Instant,
     dialog: Option<Dialog>,
     /// Questions waiting for the one open to close (several things dropped at once): asked one after another.
@@ -607,6 +609,7 @@ impl Gui {
             untold: HashSet::new(),
             alive: HashSet::new(),
             starting: HashMap::new(),
+            without: HashSet::new(),
             last_poll: Instant::now() - Duration::from_secs(10),
             dialog: None,
             asks: Default::default(),
@@ -1475,6 +1478,11 @@ impl Gui {
                     self.open_looked(paths);
                     self.looked.clear();
                 }
+                UiEvent::Start { id, several } => {
+                    if let Some(a) = self.apps.iter().find(|a| a.id() == id).cloned() {
+                        self.start(&a, several);
+                    }
+                }
                 UiEvent::Beside { more, asked } => self.beside_consoles(more, asked),
                 UiEvent::Unpacked { archive, dir } => self.unpacked(&archive, dir),
                 UiEvent::Exported(p) => {
@@ -1643,6 +1651,14 @@ impl Gui {
             let alive: HashSet<String> = self.records.alive().into_iter().collect();
             for key in self.alive.difference(&alive).cloned().collect::<Vec<_>>() {
                 self.withdraw(&About::Of("controller", key.clone()));
+                self.withdraw(&About::Of("without", key.clone()));
+                self.game_ended(&key);
+            }
+            // (and one that ended between two looks)
+            let over: Vec<String> = self.starting.iter().filter(|(k, t)| !self.alive.contains(*k) && !alive.contains(*k) && self.records.is_over(k, SystemTime::now() - t.elapsed()))
+                .map(|s| s.0.clone()).collect();
+            for key in over {
+                self.starting.remove(&key);
                 self.game_ended(&key);
             }
             self.alive = alive;
@@ -1680,6 +1696,7 @@ impl Gui {
             }
             self.starting.retain(|k, t| !now.contains(k) && t.elapsed() < Duration::from_secs(8));
             self.running = now;
+            self.say_whats_missing();
         }
     }
 
@@ -1687,6 +1704,17 @@ impl Gui {
         let r = play::record(key);
         let game = crate::controllers::game_of(key).0;
         let title = self.apps.iter().find(|a| a.play_key() == game).map(|a| self.title_of(a)).unwrap_or_else(|| key.to_string());
+        if let Some(asks) = r.last_asks {
+            if let Some(app) = self.apps.iter().find(|a| a.play_key() == game).cloned() {
+                if !self.dialog.iter().chain(&self.asks).any(|d| matches!(d, Dialog::Without { app: a, .. } if a.id() == app.id())) {
+                    self.ask(Dialog::Without { app, asks });
+                    if std::mem::take(&mut self.minimized_for_game) {
+                        self.ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(false));
+                    }
+                }
+            }
+            return;
+        }
         let short = util::now().saturating_sub(r.last_played) < 25;
         if !r.last_stopped && (r.last_crash.is_some() || r.last_error.is_some() || (r.last_exit.unwrap_or(0) != 0 && short)) {
             self.failure_notice(key, &r, &title);

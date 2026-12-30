@@ -1807,6 +1807,18 @@ pub fn run(c: Console, g: &Game) -> play::Outcome {
     if let Err(e) = Options::check(c, g.native_id()) {
         return session.failed(1, e, None);
     }
+    // (whoever plays at a station doesn't know what the owner has)
+    let missing = if crate::arcade::is_on() { Vec::new() } else { c.missing_extras(&k) };
+    if !missing.is_empty() {
+        // (a save made with them may need them)
+        let several = crate::instances::asked_for().is_some();
+        let players = if several { 1..=c.all_data().len().max(1) } else { player..=player };
+        if players.into_iter().any(|n| !c.runner().kept(c, &c.data_of(n), &k).is_empty()) {
+            return session.asks(missing, several);
+        }
+        c.go_without_extras(&k);
+        session.without(&missing);
+    }
     let mut options = Options::load(c, g.native_id());
     if c.runner().has_fixes() || c.runner().strict_patches() && !options.patches.is_empty() {
         if let Some(there) = c.patches_for(&k) {

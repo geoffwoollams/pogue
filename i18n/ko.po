@@ -1757,6 +1757,26 @@ msgstr "업데이트와 추가 콘텐츠도 휴지통으로 이동({size})"
 msgid "To play with them again, you have to install them again."
 msgstr "다시 사용하려면 다시 설치해야 합니다."
 
+#: src/run_mode.rs
+msgid "{title} was started without these, which aren't where they were: {names}"
+msgstr "원래 있던 곳에 없어서 {title}이(가) 이것 없이 시작되었습니다: {names}"
+
+#: src/run_mode.rs
+msgid "Start without them"
+msgstr "이것 없이 시작"
+
+#: src/run_mode.rs
+msgid "If they are on another disk or a network share, connect that first. Without them, the game may not open your saves, or may harm them."
+msgstr "다른 디스크나 네트워크 공유에 있다면 먼저 연결하세요. 이것 없이는 게임이 저장 데이터를 열지 못하거나 손상시킬 수 있습니다."
+
+#: src/run_mode.rs
+msgid "These aren't where they were: {names}"
+msgstr "원래 있던 곳에 없습니다: {names}"
+
+#: src/run_mode.rs
+msgid "Start {title} without all of its extra content?"
+msgstr "추가 콘텐츠가 다 갖춰지지 않은 채로 {title}을(를) 시작할까요?"
+
 #: src/ui/consoles.rs:226
 msgid "Also move what the game installed to the Trash ({size})"
 msgstr "게임이 설치한 데이터도 휴지통으로 이동({size})"

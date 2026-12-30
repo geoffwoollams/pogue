@@ -1757,6 +1757,26 @@ msgstr "Chuyển cả bản cập nhật và nội dung thêm của game vào th
 msgid "To play with them again, you have to install them again."
 msgstr "Để chơi cùng chúng lần nữa, bạn phải cài đặt lại."
 
+#: src/run_mode.rs
+msgid "{title} was started without these, which aren't where they were: {names}"
+msgstr "{title} đã khởi động mà không có những mục này vì chúng không còn ở chỗ cũ: {names}"
+
+#: src/run_mode.rs
+msgid "Start without them"
+msgstr "Khởi động mà không có chúng"
+
+#: src/run_mode.rs
+msgid "If they are on another disk or a network share, connect that first. Without them, the game may not open your saves, or may harm them."
+msgstr "Nếu chúng nằm trên ổ đĩa khác hoặc thư mục mạng, hãy kết nối trước. Nếu thiếu chúng, game có thể không mở được bản lưu của bạn hoặc làm hỏng bản lưu."
+
+#: src/run_mode.rs
+msgid "These aren't where they were: {names}"
+msgstr "Những mục này không còn ở chỗ cũ: {names}"
+
+#: src/run_mode.rs
+msgid "Start {title} without all of its extra content?"
+msgstr "Khởi động {title} khi thiếu một phần nội dung thêm?"
+
 #: src/ui/consoles.rs:226
 msgid "Also move what the game installed to the Trash ({size})"
 msgstr "Chuyển cả những gì game đã cài đặt vào thùng rác ({size})"

@@ -362,3 +362,281 @@ fn extra_content_is_used_from_where_it_is() {
     let there = to.data("xbox360/data/content/0000000000000000/425307DB");
     assert_eq!((std::fs::read_dir(there.join("00000002")).unwrap().count(), std::fs::read_dir(there.join("000B0000")).unwrap().count()), (2, 1));
 }
+
+impl Home {
+    fn file(&self, name: &str, text: &str) -> String {
+        let f = self.0.join("games").join(name);
+        std::fs::create_dir_all(f.parent().unwrap()).unwrap();
+        std::fs::write(&f, text).unwrap();
+        f.display().to_string()
+    }
+
+    fn add(&self, p: &str) -> String {
+        text(&run(&mut self.pogue(&["--test-xbox360-add", p])))
+    }
+
+    /// What the last start was given as content.
+    fn given(&self) -> Vec<String> {
+        content_of(self.calls().lines().rfind(|l| l.starts_with("launch")).unwrap_or_default())
+    }
+
+    /// Start the game with this command, and stop it. What its record of play then has.
+    fn starts(&self, mut c: Command) -> serde_json::Value {
+        let _ = std::fs::remove_file(self.data("xbox360/data/calls"));
+        let mut game = c.spawn().unwrap();
+        let running = self.data("xbox360/data/running");
+        self.wait("the game", || running.is_file());
+        let marker = std::fs::read_to_string(self.data("play/xbox360:425307db.running")).unwrap();
+        run(&mut self.pogue(&["--stop", "xbox360:425307db"]));
+        game.wait().unwrap();
+        serde_json::json!(marker.lines().find_map(|l| l.strip_prefix("without=")))
+    }
+
+    fn plays(&self) -> Command {
+        self.pogue(&["--run", "xbox360:425307db", "--from-gui"])
+    }
+
+    fn asks(&self) -> serde_json::Value {
+        let r = std::fs::read(self.data("play/xbox360:425307db.json")).unwrap();
+        serde_json::from_slice::<serde_json::Value>(&r).unwrap()["last_asks"].clone()
+    }
+
+    fn saves(&self) {
+        let d = self.data("xbox360/data/content/E030000000000001/425307DB/00000001/save");
+        std::fs::create_dir_all(&d).unwrap();
+        std::fs::write(d.join("x"), "x").unwrap();
+    }
+}
+
+fn content_of(launch: &str) -> Vec<String> {
+    launch.split(" --content ").skip(1).map(|p| p.split(" --").next().unwrap().to_string()).collect()
+}
+
+/// Content that is away: the game starts without it and says so once, and where there are saves the player is asked first.
+#[test]
+fn extra_content_that_is_away() {
+    use serde_json::{json, Value};
+    let h = Home::new("away");
+    run(&mut h.pogue(&["--test-xbox360-setup"]));
+    h.add(&h.iso("Wet", "425307DB"));
+    let (one, two) = (h.file("dlc/One", "EXTRA\n425307DB\n"), h.file("dlc/Two", "EXTRA\n425307DB\n2\n"));
+    h.add(&h.0.join("games/dlc").display().to_string());
+    assert_eq!(h.starts(h.plays()), Value::Null);
+    assert_eq!(h.given().len(), 2);
+    let (dlc, other) = (h.0.join("games/dlc"), h.0.join("elsewhere"));
+    // nothing can suffer yet: started, and said once
+    std::fs::rename(&dlc, &other).unwrap();
+    assert_eq!(h.starts(h.plays()), json!("One, Two"));
+    assert!(h.given().is_empty() && h.starts(h.plays()).is_null());
+    // back, and away again: now there is something to lose
+    std::fs::rename(&other, &dlc).unwrap();
+    assert!(h.starts(h.plays()).is_null() && h.given().len() == 2);
+    h.saves();
+    std::fs::rename(&two, h.0.join("two")).unwrap();
+    std::fs::remove_file(h.data("xbox360/data/calls")).unwrap();
+    assert!(!h.plays().status().unwrap().success());
+    assert!(!h.calls().contains("launch"), "{}", h.calls());
+    assert_eq!(h.asks(), json!({"names": ["Two"], "several": false}));
+    // from a launcher, where no window can be opened: that is a no
+    assert!(!h.pogue(&["--run", "xbox360:425307db"]).output().unwrap().status.success());
+    assert!(!h.calls().contains("launch"));
+    // the player says yes
+    run(&mut h.pogue(&["--test-xbox360-without", "425307db"]));
+    assert!(h.starts(h.plays()).is_null() && h.asks().is_null());
+    assert_eq!(h.given(), [one.clone()]);
+    // the same content in another place, or installed, isn't missed
+    std::fs::rename(h.0.join("two"), &two).unwrap();
+    h.starts(h.plays());
+    h.file("copy/Two", "EXTRA\n425307DB\n2\n");
+    h.add(&h.0.join("games/copy").display().to_string());
+    std::fs::remove_file(&two).unwrap();
+    assert!(h.starts(h.plays()).is_null() && h.given().len() == 2);
+    // nothing was ever written beside them
+    let all = |d: &Path| std::fs::read_dir(d).unwrap().map(|e| e.unwrap().file_name()).collect::<Vec<_>>();
+    assert_eq!((all(&dlc), all(&h.0.join("games/copy"))), (vec!["One".into()], vec!["Two".into()]));
+}
+
+/// `c` finds a network share at `at` whose computer doesn't answer: whoever touches it waits until they are killed.
+/// False: no such thing can be made here.
+fn dead_share(c: &mut Command, at: &Path) -> bool {
+    use std::ffi::CString;
+    use std::os::unix::ffi::OsStrExt;
+    use std::os::unix::process::CommandExt;
+    let (uid, gid) = unsafe { (libc::getuid(), libc::getgid()) };
+    let (at, users, groups) = (CString::new(at.as_os_str().as_bytes()).unwrap(), format!("{uid} {uid} 1"), format!("{gid} {gid} 1"));
+    let make = move || -> std::io::Result<()> {
+        let is = |r: i32| if r < 0 { Err(std::io::Error::last_os_error()) } else { Ok(r) };
+        unsafe {
+            is(libc::unshare(libc::CLONE_NEWUSER | libc::CLONE_NEWNS))?;
+            std::fs::write("/proc/self/setgroups", "deny")?;
+            std::fs::write("/proc/self/uid_map", &users)?;
+            std::fs::write("/proc/self/gid_map", &groups)?;
+            // (left open for as long as anybody in there runs, and never read from)
+            let fd = is(libc::open(c"/dev/fuse".as_ptr(), libc::O_RDWR))?;
+            let how = CString::new(format!("fd={fd},rootmode=40000,user_id={uid},group_id={gid}")).unwrap();
+            is(libc::mount(c"nowhere".as_ptr(), at.as_ptr(), c"fuse".as_ptr(), libc::MS_NOSUID | libc::MS_NODEV, how.as_ptr().cast()))?;
+        }
+        Ok(())
+    };
+    let mut can = Command::new("true");
+    unsafe {
+        can.pre_exec(make.clone());
+        c.pre_exec(make);
+    }
+    let can = can.status().is_ok_and(|s| s.success());
+    if !can {
+        eprintln!("(not tried: no share that doesn't answer can be made here)");
+    }
+    can
+}
+
+/// A share that doesn't answer keeps neither the library nor a game's start waiting.
+#[test]
+fn extra_content_on_a_share_that_doesnt_answer() {
+    let h = Home::new("dead");
+    run(&mut h.pogue(&["--test-xbox360-setup"]));
+    h.add(&h.iso("Wet", "425307DB"));
+    let near = h.file("near/One", "EXTRA\n425307DB\n");
+    h.file("share/Two", "EXTRA\n425307DB\n2\n");
+    h.add(&near);
+    h.add(&h.0.join("games/share").display().to_string());
+    let share = h.0.join("games/share");
+    let dead = |args: &[&str]| {
+        let mut c = h.pogue(args);
+        dead_share(&mut c, &share).then_some(c)
+    };
+    // (that it really doesn't answer)
+    let mut c = Command::new("timeout");
+    c.args(["-s", "KILL", "1", "stat"]).arg(share.join("Two"));
+    if !dead_share(&mut c, &share) {
+        return;
+    }
+    assert!(!c.output().unwrap().status.success());
+    let quick = |what: &str, most: u64, mut c: Command| {
+        let since = Instant::now();
+        let o = run(&mut c);
+        assert!(since.elapsed() < Duration::from_secs(most), "{what}: {:?}", since.elapsed());
+        text(&o)
+    };
+    let said = quick("what is said about it", 6, dead(&["--test-xbox360-notes", "425307db"]).unwrap());
+    assert!(said.contains("content: One") && said.contains("without them: Two"), "{said}");
+    quick("the library", 6, dead(&["--list-games"]).unwrap());
+    // others can be added
+    let more = h.file("near/Three", "EXTRA\n425307DB\n3\n");
+    let said = quick("adding", 12, dead(&["--test-xbox360-add", &more]).unwrap());
+    assert!(said.contains("Three is added to Wet"), "{said}");
+    // it goes to another computer without it
+    let bundle = h.0.join("a.pogue").display().to_string();
+    quick("sending", 12, dead(&["--bundle", &bundle, "xbox360:425307db"]).unwrap());
+    // the start waits for a moment, as a disk that sleeps needs, and says what is missing
+    let since = Instant::now();
+    assert_eq!(h.starts(dead(&["--run", "xbox360:425307db", "--from-gui"]).unwrap()), "Two");
+    assert!(since.elapsed() < Duration::from_secs(14), "{:?}", since.elapsed());
+    assert_eq!(h.given(), [near, more]);
+    // it is known all the same, and used once it is back
+    assert!(h.starts(h.plays()).is_null() && h.given().len() == 3);
+}
+
+/// Each of several players has the content from where it is, and none a copy of it.
+#[test]
+fn several_players_share_the_files() {
+    use std::os::unix::fs::PermissionsExt;
+    let h = Home::new("several");
+    run(&mut h.pogue(&["--test-xbox360-setup"]));
+    h.add(&h.iso("Wet", "425307DB"));
+    let one = h.file("One", "EXTRA\n425307DB\n");
+    h.add(&one);
+    std::fs::create_dir_all(h.0.join(ours(".config/pogue"))).unwrap();
+    std::fs::write(h.0.join(ours(".config/pogue/settings.json")), r#"{"heavy_instances":true}"#).unwrap();
+    std::fs::write(h.data("xbox360/data/knows"), r#"[{"name":"--only-players"}]"#).unwrap();
+    let share = h.file("share", r#"#!/usr/bin/env python3
+import json, os, signal, subprocess, sys
+all = []
+signal.signal(signal.SIGTERM, lambda *_: [p.terminate() for p in all])
+for i in json.load(sys.stdin)["instances"]:
+    all.append(subprocess.Popen(i["command"], env={k: v for k, v in {**os.environ, **i["env"]}.items() if v is not None}, stdout=subprocess.DEVNULL))
+for n, p in enumerate(all):
+    print(json.dumps({"instance": n, "code": p.wait(), "signal": None}), flush=True)
+"#);
+    std::fs::set_permissions(&share, std::fs::Permissions::from_mode(0o755)).unwrap();
+    let mut game = h.plays().env("POGUE_SEVERAL", "").env("POGUE_TEST_SHARE", &share).spawn().unwrap();
+    let copies = [h.data("xbox360/data"), h.data("xbox360/data-2")];
+    h.wait("both", || copies.iter().all(|d| d.join("running").exists()));
+    run(&mut h.pogue(&["--stop", "xbox360:425307db"]));
+    assert!(game.wait().unwrap().success());
+    for d in copies {
+        let calls = std::fs::read_to_string(d.join("calls")).unwrap();
+        assert_eq!(content_of(calls.lines().rfind(|l| l.starts_with("launch")).unwrap()), [one.clone()]);
+        assert!(!d.join("content/0000000000000000").exists());
+    }
+}
+
+/// So has whoever plays in arcade mode, who isn't asked about what is away.
+#[test]
+fn visitors_share_the_files() {
+    use std::io::{BufRead, BufReader, Write};
+    let h = Home::new("visitors");
+    run(&mut h.pogue(&["--test-xbox360-setup"]));
+    h.add(&h.iso("Wet", "425307DB"));
+    let (one, two) = (h.file("One", "EXTRA\n425307DB\n"), h.file("Two", "EXTRA\n425307DB\n2\n"));
+    h.add(&one);
+    h.add(&two);
+    h.saves();
+    let mut station = h.pogue(&["--test-arcade", "2468"]).env("POGUE_TEST_ARCADE_PORT", "0").stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
+    let (mut to, mut from) = (station.stdin.take().unwrap(), BufReader::new(station.stdout.take().unwrap()));
+    let mut order = |o: &str| {
+        if !o.is_empty() {
+            writeln!(to, "{o}").unwrap();
+        }
+        let mut l = String::new();
+        from.read_line(&mut l).unwrap();
+        l
+    };
+    assert_eq!(order(""), "ready\n");
+    for away in [false, true] {
+        if away {
+            std::fs::remove_file(&two).unwrap();
+        }
+        assert_eq!(order("new 600"), "ok\n");
+        let until = Instant::now() + Duration::from_secs(15);
+        while !order("status").contains(r#""locked":false"#) {
+            assert!(Instant::now() < until);
+            std::thread::sleep(Duration::from_millis(50));
+        }
+        let mut game = h.plays().env("POGUE_TEST_ARCADE_PORT", "0").spawn().unwrap();
+        let session = || std::fs::read_dir(h.data("arcade/sessions")).into_iter().flatten().flatten().map(|f| f.path().join("xbox360/data")).find(|d| d.join("running").exists());
+        h.wait("the visitor's game", || session().is_some());
+        let d = session().unwrap();
+        let calls = std::fs::read_to_string(d.join("calls")).unwrap();
+        let mut got = content_of(calls.lines().rfind(|l| l.starts_with("launch")).unwrap());
+        got.sort();
+        assert_eq!(got, if away { vec![one.clone()] } else { vec![one.clone(), two.clone()] });
+        assert!(!d.join("content/0000000000000000").exists());
+        assert_eq!(order("end"), "ok\n");
+        game.wait().unwrap();
+    }
+    drop(to);
+    station.wait().unwrap();
+}
+
+/// Removing a game leaves the player's own files, also when it was started with them, and another game's in its folder too.
+#[test]
+fn removing_a_game_leaves_the_players_files() {
+    let h = Home::new("leaves");
+    run(&mut h.pogue(&["--test-xbox360-setup"]));
+    h.add(&h.iso("Wet", "425307DB"));
+    let (one, update) = (h.file("One", "EXTRA\n425307DB\n"), h.file("Up", "EXTRA UPDATE Wet.iso\n425307DB\n"));
+    h.add(&one);
+    h.add(&update);
+    // (an older Pogue installed one)
+    let old = h.data("xbox360/data/content/0000000000000000/425307DB/00000002");
+    std::fs::create_dir_all(&old).unwrap();
+    std::fs::write(old.join("x"), "x").unwrap();
+    // (with every box ticked)
+    run(&mut h.pogue(&["--test-xbox360-remove", "425307db"]));
+    assert!(Path::new(&one).is_file() && Path::new(&update).is_file() && !old.exists());
+    // it is there again with the game
+    h.add(&h.iso("Wet", "425307DB"));
+    h.starts(h.plays());
+    assert_eq!(h.given().len(), 2);
+}

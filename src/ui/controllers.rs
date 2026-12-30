@@ -180,6 +180,18 @@ impl Gui {
         }
         true
     }
+
+    /// Said once, too: what a running game had to be started without, which is known a moment after it began.
+    pub(super) fn say_whats_missing(&mut self) {
+        self.without.retain(|k| self.running.contains(k));
+        for key in self.running.iter().filter(|k| !self.without.contains(*k)).cloned().collect::<Vec<_>>() {
+            let game = controllers::game_of(&key).0;
+            let Some(names) = play::without(&key) else { continue };
+            let Some(title) = self.apps.iter().find(|a| a.play_key() == game).map(|a| self.title_of(a)) else { continue };
+            self.banner(About::Of("without", key.clone()), Level::Warning, t!("{title} was started without these, which aren't where they were: {names}", title, names));
+            self.without.insert(key);
+        }
+    }
 }
 
 #[cfg(test)]

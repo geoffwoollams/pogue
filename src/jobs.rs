@@ -46,6 +46,8 @@ pub enum UiEvent {
     Archive { archive: std::path::PathBuf, size: Result<Option<u64>, String>, free: Option<u64> },
     /// An archive from the player's folders is unpacked, and what is in it has to be chosen from (None: it couldn't be).
     Unpacked { archive: std::path::PathBuf, dir: Option<std::path::PathBuf> },
+    /// The player said that a game is to be started.
+    Start { id: String, several: bool },
     Exported(std::path::PathBuf),
     ExportedAppx(std::path::PathBuf),
     /// A Windows installer finished: which of what it installed is the game?

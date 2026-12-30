@@ -1767,6 +1767,26 @@ msgstr "Mover también a la papelera sus actualizaciones y su contenido adiciona
 msgid "To play with them again, you have to install them again."
 msgstr "Para volver a jugar con ellos, tienes que instalarlos de nuevo."
 
+#: src/run_mode.rs
+msgid "{title} was started without these, which aren't where they were: {names}"
+msgstr "{title} se inició sin estos, que ya no están donde estaban: {names}"
+
+#: src/run_mode.rs
+msgid "Start without them"
+msgstr "Iniciar sin ellos"
+
+#: src/run_mode.rs
+msgid "If they are on another disk or a network share, connect that first. Without them, the game may not open your saves, or may harm them."
+msgstr "Si están en otro disco o en un recurso compartido de red, conéctalo primero. Sin ellos, es posible que el juego no abra tus partidas guardadas o que las dañe."
+
+#: src/run_mode.rs
+msgid "These aren't where they were: {names}"
+msgstr "Ya no están donde estaban: {names}"
+
+#: src/run_mode.rs
+msgid "Start {title} without all of its extra content?"
+msgstr "¿Iniciar {title} sin tener todo su contenido adicional?"
+
 #: src/ui/consoles.rs:226
 msgid "Also move what the game installed to the Trash ({size})"
 msgstr "Mover también a la papelera lo que instaló el juego ({size})"

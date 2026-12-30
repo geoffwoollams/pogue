@@ -1757,6 +1757,26 @@ msgstr "同時將它的更新和額外內容移到垃圾桶（{size}）"
 msgid "To play with them again, you have to install them again."
 msgstr "想再次使用它們遊玩，必須重新安裝。"
 
+#: src/run_mode.rs
+msgid "{title} was started without these, which aren't where they were: {names}"
+msgstr "{title} 啟動時沒有使用這些內容，因為它們已不在原來的位置：{names}"
+
+#: src/run_mode.rs
+msgid "Start without them"
+msgstr "不使用它們啟動"
+
+#: src/run_mode.rs
+msgid "If they are on another disk or a network share, connect that first. Without them, the game may not open your saves, or may harm them."
+msgstr "如果它們在其他磁碟或網路共用上，請先連接。缺少它們時，遊戲可能無法開啟您的存檔，或損壞存檔。"
+
+#: src/run_mode.rs
+msgid "These aren't where they were: {names}"
+msgstr "這些內容已不在原來的位置：{names}"
+
+#: src/run_mode.rs
+msgid "Start {title} without all of its extra content?"
+msgstr "額外內容不齊全，仍要啟動 {title} 嗎？"
+
 #: src/ui/consoles.rs:226
 msgid "Also move what the game installed to the Trash ({size})"
 msgstr "同時將遊戲安裝的內容移到垃圾桶（{size}）"

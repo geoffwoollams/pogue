@@ -37,11 +37,21 @@ pub struct Record {
     pub last_stopped: bool,
     /// What to tell the player about the last run, which didn't fail: one of several instances ended early.
     pub last_note: Option<String>,
+    /// It didn't start, since the player is to say first whether it may without these: updates and extra content that aren't
+    /// where they were.
+    pub last_asks: Option<Asks>,
     /// How long the last run lasted.
     pub last_seconds: u64,
     /// The last run that ended well (closed by itself without an error, or stopped, or played a while), for crash
     /// reports: a crash after one on another version points at what changed.
     pub last_good: Option<GoodRun>,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
+pub struct Asks {
+    pub names: Vec<String>,
+    /// It was being started for several players.
+    pub several: bool,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
@@ -94,6 +104,11 @@ pub struct Records {
 impl Records {
     pub fn get(&self, key: &str) -> Option<&Record> {
         self.all.get(key)
+    }
+
+    /// Whether a start asked for at this time is over already, without having played: it says why, or asks something.
+    pub fn is_over(&self, key: &str, since: SystemTime) -> bool {
+        self.files.get(key).is_some_and(|f| f.0 >= since) && self.get(key).is_some_and(|r| r.last_asks.is_some() || r.last_error.is_some()) && alive_pid(key).is_none()
     }
 
     /// Goes up whenever a record changed.
@@ -207,6 +222,8 @@ pub struct Marker {
     pub name: String,
     /// The controller it was given isn't plugged in: its name.
     pub waits: String,
+    /// The updates and extra content it was started without, since they aren't where they were.
+    pub without: String,
 }
 
 impl Marker {
@@ -227,6 +244,7 @@ impl Marker {
                 Some(("exited", v)) => m.exited = v.trim().parse().unwrap_or(0),
                 Some(("name", v)) => m.name = v.trim().to_string(),
                 Some(("waits", v)) => m.waits = v.trim().to_string(),
+                Some(("without", v)) => m.without = v.trim().to_string(),
                 Some(_) => {}
                 None => m.pid = line.parse().ok()?,
             }
@@ -254,7 +272,7 @@ impl Marker {
         if self.exited > 0 {
             t += &format!("exited={}\n", self.exited);
         }
-        for (name, v) in [("name", &self.name), ("waits", &self.waits)].into_iter().filter(|n| !n.1.is_empty()) {
+        for (name, v) in [("name", &self.name), ("waits", &self.waits), ("without", &self.without)].into_iter().filter(|n| !n.1.is_empty()) {
             t += &format!("{name}={}\n", v.replace('\n', " "));
         }
         t
@@ -311,6 +329,11 @@ pub fn start_name(key: &str) -> Option<String> {
 /// The controller a running game waits for: it was given that one, which isn't plugged in.
 pub fn waits_for(key: &str) -> Option<String> {
     read_marker(key).map(|m| m.waits).filter(|n| !n.is_empty())
+}
+
+/// The updates and extra content a running game was started without.
+pub fn without(key: &str) -> Option<String> {
+    read_marker(key).map(|m| m.without).filter(|n| !n.is_empty())
 }
 
 /// Whether a running game was started for several players, side by side.
@@ -673,7 +696,7 @@ pub fn begin(key: &str, title: &str) -> Result<Session, Outcome> {
         std::thread::sleep(std::time::Duration::from_millis(200));
     }
     let mut r = record(key);
-    if r.last_note.take().is_some() {
+    if r.last_note.take().is_some() | r.last_asks.take().is_some() {
         save_record(key, &r);
     }
     let start = util::now();
@@ -794,7 +817,8 @@ fn is_over(pid: i32) -> bool {
 impl Session {
     /// Wine (or the launcher) is started, in process group `pgid`: what Stop kills if the game doesn't close.
     pub fn started(&self, pgid: i32, prefix: Option<&std::path::Path>, wineserver: Option<PathBuf>) {
-        let m = Marker { pgid, group_began: began(pgid).unwrap_or(0), prefix: prefix.map(|p| p.to_path_buf()), wineserver, ..new_marker(self.start) };
+        let m = Marker { pgid, group_began: began(pgid).unwrap_or(0), prefix: prefix.map(|p| p.to_path_buf()), wineserver,
+                         without: read_marker(&self.key).map(|m| m.without).unwrap_or_default(), ..new_marker(self.start) };
         let _ = util::write_atomic(&marker_path(&self.key), m.text().as_bytes());
         crate::arcade::log::started(&self.key);
         // the game's window to the front as soon as it is there: a full-screen game that starts while the library has
@@ -873,6 +897,23 @@ impl Session {
         let mut r = record(&self.key);
         r.last_note = Some(what);
         save_record(&self.key, &r);
+    }
+
+    /// It is started without these: updates and extra content.
+    pub fn without(&self, names: &[String]) {
+        if let Some(mut m) = read_marker(&self.key) {
+            m.without = names.join(", ");
+            let _ = util::write_atomic(&marker_path(&self.key), m.text().as_bytes());
+        }
+    }
+
+    /// It isn't started before the player has said whether it may without these.
+    pub fn asks(self, names: Vec<String>, several: bool) -> Outcome {
+        let mut r = record(&self.key);
+        r.last_asks = Some(Asks { names, several });
+        save_record(&self.key, &r);
+        self.release();
+        Outcome { exit: 1, seconds: 0, stopped: false, log: None, crash: None, error: None }
     }
 
     /// It never started: nothing is counted, only the marker removed.

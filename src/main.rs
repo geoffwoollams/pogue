@@ -64,6 +64,7 @@ mod play;
 mod playstation;
 mod procs;
 mod quiet;
+mod reach;
 mod removal;
 mod ps2;
 mod ps3;
@@ -524,6 +525,23 @@ fn main() {
                     Ok(left) if left.is_empty() => 0,
                     Ok(e) | Err(e) => { eprintln!("{e}"); 1 }
                 });
+            }
+            #[cfg(debug_assertions)]
+            a if test_console(a, "without").is_some() => {
+                // for testing: a game may start without the extra content that is away, as the player's answer does
+                let c = test_console(a, "without").unwrap();
+                if let Some(k) = c.known(&args.next().unwrap_or_default()) {
+                    c.go_without_extras(&k);
+                }
+                return;
+            }
+            #[cfg(debug_assertions)]
+            a if test_console(a, "notes").is_some() => {
+                // for testing: what the library says about a game
+                for n in test_console(a, "notes").unwrap().notes(&args.next().unwrap_or_default()) {
+                    println!("{n}");
+                }
+                return;
             }
             "--test-consoles" => {
                 // for testing: which consoles' games are at each of these places
