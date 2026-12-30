@@ -94,6 +94,69 @@ def digest(path):
     return h.hexdigest()
 
 
+class Any:
+    """a set that has everything in it"""
+    def __contains__(self, x):
+        return True
+
+
+def in_turn(uwp, fetch):
+    """uwptool.py's fetch_source, with a file for each process that gets one: several write into the store at once (games that
+    start together, the library with what the desk sent), and all of them call it the same. The store is held only while a
+    file that came is put in place. uwptool.py by itself holds it while it waits for the file too, and what the desk sends
+    before that one couldn't be put in place"""
+    stores, lock = [], []
+
+    def release():
+        while lock:
+            lock.pop().close()
+
+    def hold():
+        if not stores or lock:
+            return
+        try:
+            os.makedirs(stores[-1], exist_ok=True)
+            f = open(os.path.join(os.path.realpath(stores[-1]), ".lock"), "a")
+        except OSError:
+            return
+        lock.append(f)
+        try:
+            fcntl.flock(f, fcntl.LOCK_EX)
+        except OSError:   # (some network folders have no locks)
+            pass
+
+    def fetch_own(url, member, out):
+        release()
+        own = "%s.%d" % (out, os.getpid())
+        try:
+            try:
+                fetch(url, member, own)
+            finally:
+                hold()   # (when it fails too: uwptool.py removes out then, which may be another one's)
+            os.replace(own, out)
+        finally:
+            if os.path.exists(own):
+                os.remove(own)
+
+    def wrap(function, at_once):
+        def one(what, store):
+            stores.append(store)
+            try:
+                if at_once:
+                    hold()
+                return function(what, store)
+            finally:
+                release()
+                stores.pop()
+        return one
+    if hasattr(uwp, "store_locks"):
+        uwp.store_locks = Any()   # (its own locks, which are the same file)
+    for name in ("fetch_clr", "fetch_runtime", "fetch_codec", "import_one"):
+        if hasattr(uwp, name):
+            setattr(uwp, name, wrap(getattr(uwp, name), name == "import_one"))
+    return fetch_own
+
+
 OFFERS = ("framework_offers", "clr_offers", "runtime_offers", "codec_offers", "electron_offers")
 
 
@@ -123,14 +186,15 @@ def put(uwp, name, file, store):
             sys.exit("not in the list")
         os.makedirs(win16(), exist_ok=True)
         to = os.path.join(win16(), name)
-        shutil.copyfile(file, to + ".part")
-        os.replace(to + ".part", to)
+        own = "%s.%d" % (to, os.getpid())
+        shutil.copyfile(file, own)
+        os.replace(own, to)
         return
     watch(uwp, sha256)
 
     def fetch(url, member, out):
         shutil.copyfile(file, out)
-    uwp.fetch_source = fetch
+    uwp.fetch_source = in_turn(uwp, fetch)
     if kind == "framework":
         uwp.download_framework(*key.rsplit("/", 1)[:1], store, key.rsplit("/", 1)[1])
     elif kind == "clr":
@@ -351,7 +415,7 @@ def main():
         uwp, start = load(tool)
         sys.argv[0] = tool
         if "POGUE_WANTED" in os.environ:
-            uwp.fetch_source = Desk(uwp, watch(uwp), os.environ["POGUE_WANTED"]).get
+            uwp.fetch_source = in_turn(uwp, Desk(uwp, watch(uwp), os.environ["POGUE_WANTED"]).get)
         elif hasattr(uwp, "fetch_source"):
             uwp.fetch_source = keeper(uwp, watch(uwp), os.environ["POGUE_KEEP"])
         uwp.__dict__["__name__"] = "__main__"

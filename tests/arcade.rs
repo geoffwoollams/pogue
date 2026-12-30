@@ -2007,7 +2007,7 @@ fn a_game_whose_pogue_died_stands_still_too() {
 
 /// wine-pogue's helper, as far as its downloads go: one framework, one runtime, and what the list names.
 const DOWNLOADER: &str = r#"
-import hashlib, os, shutil, sys, urllib.request
+import fcntl, hashlib, os, shutil, sys, urllib.request
 FRAMEWORK_DOWNLOADS = {}
 CLR_DOWNLOADS = {}
 def parse_downloads(text):
@@ -2025,7 +2025,7 @@ def offers(name):
 def framework_offers(name, arch): return offers("framework/%s/%s" % (name, arch))
 def clr_offers(key): return offers("clr/" + key)
 def runtime_offers(name): return offers(name)
-def runtime_table(): return {"vcredist/2010/x86": 1}
+def runtime_table(): return {"vcredist/2010/x86": 1, "vcredist/2012/x86": 1}
 def version_key(v): return [int(n) for n in v.split(".")]
 def stored_version(store, name, arch):
     f = os.path.join(store, name + "_" + arch)
@@ -2037,16 +2037,31 @@ def fetch_source(url, member, out):
 def fetch(name, to, all):
     for version, sha256, sources in all:
         for url, member in sources:
-            fetch_source(url, member, to + ".part")
-            assert hashlib.sha256(open(to + ".part", "rb").read()).hexdigest() == sha256
-            os.replace(to + ".part", to)
-            return version
+            try:
+                fetch_source(url, member, to + ".part")
+                assert hashlib.sha256(open(to + ".part", "rb").read()).hexdigest() == sha256
+                os.replace(to + ".part", to)
+                return version
+            finally:
+                if os.path.exists(to + ".part"): os.remove(to + ".part")
     raise OSError("nothing")
 def download_framework(name, store, arch="x64"):
     os.makedirs(store, exist_ok=True)
     to = os.path.join(store, name + "_" + arch)
     v = fetch(name, to, framework_offers(name, arch))
     open(to, "w").write(v)
+store_locks = set()
+def one_at_a_time(function):
+    def locked(what, store):
+        path = os.path.join(os.path.realpath(store), ".lock")
+        if path in store_locks:
+            return function(what, store)
+        os.makedirs(store, exist_ok=True)
+        with open(path, "a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            return function(what, store)
+    return locked
+@one_at_a_time
 def fetch_runtime(name, store):
     v = runtime_offers(name)[0][0]
     to = runtime_path(name, v, store)
@@ -2138,6 +2153,63 @@ fn what_games_run_on_comes_from_the_desk() {
     // nobody went online for any of it
     assert!(!b.h.0.join("online").exists());
     wait("nothing is left", || std::fs::read_dir(b.h.data("arcade/wanted")).unwrap().flatten().all(|f| f.path().extension().is_some()));
+}
+
+/// A game waits for a file that the desk hasn't sent yet: what else it sends is put in place meanwhile.
+#[test]
+fn a_game_that_waits_for_a_file_holds_nothing_up() {
+    let b = Bench::new("waits");
+    let runner = b.h.data("runners/wine-pogue");
+    program(&runner.join("bin/wine"), "#!/bin/sh\n");
+    program(&runner.join("share/wine/uwp/uwptool.py"), DOWNLOADER);
+    std::fs::write(runner.join("INSTALLED_TAG"), "12.0-pogue21").unwrap();
+    let (late, other) = (b.stock("vcredist/2010/x86", b"what the game waits for"), b.stock("vcredist/2012/x86", b"another one"));
+    let line = |s: &Stock| format!("{} 1 {} 0 https://localhost/{}\n", s.file.name, s.file.sha256, s.file.name);
+    let list = b.stock("list/downloads.txt", (line(&late) + &line(&other)).as_bytes());
+    b.give("one", &[&list]);
+    wait("the list", || b.given().is_some_and(|f| f.plan == "one" && f.step == Step::Done));
+    let mut game = b.h.pogue(&["--test-uwptool", "vcredist/2010/x86"]).spawn().unwrap();
+    wait("the desk hears of it", || b.given().is_some_and(|f| f.wanted.contains(&late.file.sha256)));
+    b.give("two", &[&list, &other]);
+    let store = b.h.0.join(ours(".local/share/wine-pogue/frameworks/vcredist"));
+    wait("the other one", || store.join("vcredist-2012-x86-1.exe").exists() || game.try_wait().unwrap().is_some());
+    assert!(game.try_wait().unwrap().is_none(), "it was in place only once the game had given up");
+    b.give("three", &[&list, &other, &late]);
+    assert!(game.wait().unwrap().success());
+    assert_eq!(std::fs::read(store.join("vcredist-2010-x86-1.exe")).unwrap(), b"what the game waits for");
+}
+
+/// Several put the same file into the store at once, also with a wine-pogue that has no locks for it: each of them succeeds.
+#[test]
+fn many_put_the_same_file_in_place() {
+    let h = Home::new("many");
+    let old = DOWNLOADER.replace("@one_at_a_time\n", "").replace("store_locks = set()\n", "");
+    assert_eq!(old.lines().count() + 2, DOWNLOADER.lines().count());
+    let file = h.0.join("a file");
+    let what: Vec<u8> = (0..3_000_000u32).map(|n| (n * 7 + n / 251) as u8).collect();
+    std::fs::write(&file, &what).unwrap();
+    let sum = pogue_arcade_protocol::update::sha256(&file).unwrap().0;
+    let list = h.0.join(".cache/wine-pogue/downloads.txt");
+    std::fs::create_dir_all(list.parent().unwrap()).unwrap();
+    std::fs::write(&list, format!("vcredist/2010/x86 1 {sum} 0 https://localhost/a\nvb9run.exe 1 {sum} 0 https://localhost/b\n")).unwrap();
+    for (n, text) in [DOWNLOADER, &old].into_iter().enumerate() {
+        let (tool, store) = (h.0.join(format!("uwptool{n}.py")), h.0.join(format!("store{n}")));
+        std::fs::write(&tool, text).unwrap();
+        for name in ["vcredist/2010/x86", "vb9run.exe"] {
+            let all: Vec<_> = (0..12).map(|_| Command::new("python3").arg("-I").arg(concat!(env!("CARGO_MANIFEST_DIR"), "/src/arcade/desk_tool.py"))
+                .args(["--put", name]).arg(&file).arg(&store).env("POGUE_UWPTOOL", &tool).env("HOME", &h.0).env("XDG_CACHE_HOME", h.0.join(".cache"))
+                .stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::piped()).spawn().unwrap()).collect();
+            for p in all {
+                let o = p.wait_with_output().unwrap();
+                assert!(o.status.success(), "{name}, {n}: {}", String::from_utf8_lossy(&o.stderr));
+            }
+        }
+        let folders = [store.join("vcredist"), h.0.join(".cache/wine/win16")];
+        for f in folders {
+            let there: Vec<_> = std::fs::read_dir(&f).unwrap().flatten().map(|f| f.path()).collect();
+            assert!(there.len() == 1 && std::fs::read(&there[0]).unwrap() == what, "{there:?}");
+        }
+    }
 }
 
 /// Made-up files of the consoles themselves, with a stand-in for the runners' checks.
