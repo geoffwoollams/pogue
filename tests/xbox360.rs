@@ -14,6 +14,7 @@ case "$1" in
   info) printf '['; s=; for f in "$2" "$2"/*; do case "$f" in *.iso) ;; *) continue;; esac; [ -f "$f" ] || continue
           n=$(basename "$f" .iso); printf '%s{"path":"%s","name":"%s","title_id":"%s","media_id":"1","hash":"%s","icon":null,"discs":[]}' "$s" "$f" "${n%% disc*}" "$(tail -c 8 "$f")" "$n"; s=,; done; echo ']' ;;
   settings) cat "$D/knows" 2> /dev/null || echo '[]' ;;
+  controllers) echo '[{"id":"0300","name":"Pad"}]' ;;
   launch) case "$2" in *Broken*) echo "xenia-pogue: disc 2 of the game is missing" >&2; exit 1;; esac
           trap 'rm -f "$D/running"; exit 0' TERM; touch "$D/running"; while :; do sleep 0.05; done ;;
 esac
@@ -178,6 +179,23 @@ fn on_the_internet_only_where_it_was_chosen() {
     assert!(!asked(""));
     assert!(asked(r#""net":"internet""#) && asked(r#""net":"none","net_level":"remote""#));
     assert!(!asked(r#""net":"lan""#) && !asked(r#""net":"none""#));
+    // and with a console for each of several players, all of them
+    let share = h.0.join("share");
+    std::fs::write(&share, "#!/bin/sh\ncat > \"$HOME/spec\"\n").unwrap();
+    std::fs::set_permissions(&share, std::os::unix::fs::PermissionsExt::from_mode(0o755)).unwrap();
+    std::fs::write(h.data("xbox360/data/knows"), r#"[{"name":"internet"},{"name":"--only-players"}]"#).unwrap();
+    let settings = h.0.join(ours(".config/pogue/settings.json"));
+    std::fs::create_dir_all(settings.parent().unwrap()).unwrap();
+    std::fs::write(settings, r#"{"heavy_instances":true}"#).unwrap();
+    let told = |own: &str| {
+        std::fs::write(h.data("xbox360/options.json"), format!(r#"{{"425307db":{{{own}}}}}"#)).unwrap();
+        let _ = std::fs::remove_file(h.0.join("spec"));
+        let o = h.pogue(&["--run", "xbox360:425307db", "--from-gui"]).env("POGUE_SEVERAL", "").env("POGUE_TEST_SHARE", &share).output().unwrap();
+        let spec = std::fs::read_to_string(h.0.join("spec")).unwrap_or_else(|e| panic!("{e}: {}{}", text(&o), std::fs::read_to_string(h.data("play/xbox360:425307db.json")).unwrap_or_default()));
+        assert_eq!(spec.matches("--only-players").count(), 2, "{spec}");
+        spec.matches("internet=on").count()
+    };
+    assert_eq!((told(""), told(r#""net":"internet""#), told(r#""net":"lan""#)), (0, 2, 0));
 }
 
 #[test]

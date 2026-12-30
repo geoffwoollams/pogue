@@ -20,7 +20,7 @@ case "$1" in
   controllers) echo '[{"id":"0300","name":"Pad"}]' ;;
   launch) env | grep ^POGUE_OVERLAY_ | sort > "$D/env"
           case "$2" in *Broken*) echo "a driver's { noise"; fail no-graphics "no Vulkan";; *Crash*) fail crashed "the game crashed" 139;; *Killed*) kill -SEGV $$;; *Second*) case "$D" in *-2) fail crashed "the game crashed" 139;; esac;; esac
-          trap 'rm -f "$D/running"; exit 0' TERM; touch "$D/running"; while :; do sleep 0.05; done ;;
+          trap 'rm -f "$D/running"; exit 0' TERM; echo $$ > "$D/running"; while :; do sleep 0.05; done ;;
 esac
 "#;
 
@@ -242,8 +242,8 @@ fn several_players_at_one_computer() {
     assert!(running("").exists() && game.try_wait().unwrap().is_none());
     let named = |n: &str| calls(n).lines().last().unwrap().split_once(" --set player_name=").unwrap().1.to_string();
     assert!(!named("").is_empty() && named("-2").ends_with(" 2") && named("").starts_with(named("-2").trim_end_matches(" 2")), "{}", calls("-2"));
-    let pid = text(&run(Command::new("pgrep").args(["-f", &format!("{} launch.*Second", h.data("xbox/runtime/xbox-pogue").display())])));
-    run(Command::new("kill").args(pid.split_whitespace()));
+    let pid: i32 = std::fs::read_to_string(running("")).unwrap().trim().parse().unwrap();
+    unsafe { libc::kill(pid, libc::SIGTERM) };
     assert!(game.wait().unwrap().success());
     let r = record("000000e0");
     assert!(r.contains("player 2's game ended by itself: the game crashed") && r.contains("\"last_error\": null"), "{r}");

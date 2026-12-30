@@ -1884,7 +1884,7 @@ fn many_libraries() {
             } else {
                 format!("{dir}/{id}.exe")
             };
-            let more = if d.is(6) { json!({ "args": format!("-file {}", h.p(d.one(&at)).join("data/a.pak").display()) }) } else { json!({}) };
+            let more = if d.is(6) { json!({ "args": format!("-file {}", h.p(d.one::<String>(&at)).join("data/a.pak").display()) }) } else { json!({}) };
             let mut more = more;
             more["created_prefix"] = json!(prefix == "own");
             if id != "kites" && d.is(5) {

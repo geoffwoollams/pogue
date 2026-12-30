@@ -77,6 +77,15 @@ fn wait(what: &str, mut done: impl FnMut() -> bool) {
     }
 }
 
+/// Whether a program may have a view of its own here, which Windows games in a visitor's session need. In a container it often may not.
+fn layers() -> bool {
+    let can = Command::new("unshare").args(["-Urm", "true"]).stderr(Stdio::null()).status().is_ok_and(|s| s.success());
+    if !can {
+        eprintln!("(not tried: it needs user namespaces, which programs may not make here)");
+    }
+    can
+}
+
 impl Home {
     /// The console is set up, with a game, which the owner has played.
     fn new(name: &str) -> Home {
@@ -804,6 +813,9 @@ impl Home {
 /// Windows games too: each visitor finds them as the owner left them, and leaves nothing.
 #[test]
 fn every_game_starts_clean() {
+    if !layers() {
+        return;
+    }
     let h = Home::new("clean");
     let games = h.windows();
     let mut s = h.station();
@@ -990,6 +1002,9 @@ impl Shop {
 /// every game, wherever it keeps them, and nothing else. The next visitor there finds none of it.
 #[test]
 fn a_customer_goes_on_at_another_computer() {
+    if !layers() {
+        return;
+    }
     let mut shop = Shop::new("customer");
     let mia = shop.desk().customers().add("Mia").unwrap();
     let mut last = BTreeMap::new();
@@ -1040,6 +1055,9 @@ fn a_customer_goes_on_at_another_computer() {
 /// station where nobody is logs them off.
 #[test]
 fn a_customer_logs_in() {
+    if !layers() {
+        return;
+    }
     use pogue_arcade_protocol::accounts::{Gift, Settings};
     let mut shop = Shop::new("login");
     let mia = shop.desk().customers().add("Mia").unwrap();
@@ -1090,6 +1108,9 @@ fn a_customer_logs_in() {
 /// game that doesn't end is ended; and what can't be a save is refused.
 #[test]
 fn no_customers_saves_are_lost() {
+    if !layers() {
+        return;
+    }
     let mut shop = Shop::new("keeps");
     // time over: the game stands still, and what it had saved until then is kept at once
     let files = |shop: &Shop, id: &str| shop.saves(id).get("win:kites").map_or(0, |f| f.len());
@@ -1162,6 +1183,9 @@ fn no_customers_saves_are_lost() {
 /// begin with less, and they go on where they were once it is on again.
 #[test]
 fn saves_at_a_computer_that_is_off_are_not_passed_over() {
+    if !layers() {
+        return;
+    }
     let mut shop = Shop::new("elsewhere");
     let bo = shop.desk().customers().add("Bo").unwrap();
     shop.give(1, &bo, 600);
@@ -1252,6 +1276,9 @@ fn a_session_closes_by_itself() {
 /// After a new Wine, prefixes are brought up to date while nobody has a session, and a game never starts from one half done.
 #[test]
 fn games_are_made_ready_before_a_visitor_comes() {
+    if !layers() {
+        return;
+    }
     let h = Home::new("ready");
     h.windows();
     let updates = |h: &Home| std::fs::read_to_string(h.0.join("updates")).unwrap_or_default().lines().map(|l| l.rsplit('/').next().unwrap().to_string()).collect::<Vec<_>>();
@@ -1540,6 +1567,9 @@ fn a_locked_game_stands_still_and_goes_on() {
 /// The desk closes a game that hangs, with what it started, and nothing else: the other game, the session and what was saved stay.
 #[test]
 fn a_stuck_game_is_closed_alone() {
+    if !layers() {
+        return;
+    }
     let h = Home::new("stuck");
     h.windows();
     let mut s = h.station();
@@ -2112,7 +2142,7 @@ fn what_games_run_on_comes_from_the_desk() {
 /// Made-up files of the consoles themselves, with a stand-in for the runners' checks.
 #[test]
 fn the_owners_console_files_come_from_the_desk() {
-    let mut b = Bench::new("own");
+    let b = Bench::new("own");
     let two = "#!/bin/sh\n[ \"$1\" = bios ] || { echo '[]'; exit; }\necho \"$2\" >> \"$HOME/asked\"\nu=false; grep -aq 'whole$' \"$2\" && u=true
 i=$(tail -c 11 \"$2\" | cut -c1-4); printf '[{\"path\":\"%s\",\"name\":\"Europe %s\",\"id\":\"%s\",\"usable\":%s,\"files\":[]}]' \"$2\" \"$i\" \"$i\" $u\n";
     let three = "#!/bin/sh\n[ \"$1\" = firmware ] || { echo '[]'; exit; }\n[ -n \"$2\" ] && tail -c 4 \"$2\" > \"$HOME/software\"
