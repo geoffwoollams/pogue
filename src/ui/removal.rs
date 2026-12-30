@@ -1,4 +1,5 @@
-//! The two boxes of every window that removes a game: its files and its saves (removal.rs), both off when it opens.
+//! The boxes of every window that removes a game: its files, its saves, and a console's game's updates and extra content
+//! (removal.rs), all off when it opens.
 use super::{Dim, Gui};
 use crate::apps::App;
 use crate::removal::{self, Choice, Kind, Offer, Ticked};
@@ -108,10 +109,18 @@ impl Gui {
                 ui.dim(t!("Some games keep saves among their files: those go too."));
             }
         }
-        let can = there && o.saves.can();
-        on.saves &= can;
-        ui.add_enabled_ui(can, |ui| super::check(ui, &mut on.saves, saves));
-        about(ui, &o.saves, title, "saves");
+        if !o.saves.hidden {
+            let can = there && o.saves.can();
+            on.saves &= can;
+            ui.add_enabled_ui(can, |ui| super::check(ui, &mut on.saves, saves));
+            about(ui, &o.saves, title, "saves");
+        }
+        let (n, size) = (o.extras.go.len(), util::human_size(o.extras.size()));
+        on.extras &= o.extras.can() && n > 0;
+        if n > 0 {
+            ui.add_enabled_ui(o.extras.can(), |ui| super::check(ui, &mut on.extras, tn!(n, "Also move {n} update or extra content file to the Trash ({size})", "Also move {n} updates and extra content files to the Trash ({size})", size)));
+        }
+        about(ui, &o.extras, title, "extras");
         // (before anything is ticked: with both boxes the whole prefix goes)
         if let Some((what, names)) = counted(&o.also) {
             ui.dim(t!("If its whole Wine prefix goes, this goes too: {what} ({names})", what, names));
@@ -122,7 +131,7 @@ impl Gui {
         if let Some(w) = o.whole.as_ref().filter(|_| o.takes_all(*on)) {
             ui.label(t!("Its whole Wine prefix goes, with everything in it: {folder} ({size})", folder = w.path.display(), size = util::human_size(w.size)));
         }
-        if on.files || on.saves || on.installed {
+        if on.files || on.saves || on.extras || on.installed {
             ui.dim(t!("The space is free once the Trash is emptied."));
         }
     }
@@ -161,14 +170,14 @@ impl Gui {
         self.android.forget();
     }
 
-    /// For testing (POGUE_TEST_TICKED=files,saves): the window with its boxes ticked.
+    /// For testing (POGUE_TEST_TICKED=files,saves,extras): the window with its boxes ticked.
     pub(super) fn boxes_for_test(&self, app: &App) -> Boxes {
         let mut b = Boxes::new(self, app, None);
         let on = std::env::var("POGUE_TEST_TICKED").unwrap_or_default();
         if !on.is_empty() {
             *b.offer.lock().unwrap() = Some(removal::offer(app, None));
         }
-        (b.ticked.files, b.ticked.saves) = (on.contains("files"), on.contains("saves"));
+        (b.ticked.files, b.ticked.saves, b.ticked.extras) = (on.contains("files"), on.contains("saves"), on.contains("extras"));
         b
     }
 }

@@ -7,6 +7,7 @@ use crate::settings::{Settings, State};
 use crate::wingames::{self, WinGame};
 use crate::{paths, saves, uwp};
 use serde_json::Value;
+use std::io::ErrorKind;
 use std::collections::BTreeSet;
 use std::ffi::OsString;
 use std::os::unix::fs::MetadataExt;
@@ -66,8 +67,9 @@ pub fn is_link(p: &Path) -> bool {
     p.symlink_metadata().is_ok_and(|m| m.file_type().is_symlink())
 }
 
+/// Whether something is there, also when it can't be told what.
 pub fn is_there(p: &Path) -> bool {
-    p.symlink_metadata().is_ok()
+    !p.symlink_metadata().is_err_and(|e| [ErrorKind::NotFound, ErrorKind::NotADirectory].contains(&e.kind()))
 }
 
 /// All that a place is in, itself among it, by every way it is reached.

@@ -11,7 +11,7 @@
 //! A copy under way isn't taken for a game: what belongs together (a disc's files, an unpacked game's folder) has to have
 //! been quiet for a while, and nobody may have it open to write to it.
 use crate::consoles::{self, detect, read_json, write_json, Console};
-use crate::{archives, gamesdir, install, paths, play, playable, wingames};
+use crate::{archives, gamesdir, install, paths, play, playable, reach, wingames};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::io::{Read, Write};
@@ -150,7 +150,7 @@ pub struct Took {
 }
 
 enum Say {
-    Look,
+    Look(bool),
     Took(Took),
     /// Games the player had taken out may come back.
     Forgot,
@@ -762,8 +762,11 @@ impl Kept {
         let s = crate::settings::Settings::load();
         let mut looked = s.library_folders.clone();
         looked.extend(s.watch_games_folder.then(|| s.games_dir()));
-        let Ok(at) = at.canonicalize() else { return };
-        if looked.iter().filter_map(|d| d.canonicalize().ok()).any(|d| at.starts_with(d)) {
+        // (its disk may be away: it doesn't bring the game back either)
+        let lead = real(&looked.iter().cloned().chain([at.to_path_buf()]).collect::<Vec<_>>());
+        let to = |p: &Path| lead.get(p).map_or_else(|| p.to_path_buf(), |r| r.0.clone());
+        let at = to(at);
+        if looked.iter().any(|d| at.starts_with(d) || at.starts_with(to(d))) {
             Kept::change(|k| {
                 k.removed.insert((key.into(), at.to_string_lossy().into(), title.into()));
             });
@@ -779,44 +782,25 @@ impl Kept {
     }
 }
 
-/// Where each folder is, whether it is there, and which of the library's games are missing in it, for the others' threads.
-static MISSING: Mutex<BTreeMap<PathBuf, (bool, HashSet<String>)>> = Mutex::new(BTreeMap::new());
+/// The folders that are away, for the others' threads, with where they lead.
+static AWAY: Mutex<BTreeMap<PathBuf, Vec<PathBuf>>> = Mutex::new(BTreeMap::new());
 
 /// Whether this is in a library folder whose disk is away.
 pub fn is_away(path: &Path) -> bool {
-    MISSING.lock().unwrap_or_else(|e| e.into_inner()).iter().any(|(root, m)| !m.0 && path.starts_with(root))
+    AWAY.lock().unwrap_or_else(|e| e.into_inner()).values().flatten().any(|root| path.starts_with(root))
 }
 
-/// Whether a game in one of the folders is missing: Some(true) when its whole folder is away.
-pub fn missing(id: &str) -> Option<bool> {
-    let all = MISSING.lock().unwrap_or_else(|e| e.into_inner());
-    all.values().find(|m| m.1.contains(id)).map(|m| !m.0)
-}
-
-/// Whether the file of a game in one of the folders is there: None when it is in none of them, or that one is away.
-pub fn found(id: &str, path: &Path) -> Option<bool> {
-    let all = MISSING.lock().unwrap_or_else(|e| e.into_inner());
-    all.iter().find(|(root, _)| !root.as_os_str().is_empty() && path.starts_with(root)).filter(|(_, m)| m.0).map(|(_, m)| !m.1.contains(id))
-}
-
-/// Whether a game's file is there. One in a library folder isn't asked for: its disk may be away or asleep. The answer about
-/// another is waited for.
+/// Whether a game's file is there. The answer about it is waited for, as its disk may be asleep: that is asked by others.
 pub fn is_there(id: &str, path: &Path) -> bool {
-    let all = MISSING.lock().unwrap_or_else(|e| e.into_inner());
-    match all.iter().find(|(root, _)| path.starts_with(root)) {
-        Some((_, (here, missing))) => *here && !missing.contains(id),
-        None => {
-            drop(all);
-            let since = Instant::now();
-            while playable::is_asked_for(id) && since.elapsed() < Duration::from_secs(30) {
-                if playable::is_asked_by_folder(id) {
-                    return path.exists();
-                }
-                std::thread::sleep(Duration::from_millis(50));
-            }
-            playable::is_there(id, path).unwrap_or(false)
+    let since = Instant::now();
+    while playable::is_asked_for(id) && since.elapsed() < Duration::from_secs(30) {
+        if playable::is_asked_by_folder(id) {
+            break;
         }
+        std::thread::sleep(Duration::from_millis(50));
     }
+    // (one that was added just now isn't known yet)
+    !is_away(path) && playable::is_there(id, path).unwrap_or_else(|| reach::ask(path, reach::How::patient(), Path::exists) == Ok(true))
 }
 
 // ---------------------------------------------------------------------------------------------------------- the threads
@@ -850,9 +834,10 @@ impl Watched {
         // (when it is full, enough was said to wake it)
         let _ = (&self.wake).write(&[1]);
     }
-    pub fn look(&self) {
+    /// `by_player`: also at a share that is only mounted when it is asked for.
+    pub fn look(&self, by_player: bool) {
         self.looking.store(true, SeqCst);
-        self.say(Say::Look);
+        self.say(Say::Look(by_player));
     }
     pub fn is_looking(&self) -> bool {
         self.looking.load(SeqCst)
@@ -874,6 +859,10 @@ struct Eye {
     changes: Option<Changes>,
     network: bool,
     looking: std::sync::Arc<std::sync::atomic::AtomicBool>,
+    /// The next question to its disk is the player's.
+    by_player: bool,
+    /// It is on a share that isn't mounted because nobody asks for it: its games are as they were.
+    asleep: bool,
 }
 
 fn memory_file(root: &Path) -> PathBuf {
@@ -887,17 +876,11 @@ pub fn forget(root: &Path) {
     let _ = std::fs::remove_file(memory_file(root));
 }
 
-/// What the library's Windows games and Store apps are made of: their programs, discs and packages. And those of them that
-/// aren't there, or don't answer.
-fn used() -> (Vec<PathBuf>, Vec<PathBuf>) {
+/// What the library's Windows games and Store apps are made of (their programs, discs and packages), with where that leads and
+/// whether it is a folder: nothing of what isn't there, or on a disk that doesn't answer.
+fn used() -> Vec<(PathBuf, Option<(PathBuf, bool)>)> {
     let mut all = Vec::new();
-    // (on a disk that doesn't answer, what a link leads to stays unknown)
-    let mut silent = Vec::new();
     for g in wingames::load_all() {
-        let id = format!("win:{}", g.id);
-        if !is_there(&id, &g.exe) {
-            silent.push(g.exe.clone());
-        }
         all.extend(wingames::cd_images(&g));
         all.extend(g.os.iter().map(|o| o.disk.clone()));
         all.push(g.exe);
@@ -909,8 +892,16 @@ fn used() -> (Vec<PathBuf>, Vec<PathBuf>) {
         }
         all.extend(crate::apps::Cached::load().uwp.into_iter().flat_map(|a| a.source.into_iter().chain(a.versions.into_iter().map(|v| v.source))));
     }
-    let real: Vec<PathBuf> = all.iter().filter(|p| !silent.contains(p)).filter_map(|p| p.canonicalize().ok()).filter(|p| !all.contains(p)).collect();
-    (all.into_iter().chain(real).filter(|p| p.is_absolute()).collect(), silent)
+    all.retain(|p| p.is_absolute());
+    let mut real = real(&all);
+    all.into_iter().map(|p| { let r = real.remove(&p); (p, r) }).collect()
+}
+
+/// Where these lead, and whether that is a folder.
+fn real(all: &[PathBuf]) -> HashMap<PathBuf, (PathBuf, bool)> {
+    let mut found = HashMap::new();
+    reach::each(all, reach::How::patient(), |_, p| p.canonicalize().ok().map(|p| { let d = p.is_dir(); (p, d) }), |p, r| found.extend(r.ok().flatten().map(|r| (p, r))));
+    found
 }
 
 /// What is looked at in a folder, as it is now.
@@ -919,16 +910,22 @@ fn scope(root: &Path) -> Scope {
         return Scope::default();
     }
     let s = crate::settings::Settings::load();
-    let real = |p: &Path| p.canonicalize().ok();
-    let me = real(root);
-    let mut skip: HashSet<PathBuf> = s.library_folders.iter().filter_map(|p| real(p)).filter(|p| Some(p) != me.as_ref()).collect();
+    let shared = gamesdir::shared_of(&s);
+    let ask: Vec<PathBuf> = s.library_folders.iter().chain(&shared).cloned().chain([root.to_path_buf(), s.games_dir()]).collect();
+    let lead = real(&ask);
+    let to = |p: &Path| lead.get(p).map(|r| r.0.clone());
+    let me = to(root);
+    let mut skip: HashSet<PathBuf> = s.library_folders.iter().filter_map(|p| to(p)).filter(|p| Some(p) != me.as_ref()).collect();
     // (a game's own folder has thousands of files)
-    let (all, silent) = used();
-    skip.extend(all.into_iter().filter_map(|p| if !silent.contains(&p) && p.is_dir() { Some(p) } else { p.parent().map(Path::to_path_buf) }));
-    for d in gamesdir::shared_of(&s).iter().filter_map(|p| real(p)).chain(me.clone()) {
+    for (p, lead) in used() {
+        let is_dir = lead.as_ref().is_some_and(|l| l.1);
+        let its = |p: PathBuf| if is_dir { Some(p) } else { p.parent().map(Path::to_path_buf) };
+        skip.extend(lead.map(|l| l.0).into_iter().chain([p]).filter_map(its));
+    }
+    for d in shared.iter().filter_map(|p| to(p)).chain(me.clone()) {
         skip.remove(&d);
     }
-    let games = real(&s.games_dir());
+    let games = to(&s.games_dir());
     let mine = games.clone();
     #[cfg(feature = "dev")]
     let games = if crate::dev::is_test_games(root) { me } else { games };
@@ -952,7 +949,7 @@ pub fn library() -> Vec<(String, PathBuf)> {
 impl Eye {
     fn new(root: PathBuf, heard: Receiver<Say>, woken: UnixStream, looking: std::sync::Arc<std::sync::atomic::AtomicBool>) -> Eye {
         let mem: Memory = read_json(&memory_file(&root));
-        Eye { root, heard, woken, mem, changes: Changes::new(), network: false, looking }
+        Eye { root, heard, woken, mem, changes: Changes::new(), network: false, looking, by_player: false, asleep: false }
     }
 
     fn watch(mut self, tell: impl Fn(PathBuf, Status)) {
@@ -973,8 +970,11 @@ impl Eye {
             let looked = if is_being_put() {
                 None
             } else {
-                let _asking = playable::asking(&self.root, true);
-                let looked = look(&mut self.mem, &self.root, now, &scope(&self.root), &mut careful);
+                // (one that doesn't answer isn't there)
+                let looked = match self.device() {
+                    Some(_) => look(&mut self.mem, &self.root, now, &scope(&self.root), &mut careful),
+                    None => Err(Away),
+                };
                 if is_being_put() {
                     self.mem = before.clone();
                     None
@@ -1033,7 +1033,10 @@ impl Eye {
                     let (mut look, mut heard) = (false, false);
                     loop {
                         match self.heard.try_recv() {
-                            Ok(Say::Look) => look = true,
+                            Ok(Say::Look(by_player)) => {
+                                look = true;
+                                self.by_player |= by_player;
+                            }
                             Ok(Say::Took(t)) => {
                                 if let Some(p) = self.mem.places.get_mut(&t.place) {
                                     heard = true;
@@ -1077,11 +1080,7 @@ impl Eye {
                     (due, again) = (true, None);
                     continue;
                 }
-                let asking = playable::asking(&self.root, false);
-                #[cfg(debug_assertions)]
-                playable::silent_for_testing(&self.root);
-                let device = self.root.metadata().ok().map(|m| m.dev());
-                drop(asking);
+                let device = self.device();
                 if here && device != Some(self.mem.device) || !here && device.is_some_and(|d| d == self.mem.device || self.has_something()) {
                     break;
                 }
@@ -1102,6 +1101,14 @@ impl Eye {
             }
             self.wait(BACK);
         }
+    }
+
+    /// The device it is on, if it is there.
+    fn device(&mut self) -> Option<u64> {
+        let how = if std::mem::take(&mut self.by_player) { reach::How::by_player() } else { reach::How::patient() };
+        let device = reach::device(&self.root, how);
+        self.asleep = device == Err(reach::Not::Asleep);
+        device.ok().flatten()
     }
 
     fn has_something(&self) -> bool {
@@ -1138,16 +1145,25 @@ impl Eye {
         let real = self.mem.root.clone();
         let library = library();
         let paths: HashMap<&str, &PathBuf> = library.iter().map(|g| (g.0.as_str(), &g.1)).collect();
-        let asking = playable::asking(&self.root, false);
-        let inside = || library.iter().filter(|(_, p)| !real.as_os_str().is_empty() && p.starts_with(&real));
-        let missing: HashSet<String> = inside().filter(|(_, p)| {
-            asking.next();
-            !(here && p.exists())
-        }).map(|g| g.0.clone()).collect();
-        drop(asking);
-        let new = (here, missing.clone());
-        let old = MISSING.lock().unwrap_or_else(|e| e.into_inner()).insert(real.clone(), new.clone());
-        playable::folder_answered(inside().map(|g| &g.0), old.map_or(!missing.is_empty(), |o| o != new));
+        // (a game may be known by the folder's own name, or by where that leads)
+        let names: Vec<PathBuf> = [self.root.clone(), reach::Links::now().lead(&self.root), real.clone()].into_iter().filter(|p| !p.as_os_str().is_empty()).collect();
+        let is_in = |p: &PathBuf| names.iter().any(|n| p.starts_with(n));
+        // (one of them may be a link to another disk)
+        let mut found = HashMap::new();
+        if here {
+            let (mounts, names) = (reach::now(), names.clone());
+            let away = move |p: &Path| !names.iter().any(|n| p.starts_with(n)) && playable::is_away(p, &mounts, None, &[]);
+            let all: Vec<PathBuf> = library.iter().map(|g| g.1.clone()).filter(is_in).collect();
+            reach::each(&all, reach::How::patient(), move |_, to| playable::look(to, &away), |p, a| { found.insert(p, a); });
+        }
+        let away = if self.asleep { Err(reach::Not::Asleep) } else { Ok(playable::Answer::Not(playable::Why::Away)) };
+        let inside: Vec<(String, Result<playable::Answer, reach::Not>)> = library.iter().filter(|g| is_in(&g.1)).map(|(id, p)| (id.clone(), found.get(p).copied().unwrap_or(away))).collect();
+        let missing: HashSet<String> = inside.iter().filter(|g| matches!(g.1, Ok(playable::Answer::Not(_)) | Err(reach::Not::Silent))).map(|g| g.0.clone()).collect();
+        {
+            let mut away = AWAY.lock().unwrap_or_else(|e| e.into_inner());
+            if here || self.asleep { away.remove(&self.root) } else { away.insert(self.root.clone(), names.clone()) };
+        }
+        playable::folder_answered(&inside);
         if here {
             // a game whose file is gone, and of which there is another one here
             for (path, p) in self.mem.places.iter_mut().filter(|(_, p)| p.done && p.failed.is_none()) {
@@ -1162,11 +1178,11 @@ impl Eye {
             _ => None,
         };
         // (what is in the library already isn't offered)
-        let there = used().0;
+        let there: Vec<PathBuf> = used().into_iter().flat_map(|(p, l)| l.map(|l| l.0).into_iter().chain([p])).collect();
         // (nor what was taken out of it)
         let out: Vec<PathBuf> = Kept::load().removed.into_iter().filter(|r| [WIN, STORE].contains(&r.0.as_str())).map(|r| r.1.into()).collect();
         let is_known = |f: &Path| there.iter().any(|t| t.starts_with(f)) || out.iter().any(|t| t.starts_with(f) && t.exists());
-        let set_up = library.iter().filter(|g| g.0.starts_with("win:") && !real.as_os_str().is_empty() && g.1.starts_with(&real)
+        let set_up = library.iter().filter(|g| g.0.starts_with("win:") && is_in(&g.1)
             && !self.mem.places.iter().any(|(p, x)| matches!(x.what, What::Game(_)) && g.1.starts_with(p))).count();
         Status {
             here: Some(here),
@@ -1188,7 +1204,7 @@ impl Eye {
 
 impl Drop for Eye {
     fn drop(&mut self) {
-        MISSING.lock().unwrap_or_else(|e| e.into_inner()).remove(&self.mem.root);
+        AWAY.lock().unwrap_or_else(|e| e.into_inner()).remove(&self.root);
     }
 }
 

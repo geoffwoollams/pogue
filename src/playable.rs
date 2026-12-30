@@ -1,15 +1,16 @@
 //! Whether a game of the library can be played, and if not, why: the one answer that the library, the sidebar, Play, arcade
 //! mode and other computers go by.
 //!
-//! For what is in a library folder that folder's own thread knows (folders.rs). The other games are looked for here, with a
-//! thread for each disk or share they are on, as one that doesn't answer stops whatever asks it something. A disk is asked
-//! when the library or what is mounted changes, or when the system tells of a change beside one of its games, and at no
-//! other time: it may be asleep. The window itself never asks.
+//! For what is in a library folder that folder's own thread says it (folders.rs). The other games are looked for here, by
+//! asking the disk or share they are on (reach.rs) when the library or what is mounted changes, or when the system tells of a
+//! change beside one of its games, and at no other time: it may be asleep. The window itself never asks. Until there is an answer
+//! a game stays as it was.
 use crate::apps::App;
 use crate::consoles::{read_json, write_json};
-use crate::{folders, paths};
+use crate::reach::{beat, mount_of, mounts, unescaped, How, Links, Mount, Not};
+use crate::{folders, paths, reach};
 use serde::{Deserialize, Serialize};
-use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::ffi::{OsStr, OsString};
 use std::io::{ErrorKind, Read, Write};
 use std::os::fd::{AsRawFd, FromRawFd, OwnedFd};
@@ -21,16 +22,18 @@ use std::sync::mpsc::{channel, Receiver, Sender};
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
 use std::time::{Duration, Instant};
 
-/// After this long without an answer a disk or share is taken to be away. (One that was asleep has started by then.)
-const PATIENCE: Duration = Duration::from_secs(15);
-/// A whole folder is looked through: that may take a while.
-const LONG: Duration = Duration::from_secs(300);
 /// After the last change that was told of, before looking: files come in many.
 const QUIET: Duration = Duration::from_secs(1);
 /// How often a share is asked again at most when the player comes back to the window: nobody tells of changes there.
 const NETWORK: Duration = Duration::from_secs(600);
 /// While a game is played nothing is looked at.
 const PLAYING: Duration = Duration::from_secs(15);
+/// How often the window is told of answers at most, and a disk that takes longer than `SLOW` for one has a break after it.
+const TELL: Duration = Duration::from_millis(200);
+const SLOW: Duration = Duration::from_millis(20);
+/// A disk that stopped answering again is given this long before it is asked once more, then twice that, up to the longest.
+const PAUSE: Duration = Duration::from_secs(15);
+const LONGEST: Duration = Duration::from_secs(300);
 
 /// Why a game can't be played.
 #[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Debug)]
@@ -76,54 +79,51 @@ pub fn why(a: &App) -> Option<Why> {
     if a.other.as_ref().is_some_and(|g| !g.extras.is_empty()) {
         return Some(Why::Extras);
     }
-    match known(&a.id()) {
+    match answers().known(&a.id()) {
         Some(Why::Gone) if a.is_uwp() => Some(Why::Package),
         None if a.broken() => Some(Why::Package),
         w => w,
     }
 }
 
-fn known(id: &str) -> Option<Why> {
-    let a = answers();
-    if a.silent.contains(id) {
-        return Some(Why::Away);
-    }
-    if let Some(w) = a.others.get(id) {
-        return *w;
-    }
-    folders::missing(id).map(|away| if away { Why::Away } else { Why::Gone }).or_else(|| a.before.get(id).copied())
-}
-
-/// Whether a game's file, at `path`, is there, without asking its disk: None when its disk is away or hasn't answered yet, which
-/// is told of as a change when it does. (A command has nobody else to ask, and asks; so does who wants to know of a game that
-/// isn't followed, as another launcher's.)
+/// Whether a game's file, at `path`, is there, without asking its disk: None when that is away or hasn't answered yet, which is
+/// told of as a change when it does. (A command has nobody else to ask, and asks; so does who wants to know of a game that
+/// is another launcher's.)
 pub fn is_there(id: &str, path: &Path) -> Option<bool> {
-    if EAR.get().is_none() {
+    if EAR.get().is_none() || !is_own(id) {
         return Some(path.exists());
     }
-    let mut a = answers();
-    if a.silent.contains(id) {
-        return None;
+    let a = answers();
+    match a.all.get(id) {
+        _ if a.asleep.contains(id) => None,
+        Some(Some(Why::Away)) => None,
+        Some(why) => Some(why.is_none()),
+        None => None,
     }
-    match a.others.get(id) {
-        Some(None) => return Some(true),
-        Some(Some(Why::Away)) => return None,
-        Some(Some(_)) => return Some(false),
-        None => {}
+}
+
+/// The same for whether that is a folder.
+pub fn is_folder(id: &str, path: &Path) -> Option<bool> {
+    if EAR.get().is_none() || !is_own(id) {
+        return Some(path.is_dir());
     }
-    if a.is_open(id) {
-        a.wanted.insert(id.into());
-        return None;
-    }
-    let inside = a.inside.contains(id);
-    drop(a);
-    if inside { folders::found(id, path) } else { Some(path.exists()) }
+    let a = answers();
+    matches!(a.all.get(id), Some(None)).then(|| a.folders.contains(id))
+}
+
+/// Whether answers come by themselves, as with the window open.
+pub fn is_followed() -> bool {
+    EAR.get().is_some()
+}
+
+/// Whether Pogue has this game itself.
+fn is_own(id: &str) -> bool {
+    id.starts_with(folders::WIN) || id.split_once(':').is_some_and(|(k, _)| crate::consoles::Console::ALL.iter().any(|c| c.source().key() == k))
 }
 
 /// Whether there will be an answer about this game, as far as is known.
 pub fn is_asked_for(id: &str) -> bool {
-    let a = answers();
-    EAR.get().is_some() && !a.silent.contains(id) && a.is_open(id)
+    EAR.get().is_some() && answers().is_open(id)
 }
 
 /// Whether that answer comes from a library folder's thread, which may be the one that wants to know.
@@ -131,44 +131,63 @@ pub fn is_asked_by_folder(id: &str) -> bool {
     answers().in_folders.contains(id)
 }
 
-/// Whether its disk hasn't answered, now or yet: whoever asks it for more could wait for good.
-pub fn may_wait(id: &str) -> bool {
-    answers().silent.contains(id) || is_asked_for(id)
-}
-
 /// Whether a Store app's package folder was found.
 pub fn is_back(a: &App) -> bool {
-    matches!(answers().others.get(&a.id()), Some(None))
+    matches!(answers().all.get(&a.id()), Some(None))
 }
 
-/// Goes up whenever an answer is another one.
+/// Goes up whenever an answer is another one, or the first.
 pub fn changes() -> u64 {
     CHANGES.load(SeqCst)
 }
 
 #[derive(Default)]
 struct Answers {
-    /// Of the games that are looked for here.
-    others: HashMap<String, Option<Why>>,
-    /// The games on what doesn't answer.
-    silent: HashSet<String>,
+    all: HashMap<String, Option<Why>>,
     /// How it was the last time, for those there is no answer about yet.
     before: HashMap<String, Why>,
-    /// The games that are looked for here or in a library folder, once that is known.
+    /// The games that are followed, once that is known.
     of: Option<HashSet<String>>,
     /// Those of them in a library folder.
     in_folders: HashSet<String>,
-    /// Those a library folder's thread has looked for.
-    inside: HashSet<String>,
-    /// Those somebody wanted to know of before there was an answer.
-    wanted: HashSet<String>,
+    /// Those that are a folder.
+    folders: HashSet<String>,
+    /// Those on a share that is only mounted when it is asked for, and isn't now: they are as they were.
+    asleep: HashSet<String>,
+}
+
+/// What a game's disk said about it.
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum Answer {
+    Here { folder: bool },
+    Not(Why),
 }
 
 impl Answers {
+    fn known(&self, id: &str) -> Option<Why> {
+        self.all.get(id).copied().unwrap_or_else(|| self.before.get(id).copied())
+    }
     /// Whether it is followed, or may be, and there is no answer yet.
     fn is_open(&self, id: &str) -> bool {
-        let is_own = || id.starts_with("win:") || crate::consoles::Console::ALL.iter().any(|c| id.strip_prefix(c.source().key()).is_some_and(|r| r.starts_with(':')));
-        self.of.as_ref().map_or_else(is_own, |all| all.contains(id)) && !self.others.contains_key(id) && !self.inside.contains(id)
+        !self.all.contains_key(id) && !self.asleep.contains(id) && self.of.as_ref().map_or_else(|| is_own(id), |all| all.contains(id))
+    }
+    /// Whether that is news.
+    fn put(&mut self, id: &str, answer: Result<Answer, Not>) -> bool {
+        let why = match answer {
+            Ok(Answer::Here { folder }) => {
+                let news = if folder { self.folders.insert(id.into()) } else { self.folders.remove(id) };
+                self.asleep.remove(id);
+                self.before.remove(id);
+                return self.all.insert(id.into(), None) != Some(None) || news;
+            }
+            Ok(Answer::Not(why)) => why,
+            Err(Not::Silent) => Why::Away,
+            Err(Not::Asleep) => return self.asleep.insert(id.into()),
+            Err(Not::Slow) => return false,
+        };
+        self.asleep.remove(id);
+        self.before.remove(id);
+        self.all.insert(id.into(), Some(why)) != Some(Some(why))
     }
 }
 
@@ -179,128 +198,47 @@ fn answers() -> MutexGuard<'static, Answers> {
     ANSWERS.get_or_init(Default::default).lock().unwrap_or_else(|e| e.into_inner())
 }
 
-/// A library folder's thread has looked: `inside` are the games in it, `new` whether it says something else than before.
-pub fn folder_answered<'a>(inside: impl Iterator<Item = &'a String>, new: bool) {
+/// A library folder's thread has looked for the games in it.
+pub fn folder_answered(all: &[(String, Result<Answer, Not>)]) {
     let mut a = answers();
-    let mut old = false;
-    for id in inside {
-        old |= a.before.remove(id).is_some() | a.wanted.remove(id);
-        a.inside.insert(id.clone());
-    }
+    let news = all.iter().filter(|(id, why)| a.put(id, *why)).count() > 0;
     drop(a);
-    if new || old {
-        CHANGES.fetch_add(1, SeqCst);
-        say(Say::Keep);
+    if news {
+        say(Say::Told);
     }
 }
 
-// ------------------------------------------------------------------------------------------------- waiting for an answer
-
-struct Asked {
-    since: Instant,
-    most: Duration,
-    /// A library folder, or the number of a disk's thread.
-    of: Of,
-    silent: bool,
+/// Something about the games in the library has changed that was found out meanwhile: it is read again.
+pub fn news() {
+    say(Say::Told);
 }
 
-#[derive(Clone, PartialEq, Debug)]
-enum Of {
-    Folder(PathBuf),
-    Disk(u64),
-}
-
-static ASKED: Mutex<BTreeMap<u64, Asked>> = Mutex::new(BTreeMap::new());
-
-fn asked() -> MutexGuard<'static, BTreeMap<u64, Asked>> {
-    ASKED.lock().unwrap_or_else(|e| e.into_inner())
-}
-
-fn number() -> u64 {
-    static NEXT: AtomicU64 = AtomicU64::new(1);
-    NEXT.fetch_add(1, SeqCst)
-}
-
-/// A disk or share is being asked something, until this is dropped.
-pub struct Asking(u64);
-
-/// `long`: the whole folder is looked through.
-pub fn asking(folder: &Path, long: bool) -> Asking {
-    Asking::new(Of::Folder(folder.into()), if long { LONG } else { PATIENCE })
-}
-
-impl Asking {
-    fn new(of: Of, most: Duration) -> Asking {
-        #[cfg(debug_assertions)]
-        let most = std::env::var("POGUE_TEST_PATIENCE").ok().and_then(|s| s.parse().ok()).map_or(most, Duration::from_secs);
-        let n = number();
-        asked().insert(n, Asked { since: Instant::now(), most, of, silent: false });
-        say(Say::Wait);
-        Asking(n)
+/// Ask about one game now, whatever was known of it: the player wants to play it. This waits for its disk.
+pub fn ask_now(a: &App) -> Option<Why> {
+    if a.other.as_ref().is_some_and(|g| !g.extras.is_empty()) {
+        return Some(Why::Extras);
     }
-    /// It has answered, and is asked the next thing.
-    pub fn next(&self) {
-        let was = asked().get_mut(&self.0).is_some_and(|a| {
-            a.since = Instant::now();
-            std::mem::take(&mut a.silent)
-        });
-        if was {
-            say(Say::Wait);
-        }
-    }
+    let id = a.id();
+    let path = match &a.other {
+        None => a.source.clone(),
+        Some(g) if g.is_windows() => crate::wingames::load(g.native_id()).map(|g| g.exe),
+        Some(_) => crate::bundle::console_game(a).map(|(_, k)| k.path),
+    };
+    let Some(path) = path.filter(|p| p.is_absolute()) else { return why(a) };
+    let kept: Kept = read_json(&file());
+    let (all, listed) = (reach::now(), listed());
+    let mut found = Err(Not::Slow);
+    reach::each(&[path], How::by_player(), move |_, to| look(to, |p| is_away(p, &all, kept.on.get(&id).map(PathBuf::as_path), &listed)), |_, a| found = a);
+    folder_answered(&[(a.id(), found)]);
+    let why = match found {
+        Ok(Answer::Here { .. }) | Err(Not::Slow | Not::Asleep) => None,
+        Ok(Answer::Not(why)) => Some(why),
+        Err(Not::Silent) => Some(Why::Away),
+    };
+    why.map(|w| if w == Why::Gone && a.is_uwp() { Why::Package } else { w })
 }
 
-impl Drop for Asking {
-    fn drop(&mut self) {
-        let was = asked().remove(&self.0).is_some_and(|a| a.silent);
-        if was {
-            say(Say::Wait);
-        }
-    }
-}
-
-// --------------------------------------------------------------------------------------------------------------- mounts
-
-#[derive(Clone, PartialEq, Debug)]
-struct Mount {
-    id: u64,
-    at: PathBuf,
-    network: bool,
-}
-
-/// What is mounted (/proc/self/mountinfo), in its order.
-fn mounts(text: &str) -> Vec<Mount> {
-    text.lines().filter_map(|l| {
-        let mut f = l.split(' ');
-        let (id, at) = (f.next()?.parse().ok()?, unescaped(f.nth(3)?));
-        let kind = l.split_once(" - ")?.1.split(' ').next()?;
-        let network = kind.starts_with("nfs") || kind.starts_with("fuse.") || ["cifs", "smb3", "smbfs", "9p", "afs", "ceph", "autofs"].contains(&kind);
-        Some(Mount { id, at, network })
-    }).collect()
-}
-
-/// Spaces and the like are written "\040".
-fn unescaped(s: &str) -> PathBuf {
-    let (b, mut out, mut i) = (s.as_bytes(), Vec::new(), 0);
-    while i < b.len() {
-        match b.get(i + 1..i + 4).filter(|_| b[i] == b'\\').and_then(|o| u8::from_str_radix(std::str::from_utf8(o).ok()?, 8).ok()) {
-            Some(c) => {
-                out.push(c);
-                i += 4;
-            }
-            None => {
-                out.push(b[i]);
-                i += 1;
-            }
-        }
-    }
-    OsStr::from_bytes(&out).into()
-}
-
-/// The one a path is on (of several at one place the last, which hides the others).
-fn mount_of<'a>(p: &Path, all: &'a [Mount]) -> Option<&'a Mount> {
-    all.iter().filter(|m| p.starts_with(&m.at)).max_by_key(|m| m.at.as_os_str().len())
-}
+// --------------------------------------------------------------------------------------------------------------- one disk
 
 /// Where the system mounts disks by itself, or by its list.
 fn listed_mounts(fstab: &str) -> Vec<PathBuf> {
@@ -308,38 +246,13 @@ fn listed_mounts(fstab: &str) -> Vec<PathBuf> {
         .filter(|p| p.is_absolute() && *p != Path::new("/")).collect()
 }
 
-/// Where a path leads, without asking any disk but the one with the player's home: links are followed until another begins.
-fn leads_to(path: &Path, all: &[Mount], home: &Path, link: &mut dyn FnMut(&Path) -> Option<PathBuf>) -> PathBuf {
-    let (mut at, mut links) = (PathBuf::from("/"), 0);
-    let parts = |p: &Path| p.components().filter(|c| matches!(c, Component::Normal(_) | Component::ParentDir)).map(|c| c.as_os_str().to_os_string()).collect::<VecDeque<_>>();
-    let mut todo = parts(path);
-    while let Some(c) = todo.pop_front() {
-        if c == ".." {
-            at.pop();
-            continue;
-        }
-        at.push(c);
-        if mount_of(&at, all).is_some_and(|m| !home.starts_with(&m.at)) {
-            at.extend(&todo);
-            return at;
-        }
-        if let Some(to) = link(&at).filter(|_| links < 40) {
-            links += 1;
-            at.pop();
-            if to.is_absolute() {
-                at = "/".into();
-            }
-            let mut more = parts(&to);
-            more.append(&mut todo);
-            todo = more;
-        }
-    }
-    at
+fn listed() -> Vec<PathBuf> {
+    listed_mounts(&std::fs::read_to_string("/etc/fstab").unwrap_or_default())
 }
 
 /// Whether what isn't there is on a disk or share that is away, or else is gone. `was_on`: where that was mounted when the
 /// game was last seen.
-fn is_away(path: &Path, all: &[Mount], was_on: Option<&Path>, listed: &[PathBuf]) -> bool {
+pub fn is_away(path: &Path, all: &[Mount], was_on: Option<&Path>, listed: &[PathBuf]) -> bool {
     let now = mount_of(path, all).map_or(Path::new("/"), |m| &m.at);
     if was_on.into_iter().chain(listed.iter().map(PathBuf::as_path)).any(|w| path.starts_with(w) && !now.starts_with(w)) {
         return true;
@@ -351,200 +264,108 @@ fn is_away(path: &Path, all: &[Mount], was_on: Option<&Path>, listed: &[PathBuf]
     }
     // disks are mounted in these: what is left of one that is away is nothing, or an empty folder
     let Some(place) = ["/run/media", "/media", "/mnt"].iter().map(Path::new).find(|b| path.starts_with(b) && !(now.starts_with(b) && now != *b)) else { return false };
-    let left = path.ancestors().skip(1).find(|d| d.is_dir()).unwrap_or(Path::new("/"));
+    let left = path.ancestors().skip(1).find(|d| { beat(); d.is_dir() }).unwrap_or(Path::new("/"));
     let users = left.parent() == Some(place) && place != Path::new("/mnt") && left.file_name() == paths::home().file_name();
     place.starts_with(left) || users || std::fs::read_dir(left).is_ok_and(|mut d| d.next().is_none())
 }
 
-// ------------------------------------------------------------------------------------------------------- a disk's thread
-
+/// A game that is looked for.
 #[derive(Clone, PartialEq, Debug)]
 struct Item {
     id: String,
-    /// Where its path leads, as far as that is known.
     path: PathBuf,
-    was_on: Option<PathBuf>,
-}
-
-#[derive(Clone)]
-struct Job {
-    items: Vec<Item>,
-    /// What is mounted, and what could be.
-    mounts: Arc<Vec<Mount>>,
-    listed: Arc<Vec<PathBuf>>,
 }
 
 struct Disk {
-    number: u64,
     mount: Mount,
     items: Vec<Item>,
-    say: Sender<Job>,
-    wake: UnixStream,
-    looked: Instant,
+    /// By whom its answers come: those of one that it took the place of don't count.
+    round: u64,
+    /// When it is to be asked, and whether the player wants that.
+    due: Option<Instant>,
+    by_player: bool,
+    /// It is being asked, since when.
+    asking: Option<Instant>,
+    asked: Option<Instant>,
+    /// How many times one after the other something gave no answer: it is asked again when it does.
+    silent: u32,
+}
+
+/// `is_away`: whether what isn't there is on a disk that isn't either.
+pub fn look(at: &Path, is_away: impl Fn(&Path) -> bool) -> Answer {
+    match std::fs::metadata(at) {
+        Ok(m) => Answer::Here { folder: m.is_dir() },
+        Err(e) if [ErrorKind::NotFound, ErrorKind::NotADirectory].contains(&e.kind()) => {
+            beat();
+            Answer::Not(if is_away(at) { Why::Away } else { Why::Gone })
+        }
+        // (it is there, and may be another's: starting it says more)
+        Err(e) if e.kind() == ErrorKind::PermissionDenied => Answer::Here { folder: false },
+        Err(_) => Answer::Not(Why::Away),
+    }
 }
 
 impl Disk {
-    fn new(mount: Mount) -> std::io::Result<Disk> {
-        let (wake, woken) = pair()?;
-        let (say, heard) = channel();
-        let (number, root) = (number(), mount.at.clone());
-        std::thread::Builder::new().name("disk".into()).spawn(move || watch(number, &root, heard, woken))?;
-        Ok(Disk { number, mount, items: Vec::new(), say, wake, looked: Instant::now() })
-    }
-    fn look(&mut self, job: Job) {
-        self.looked = Instant::now();
-        self.items.clone_from(&job.items);
-        let _ = self.say.send(job);
-        let _ = (&self.wake).write(&[1]);
+    /// It answers again. (One that does so only now and then is asked less and less.)
+    fn ask_again(&mut self) {
+        let wait = if self.silent < 2 { Duration::ZERO } else { LONGEST.min(PAUSE * 2u32.saturating_pow(self.silent - 2)) };
+        self.due = Some(Instant::now() + wait);
     }
 }
 
-fn pair() -> std::io::Result<(UnixStream, UnixStream)> {
-    let (a, b) = UnixStream::pair()?;
-    a.set_nonblocking(true)?;
-    b.set_nonblocking(true)?;
-    Ok((a, b))
-}
+/// The names that lead to the games, and the disk each is on, by the number the system has for their folder.
+type Names = Mutex<HashMap<i32, (PathBuf, HashSet<OsString>)>>;
 
-/// Everything that was said, read away. False: whoever says it is gone.
-fn read_away(mut s: &UnixStream) -> bool {
-    let mut b = [0u8; 256];
-    loop {
-        match s.read(&mut b) {
-            Ok(0) => return false,
-            Ok(_) => {}
-            Err(e) => return e.kind() == ErrorKind::WouldBlock,
-        }
-    }
-}
-
-/// Until one of these has something, or this much time is over.
-fn wait(fds: [(i32, i16); 2], most: Option<Duration>) -> [bool; 2] {
-    let mut fds = fds.map(|(fd, events)| libc::pollfd { fd, events, revents: 0 });
-    let most = most.map_or(-1, |m| m.as_millis().min(i32::MAX as u128 - 1) as i32 + 1);
-    unsafe { libc::poll(fds.as_mut_ptr(), 2, most) };
-    fds.map(|f| f.revents != 0)
-}
-
-fn watch(number: u64, root: &Path, heard: Receiver<Job>, woken: UnixStream) {
-    let mut changes = Beside::new();
-    let mut job: Option<Job> = None;
-    let mut due = false;
-    loop {
-        let fds = [(woken.as_raw_fd(), libc::POLLIN), (changes.as_ref().map_or(-1, |c| c.fd.as_raw_fd()), libc::POLLIN)];
-        let [said, changed] = wait(fds, due.then_some(PLAYING));
-        if said {
-            if !read_away(&woken) {
-                return;
-            }
-            if let Some(j) = heard.try_iter().last() {
-                (job, due) = (Some(j), true);
-            }
-        }
-        if changed && changes.as_mut().is_some_and(|c| c.any()) {
-            due = true;
-            let since = Instant::now();
-            while since.elapsed() < 10 * QUIET && wait([(-1, 0), fds[1]], Some(QUIET))[1] {
-                changes.as_mut().map(|c| c.any());
-            }
-        }
-        let Some(j) = job.as_ref().filter(|_| due && !folders::is_playing()) else { continue };
-        due = false;
-        let asking = Asking::new(Of::Disk(number), PATIENCE);
-        if let Some(c) = &mut changes {
-            c.follow(root, &j.items, &asking);
-        }
-        let all: Vec<(String, Option<Why>)> = j.items.iter().map(|i| {
-            asking.next();
-            (i.id.clone(), look(i, j))
-        }).collect();
-        drop(asking);
-        say(Say::Answer(number, all));
-    }
-}
-
-fn look(i: &Item, j: &Job) -> Option<Why> {
-    #[cfg(debug_assertions)]
-    silent_for_testing(&i.path);
-    match std::fs::metadata(&i.path) {
-        Ok(_) => None,
-        Err(e) if [ErrorKind::NotFound, ErrorKind::NotADirectory].contains(&e.kind()) => {
-            Some(if is_away(&i.path, &j.mounts, i.was_on.as_deref(), &j.listed) { Why::Away } else { Why::Gone })
-        }
-        // (it is there, and may be another's: starting it says more)
-        Err(e) if e.kind() == ErrorKind::PermissionDenied => None,
-        Err(_) => Some(Why::Away),
-    }
-}
-
-/// POGUE_TEST_SILENT names a folder that doesn't answer as long as there is a file `<folder>.silent`.
-#[cfg(debug_assertions)]
-pub fn silent_for_testing(p: &Path) {
-    let Some(d) = std::env::var_os("POGUE_TEST_SILENT").filter(|d| p.starts_with(d)) else { return };
-    let mut mark = d;
-    mark.push(".silent");
-    while Path::new(&mark).exists() {
-        std::thread::sleep(Duration::from_millis(50));
-    }
-}
-
-/// What the system tells of the names that lead to the games (inotify), and of nothing else in those folders.
+/// What the system tells of those names (inotify), and of nothing else in their folders.
+#[derive(Clone)]
 struct Beside {
-    fd: OwnedFd,
-    names: HashMap<i32, HashSet<OsString>>,
+    fd: Arc<OwnedFd>,
+    names: Arc<Names>,
 }
 
 impl Beside {
     fn new() -> Option<Beside> {
         let fd = unsafe { libc::inotify_init1(libc::IN_NONBLOCK | libc::IN_CLOEXEC) };
-        (fd >= 0).then(|| Beside { fd: unsafe { OwnedFd::from_raw_fd(fd) }, names: HashMap::new() })
+        (fd >= 0).then(|| Beside { fd: Arc::new(unsafe { OwnedFd::from_raw_fd(fd) }), names: Arc::default() })
     }
 
     /// The outer folders first: what comes into one later is told of by it.
-    fn follow(&mut self, root: &Path, items: &[Item], asking: &Asking) {
-        let mut dirs: BTreeMap<&Path, HashSet<OsString>> = BTreeMap::new();
-        for i in items {
-            for p in i.path.ancestors() {
-                let (Some(d), Some(n)) = (p.parent().filter(|d| d.starts_with(root)), p.file_name()) else { break };
-                if !dirs.entry(d).or_default().insert(n.to_os_string()) {
-                    break;
-                }
-            }
-        }
-        let mut names: HashMap<i32, HashSet<OsString>> = HashMap::new();
+    fn follow(&self, disk: &Path, path: &Path) {
         let what = libc::IN_CREATE | libc::IN_MOVED_TO | libc::IN_MOVED_FROM | libc::IN_DELETE | libc::IN_ONLYDIR;
-        for (d, n) in dirs {
-            asking.next();
-            #[cfg(debug_assertions)]
-            silent_for_testing(d);
-            let Ok(c) = std::ffi::CString::new(d.as_os_str().as_bytes()) else { continue };
+        let all: Vec<&Path> = path.ancestors().take_while(|p| p.starts_with(disk) && *p != disk).collect();
+        for p in all.into_iter().rev() {
+            let (Some(d), Some(n)) = (p.parent(), p.file_name()) else { return };
+            let Ok(c) = std::ffi::CString::new(d.as_os_str().as_bytes()) else { return };
             let w = unsafe { libc::inotify_add_watch(self.fd.as_raw_fd(), c.as_ptr(), what) };
+            beat();
             if w >= 0 {
-                names.entry(w).or_default().extend(n);
+                self.names.lock().unwrap_or_else(|e| e.into_inner()).entry(w).or_insert_with(|| (disk.into(), HashSet::new())).1.insert(n.into());
             }
         }
-        for w in self.names.keys().filter(|w| !names.contains_key(w)) {
-            unsafe { libc::inotify_rm_watch(self.fd.as_raw_fd(), *w) };
-        }
-        self.names = names;
     }
 
-    /// Whether one of the names has come or gone: everything told of is read.
-    fn any(&mut self) -> bool {
+    /// The disks on which some of the names have come or gone (None: there was more than could be told). All of it is read.
+    fn told(&self) -> BTreeSet<Option<PathBuf>> {
         let mut b = [0u8; 8192];
-        let mut some = false;
+        let mut disks = BTreeSet::new();
         loop {
             let n = unsafe { libc::read(self.fd.as_raw_fd(), b.as_mut_ptr().cast(), b.len()) };
             if n <= 0 {
-                return some;
+                return disks;
             }
+            let mut names = self.names.lock().unwrap_or_else(|e| e.into_inner());
             let mut at = 0;
             while at + 16 <= n as usize {
                 let of = |i: usize| u32::from_ne_bytes(b[at + i..at + i + 4].try_into().unwrap_or_default());
                 let (w, mask, long) = (of(0) as i32, of(4), of(12) as usize);
                 let name = b.get(at + 16..at + 16 + long).unwrap_or_default().split(|c| *c == 0).next().unwrap_or_default();
-                // (there were more than it can hold)
-                some |= mask & libc::IN_Q_OVERFLOW != 0 || self.names.get(&w).is_some_and(|all| all.contains(OsStr::from_bytes(name)));
+                if mask & libc::IN_Q_OVERFLOW != 0 {
+                    disks.insert(None);
+                } else if mask & libc::IN_IGNORED != 0 {
+                    names.remove(&w);
+                } else if let Some((disk, _)) = names.get(&w).filter(|(_, all)| all.contains(OsStr::from_bytes(name))) {
+                    disks.insert(Some(disk.clone()));
+                }
                 at += 16 + long;
             }
         }
@@ -556,15 +377,18 @@ impl Beside {
 enum Say {
     /// The library may have changed: the folders with a thread of their own, and the Store apps' packages.
     Follow(Vec<PathBuf>, Vec<(String, PathBuf)>),
-    /// Look again: at the disk this game is on, or all of them.
-    Look(Option<String>),
+    /// The player wants all of them to be looked at again.
+    Look,
     /// At shares that weren't asked for a while.
-    Network,
-    Answer(u64, Vec<(String, Option<Why>)>),
-    /// Something is being asked, or has answered after all.
-    Wait,
-    /// What is known goes into its file.
-    Keep,
+    Shares,
+    /// One that didn't answer has.
+    Back,
+    /// There are other answers, or something else that the library should know.
+    Told,
+    /// A disk's answer about these games, and the disk they turned out to be on.
+    Answer(PathBuf, u64, Vec<String>, Result<(Answer, PathBuf), Not>),
+    /// That was all of them, and whether some got none.
+    Asked(PathBuf, u64, bool),
 }
 
 struct Ear {
@@ -577,22 +401,26 @@ static EAR: OnceLock<Ear> = OnceLock::new();
 fn say(what: Say) {
     if let Some(e) = EAR.get() {
         let _ = e.say.send(what);
+        // (when it is full, enough was said to wake it)
         let _ = (&e.wake).write(&[1]);
     }
 }
 
 /// `told` is called whenever an answer is another one.
 pub fn start(told: impl Fn() + Send + 'static) {
-    let Ok((wake, woken)) = pair() else { return };
-    let (tx, heard) = channel();
-    if EAR.set(Ear { say: tx, wake }).is_err() {
+    let Ok((wake, woken)) = UnixStream::pair() else { return };
+    if wake.set_nonblocking(true).and(woken.set_nonblocking(true)).is_err() {
         return;
     }
+    let (say_it, heard) = channel();
+    if EAR.set(Ear { say: say_it, wake }).is_err() {
+        return;
+    }
+    reach::when_back(|| say(Say::Back));
     let kept: Kept = read_json(&file());
     answers().before = kept.why.clone().into_iter().collect();
-    let written = kept.clone();
-    let all = All { heard, woken, told: Box::new(told), kept, written, disks: BTreeMap::new(), mounted: Vec::new(), listed: Default::default(), mounts: Default::default(),
-        folders: Vec::new(), store: Vec::new(), inside: Vec::new() };
+    let all = All { heard, woken, told: Box::new(told), written: kept.clone(), kept, disks: BTreeMap::new(), table: String::new(), mounts: Vec::new(), listed: Vec::new(),
+        folders: Vec::new(), store: Vec::new(), beside: Beside::new(), back: None, round: 0, news: None };
     let _ = std::thread::Builder::new().name("playable".into()).spawn(move || all.run());
 }
 
@@ -600,25 +428,25 @@ pub fn follow(folders: Vec<PathBuf>, store: Vec<(String, PathBuf)>) {
     say(Say::Follow(folders, store));
 }
 
-/// Look again at the disk a game is on (None: at all of them).
-pub fn look_again(id: Option<&str>) {
-    say(Say::Look(id.map(str::to_string)));
+/// The player wants everything to be looked at again.
+pub fn look_again() {
+    say(Say::Look);
 }
 
 pub fn look_at_shares() {
-    say(Say::Network);
+    say(Say::Shares);
 }
 
-/// For commands: the answers about these, once there are some (or a disk doesn't give one).
+/// For commands: the answers about these, once there are some.
 pub fn wait_for(apps: &[App]) {
     start(|| {});
     follow(Vec::new(), packages(apps));
     let since = Instant::now();
     let there = || {
         let a = answers();
-        a.of.as_ref().is_some_and(|all| all.iter().all(|id| !a.is_open(id) || a.silent.contains(id)))
+        a.of.as_ref().is_some_and(|all| all.iter().all(|id| !a.is_open(id)))
     };
-    while !there() && since.elapsed() < 2 * PATIENCE {
+    while !there() && since.elapsed() < 2 * reach::patience() {
         std::thread::sleep(Duration::from_millis(20));
     }
 }
@@ -647,182 +475,215 @@ struct All {
     kept: Kept,
     written: Kept,
     disks: BTreeMap<PathBuf, Disk>,
-    mounted: Vec<u8>,
-    mounts: Arc<Vec<Mount>>,
-    listed: Arc<Vec<PathBuf>>,
+    /// What is mounted, as the system says it and as it is read, and what could be.
+    table: String,
+    mounts: Vec<Mount>,
+    listed: Vec<PathBuf>,
     folders: Vec<PathBuf>,
     store: Vec<(String, PathBuf)>,
-    /// The games in library folders, and which.
-    inside: Vec<(String, PathBuf)>,
+    beside: Option<Beside>,
+    /// When one that gave no answer did.
+    back: Option<Instant>,
+    /// Counts the disks.
+    round: u64,
+    /// When the window is told that there are other answers.
+    news: Option<Instant>,
 }
 
 impl All {
     fn run(mut self) {
         let mut table = std::fs::File::open("/proc/self/mountinfo").ok();
-        self.read_mounts(&mut table);
+        self.read_mounts();
         loop {
-            let fd = table.as_ref().map_or(-1, |t| t.as_raw_fd());
-            let [other, _] = wait([(fd, libc::POLLPRI), (self.woken.as_raw_fd(), libc::POLLIN)], self.patience());
-            read_away(&self.woken);
-            let said: Vec<Say> = self.heard.try_iter().collect();
-            let mut again = other && self.read_mounts(&mut table);
-            for s in said {
+            let fds = [table.as_ref().map(|t| t.as_raw_fd()), Some(self.woken.as_raw_fd()), self.beside.as_ref().map(|b| b.fd.as_raw_fd())];
+            let mut fds = fds.map(|fd| libc::pollfd { fd: fd.unwrap_or(-1), events: libc::POLLIN, revents: 0 });
+            // (a table can always be read: another one is told of by this)
+            fds[0].events = libc::POLLPRI;
+            let next = self.disks.values().filter(|d| d.asking.is_none()).filter_map(|d| d.due).chain(self.news).min();
+            let most = next.map_or(-1, |n| n.saturating_duration_since(Instant::now()).as_millis() as i32 + 1);
+            unsafe { libc::poll(fds.as_mut_ptr(), 3, most) };
+            let mut again = false;
+            if fds[0].revents != 0 || cfg!(debug_assertions) && std::env::var_os("POGUE_TEST_MOUNTS").is_some() {
+                use std::io::Seek;
+                // (one that can't be read would be asked for without end)
+                if table.as_mut().is_some_and(|t| t.rewind().and_then(|()| t.read_to_end(&mut Vec::new())).is_err()) {
+                    table = None;
+                }
+                again = self.read_mounts();
+            }
+            while matches!((&self.woken).read(&mut [0u8; 256]), Ok(n) if n > 0) {}
+            for s in self.heard.try_iter().collect::<Vec<_>>() {
                 match s {
                     Say::Follow(folders, store) => {
                         (self.folders, self.store) = (folders, store);
                         again = true;
                     }
-                    Say::Look(id) => {
+                    // (links may lead elsewhere now)
+                    Say::Look => {
                         self.share_out();
-                        let one = |d: &Disk| id.as_ref().is_none_or(|id| d.items.iter().any(|i| i.id == *id));
-                        self.ask(&one);
+                        self.disks.values_mut().for_each(|d| d.by_player = true);
+                        self.ask_at(Duration::ZERO, |_| true);
                     }
-                    Say::Network => self.ask(&|d| d.mount.network && d.looked.elapsed() > NETWORK),
-                    Say::Answer(number, all) => self.answered(number, all),
-                    Say::Wait | Say::Keep => {}
+                    Say::Shares => self.ask_at(Duration::ZERO, |d| d.mount.network && d.asked.is_none_or(|a| a.elapsed() > NETWORK)),
+                    Say::Back => {
+                        self.back = Some(Instant::now());
+                        self.disks.values_mut().filter(|d| d.silent > 0).for_each(Disk::ask_again);
+                    }
+                    Say::Told => self.tell_soon(),
+                    Say::Answer(at, round, ids, found) => self.answered(&at, round, &ids, found),
+                    Say::Asked(at, round, silent) => {
+                        if let Some(d) = self.disks.get_mut(&at).filter(|d| d.round == round) {
+                            let since = d.asking.take();
+                            d.asked = Some(Instant::now());
+                            d.silent = if silent { d.silent + 1 } else { 0 };
+                            // (it answered just now, before anybody here knew that it didn't)
+                            if silent && self.back >= since {
+                                d.ask_again();
+                            }
+                        }
+                    }
                 }
             }
             if again {
                 self.share_out();
             }
-            self.who_is_silent();
-            self.keep();
+            let told = self.beside.as_ref().map(|b| b.told()).unwrap_or_default();
+            if !told.is_empty() {
+                self.ask_at(QUIET, |d| told.contains(&None) || told.contains(&Some(d.mount.at.clone())));
+            }
+            self.ask();
+            if self.news.is_some_and(|n| n <= Instant::now()) {
+                self.news = None;
+                CHANGES.fetch_add(1, SeqCst);
+                (self.told)();
+            }
+            if self.news.is_none() {
+                self.keep();
+            }
         }
     }
 
     /// Whether something else is mounted now.
-    fn read_mounts(&mut self, table: &mut Option<std::fs::File>) -> bool {
-        use std::io::Seek;
-        let mut text = Vec::new();
-        let Some(t) = table else { return false };
-        if t.rewind().and_then(|()| t.read_to_end(&mut text)).is_err() {
-            // (never again: it would be asked without end)
-            *table = None;
-            return false;
-        }
-        if text == self.mounted {
-            return false;
-        }
-        self.mounts = Arc::new(mounts(&String::from_utf8_lossy(&text)));
-        self.listed = Arc::new(listed_mounts(&std::fs::read_to_string("/etc/fstab").unwrap_or_default()));
-        self.mounted = text;
-        true
+    fn read_mounts(&mut self) -> bool {
+        let text = reach::table();
+        self.mounts = mounts(&text);
+        self.listed = listed();
+        std::mem::replace(&mut self.table, text) != self.table
     }
 
-    fn job(&self, items: Vec<Item>) -> Job {
-        Job { items, mounts: self.mounts.clone(), listed: self.listed.clone() }
+    fn tell_soon(&mut self) {
+        self.news.get_or_insert_with(|| Instant::now() + TELL);
     }
 
-    fn ask(&mut self, which: &dyn Fn(&Disk) -> bool) {
-        let (mounts, listed) = (self.mounts.clone(), self.listed.clone());
+    fn ask_at(&mut self, wait: Duration, which: impl Fn(&Disk) -> bool) {
         for d in self.disks.values_mut().filter(|d| which(d)) {
-            d.look(Job { items: d.items.clone(), mounts: mounts.clone(), listed: listed.clone() });
+            d.due = Some(Instant::now() + wait);
         }
     }
 
     /// Give each disk its games. Only those with others than before are asked.
     fn share_out(&mut self) {
-        let home = paths::home();
-        let mut links: HashMap<PathBuf, Option<PathBuf>> = HashMap::new();
-        let mut link = |p: &Path| links.entry(p.into()).or_insert_with(|| std::fs::read_link(p).ok()).clone();
-        let folders: Vec<(PathBuf, PathBuf)> = self.folders.iter().map(|f| (f.clone(), leads_to(f, &self.mounts, &home, &mut link))).collect();
+        let mut links = Links::now();
+        links.mounts.clone_from(&self.mounts);
+        let folders: Vec<(PathBuf, PathBuf)> = self.folders.iter().map(|f| (f.clone(), links.lead(f))).collect();
         let mut disks: BTreeMap<PathBuf, (Mount, Vec<Item>)> = BTreeMap::new();
-        self.inside.clear();
+        let (mut of, mut in_folders) = (HashSet::new(), HashSet::new());
         for (id, path) in folders::library().into_iter().chain(self.store.iter().cloned()).filter(|g| g.1.is_absolute()) {
-            let to = leads_to(&path, &self.mounts, &home, &mut link);
-            if let Some((f, _)) = folders.iter().find(|(f, real)| path.starts_with(f) || to.starts_with(real)) {
-                self.inside.push((id, f.clone()));
+            of.insert(id.clone());
+            // (as the folder's own thread tells them, folders.rs)
+            if folders.iter().any(|(f, lead)| path.starts_with(f) || path.starts_with(lead)) {
+                in_folders.insert(id);
                 continue;
             }
-            let mount = mount_of(&to, &self.mounts).cloned().unwrap_or(Mount { id: 0, at: "/".into(), network: false });
-            let was_on = self.kept.on.get(&id).cloned();
-            disks.entry(mount.at.clone()).or_insert_with(|| (mount, Vec::new())).1.push(Item { id, path: to, was_on });
+            let mount = mount_of(&links.lead(&path), &self.mounts).cloned().unwrap_or(Mount { id: 0, at: "/".into(), network: false, on_demand: false });
+            disks.entry(mount.at.clone()).or_insert_with(|| (mount, Vec::new())).1.push(Item { id, path });
         }
-        self.disks.retain(|at, d| disks.get(at).is_some_and(|(m, _)| *m == d.mount));
-        for (at, (mount, items)) in &disks {
-            if !self.disks.contains_key(at) {
-                let Ok(d) = Disk::new(mount.clone()) else { continue };
-                self.disks.insert(at.clone(), d);
-            }
-            let job = self.job(items.clone());
-            // (where one was last seen is no reason to look for it)
-            let same = |a: &[Item], b: &[Item]| a.len() == b.len() && a.iter().zip(b).all(|(a, b)| (&a.id, &a.path) == (&b.id, &b.path));
-            if let Some(d) = self.disks.get_mut(at).filter(|d| !same(&d.items, items)) {
-                d.look(job);
+        self.disks.retain(|at, _| disks.contains_key(at));
+        for (at, (mount, items)) in disks {
+            if self.disks.get(&at).is_none_or(|d| d.mount != mount || d.items != items) {
+                self.round += 1;
+                let asked = self.disks.get(&at).and_then(|d| d.asked);
+                self.disks.insert(at, Disk { mount, items, round: self.round, due: Some(Instant::now()), by_player: false, asking: None, asked, silent: 0 });
             }
         }
-        let here: HashSet<&String> = disks.values().flat_map(|(_, items)| items).map(|i| &i.id).collect();
+        self.kept.on.retain(|id, _| of.contains(id));
         let mut a = answers();
-        a.of = Some(here.iter().map(|id| id.to_string()).chain(self.inside.iter().map(|i| i.0.clone())).collect());
-        let inside: HashSet<String> = self.inside.iter().map(|i| i.0.clone()).collect();
-        a.inside.retain(|id| inside.contains(id));
-        a.in_folders = inside;
-        let before = a.others.len();
-        a.others.retain(|id, _| here.contains(id));
-        let changed = a.others.len() != before;
+        a.all.retain(|id, _| of.contains(id));
+        a.folders.retain(|id| of.contains(id));
+        a.asleep.retain(|id| of.contains(id));
+        (a.of, a.in_folders) = (Some(of), in_folders);
+    }
+
+    /// Ask the disks that are due, each on a thread of its own: some take long, or never answer.
+    fn ask(&mut self) {
+        let is_due = |d: &Disk| d.asking.is_none() && d.due.is_some_and(|t| t <= Instant::now());
+        if !self.disks.values().any(is_due) {
+            return;
+        }
+        // (the first look, and what the player wants, can't wait until a game is over)
+        let playing = folders::is_playing();
+        for (at, d) in self.disks.iter_mut().filter(|(_, d)| is_due(d)) {
+            if playing && d.asked.is_some() && !d.by_player {
+                d.due = Some(Instant::now() + PLAYING);
+                continue;
+            }
+            d.due = None;
+            let how = if std::mem::take(&mut d.by_player) { How::by_player() } else { How::patient() };
+            let mut games: HashMap<PathBuf, Vec<String>> = HashMap::new();
+            d.items.iter().for_each(|i| games.entry(i.path.clone()).or_default().push(i.id.clone()));
+            let paths: Vec<PathBuf> = games.keys().cloned().collect();
+            let was_on: HashMap<PathBuf, PathBuf> = games.iter().filter_map(|(p, ids)| Some((p.clone(), ids.iter().find_map(|id| self.kept.on.get(id))?.clone()))).collect();
+            let (all, listed, beside, at, round) = (self.mounts.clone(), self.listed.clone(), self.beside.clone(), at.clone(), d.round);
+            let ask = move |p: &Path, to: &Path| {
+                let since = Instant::now();
+                let disk = mount_of(to, &all).map_or(Path::new("/"), |m| &m.at);
+                if let Some(b) = &beside {
+                    b.follow(disk, to);
+                }
+                let found = look(to, |to| is_away(to, &all, was_on.get(p).map(PathBuf::as_path), &listed));
+                // (others want something of it too)
+                let took = since.elapsed();
+                if took > SLOW {
+                    beat();
+                    std::thread::sleep(took.min(Duration::from_secs(1)));
+                }
+                (found, disk.to_path_buf())
+            };
+            let asked = std::thread::Builder::new().name("playable-ask".into()).spawn(move || {
+                let mut silent = false;
+                reach::each(&paths, how, ask, |p, found| {
+                    silent |= found == Err(Not::Silent);
+                    say(Say::Answer(at.clone(), round, games.remove(&p).unwrap_or_default(), found));
+                });
+                say(Say::Asked(at, round, silent));
+            });
+            d.asking = asked.is_ok().then(Instant::now);
+        }
+    }
+
+    fn answered(&mut self, at: &Path, round: u64, ids: &[String], found: Result<(Answer, PathBuf), Not>) {
+        if self.disks.get(at).is_none_or(|d| d.round != round) {
+            return;
+        }
+        if let Ok((Answer::Here { .. }, disk)) = &found {
+            for id in ids {
+                if paths::home().starts_with(disk) { self.kept.on.remove(id) } else { self.kept.on.insert(id.clone(), disk.clone()) };
+            }
+        }
+        let found = found.map(|f| f.0);
+        let mut a = answers();
+        let news = ids.iter().filter(|id| a.put(id, found)).count() > 0;
         drop(a);
-        if changed {
-            self.tell();
+        if news {
+            self.tell_soon();
         }
-        let all: BTreeSet<&String> = here.into_iter().chain(self.inside.iter().map(|i| &i.0)).collect();
-        self.kept.on.retain(|id, _| all.contains(id));
-    }
-
-    fn answered(&mut self, number: u64, all: Vec<(String, Option<Why>)>) {
-        let Some(d) = self.disks.values().find(|d| d.number == number) else { return };
-        // (what was asked for meanwhile is answered next)
-        let its: HashSet<&String> = d.items.iter().map(|i| &i.id).collect();
-        let elsewhere = !paths::home().starts_with(&d.mount.at);
-        let mut a = answers();
-        let mut changed = false;
-        for (id, why) in all.into_iter().filter(|(id, _)| its.contains(id)) {
-            if why.is_none() {
-                if elsewhere { self.kept.on.insert(id.clone(), d.mount.at.clone()) } else { self.kept.on.remove(&id) };
-            }
-            let (was, wanted) = (a.before.remove(&id), a.wanted.remove(&id));
-            let was = a.others.insert(id, why).unwrap_or(was);
-            changed |= was != why || wanted;
-        }
-        drop(a);
-        if changed {
-            self.tell();
-        }
-    }
-
-    /// Until when an answer is waited for.
-    fn patience(&self) -> Option<Duration> {
-        asked().values().filter(|a| !a.silent).map(|a| (a.since + a.most).saturating_duration_since(Instant::now())).min()
-    }
-
-    fn who_is_silent(&mut self) {
-        let mut all = asked();
-        // (a disk that isn't there any more is nobody's)
-        all.values_mut().filter(|a| a.since.elapsed() >= a.most).for_each(|a| a.silent = true);
-        let of: Vec<Of> = all.values().filter(|a| a.silent).map(|a| a.of.clone()).collect();
-        drop(all);
-        let silent: HashSet<String> = of.iter().flat_map(|of| match of {
-            Of::Folder(f) => self.inside.iter().filter(|i| i.1 == *f).map(|i| i.0.clone()).collect::<Vec<_>>(),
-            Of::Disk(n) => self.disks.values().filter(|d| d.number == *n).flat_map(|d| d.items.iter().map(|i| i.id.clone())).collect(),
-        }).collect();
-        let mut a = answers();
-        if a.silent != silent {
-            a.silent = silent;
-            drop(a);
-            self.tell();
-        }
-    }
-
-    fn tell(&self) {
-        CHANGES.fetch_add(1, SeqCst);
-        (self.told)();
     }
 
     fn keep(&mut self) {
-        if answers().of.is_none() {
-            return;
-        }
-        let all = self.inside.iter().map(|i| &i.0).chain(self.disks.values().flat_map(|d| d.items.iter().map(|i| &i.id)));
-        self.kept.why = all.filter_map(|id| Some((id.clone(), known(id)?))).collect();
+        let a = answers();
+        let Some(of) = &a.of else { return };
+        self.kept.why = of.iter().filter_map(|id| Some((id.clone(), a.known(id)?))).collect();
+        drop(a);
         if self.kept != self.written {
             let _ = write_json(&file(), &self.kept);
             self.written.clone_from(&self.kept);
@@ -834,47 +695,10 @@ impl All {
 mod tests {
     use super::*;
 
-    const TABLE: &str = "22 1 0:21 / / rw,relatime shared:1 - ext4 /dev/sda1 rw\n\
-        30 22 0:30 / /home rw - btrfs /dev/sda2 rw\n\
-        40 22 8:17 / /run/media/player/My\\040Disk rw shared:9 - fuseblk /dev/sdb1 rw\n\
-        41 22 0:50 / /mnt/nas rw - nfs4 nas:/games rw\n";
-
-    #[test]
-    fn what_is_mounted_where() {
-        let all = mounts(TABLE);
-        let on = |p: &str| mount_of(Path::new(p), &all).map(|m| (m.at.to_str().unwrap().to_string(), m.network)).unwrap();
-        assert_eq!(on("/home/player/Games/a.iso"), ("/home".into(), false));
-        assert_eq!(on("/run/media/player/My Disk/a.iso"), ("/run/media/player/My Disk".into(), false));
-        assert_eq!(on("/mnt/nas/a.iso"), ("/mnt/nas".into(), true));
-        assert_eq!(on("/mnt/nas2/a.iso"), ("/".into(), false));
-        assert_eq!(listed_mounts("# /dev/x /old ext4\nUUID=1 / ext4 defaults 0 1\nUUID=2 /srv/my\\040games ext4\nUUID=3 none swap\n"), [Path::new("/srv/my games")]);
-    }
-
-    /// The disks behind links are found out without a question to any of them.
-    #[test]
-    fn links_are_followed_up_to_another_disk() {
-        let all = mounts(TABLE);
-        let mut asked = Vec::new();
-        let mut to = |p: &str| leads_to(Path::new(p), &all, Path::new("/home/player"), &mut |p| {
-            asked.push(p.to_path_buf());
-            match p.to_str().unwrap() {
-                "/home/player/Games" => Some("../../mnt/nas/Games".into()),
-                "/home/player/loop" => Some("loop".into()),
-                "/home/player/more" => Some("Games/more".into()),
-                _ => None,
-            }
-        });
-        assert_eq!(to("/home/player/Games/x/a.iso"), Path::new("/mnt/nas/Games/x/a.iso"));
-        assert_eq!(to("/home/player/more/a.iso"), Path::new("/mnt/nas/Games/more/a.iso"));
-        assert_eq!(to("/home/player/b.iso"), Path::new("/home/player/b.iso"));
-        assert_eq!(to("/run/media/player/My Disk/c.iso"), Path::new("/run/media/player/My Disk/c.iso"));
-        to("/home/player/loop/d.iso");
-        assert!(!asked.iter().any(|p| p.starts_with("/mnt/nas") || p.starts_with("/run/media/player/My Disk")), "{asked:?}");
-    }
-
     #[test]
     fn away_or_gone() {
-        let all = mounts(TABLE);
+        let all = mounts("22 1 0:21 / / rw - ext4 /dev/sda1 rw\n30 22 0:30 / /home rw - btrfs /dev/sda2 rw\n\
+            40 22 8:17 / /run/media/player/My\\040Disk rw - fuseblk /dev/sdb1 rw\n41 22 0:50 / /mnt/nas rw - nfs4 nas:/games rw\n");
         let away = |p: &str, was: Option<&str>| is_away(Path::new(p), &all, was.map(Path::new), &["/srv/games".into()]);
         // in the home, and on a disk that is there
         assert!(!away("/home/player/Games/a.iso", None));
@@ -885,6 +709,7 @@ mod tests {
         assert!(away("/srv/games/a.iso", None));
         assert!(away("/data/a.iso", Some("/data")));
         assert!(!away("/data/a.iso", None));
+        assert_eq!(listed_mounts("# /dev/x /old ext4\nUUID=1 / ext4 defaults 0 1\nUUID=2 /srv/my\\040games ext4\nUUID=3 none swap\n"), [Path::new("/srv/my games")]);
     }
 
     #[test]
@@ -892,22 +717,22 @@ mod tests {
         let d = std::env::temp_dir().join(format!("pogue-beside-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(d.join("a/b")).unwrap();
-        std::fs::write(d.join("a/b/game.iso"), "x").unwrap();
-        let mut b = Beside::new().unwrap();
-        let items = [Item { id: "x".into(), path: d.join("a/b/game.iso"), was_on: None }];
-        let asking = Asking::new(Of::Disk(0), PATIENCE);
-        b.follow(&d, &items, &asking);
+        let game = d.join("a/b/game.iso");
+        std::fs::write(&game, "x").unwrap();
+        let b = Beside::new().unwrap();
+        let any = || b.told() == [Some(d.clone())].into();
+        b.follow(&d, &game);
         std::fs::write(d.join("a/b/other"), "x").unwrap();
         std::fs::write(d.join("c"), "x").unwrap();
-        assert!(!b.any());
+        assert!(!any());
         std::fs::rename(d.join("a"), d.join("away")).unwrap();
-        assert!(b.any());
-        b.follow(&d, &items, &asking);
+        assert!(any());
+        b.follow(&d, &game);
         std::fs::rename(d.join("away"), d.join("a")).unwrap();
-        assert!(b.any());
-        b.follow(&d, &items, &asking);
-        std::fs::remove_file(d.join("a/b/game.iso")).unwrap();
-        assert!(b.any() && !b.any());
+        assert!(any());
+        b.follow(&d, &game);
+        std::fs::remove_file(&game).unwrap();
+        assert!(any() && !any());
         std::fs::remove_dir_all(&d).unwrap();
     }
 }

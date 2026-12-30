@@ -414,8 +414,10 @@ pub struct Gui {
     win_edit: Option<(String, crate::wingames::WinGame)>,
     runners: runners::RunnersUi,
     in_steam: HashMap<String, bool>,
-    /// The programs (.exe) in each game's package folder, for its Options' "Program to start".
-    pub(super) exe_lists: HashMap<PathBuf, Vec<String>>,
+    /// Games that couldn't be played and are to be: their disks are asked again, and then they start (also for several).
+    asking: HashSet<String>,
+    asked_tx: Sender<(App, bool, Option<playable::Why>)>,
+    asked_rx: Receiver<(App, bool, Option<playable::Why>)>,
     /// Each package's add-ons from the Store's catalogue (dlc.rs), fetched in the background.
     pub(super) dlc: crate::dlc::Store,
     /// What each UWP app's manifest says it may do, for its sidebar's Permissions: by its folder.
@@ -551,6 +553,7 @@ impl Gui {
         let (others_tx, others_rx) = channel();
         let (known_tx, known_rx) = channel();
         let (picks_tx, picks_rx) = channel();
+        let (asked_tx, asked_rx) = channel();
         let (ipc_tx, ipc_rx) = channel();
         {
             let c = ctx.clone();
@@ -648,7 +651,9 @@ impl Gui {
             win_edit: None,
             runners: Default::default(),
             in_steam: HashMap::new(),
-            exe_lists: HashMap::new(),
+            asking: HashSet::new(),
+            asked_tx,
+            asked_rx,
             dlc: Default::default(),
             permissions: HashMap::new(),
             runtime_job: None,
@@ -1360,12 +1365,14 @@ impl Gui {
     /// The library from the UWP apps and the other games. A game another launcher has in a prefix a UWP app was set up
     /// from (Lutris's entry for a game installed from its disc) is that app: it's shown once, as the app.
     fn rebuild_apps(&mut self) {
+        // (by the links in the home alone: no other disk is waited for)
+        let mut links = crate::reach::Links::now();
         let uwp_prefixes: Vec<PathBuf> = self.uwp_apps.iter()
             .flat_map(|a| a.source_prefix().into_iter().chain(a.own_prefix.then(|| a.prefix.clone())))
-            .map(|p| std::fs::canonicalize(&p).unwrap_or(p)).collect();
-        let dup = |a: &App| {
+            .map(|p| links.lead(&p)).collect();
+        let mut dup = |a: &App| {
             !a.other.as_ref().is_some_and(|g| g.is_own())
-                && a.other.as_ref().and_then(|g| g.prefix.clone()).map(|p| uwp_prefixes.contains(&std::fs::canonicalize(&p).unwrap_or(p))).unwrap_or(false)
+                && a.other.as_ref().and_then(|g| g.prefix.clone()).map(|p| uwp_prefixes.contains(&links.lead(&p))).unwrap_or(false)
         };
         let mut all: Vec<App> = self.uwp_apps.clone();
         all.extend(self.other_apps.iter().filter(|a| !dup(a)).cloned());
@@ -1633,6 +1640,14 @@ impl Gui {
         while let Ok((pick, path)) = self.picks_rx.try_recv() {
             self.picked(pick, path);
         }
+        while let Ok((a, several, why)) = self.asked_rx.try_recv() {
+            self.asking.remove(&a.play_key());
+            self.starting.remove(&a.play_key());
+            match why {
+                Some(why) => self.refuse(&a, why),
+                None => self.start_there(&a, several),
+            }
+        }
         while let Ok(m) = self.ipc_rx.try_recv() {
             match m {
                 ipc::Message::Quit if self.for_visitors() => {}
@@ -1706,7 +1721,7 @@ impl Gui {
             for key in now.iter().filter(|k| !self.running.contains(*k)).cloned().collect::<Vec<_>>() {
                 self.withdraw(&About::Game(key));
             }
-            self.starting.retain(|k, t| !now.contains(k) && t.elapsed() < Duration::from_secs(8));
+            self.starting.retain(|k, t| !now.contains(k) && (t.elapsed() < Duration::from_secs(8) || self.asking.contains(k)));
             self.running = now;
             self.say_whats_missing();
         }
@@ -1955,6 +1970,25 @@ impl Gui {
 
     /// `several`: for the players chosen for it, each with a console of their own.
     pub(super) fn start(&mut self, a: &App, several: bool) {
+        match playable::why(a) {
+            Some(why @ playable::Why::Extras) => self.refuse(a, why),
+            // (that may be over: it is asked now)
+            Some(_) if self.asking.insert(a.play_key()) => {
+                self.starting.insert(a.play_key(), Instant::now());
+                let (tx, wake, a) = (self.asked_tx.clone(), self.wake(), a.clone());
+                std::thread::spawn(move || {
+                    let why = playable::ask_now(&a);
+                    let _ = tx.send((a, several, why));
+                    wake();
+                });
+            }
+            Some(_) => {}
+            None => self.start_there(a, several),
+        }
+    }
+
+    /// One whose files are there.
+    fn start_there(&mut self, a: &App, several: bool) {
         if self.is_running(a) || !self.may_start(a) {
             return;
         }
@@ -1977,10 +2011,6 @@ impl Gui {
 
     /// Whether a game can be started now; if not, the player is told, or asked.
     fn may_start(&mut self, a: &App) -> bool {
-        if let Some(why) = playable::why(a) {
-            self.refuse(a, why);
-            return false;
-        }
         if a.other_source() == Some(crate::others::Source::Android) && !self.android_can_play(a) {
             return false;
         }

@@ -226,9 +226,7 @@ pub fn is_being_put() -> bool {
 
 /// Where the disks are.
 pub fn mounts() -> Vec<PathBuf> {
-    let text = std::fs::read_to_string("/proc/self/mountinfo").unwrap_or_default();
-    text.lines().filter_map(|l| l.split(' ').nth(4))
-        .map(|m| PathBuf::from(m.replace("\\040", " ").replace("\\011", "\t").replace("\\012", "\n").replace("\\134", "\\"))).collect()
+    crate::reach::mounts(&String::from_utf8_lossy(&std::fs::read("/proc/self/mountinfo").unwrap_or_default())).into_iter().map(|m| m.at).collect()
 }
 
 /// The place of the disk a folder is on (None: the system's own).

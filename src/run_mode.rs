@@ -81,6 +81,9 @@ fn run_other(id: &str, from_gui: bool) -> i32 {
         eprintln!("pogue: {e}");
         return 2;
     }
+    if let Some(exit) = cant_be_played(&as_app, from_gui) {
+        return exit;
+    }
     crate::arcade::log::starts(&as_app);
     let o = if game.is_windows() {
         let Some(g) = crate::wingames::load(game.native_id()) else { return 1 };
@@ -123,6 +126,23 @@ fn run_other(id: &str, from_gui: bool) -> i32 {
         show_error(t!("{title} didn't run", title = game.title), what, o.log, o.crash, None);
     }
     o.exit
+}
+
+/// A game whose files aren't there isn't started: the player is told why. The exit status if so.
+fn cant_be_played(app: &App, from_gui: bool) -> Option<i32> {
+    let why = crate::playable::ask_now(app)?;
+    if from_gui {
+        // (the library says it)
+        return Some(match play::begin(&crate::controllers::key(&app.play_key()), app.title()) {
+            Ok(s) => s.failed(1, why.short().into(), None).exit,
+            Err(o) => o.exit,
+        });
+    }
+    let what = t!("{title} didn't run", title = app.title());
+    // (also where no window can be opened)
+    eprintln!("pogue: {what}: {}", why.text());
+    show_error(what, why.text().into(), None, None, None);
+    Some(1)
 }
 
 /// Which controller this start has, and whether it can be the start it was asked to be.
@@ -196,6 +216,9 @@ pub fn main(pkg: &str, from_gui: bool, open: Option<String>) -> i32 {
     if let Err(e) = its_controller(&app) {
         eprintln!("pogue: {e}");
         return 2;
+    }
+    if let Some(exit) = cant_be_played(&app, from_gui) {
+        return exit;
     }
     crate::arcade::log::starts(&app);
     let o = play::run_game(&rt, &app, open.as_deref());

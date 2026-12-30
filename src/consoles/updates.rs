@@ -10,6 +10,20 @@ use std::path::{Path, PathBuf};
 /// The folder of a console's that updates are in.
 pub const UPDATES: &str = "Updates";
 
+/// The folder in this folder of games that a console's are unpacked into.
+fn home(c: Console, games: &Path) -> PathBuf {
+    gamesdir::place(games, gamesdir::of_console(c, "", "")).join(UPDATES)
+}
+
+/// Some were taken out of these folders: those in there that are empty now go too, and what they were in.
+pub fn tidy<'a>(c: Console, from: impl Iterator<Item = &'a PathBuf>) {
+    let Ok(home) = home(c, &crate::settings::Settings::load().games_dir()).canonicalize() else { return };
+    for d in from {
+        // (one with something in it isn't removed by this)
+        let _ = d.ancestors().take_while(|a| a.starts_with(&home)).try_for_each(std::fs::remove_dir);
+    }
+}
+
 /// Whether an archive is one of these, and all is there to take it: its console's runner, and the folder of games.
 pub fn is_one(p: &Path) -> Option<Console> {
     let c = archives::only_updates(p)?;
@@ -20,7 +34,7 @@ pub fn is_one(p: &Path) -> Option<Console> {
 pub fn take(ctx: &Ctx, c: Console, next: &mut dyn FnMut() -> Option<PathBuf>, done: &dyn Fn(&Path)) -> Result<String, String> {
     let games = crate::settings::Settings::load().games_dir();
     gamesdir::ready(&games)?;
-    let home = gamesdir::place(&games, gamesdir::of_console(c, "", "")).join(UPDATES);
+    let home = home(c, &games);
     std::fs::create_dir_all(&home).map_err(|e| format!("{}: {e}", home.display()))?;
     let (mut files, mut failed, mut n): (Vec<PathBuf>, Vec<String>, usize) = Default::default();
     // (a game's are together, whatever each of them calls it)

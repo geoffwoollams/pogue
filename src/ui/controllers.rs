@@ -144,6 +144,10 @@ impl Gui {
 
     /// Start a game for several players, each in a window of their own and with what they have.
     pub(super) fn start_each(&mut self, a: &App, who: &[Option<String>]) {
+        if let Some(why) = crate::playable::why(a) {
+            self.refuse(a, why);
+            return;
+        }
         if self.is_running(a) || !self.may_start(a) {
             return;
         }

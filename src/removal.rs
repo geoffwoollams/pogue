@@ -16,7 +16,7 @@ mod world;
 
 use crate::apps::App;
 use crate::bundle;
-use crate::consoles::{Console, Known};
+use crate::consoles::{Console, Extra, Known};
 use crate::jobs::{Ctx, UiEvent};
 use crate::others::Source;
 use crate::runtime::Runtime;
@@ -26,7 +26,7 @@ use crate::{controllers, paths, play, saves, uwp};
 pub use noted::{add, all_in, before, note, unchanged};
 pub use own::{kind, Kind};
 use own::{Own, Proof};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
 use world::{id, is_general, is_link, is_nowhere, is_there, place, trail, Id, What, World};
@@ -117,21 +117,30 @@ fn own_folder(g: &WinGame) -> PathBuf {
 }
 
 /// The folders in a game's own one that say they are for saves, near its top.
-fn saves_inside(d: &Path) -> Vec<PathBuf> {
-    fn look(d: &Path, depth: usize, out: &mut Vec<PathBuf>) {
-        for e in std::fs::read_dir(d).into_iter().flatten().flatten().filter(|e| e.file_type().is_ok_and(|t| t.is_dir())) {
+/// None: not all of it can be read.
+fn saves_inside(d: &Path) -> Option<Vec<PathBuf>> {
+    fn look(d: &Path, depth: usize, out: &mut Vec<PathBuf>) -> Option<()> {
+        for e in std::fs::read_dir(d).ok()? {
+            let e = e.ok()?;
+            if !e.file_type().ok()?.is_dir() {
+                continue;
+            }
             let name = saves::norm(&e.file_name().to_string_lossy());
             if ["save", "saves", "saved", "savegame", "savegames", "savedgame", "savedgames", "savedata", "savefiles", "gamesaves"].contains(&name.as_str()) {
                 out.push(e.path());
             } else if depth < 3 {
-                look(&e.path(), depth + 1, out);
+                look(&e.path(), depth + 1, out)?;
             }
         }
+        Some(())
     }
     let mut out = Vec::new();
-    look(d, 0, &mut out);
+    // (a program alone has none in it)
+    if d.is_dir() {
+        look(d, 0, &mut out)?;
+    }
     out.sort();
-    out
+    Some(out)
 }
 
 /// The files and folders of a console's game: none for one that is on the console's own hard disk.
@@ -234,6 +243,8 @@ impl Choice {
 pub struct Offer {
     pub files: Choice,
     pub saves: Choice,
+    /// A console's game: its updates and extra content that aren't installed but used from where the player has them.
+    pub extras: Choice,
     /// The prefix Pogue made for this game alone: it goes when nothing in it is to stay.
     pub whole: Option<Target>,
     /// What else is in the prefix that goes: nobody knows whose it is.
@@ -251,15 +262,17 @@ pub struct Offer {
 pub struct Ticked {
     pub files: bool,
     pub saves: bool,
+    pub extras: bool,
     /// A console's game: what it installed on the console's hard disk.
     pub installed: bool,
 }
 
 impl Offer {
-    /// How much goes with the first box: not the saves in the game's folder if they aren't ticked too.
+    /// How much goes with the first box: not the saves and extra content in the game's folder, which have boxes of their own.
     pub fn files_size(&self, t: Ticked) -> u64 {
-        let saves = self.saves.go.iter().filter(|s| !(t.saves && self.saves.can()) && self.files.go.iter().any(|f| s.path != f.path && s.path.starts_with(&f.path)));
-        self.files.size().saturating_sub(saves.map(|s| s.size).sum())
+        let saves = self.saves.go.iter().filter(|_| !(t.saves && self.saves.can()));
+        let inside = saves.chain(&self.extras.go).filter(|s| self.files.go.iter().any(|f| s.path != f.path && s.path.starts_with(&f.path)));
+        self.files.size().saturating_sub(inside.map(|s| s.size).sum())
     }
 
     /// Whether the whole prefix goes.
@@ -283,6 +296,10 @@ impl Offer {
         match t.saves && self.saves.can() {
             true => go.extend(self.saves.go.iter().cloned()),
             false => keep.extend(self.saves.go.iter().map(|s| s.path.clone())),
+        }
+        match t.extras && self.extras.can() {
+            true => go.extend(self.extras.go.iter().cloned()),
+            false => keep.extend(self.extras.go.iter().map(|e| e.path.clone())),
         }
         // (not twice what is in another that goes, unless it is in something there that stays)
         let mut once: Vec<Target> = Vec::new();
@@ -346,6 +363,12 @@ fn entry(app: &App, slot: Option<&str>) -> Entry {
 
 /// What can go with a game. `slot`: only this version of a Store app. This reads folders, and may take a moment.
 pub fn offer(app: &App, slot: Option<&str>) -> Offer {
+    // (what is on a share that doesn't answer may be another's, which nobody can tell now)
+    if !crate::reach::all_answer() {
+        let none = |hidden| Choice { hidden, why: Some(Why::Unsure).filter(|_| !hidden), ..Default::default() };
+        let alone = app.other.as_ref().is_some_and(|g| !g.extras.is_empty());
+        return Offer { files: none(alone), saves: none(alone), extras: none(!alone), ..Default::default() };
+    }
     wingames::as_written(|| offer_in(&World::now(&entry(app, slot)), app, slot))
 }
 
@@ -354,18 +377,60 @@ fn offer_in(w: &World, app: &App, slot: Option<&str>) -> Offer {
     if g.source == Source::Windows {
         return wingames::load(g.native_id()).map(|g| windows(w, &g)).unwrap_or_default();
     }
-    if !g.extras.is_empty() {
-        let own = Own { title: g.title.clone(), files: g.extras.iter().map(|e| trail(&e.path).1).collect(), ..Default::default() };
-        let mut o = Offer { files: choice(w, &own, g.extras.iter().map(|e| e.path.clone()), &|d| own.proof(d)), ..Default::default() };
-        o.saves.why = Some(Why::NoSaves);
-        say_whats_in(&mut o);
-        return o;
+    if let (Some(c), Some(e)) = (Console::of(g.source), g.extras.first()) {
+        let none = || Choice { hidden: true, ..Default::default() };
+        let saves = if c.saves_of_title(&e.title_id).is_empty() { none() } else { Choice::default() };
+        return Offer { files: none(), saves, extras: extra_files(w, &g.title, &g.extras).0, ..Default::default() };
     }
     match bundle::console_game(app) {
         Some((c, k)) => console(w, c, g.native_id(), &k),
         // (Android's games are nowhere that Pogue could move them from)
         None => Offer { files: Choice { hidden: true, ..Default::default() }, ..Default::default() },
     }
+}
+
+/// The box for a game's updates and extra content that are used from where they are: not for those another game here has too. All
+/// that doesn't go with this box stays, also in a folder that goes. And whether it can't be told of some whether it is there.
+fn extra_files(w: &World, title: &str, all: &[Extra]) -> (Choice, bool) {
+    let gone = [std::io::ErrorKind::NotFound, std::io::ErrorKind::NotADirectory];
+    let is_here = move |p: &Path| p.symlink_metadata().map_or_else(|e| gone.contains(&e.kind()).then_some(false), |_| Some(true));
+    let mut here = BTreeMap::new();
+    crate::reach::each(&all.iter().map(|e| e.path.clone()).collect::<Vec<_>>(), crate::reach::How::patient(), move |_, p| is_here(p), |p, a| { here.insert(p, a); });
+    let (mut out, mut refused, mut why) = (Choice::default(), Vec::new(), None);
+    for e in all {
+        out.keep.extend(stays(&e.path));
+        match here.get(&e.path) {
+            Some(Ok(Some(true))) => {}
+            Some(Ok(Some(false))) => continue,
+            // (a share of its own, which nobody has asked for: nothing of it is among the game's files)
+            Some(Err(crate::reach::Not::Asleep)) => {
+                why = why.or(Some(Why::Unsure));
+                continue;
+            }
+            _ => return (Choice::no(Why::Unsure), true),
+        }
+        let own = Own { title: title.into(), files: [trail(&e.path).1].into(), ..Default::default() };
+        let one = choice(w, &own, [e.path.clone()], &|d| own.proof(d));
+        if one.why == Some(Why::Unsure) {
+            return (Choice::no(Why::Unsure), true);
+        }
+        if one.why.is_some() {
+            refused.extend(place(&e.path).map(Target::of));
+            why = one.why;
+            continue;
+        }
+        out.go.extend(one.go);
+        out.also.extend(one.also);
+        out.stays.extend(one.stays);
+        out.keep.extend(one.keep);
+    }
+    if out.go.is_empty() {
+        // (the window says why)
+        (out.go, out.why) = (refused, why);
+    } else {
+        out.keep.retain(|k| !out.go.iter().any(|t| t.path == *k));
+    }
+    (out, false)
 }
 
 /// A place that stays, by the name it has here and by where that leads.
@@ -458,7 +523,11 @@ fn windows_own(w: &World, g: &WinGame) -> Offer {
     }
     o.maybe_inside = true;
     let home = [trail(&g.prefix).1, trail(&folder).1];
-    let inside: Vec<PathBuf> = o.files.go.iter().filter(|t| !t.link).flat_map(|t| saves_inside(&t.path)).collect();
+    let inside: Option<Vec<Vec<PathBuf>>> = o.files.go.iter().filter(|t| !t.link).map(|t| saves_inside(&t.path)).collect();
+    if inside.is_none() {
+        (o.files.why, why) = (Some(Why::Unsure), Some(Why::Unsure));
+    }
+    let inside = inside.into_iter().flatten().flatten();
     let exe = trail(&g.exe).0;
     let mut others: Vec<(String, PathBuf)> = Vec::new();
     for x in wingames::load_all().iter().filter(|x| x.id != g.id && x.os.is_none()) {
@@ -540,13 +609,24 @@ fn console(w: &World, c: Console, id: &str, k: &Known) -> Offer {
             Err(why) => Choice::no(why),
         }
     };
-    o.keep.extend(o.files.keep.iter().cloned());
+    let its: Vec<Extra> = c.known_extras().into_iter().filter(|e| e.is_for(k)).collect();
+    let unsure;
+    (o.extras, unsure) = extra_files(w, &k.name, &its);
+    if unsure && !o.files.hidden {
+        // (some of it may be among them)
+        o.files = Choice::no(Why::Unsure);
+    }
+    o.keep.extend(o.files.keep.iter().chain(&o.extras.keep).cloned());
     if c == Console::Linux && o.files.can() {
         // (some keep their saves beside themselves)
         o.maybe_inside = true;
         for t in o.files.go.clone().iter().filter(|t| !t.link && t.path.is_dir()) {
             let within = |p: &PathBuf| p.starts_with(&t.path) && *p != t.path && is_there(p) && !trail(&k.path).0.iter().any(|e| e.starts_with(p));
-            let mut all: Vec<PathBuf> = crate::standard::LINUX.beside(k, &t.path).iter().chain(&saves_inside(&t.path)).filter_map(|p| place(p)).filter(within).collect();
+            let inside = saves_inside(&t.path);
+            if inside.is_none() {
+                (o.files.why, o.saves.why) = (Some(Why::Unsure), Some(Why::Unsure));
+            }
+            let mut all: Vec<PathBuf> = crate::standard::LINUX.beside(k, &t.path).iter().chain(inside.iter().flatten()).filter_map(|p| place(p)).filter(within).collect();
             all.sort();
             all.dedup_by(|b, a| b.starts_with(&*a));
             o.saves.go.extend(all.into_iter().map(Target::of));
@@ -688,6 +768,9 @@ fn remove(ctx: &Ctx, rt: &Runtime, app: &App, slot: Option<&str>, title: &str, t
     let (mut go, mut keep) = (Vec::new(), Vec::new());
     let mut world = None;
     if takes || app.is_uwp() {
+        if !crate::reach::all_answer() {
+            return refuse(&Why::Unsure);
+        }
         let w = World::now(&but);
         for p in in_any_case(app, slot, ticked) {
             if let Some(other) = w.used(&trail(&p).1) {
@@ -699,16 +782,16 @@ fn remove(ctx: &Ctx, rt: &Runtime, app: &App, slot: Option<&str>, title: &str, t
         }
         world = Some(w);
     }
-    if let Some(w) = world.as_ref().filter(|_| ticked.files || ticked.saves) {
+    if let Some(w) = world.as_ref().filter(|_| ticked.files || ticked.saves || ticked.extras) {
         let now = offer_in(w, app, slot);
-        if let Some(why) = [(ticked.files, &now.files), (ticked.saves, &now.saves)].into_iter().filter(|(on, _)| *on).find_map(|(_, c)| c.why.as_ref()) {
+        if let Some(why) = [(ticked.files, &now.files), (ticked.saves, &now.saves), (ticked.extras, &now.extras)].into_iter().filter(|(on, _)| *on).find_map(|(_, c)| c.why.as_ref()) {
             // (the box can't have been ticked, unless that is new)
             return refuse(why);
         }
         (go, keep) = now.todo(ticked);
         let same = |t: &[Target]| t.iter().map(|t| (t.path.clone(), t.link, t.is)).collect::<BTreeSet<_>>();
         // (and nothing goes that the window didn't name)
-        let named = |o: &Offer| [&o.also, &o.files.also, &o.files.stays, &o.saves.also].map(|l| l.iter().cloned().collect::<BTreeSet<_>>());
+        let named = |o: &Offer| [&o.also, &o.files.also, &o.files.stays, &o.saves.also, &o.extras.also, &o.extras.stays].map(|l| l.iter().cloned().collect::<BTreeSet<_>>());
         if same(&go) != same(&shown.todo(ticked).0) || named(&now) != named(shown) {
             return Err(t!("Nothing was removed: the game's folders have changed since you were asked. Try it again.").into());
         }
@@ -736,12 +819,13 @@ fn remove(ctx: &Ctx, rt: &Runtime, app: &App, slot: Option<&str>, title: &str, t
     if let Some(c) = console {
         ctx.step(t!("Removing {title}", title));
         let native = app.other.as_ref().map(|g| g.native_id().to_string()).unwrap_or_default();
-        // (what it was there for goes: more of it that comes is new)
-        if app.other.as_ref().is_some_and(|g| !g.extras.is_empty()) && !ticked.files {
+        if let Some(e) = app.other.as_ref().and_then(|g| g.extras.first()) {
             crate::extras::put_out(c, &native);
+            left.extend(c.saves_of_title(&e.title_id).iter().filter(|_| ticked.saves).filter_map(|f| trash(f).err()));
+        } else {
+            let r = c.remove(&native, ticked.saves, ticked.installed, &trash);
+            left = r.map_err(|e| t!("Couldn't remove {title}: {e}", title, e))?;
         }
-        let r = c.remove(&native, ticked.saves, ticked.installed, &trash);
-        left = r.map_err(|e| t!("Couldn't remove {title}: {e}", title, e))?;
         ctx.ui(UiEvent::Removed { id: id.clone(), name: app.name.clone() });
     } else if app.is_uwp() {
         store_out(ctx, rt, app, slot, title, ticked.saves, &trash, &mut left)?;
@@ -770,6 +854,13 @@ fn remove(ctx: &Ctx, rt: &Runtime, app: &App, slot: Option<&str>, title: &str, t
         _ => program.into_iter().map(|p| (crate::folders::WIN, p)).collect(),
     };
 
+    // (nothing goes, and a share that doesn't answer isn't waited for)
+    if go.is_empty() && !crate::reach::all_answer() {
+        stays.iter().for_each(|(key, at)| crate::folders::Kept::removed(key, at, title));
+        ctx.ui(UiEvent::RefreshApps { select: slot.map(|_| app.name.clone()) });
+        return if left.is_empty() { Ok(t!("{title} is removed", title)) } else { Err(t!("{title} is removed, but not all of its files: {why}", title, why = left.join("; "))) };
+    }
+
     // and what was ticked, by the library as it is without it
     let w = world.map_or_else(|| World::now(&but), |w| w.again(&but));
     for t in &go {
@@ -780,6 +871,10 @@ fn remove(ctx: &Ctx, rt: &Runtime, app: &App, slot: Option<&str>, title: &str, t
         if let Err(e) = taking::take(t, &keep, &w) {
             left.push(cant(&t.path, &e));
         }
+    }
+    if let Some(c) = console.filter(|_| ticked.extras) {
+        c.forget_extras(&shown.extras.go.iter().map(|t| t.path.clone()).filter(|p| !is_there(p)).collect::<Vec<_>>());
+        crate::consoles::updates::tidy(c, emptied.iter());
     }
     // (an empty folder a file was in goes too, unless it is more than the game's)
     for d in emptied {

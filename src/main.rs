@@ -441,7 +441,9 @@ fn main() {
             }
             "--list-games" => {
                 // for testing: the games other launchers have (and the Windows games set up here), as the library sees them
-                for g in others::scan(&settings::Settings::load().sources_on) {
+                // (`all`: and those only extra content is here for)
+                let all = args.next().is_some_and(|a| a == "all");
+                for g in others::scan(&settings::Settings::load().sources_on).into_iter().filter(|g| all || g.extras.is_empty()) {
                     println!("{}\t{}\t{}\ticon={}\tprefix={}\tlaunch={:?}", g.id, g.title,
                              g.dir.as_ref().map(|d| d.display().to_string()).unwrap_or_default(),
                              g.icon.as_ref().map(|d| d.display().to_string()).unwrap_or_default(),
@@ -589,7 +591,7 @@ fn main() {
                 // open, until the input ends. A line for every change.
                 let s = settings::Settings::load();
                 let (tx, rx) = std::sync::mpsc::channel();
-                playable::start(move || drop(tx.send(())));
+                playable::start(move || { let _ = tx.send(()); });
                 let _all: Vec<folders::Watched> = s.library_folders.iter().filter_map(|r| folders::Watched::new(r.clone(), |_, _| ()).ok()).collect();
                 playable::follow(s.library_folders.clone(), Vec::new());
                 std::thread::spawn(|| {
@@ -913,7 +915,7 @@ fn main() {
             }
             "--test-remove-game" => {
                 // for testing: what the window for removing a game offers, and with --go, what its Remove does with these boxes
-                // ticked (files, saves, installed)
+                // ticked (files, saves, extras, installed)
                 let Some(id) = args.next() else { std::process::exit(2) };
                 let on: Vec<String> = args.by_ref().collect();
                 let rt = runtime::Runtime::current(&settings::Settings::load());
@@ -933,7 +935,7 @@ fn main() {
                         // (as a window that is open for a while)
                         let _ = std::io::stdin().read_line(&mut String::new());
                     }
-                    let ticked = removal::Ticked { files: is("files"), saves: is("saves"), installed: is("installed") };
+                    let ticked = removal::Ticked { files: is("files"), saves: is("saves"), extras: is("extras"), installed: is("installed") };
                     let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
                     jobs.queue("test", move |ctx| removal::run(ctx, &rt, &app, slot.as_deref(), app.title(), ticked, &offer, false)); // not translated: a job run in the terminal (CLI), its title never shown
                     std::process::exit(job_in_terminal(jobs));

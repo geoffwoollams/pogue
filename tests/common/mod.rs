@@ -33,3 +33,38 @@ pub fn chosen(dir: &std::path::Path) {
         std::fs::write(dir.join(".pogue-dev"), "pogue-dev").unwrap();
     }
 }
+
+/// `c` finds a network share at `at` whose computer doesn't answer: whoever touches it waits until they are killed.
+/// False: no such thing can be made here.
+#[allow(dead_code)]
+pub fn dead_share(c: &mut std::process::Command, at: &std::path::Path) -> bool {
+    use std::ffi::CString;
+    use std::os::unix::ffi::OsStrExt;
+    use std::os::unix::process::CommandExt;
+    let (uid, gid) = unsafe { (libc::getuid(), libc::getgid()) };
+    let (at, users, groups) = (CString::new(at.as_os_str().as_bytes()).unwrap(), format!("{uid} {uid} 1"), format!("{gid} {gid} 1"));
+    let make = move || -> std::io::Result<()> {
+        let is = |r: i32| if r < 0 { Err(std::io::Error::last_os_error()) } else { Ok(r) };
+        unsafe {
+            is(libc::unshare(libc::CLONE_NEWUSER | libc::CLONE_NEWNS))?;
+            std::fs::write("/proc/self/setgroups", "deny")?;
+            std::fs::write("/proc/self/uid_map", &users)?;
+            std::fs::write("/proc/self/gid_map", &groups)?;
+            // (left open for as long as anybody in there runs, and never read from)
+            let fd = is(libc::open(c"/dev/fuse".as_ptr(), libc::O_RDWR))?;
+            let how = CString::new(format!("fd={fd},rootmode=40000,user_id={uid},group_id={gid}")).unwrap();
+            is(libc::mount(c"nowhere".as_ptr(), at.as_ptr(), c"fuse".as_ptr(), libc::MS_NOSUID | libc::MS_NODEV, how.as_ptr().cast()))?;
+        }
+        Ok(())
+    };
+    let mut can = std::process::Command::new("true");
+    unsafe {
+        can.pre_exec(make.clone());
+        c.pre_exec(make);
+    }
+    let can = can.status().is_ok_and(|s| s.success());
+    if !can {
+        eprintln!("(not tried: no share that doesn't answer can be made here)");
+    }
+    can
+}

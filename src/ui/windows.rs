@@ -310,9 +310,10 @@ impl Gui {
     /// Games already in the library are left out (the folder added again after more games were put in it).
     fn games_in(&self, programs: &[PathBuf]) -> Vec<(PathBuf, String, bool)> {
         let mut seen = std::collections::HashSet::new();
+        let mut links = crate::reach::Links::now();
         let added: std::collections::HashSet<PathBuf> = wingames::load_all().into_iter()
-            .map(|g| std::fs::canonicalize(&g.exe).unwrap_or(g.exe)).collect();
-        programs.iter().filter(|p| !added.contains(&std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf()))).filter_map(|p| {
+            .map(|g| links.lead(&g.exe)).collect();
+        programs.iter().filter(|p| !added.contains(&links.lead(p))).filter_map(|p| {
             if let Some(e) = crate::knownapps::known_entry(&self.known, p) {
                 let title = e.title.as_deref().map(str::trim).filter(|t| !t.is_empty()).map(String::from)
                     .unwrap_or_else(|| wingames::title_from_exe(p));
@@ -671,10 +672,10 @@ impl Gui {
     /// Tuning a Windows already in the library, asked first with what it changes.
     pub(super) fn tune_os_dialog(&mut self, ui: &mut egui::Ui, id: &str) -> Outcome {
         let Some(g) = wingames::load(id) else { return Outcome::Close };
-        let Some((version, os)) = g.guest_os() else { return Outcome::Close };
+        let Some((version, _)) = g.guest_os() else { return Outcome::Close };
         ui.heading(t!("Tune {title} for Pogue", title = g.title));
         ui.label(t!("These changes are made to it while it's off:"));
-        Self::tune_list(ui, version, os.disk.is_dir());
+        Self::tune_list(ui, version, g.disk_is_folder());
         let running = crate::play::running(&format!("win:{id}")).is_some();
         if running {
             ui.colored_label(super::theme::warn(ui), t!("Shut it down first."));
@@ -693,7 +694,8 @@ impl Gui {
 
     /// A whole Windows installation found in a dropped folder or disk image: offered for adding (guestos.rs).
     pub(super) fn open_guest_os(&mut self, found: crate::guestos::Found) {
-        let canon = |p: &Path| std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
+        let mut links = crate::reach::Links::now();
+        let mut canon = |p: &Path| links.lead(p);
         if let Some(g) = wingames::load_all().into_iter().find(|g| g.os.as_ref().is_some_and(|o| canon(&o.disk) == canon(&found.disk))) {
             self.banner(About::File(found.disk.clone()), Level::Info, t!("{title} is in the library already.", title = g.title));
             return;
@@ -704,13 +706,14 @@ impl Gui {
 
     pub(super) fn add_os_dialog(&mut self, ui: &mut egui::Ui, found: &crate::guestos::Found, title: &mut String, launcher: &mut bool) -> Outcome {
         let version = crate::i18n::tr(found.version.label());
+        let is_folder = super::folders::is_folder(ui, &found.disk) == Some(true);
         ui.heading(t!("Add {version}", version));
         ui.add(egui::Label::new(RichText::new(found.disk.display().to_string()).color(super::theme::dim(ui)).size(super::theme::SMALL)).truncate());
         let memory = found.version.memory().0;
         ui.label(if found.version.is_early() {
             t!("A whole {version} installation, in this folder: it starts in DOSBox-X with the folder as its C: drive, on a PC of \
                 its time with a VGA graphics card and a mouse: click in its window to use the mouse; Ctrl+F10 lets it go.", version)
-        } else if found.disk.is_dir() {
+        } else if is_folder {
             t!("A whole {version} installation, in this folder: it starts in DOSBox-X with the folder as its C: drive, on a PC of \
                 its time with an S3 graphics card, a Sound Blaster 16 and {memory} MB of memory.", version, memory)
         } else {
@@ -723,8 +726,10 @@ impl Gui {
             ui.dim(t!("Click in its window to use the mouse; Ctrl+F10 lets it go."));
         }
         // Windows/386: its 386 mode once an MS-DOS boot disk is chosen (dosboot.rs)
-        if found.version == crate::guestos::OsVersion::Win2 && found.disk.is_dir()
-            && crate::guestos::Folder(found.disk.clone()).resolve(&[&found.windir, "WIN386.EXE"]).is_some() {
+        if found.version == crate::guestos::OsVersion::Win2 && is_folder && {
+            let windir = found.windir.clone();
+            crate::reach::soon("win386", &found.disk, move |d| crate::guestos::Folder(d.into()).resolve(&[&windir, "WIN386.EXE"]).is_some()) == Some(true)
+        } {
             ui.dim(t!("This is Windows/386: it starts in real mode. For its 386 mode, choose an MS-DOS 3.1 to 4.01 boot floppy in \
                 its Options once it's added."));
         }
@@ -747,7 +752,7 @@ impl Gui {
         }
         tune &= tunable;
         if tune {
-            Self::tune_list(ui, found.version, found.disk.is_dir());
+            Self::tune_list(ui, found.version, is_folder);
         }
         ui.dim(t!("Quitting shuts Windows down, as its own Shut Down does; if it hasn't after 30 seconds, Force quit is offered. \
                    Keep a copy of it: a PC switched off while Windows runs can damage its files."));
@@ -900,7 +905,7 @@ impl Gui {
             ui.add_space(4.0);
             let disk = g.os.as_ref().map(|o| o.disk.display().to_string()).unwrap_or_default();
             ui.horizontal(|ui| {
-                ui.label(if g.os.as_ref().is_some_and(|o| o.disk.is_dir()) { t!("C: drive:") } else { t!("Disk image:") });
+                ui.label(if g.disk_is_folder() { t!("C: drive:") } else { t!("Disk image:") });
                 ui.add(egui::Label::new(RichText::new(&disk).monospace().size(super::theme::SMALL)).truncate()).on_hover_text(&disk);
             });
             let names: Vec<String> = g.cd_image.split(';').map(str::trim).filter(|s| !s.is_empty())
@@ -1348,10 +1353,10 @@ impl Gui {
             // never a whole home folder or the root (a program run from there): too much to look through
             Some((_, g)) if full && g.install_dir().components().count() > 3 && g.install_dir() != crate::paths::home() => {
                 let dir = g.install_dir();
-                if crate::playable::may_wait(&app.id()) {
+                if crate::playable::is_there(&app.id(), &g.exe) != Some(true) {
                     Vec::new()
                 } else {
-                    self.exe_lists.entry(dir.clone()).or_insert_with(|| util::find_exes(&dir, 4)).clone()
+                    crate::reach::soon("programs", &dir, |d| util::find_exes(d, 4)).unwrap_or_default()
                 }
             }
             _ => Vec::new(),
@@ -1490,7 +1495,13 @@ impl Gui {
         let mut choose_cd = false;
         if full && matches!(g.kind(), wingames::GameKind::Dos | wingames::GameKind::Win3x) {
             ui.add_space(4.0);
-            let images = wingames::cd_images(g);
+            let images = match g.cd_image.trim() {
+                "" => {
+                    let its = g.clone();
+                    crate::reach::soon("discs", &g.exe, move |_| wingames::cd_images(&its)).unwrap_or_default()
+                }
+                _ => wingames::cd_images(g),
+            };
             let names: Vec<String> = images.iter().map(|p| p.file_name().unwrap_or_default().to_string_lossy().to_string()).collect();
             ui.horizontal(|ui| {
                 ui.label(t!("CD image:"));

@@ -169,7 +169,7 @@ impl Gui {
         // back at the window: another computer may have changed what is in a network folder
         if self.had_focus && self.folders.looked.is_none_or(|l| l.elapsed() > LOOK_AGAIN) {
             if self.folders.looked.is_some() {
-                self.folders.list.iter().filter(|w| w.status.network).for_each(|w| w.look());
+                self.folders.list.iter().filter(|w| w.status.network).for_each(|w| w.look(false));
                 playable::look_at_shares();
             }
             self.folders.looked = Some(Instant::now());
@@ -433,7 +433,7 @@ impl Gui {
                 if ui.button(t!("Change…")).clicked() {
                     self.pick(Pick::GamesFolder);
                 }
-                if ui.add_enabled(dir.is_dir(), egui::Button::new(t!("Open"))).clicked() {
+                if ui.add_enabled(is_folder(ui, &dir) == Some(true), egui::Button::new(t!("Open"))).clicked() {
                     util::open_path(&dir);
                 }
                 ui.with_layout(egui::Layout::top_down(egui::Align::Min), |ui| {
@@ -469,7 +469,7 @@ impl Gui {
                             remove = Some(w.root.clone());
                         }
                         if ui.button("⟳").on_hover_text(t!("Look through it again now")).clicked() {
-                            w.look();
+                            w.look(true);
                         }
                         if ui.add_enabled(s.here == Some(true), egui::Button::new(t!("Open"))).clicked() {
                             util::open_path(&w.root);
@@ -499,6 +499,7 @@ impl Gui {
                 ui.dim(tn!(out, "{n} game you removed isn't added again.", "{n} games you removed aren't added again."));
                 if ui.button(t!("Let them be added again")).on_hover_text(t!("Those that are still in your folders come back to the library.")).clicked() {
                     Kept::change(|k| k.removed.clear());
+                    crate::extras::all_back();
                     self.folders.kept = Kept::load();
                     self.folders.list.iter().for_each(|w| w.forgot());
                 }
@@ -510,14 +511,14 @@ impl Gui {
 
     /// Every folder is looked through now, because the player asked.
     pub(super) fn folders_look(&mut self) {
-        self.folders.list.iter().for_each(|w| w.look());
-        playable::look_again(None);
+        self.folders.list.iter().for_each(|w| w.look(true));
+        playable::look_again();
         self.folders.asked = (!self.folders.list.is_empty()).then(Instant::now);
     }
 
     /// The same without a word: something in one of them isn't as the library has it.
     pub(super) fn folders_glance(&self) {
-        self.folders.list.iter().for_each(|w| w.look());
+        self.folders.list.iter().for_each(|w| w.look(false));
     }
 
     /// Whether to show that the folders are being looked through. (Long enough to be seen; a network share that doesn't
@@ -559,13 +560,21 @@ impl Gui {
         }
     }
 
-    /// A game that can't be played was to be: the player is told why, and it is looked at again.
+    /// A game that can't be played was to be: the player is told why.
     pub(super) fn refuse(&mut self, a: &crate::apps::App, why: playable::Why) {
         self.folders_glance();
-        playable::look_again(Some(&a.id()));
         self.folders.refused.insert(a.play_key());
         self.banner(About::Game(a.play_key()), Level::Warning, why.text());
     }
+}
+
+/// Whether this is a folder: None until its disk has answered.
+pub(super) fn is_folder(ui: &egui::Ui, d: &Path) -> Option<bool> {
+    let is = crate::reach::soon("folder", d, Path::is_dir);
+    if is.is_none() {
+        ui.ctx().request_repaint_after(Duration::from_millis(200));
+    }
+    is
 }
 
 fn how_it_is(ui: &mut egui::Ui, s: &Status) {

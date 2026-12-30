@@ -288,7 +288,7 @@ impl Gui {
         // facts
         let rec = self.records.get(&app.play_key()).cloned().unwrap_or_default();
         // (what isn't there isn't asked)
-        let there = off.is_none() && !crate::playable::may_wait(&app.id());
+        let there = playable::why(app).is_none() && !playable::is_asked_for(&app.id());
         let install = app.source.as_ref().filter(|_| there).and_then(|s| self.sizes.get(s));
         let saves = self.sizes.get(&app.data_dir);
         let mut copied = None;
@@ -629,7 +629,7 @@ impl Gui {
                 Some(e) => t!("Default ({program})", program = e),
                 None => t!("Default (the manifest's)").to_string(),
             };
-            let exes = self.exe_lists.entry(app.app_dir.clone()).or_insert_with(|| crate::util::find_exes(&app.app_dir, 4)).clone();
+            let exes = crate::reach::soon("programs", &app.app_dir, |d| crate::util::find_exes(d, 4)).unwrap_or_default();
             let (_, opts, _) = self.options_for(app);
             if exes.len() > 1 || opts.exe.is_some() {
                 ui.horizontal(|ui| {

@@ -2,7 +2,8 @@
 //! given to their game each time it starts. Here is the list of those that are known, in `extras.json` of the console's folder.
 use super::{detect, lock_games, read_json, write_json, Console, Known};
 use crate::jobs::Ctx;
-use crate::{reach, util};
+use crate::reach::{self, How, Not};
+use crate::util;
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
@@ -37,6 +38,9 @@ pub struct Extra {
     /// Whether its file is there now (`seen`).
     #[serde(skip)]
     pub there: bool,
+    /// That isn't known: its disk hasn't answered yet.
+    #[serde(skip)]
+    pub unsure: bool,
     /// The player deleted it, or moved it. (One whose disk is away comes back.)
     #[serde(skip)]
     pub gone: bool,
@@ -127,7 +131,18 @@ impl Console {
 
     /// Every one that is known, whether its game is in the library or not, and its disk there or not.
     pub fn all_extras(self) -> Vec<Extra> {
-        seen(read_json(&self.extras_file()), GLANCE).into_iter().filter(|e| !e.gone).collect()
+        seen(read_json(&self.extras_file()), How::at_most(GLANCE)).into_iter().filter(|e| !e.gone).collect()
+    }
+
+    /// The same, without a look at whether they are there.
+    pub fn known_extras(self) -> Vec<Extra> {
+        read_json(&self.extras_file())
+    }
+
+    /// Those whose game isn't in the library.
+    pub fn extras_without_game(self) -> Vec<Extra> {
+        let games = self.games();
+        self.all_extras().into_iter().filter(|e| !games.values().any(|k| e.is_for(k))).collect()
     }
 
     /// Those of a game.
@@ -172,7 +187,7 @@ impl Console {
     /// The player knows that a game starts without those that aren't there.
     pub fn go_without_extras(self, k: &Known) {
         let its = read_json::<Vec<Extra>>(&self.extras_file()).into_iter().filter(|e| e.is_for(k)).collect();
-        let not_there: Vec<PathBuf> = seen(its, START).into_iter().filter(|e| !e.there).map(|e| e.path).collect();
+        let not_there: Vec<PathBuf> = seen(its, START).into_iter().filter(|e| !e.there && !e.unsure).map(|e| e.path).collect();
         self.change_extras(k, |a| a.without |= not_there.contains(&a.path));
     }
 
@@ -183,13 +198,26 @@ impl Console {
         let _ = write_json(&self.extras_file(), &all);
     }
 
+    /// These are gone for good.
+    pub fn forget_extras(self, paths: &[PathBuf]) {
+        let _one = lock_games();
+        let Ok(mut all) = util::json_to_change::<Vec<Extra>>(&self.extras_file()) else { return };
+        let before = all.len();
+        // (written down by the way the player has to it, which may lead through a link; others' disks aren't asked)
+        let real = |p: &Path| Some(p.parent()?.canonicalize().ok()?.join(p.file_name()?));
+        all.retain(|e| !paths.iter().any(|p| p.file_name() == e.path.file_name() && (*p == e.path || real(&e.path).as_ref() == Some(p))));
+        if all.len() != before {
+            let _ = write_json(&self.extras_file(), &all);
+        }
+    }
+
     /// Keep these too. One that is known already is brought up to date.
     pub(super) fn keep_extras(self, found: &[Extra]) -> Result<(), String> {
         if found.is_empty() {
             return Ok(());
         }
         // (one that was moved: the same content is where it was no longer. Looked at first: a disk may take its time)
-        let before = seen(read_json(&self.extras_file()), GLANCE);
+        let before = seen(read_json(&self.extras_file()), How::at_most(GLANCE));
         let gone: Vec<PathBuf> = before.into_iter().filter(|a| a.gone && found.iter().any(|e| e.place == a.place)).map(|a| a.path).collect();
         let _one = lock_games();
         let mut all: Vec<Extra> = util::json_to_change(&self.extras_file())?;
@@ -245,7 +273,7 @@ impl Console {
         let (mut used, mut away, mut unfit) = (Vec::new(), Vec::new(), Vec::new());
         let all = self.extras_of(k);
         // (what is there in another place isn't missing)
-        let there = |e: &Extra| e.there || all.iter().any(|o| o.there && o.place.eq_ignore_ascii_case(&e.place));
+        let there = |e: &Extra| e.there || e.unsure || all.iter().any(|o| o.there && o.place.eq_ignore_ascii_case(&e.place));
         for e in &all {
             let to = if e.is_refused_by(k) { &mut unfit } else if there(e) { &mut used } else { &mut away };
             let name = e.title().to_string();
@@ -272,14 +300,16 @@ impl Console {
 /// How long disks are given to say whether files are there: for the library, and before a game starts (one that was asleep
 /// takes a few seconds).
 const GLANCE: Duration = Duration::from_secs(2);
-const START: Duration = Duration::from_secs(8);
+const START: How = How { patience: Duration::from_secs(8), most: None, wakes: true, again: false };
 
 /// These, with whether their files are there now.
-fn seen(mut all: Vec<Extra>, patience: Duration) -> Vec<Extra> {
+fn seen(mut all: Vec<Extra>, how: How) -> Vec<Extra> {
     let ask: Vec<PathBuf> = all.iter().map(|e| e.path.clone()).filter(|p| !crate::folders::is_away(p)).collect();
-    let at = reach::look(&ask, patience);
+    let at = reach::look(&ask, how);
     for e in &mut all {
         let at = at.get(&e.path);
+        e.unsure = matches!(at, Some(Err(Not::Slow | Not::Asleep)));
+        let at = at.and_then(|a| a.as_ref().ok());
         e.there = at.is_some_and(|a| a.here);
         e.gone = at.is_some_and(|a| !a.here && (a.beside || e.disk != 0 && a.disk == e.disk));
     }

@@ -9,7 +9,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 mod common;
-use common::{chosen, ours};
+use common::{chosen, dead_share, ours};
 
 const PS1: &[u8] = include_bytes!("../src/testdata/psx.chd");
 const PS2: &[u8] = include_bytes!("../src/testdata/ps2.chd");
@@ -382,6 +382,21 @@ fn another_folder_and_one_that_is_away() {
     open.until("it is back", |s| s.iter().any(|v| v["here"] == true && v["missing"] == json!([])));
     drop(open);
     assert_eq!(h.windows().len(), 2);
+    // one that is taken out of the library while it is away doesn't come back with its disk
+    std::fs::rename(h.p("disk"), h.p("away")).unwrap();
+    let id = std::fs::read_dir(h.p(".local/share/pogue/windows")).unwrap().flatten().map(|e| e.file_name().to_string_lossy().to_string())
+        .find(|n| n.starts_with("birds") && n.ends_with(".json")).unwrap();
+    let o = h.command(&["--test-remove-game", &format!("win:{}", id.trim_end_matches(".json")), "--go"]).output().unwrap();
+    assert!(o.status.success(), "{}", text(&o));
+    std::fs::rename(h.p("away"), h.p("disk")).unwrap();
+    for f in std::fs::read_dir(h.p(".local/share/pogue/folders")).unwrap().flatten().filter(|f| !["kept.json", "made.json"].contains(&f.file_name().to_str().unwrap())) {
+        std::fs::remove_file(f.path()).unwrap();
+    }
+    h.put("disk/New/DOS/Crows/CROWS.EXE", &exe(""));
+    let open = h.open();
+    open.until("the new one is added", |s| Open::added(s).contains(&"Crows".to_string()));
+    drop(open);
+    assert_eq!(h.windows().iter().map(|g| g.0.as_str()).collect::<Vec<_>>(), ["Crows", "Snake"]);
 }
 
 /// A program with a red icon: its resources are the last section, as in a real one.
@@ -613,23 +628,18 @@ fn a_library_folder_that_is_silent() {
 #[test]
 fn extra_content_without_its_game() {
     let h = Home::new("extras");
-    let of = |n: &str, id: &str, game: &str| json!({ "path": h.put(&format!("Extras/{n}"), b"extra"), "kind": "dlc", "title_id": id, "name": n, "game": game });
-    let list = h.put("extras.json", json!({ "xbox360": [of("First Island", "425307DB", "Paper Boats"), of("Second Island", "425307DB", ""), of("Kite Pack", "415607E6", "")] }).to_string().as_bytes());
+    let of = |n: &str, id: &str, game: &str| json!({ "path": h.put(&format!("Extras/{n}"), b"extra"), "kind": "dlc", "title_id": id, "name": n, "game": game, "place": format!("content/{n}") });
+    h.put(".local/share/pogue/xbox360/extras.json", json!([of("First Island", "425307DB", "Paper Boats"), of("Second Island", "425307DB", ""), of("Kite Pack", "415607E6", "")]).to_string().as_bytes());
     h.settings(json!({ "watch_games_folder": false }));
-    let command = |args: &[&str]| {
-        let mut c = h.command(args);
-        c.env("POGUE_TEST_EXTRAS", &list);
-        c
-    };
     let games = ".local/share/pogue/xbox360/games.json";
     let boats = json!({ "425307db": { "path": h.put("Mine/boats.iso", b"x"), "name": "Paper Boats", "title_id": "425307DB" } }).to_string();
     let has = |open: &Told, what: &str, is: Value| open.0.until(what, |all| all.last() == Some(&is));
-    let open = Told::new(command(&["--test-playable"]));
+    let open = Told::new(h.command(&["--test-playable"]));
     has(&open, "an entry for each game", json!({ "xbox360:425307db": "extras", "xbox360:415607e6": "extras" }));
     h.put(games, boats.as_bytes());
     has(&open, "the game takes its place", json!({ "xbox360:425307db": null, "xbox360:415607e6": "extras" }));
     let remove = |args: &[&str]| {
-        let o = command(&[&["--test-remove-game"], args, &["--go"]].concat()).output().unwrap();
+        let o = h.command(&[&["--test-remove-game"], args, &["--go"]].concat()).output().unwrap();
         assert!(o.status.success(), "{}", text(&o));
     };
     remove(&["xbox360:425307db"]);
@@ -641,8 +651,227 @@ fn extra_content_without_its_game() {
     if cfg!(feature = "dev") {
         return;
     }
-    // with the box for its files ticked they go to the Trash, and nothing else does
+    // with the box for them ticked they go to the Trash, and nothing else does
     std::fs::remove_file(h.p(".local/share/pogue/folders/extras.json")).unwrap();
-    remove(&["xbox360:415607e6", "files"]);
+    remove(&["xbox360:415607e6", "extras"]);
     assert!(!h.p("Extras/Kite Pack").exists() && h.p("Extras/First Island").is_file() && h.p("Mine/boats.iso").is_file());
+}
+
+impl Home {
+    /// A program that is running and was started as a game is.
+    fn plays(&self) -> Child {
+        let c = Command::new("sh").args(["-c", "sleep 600; :", "--run"]).spawn().unwrap();
+        self.put(".local/share/pogue/play/x.running", format!("pid={}\n", c.id()).as_bytes());
+        c
+    }
+    fn remembers(&self, why: Value) {
+        self.put(".cache/pogue/playable.json", json!({ "why": why }).to_string().as_bytes());
+    }
+    fn windows_game(&self, id: &str, exe: &str) {
+        self.put(&format!(".local/share/pogue/windows/{id}.json"), json!({ "id": id, "title": id, "exe": self.0.join(exe), "prefix": self.p("prefix") }).to_string().as_bytes());
+    }
+    fn remove(&self, args: &[&str], env: &[(&str, String)]) -> (bool, String) {
+        let o = self.command(&[&["--test-remove-game"], args].concat()).envs(env.iter().cloned()).output().unwrap();
+        (o.status.success(), text(&o))
+    }
+}
+
+/// A disk that takes its time for each game, and much longer than it is given for one answer for all of them, is there.
+#[test]
+fn a_slow_disk_is_there() {
+    let h = Home::new("slow");
+    let all: Vec<(String, String)> = (0..40).map(|i| (format!("g{i}"), format!("disk/g{i}.chd"))).collect();
+    all.iter().for_each(|(_, p)| drop(h.put(p, PS1)));
+    by_hand(&h, &all.iter().map(|(i, p)| (i.as_str(), p.as_str())).collect::<Vec<_>>());
+    h.settings(json!({ "watch_games_folder": false }));
+    h.remembers(json!({ "psx:g3": "gone" }));
+    let mut c = h.command(&["--test-playable"]);
+    c.env("POGUE_TEST_SLOW", format!("150:{}", h.p("disk").display())).env("POGUE_TEST_PATIENCE", "2");
+    let open = Told::new(c);
+    open.until("all have answered", json!({ "psx:g3": null, "psx:g39": null }));
+    std::thread::sleep(Duration::from_secs(8));
+    let said = open.0.said.lock().unwrap().clone();
+    assert!(said.iter().all(|s| s.as_object().unwrap().iter().all(|(id, why)| why.is_null() || id == "psx:g3" && why == "gone")), "{said:#?}");
+}
+
+/// The first look isn't put off until the game that runs is over.
+#[test]
+fn a_look_while_a_game_runs() {
+    let h = Home::new("runs");
+    h.put("Mine/kites.chd", PS1);
+    by_hand(&h, &[("kites", "Mine/kites.chd"), ("gone", "Mine/gone.chd")]);
+    h.settings(json!({ "watch_games_folder": false }));
+    h.remembers(json!({ "psx:kites": "away" }));
+    let mut game = h.plays();
+    let open = Told::new(h.command(&["--test-playable"]));
+    open.until("they were looked for", json!({ "psx:kites": null, "psx:gone": "gone" }));
+    // (and nothing more is, until then)
+    std::fs::remove_file(h.p("Mine/kites.chd")).unwrap();
+    std::thread::sleep(Duration::from_secs(4));
+    open.until("it is as it was", json!({ "psx:kites": null }));
+    let _ = game.kill();
+    let _ = game.wait();
+    open.until("the game is over", json!({ "psx:kites": "gone" }));
+}
+
+/// A library folder that is a link: its games are its own, by either name.
+#[test]
+fn a_library_folder_that_is_a_link() {
+    let h = Home::new("linked");
+    h.put("real/Kites/kites.exe", &exe("PE"));
+    std::os::unix::fs::symlink(h.p("real"), h.p("Linked")).unwrap();
+    for (id, at) in [("kites", "Linked/Kites/kites.exe"), ("stars", "Linked/Stars/stars.exe"), ("plain", "real/Plain/plain.exe")] {
+        h.windows_game(id, at);
+    }
+    h.settings(json!({ "watch_games_folder": false, "library_folders": [h.p("Linked")] }));
+    h.remembers(json!({ "win:kites": "gone" }));
+    let open = Told::new(h.command(&["--test-playable"]));
+    open.until("each has its answer", json!({ "win:kites": null, "win:stars": "gone", "win:plain": "gone" }));
+    // (also once the link leads nowhere)
+    std::fs::rename(h.p("real"), h.p("other")).unwrap();
+    open.until("the folder is away", json!({ "win:kites": "away", "win:stars": "away", "win:plain": "away" }));
+    std::fs::remove_file(h.p("Linked")).unwrap();
+    std::os::unix::fs::symlink(h.p("other"), h.p("Linked")).unwrap();
+    open.until("it is back elsewhere", json!({ "win:kites": null, "win:stars": "gone" }));
+}
+
+/// A link on a good disk to a share that doesn't answer: only what is behind it is away.
+#[test]
+fn a_link_to_a_share_that_is_silent() {
+    if !Command::new("unshare").args(["-rm", "true"]).status().is_ok_and(|s| s.success()) {
+        eprintln!("nothing can be mounted here: not tested");
+        return;
+    }
+    let h = Home::new("link");
+    ["good", "share"].iter().for_each(|d| std::fs::create_dir_all(h.p(d)).unwrap());
+    by_hand(&h, &[("kites", "good/kites.chd"), ("lakes", "good/lakes.chd"), ("boats", "good/link/boats.chd")]);
+    h.settings(json!({ "watch_games_folder": false }));
+    std::fs::write(h.p("share.silent"), "").unwrap();
+    let script = r#"mount -t tmpfs none "$HOME/good"; mount -t tmpfs none "$HOME/share"; touch "$HOME/good/kites.chd" "$HOME/share/boats.chd"
+        ln -s "$HOME/share" "$HOME/good/link"; exec "$0" --test-playable"#;
+    let mut c = Command::new("unshare");
+    c.args(["-rm", "sh", "-c", script, env!("CARGO_BIN_EXE_pogue")]).env_clear().env("POGUE_TEST_ALONE", "1").env("PATH", std::env::var("PATH").unwrap()).env("HOME", &h.0).env("LANG", "C")
+        .env("WINE_UWP_DIR", h.p("wine")).env("POGUE_TEST_SILENT", h.p("share")).env("POGUE_TEST_PATIENCE", "2");
+    let open = Told::new(c);
+    open.until("one is away", json!({ "psx:kites": null, "psx:lakes": "gone", "psx:boats": "away" }));
+    std::fs::remove_file(h.p("share.silent")).unwrap();
+    open.until("the share answers", json!({ "psx:kites": null, "psx:lakes": "gone", "psx:boats": null }));
+}
+
+/// A share that is mounted when somebody asks for it isn't asked for when nobody does: its games stay as they were.
+#[test]
+fn a_share_that_isnt_mounted_until_asked_for() {
+    let h = Home::new("auto");
+    by_hand(&h, &[("kites", "nas/kites.chd"), ("lakes", "nas/lakes.chd"), ("boats", "Mine/boats.chd")]);
+    h.settings(json!({ "watch_games_folder": false }));
+    h.put("Mine/boats.chd", PS1);
+    h.remembers(json!({ "psx:lakes": "gone", "psx:boats": "gone" }));
+    let nas = h.p("nas").display().to_string();
+    let idle = format!("1 0 0:1 / / rw - ext4 /dev/sda1 rw\n2 1 0:2 / {nas} rw - autofs systemd-1 rw\n");
+    let table = h.put("table", idle.as_bytes());
+    let mut c = h.command(&["--test-playable"]);
+    c.env("POGUE_TEST_MOUNTS", &table);
+    let open = Told::new(c);
+    let as_before = json!({ "psx:kites": null, "psx:lakes": "gone", "psx:boats": null });
+    open.until("the others have answered", as_before.clone());
+    // (nothing is there now, which would be told of if it was asked)
+    std::thread::sleep(Duration::from_secs(3));
+    open.until("they are as they were", as_before);
+    h.put("nas/kites.chd", PS1);
+    h.put("nas/lakes.chd", PS1);
+    std::fs::write(&table, format!("{idle}3 2 0:3 / {nas} rw - nfs4 nas:/games rw\n")).unwrap();
+    open.until("it is mounted", json!({ "psx:kites": null, "psx:lakes": null }));
+    let n = open.times();
+    std::fs::write(&table, &idle).unwrap();
+    std::thread::sleep(Duration::from_secs(1));
+    std::fs::remove_dir_all(h.p("nas")).unwrap();
+    std::thread::sleep(Duration::from_secs(3));
+    open.until("it is let go of again", json!({ "psx:kites": null, "psx:lakes": null }));
+    assert_eq!(open.times(), n);
+}
+
+/// The library is read on when a share dies after it had answered.
+#[test]
+fn a_share_that_dies_later() {
+    let h = Home::new("dies");
+    h.put("one/lakes.chd", PS1);
+    std::fs::create_dir_all(h.p("dead")).unwrap();
+    std::os::unix::fs::symlink(h.p("one"), h.p("Linked")).unwrap();
+    let mine = [("lakes", "Linked/lakes.chd")];
+    by_hand(&h, &mine);
+    h.settings(json!({ "watch_games_folder": false }));
+    let mut c = h.command(&["--test-playable"]);
+    c.env("POGUE_TEST_PATIENCE", "3");
+    if !dead_share(&mut c, &h.p("dead")) {
+        return;
+    }
+    let open = Told::new(c);
+    open.until("it is there", json!({ "psx:lakes": null }));
+    std::fs::remove_file(h.p("Linked")).unwrap();
+    std::os::unix::fs::symlink(h.p("dead"), h.p("Linked")).unwrap();
+    by_hand(&h, &[mine[0], ("kites", "Mine/kites.chd")]);
+    h.put("Mine/kites.chd", PS1);
+    open.until("the share is away, and a new game is there", json!({ "psx:lakes": "away", "psx:kites": null }));
+}
+
+/// What has no tick stays, however long its disk takes to say that it is there; and what can't be told can't be ticked.
+#[test]
+fn what_stays_in_a_games_folder() {
+    let h = Home::new("stays");
+    let game = h.put("disk/Kites/default.xex", b"x");
+    let near = h.put("disk/Kites/DLC/near", b"extra");
+    let games = json!({ "kites": { "path": game, "name": "Kites", "title_id": "425307DB" } }).to_string();
+    h.put(".local/share/pogue/xbox360/games.json", games.as_bytes());
+    let extras = json!([{ "path": near, "kind": "dlc", "title_id": "425307DB", "name": "Near", "game": "Kites", "place": "content/near" }]).to_string();
+    h.put(".local/share/pogue/xbox360/extras.json", extras.as_bytes());
+    h.settings(json!({ "watch_games_folder": false }));
+    let there = || (game.is_file(), near.is_file());
+    let dlc = near.parent().unwrap();
+    // (nobody can say what is in there)
+    std::fs::set_permissions(dlc, std::fs::Permissions::from_mode(0o000)).unwrap();
+    let (ok, said) = h.remove(&["xbox360:kites", "files", "--go"], &[]);
+    std::fs::set_permissions(dlc, std::fs::Permissions::from_mode(0o755)).unwrap();
+    assert!(!ok && said.contains("files: Choice { go: [], why: Some(Unsure)"), "{said}");
+    assert_eq!(there(), (true, true));
+    if cfg!(feature = "dev") {
+        return;
+    }
+    let (ok, said) = h.remove(&["xbox360:kites", "files", "--go"], &[("POGUE_TEST_SLOW", format!("3000:{}", dlc.display()))]);
+    assert!(ok, "{said}");
+    assert_eq!(there(), (false, true));
+}
+
+/// Extra content that another game here has too: the box for it is there, and says why it can't be ticked.
+#[test]
+#[cfg_attr(feature = "dev", ignore = "PogueDev only deletes in its own folders")]
+fn extra_content_that_two_have() {
+    let h = Home::new("both");
+    let of = |n: &str| json!({ "path": h.put(&format!("{n}/default.xex"), b"x"), "name": n, "title_id": "425307DB" });
+    h.put(".local/share/pogue/xbox360/games.json", json!({ "kites": of("Kites"), "kites2": of("Kites 2") }).to_string().as_bytes());
+    let near = h.put("Extras/near", b"extra");
+    h.put(".local/share/pogue/xbox360/extras.json", json!([{ "path": near, "kind": "dlc", "title_id": "425307DB", "name": "Near", "place": "content/near" }]).to_string().as_bytes());
+    h.settings(json!({ "watch_games_folder": false }));
+    let (ok, said) = h.remove(&["xbox360:kites"], &[]);
+    let extras = said.split("extras: Choice").nth(1).unwrap_or_default();
+    assert!(ok && extras.contains("near") && extras.contains("Used(\"Kites 2\")"), "{said}");
+    let (ok, _) = h.remove(&["xbox360:kites", "extras", "--go"], &[]);
+    assert!(!ok && near.is_file());
+}
+
+/// A game whose files are gone says so when it is started from a menu, and starts as soon as they are back, whatever was
+/// known of it.
+#[test]
+fn started_from_a_menu() {
+    let h = Home::new("menu");
+    by_hand(&h, &[("kites", "Mine/kites.chd")]);
+    h.settings(json!({ "watch_games_folder": false }));
+    let run = || {
+        let o = h.command(&["--run", "psx:kites"]).output().unwrap();
+        (o.status.success(), text(&o))
+    };
+    let (ok, said) = run();
+    assert!(!ok && said.contains("Its files aren't in their folder any more."), "{said}");
+    h.remembers(json!({ "psx:kites": "gone" }));
+    h.put("Mine/kites.chd", PS1);
+    assert!(!run().1.contains("Its files aren't in their folder"));
 }

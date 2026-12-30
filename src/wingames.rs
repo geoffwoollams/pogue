@@ -303,7 +303,7 @@ pub fn cd_images(g: &WinGame) -> Vec<PathBuf> {
     }
     let Some(dir) = g.exe.parent() else { return Vec::new() };
     // (a disk that may not answer isn't asked)
-    if crate::playable::is_there(&format!("win:{}", g.id), &g.exe) != Some(true) {
+    if there(g) != Some(true) {
         return Vec::new();
     }
     let mut found: Vec<PathBuf> = Vec::new();
@@ -394,6 +394,11 @@ impl WinGame {
         let _ = std::fs::remove_file(self.cover());
         let _ = std::fs::remove_file(self.wide());
     }
+    /// Whether the disk of a booted Windows is a folder, as far as that is known.
+    pub fn disk_is_folder(&self) -> bool {
+        let Some(os) = &self.os else { return false };
+        if AS_WRITTEN.get() { os.disk.is_dir() } else { crate::playable::is_folder(&format!("win:{}", self.id), &os.disk) == Some(true) }
+    }
     pub fn workdir(&self) -> PathBuf {
         self.workdir.clone().filter(|d| d.is_dir()).or_else(|| self.exe.parent().map(Path::to_path_buf)).unwrap_or_else(paths::home)
     }
@@ -401,9 +406,7 @@ impl WinGame {
     /// (a booted Windows': its C: folder, or the folder its disk image is in).
     pub fn install_dir(&self) -> PathBuf {
         if let Some((_, os)) = self.guest_os() {
-            // (a disk that may not answer isn't asked)
-            let there = crate::playable::is_there(&format!("win:{}", self.id), &os.disk) == Some(true);
-            return if there && os.disk.is_dir() { os.disk.clone() } else { os.disk.parent().map(Path::to_path_buf).unwrap_or_default() };
+            return if self.disk_is_folder() { os.disk.clone() } else { os.disk.parent().map(Path::to_path_buf).unwrap_or_default() };
         }
         let c = self.prefix.join("drive_c");
         if let Ok(rel) = self.exe.strip_prefix(&c) {
@@ -443,13 +446,26 @@ pub fn as_written<T>(what: impl FnOnce() -> T) -> T {
     what()
 }
 
+/// Whether a game's program is there, without asking a disk that may not answer (removal.rs asks them all first).
+fn there(g: &WinGame) -> Option<bool> {
+    if AS_WRITTEN.get() { Some(g.exe.exists()) } else { crate::playable::is_there(&format!("win:{}", g.id), &g.exe) }
+}
+
 /// A game saved before games had a kind gets it from its program, saved so it's only looked for once. A DOS game
 /// without an icon gets the DOS games' icon: only when it has none, as this copy of the game may be older than the
 /// one on disk (the known games' list may have just put in its icon, which this would write over).
 fn with_kind(mut g: WinGame) -> WinGame {
-    let there = if g.os.is_none() && !(AS_WRITTEN.get() && g.kind.is_some()) { crate::playable::is_there(&format!("win:{}", g.id), &g.exe) } else { None };
-    if there == Some(false) && !AS_WRITTEN.get() && find_moved(&mut g) {
-        let _ = g.save();
+    let there = if g.os.is_none() && !(AS_WRITTEN.get() && g.kind.is_some()) { there(&g) } else { None };
+    if there == Some(false) && !AS_WRITTEN.get() {
+        if crate::playable::is_followed() {
+            // (the window doesn't wait for that)
+            let mut g = g.clone();
+            let _ = std::thread::Builder::new().name("moved".into()).spawn(move || if find_moved(&mut g) && g.save().is_ok() {
+                crate::playable::news();
+            });
+        } else if find_moved(&mut g) {
+            let _ = g.save();
+        }
     }
     if g.kind.is_none() && g.os.is_none() && there.is_some() && g.exe.is_file() {
         g.kind = Some(g.kind());

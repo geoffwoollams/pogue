@@ -9,10 +9,12 @@ use crate::apps::App;
 use crate::procs::{self, Matcher};
 use crate::yaml::{self, Yaml};
 use crate::{paths, play, util, wingames};
+use std::collections::HashMap;
 use std::os::unix::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Mutex, OnceLock};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub enum Source {
@@ -131,7 +133,7 @@ pub struct Game {
     pub version: Option<String>,
     /// The game itself isn't here: only these are.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub extras: Vec<crate::extras::Extra>,
+    pub extras: Vec<crate::consoles::Extra>,
 }
 
 impl Game {
@@ -758,8 +760,42 @@ pub fn scan(shown: &[String]) -> Vec<Game> {
     out.extend(crate::extras::scan());
     out.extend(launchers_games(shown, &mut todo));
     fetch_art(todo);
-    crate::gameicon::fill_others(&mut out);
+    let had: HashMap<String, PathBuf> = {
+        let mut all = out.clone();
+        or_last("icons", move || {
+            crate::gameicon::fill_others(&mut all);
+            all.into_iter().filter_map(|g| Some((g.id, g.icon?))).collect()
+        })
+    };
+    out.iter_mut().filter(|g| g.icon.is_none()).for_each(|g| g.icon = had.get(&g.id).cloned());
     out
+}
+
+/// What this finds on whatever disks it has to look at. If one keeps it waiting for too long, that is what it found the last
+/// time, until it has come back: then the library is read again.
+fn or_last<T: Clone + Default + Send + 'static>(what: &'static str, find: impl FnOnce() -> T + Send + 'static) -> T {
+    // (what was found, and whether it is being looked for)
+    type Last = HashMap<&'static str, (Option<Box<dyn std::any::Any + Send>>, bool)>;
+    static LAST: OnceLock<Mutex<Last>> = OnceLock::new();
+    if !crate::playable::is_followed() {
+        return find();
+    }
+    let all = || LAST.get_or_init(Default::default).lock().unwrap_or_else(|e| e.into_inner());
+    let last = move || all().get(what).and_then(|l| l.0.as_ref()?.downcast_ref::<T>().cloned()).unwrap_or_default();
+    if std::mem::replace(&mut all().entry(what).or_default().1, true) {
+        return last();
+    }
+    let (tx, rx) = std::sync::mpsc::channel();
+    let _ = std::thread::Builder::new().name(what.into()).spawn(move || {
+        // (a damaged file must not leave it waited for)
+        let found = std::panic::catch_unwind(std::panic::AssertUnwindSafe(find)).unwrap_or_else(|_| last());
+        all().insert(what, (Some(Box::new(found)), false));
+        if tx.send(()).is_err() {
+            crate::playable::news();
+        }
+    });
+    let _ = rx.recv_timeout(crate::reach::patience());
+    last()
 }
 
 /// The other launchers' games alone, with no picture fetched.
@@ -770,10 +806,17 @@ pub fn scan_launchers(shown: &[String]) -> Vec<Game> {
 fn launchers_games(shown: &[String], todo: &mut Vec<(String, PathBuf)>) -> Vec<Game> {
     let on = |s: Source| shown.iter().any(|o| o == s.key());
     let mut out = Vec::new();
-    if on(Source::Steam) { out.extend(scan_steam()) }
-    if on(Source::Lutris) { out.extend(scan_lutris()) }
-    if on(Source::Heroic) { out.extend(scan_heroic(todo)) }
-    if on(Source::Bottles) { out.extend(scan_bottles()) }
+    if on(Source::Steam) { out.extend(or_last("steam", scan_steam)) }
+    if on(Source::Lutris) { out.extend(or_last("lutris", scan_lutris)) }
+    if on(Source::Heroic) {
+        let (games, art) = or_last("heroic", || {
+            let mut art = Vec::new();
+            (scan_heroic(&mut art), art)
+        });
+        out.extend(games);
+        todo.extend(art);
+    }
+    if on(Source::Bottles) { out.extend(or_last("bottles", scan_bottles)) }
     out
 }
 

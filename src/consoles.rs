@@ -780,7 +780,10 @@ fn is_zero(n: &u32) -> bool {
 impl Known {
     /// The folder of a game that isn't in one file.
     pub(crate) fn folder(&self) -> Option<&Path> {
-        if self.path.is_dir() {
+        self.folder_if(self.path.is_dir())
+    }
+    fn folder_if(&self, is_folder: bool) -> Option<&Path> {
+        if is_folder {
             return Some(&self.path);
         }
         self.path.file_name().is_some_and(|n| n.eq_ignore_ascii_case("default.xex")).then(|| self.path.parent()).flatten()
@@ -916,10 +919,7 @@ impl Console {
     pub fn to_game(self, id: &str, k: &Known) -> Game {
         let id = format!("{}:{id}", self.source().key());
         // (what may not answer isn't asked whether it is a folder)
-        let folder = match crate::playable::is_there(&id, &k.path) {
-            Some(true) => k.folder(),
-            _ => Some(k.path.as_path()).filter(|p| p.extension().is_none()),
-        };
+        let is_folder = crate::playable::is_folder(&id, &k.path).unwrap_or_else(|| k.path.extension().is_none());
         Game {
             id,
             source: self.source(),
@@ -927,7 +927,7 @@ impl Console {
             icon: k.icon.clone().filter(|i| i.is_file()),
             cover: None,
             wide: None,
-            dir: folder.or(k.path.parent()).map(Path::to_path_buf),
+            dir: k.folder_if(is_folder).or(k.path.parent()).map(Path::to_path_buf),
             prefix: None,
             launch: Vec::new(),
             uninstall: None,
@@ -1014,6 +1014,8 @@ impl Console {
             };
             let wrong = failed.len();
             let more = self.take_extras(ctx, &place, found.is_empty(), &mut failed);
+            // (the player wants these, also when they were here before)
+            crate::extras::back(self, &more);
             if found.is_empty() && more.is_empty() && failed.len() == wrong {
                 failed.push(t!("{name}: {message}", name, message = t!("no {console} game was found in it", console = self.name())));
             }
@@ -1125,12 +1127,15 @@ impl Console {
             // (a game's own folder may have some beside its program)
             let of_folder = place.parent().filter(|_| place.file_name().is_some_and(|n| detect::is_program_name(&n.to_string_lossy())));
             let mut wrong = Vec::new();
+            let before = self.known_extras();
             let extras = self.take_extras(&Ctx::quiet(), of_folder.unwrap_or(&place), found.as_ref().is_ok_and(|f| f.is_empty()), &mut wrong);
             if found.as_ref().is_ok_and(|f| f.is_empty()) && !wrong.is_empty() {
                 failed = Some(wrong.remove(0));
             } else if found.as_ref().is_ok_and(|f| f.is_empty()) && extras.is_empty() {
                 failed = Some(t!("no {console} game was found in it", console = self.name()).to_string());
             }
+            let fresh: Vec<Extra> = extras.iter().filter(|e| !before.iter().any(|b| b.path == e.path || b.place == e.place)).cloned().collect();
+            crate::extras::back(self, &fresh);
             let extra = !extras.is_empty() && found.as_ref().is_ok_and(|f| f.is_empty());
             let found = found.unwrap_or_else(|e| {
                 failed = Some(e);
@@ -1330,6 +1335,15 @@ impl Console {
 
     pub fn notes(self, id: &str) -> Vec<String> {
         self.known(id).map(|k| self.runner().notes(self, id, &k).into_iter().chain(self.extra_notes(&k)).collect()).unwrap_or_default()
+    }
+
+    /// The saves that are here of a game which isn't in the library.
+    pub fn saves_of_title(self, title_id: &str) -> Vec<PathBuf> {
+        let k = Known { title_id: title_id.into(), ..Default::default() };
+        if !self.runner().names_folders(&k) {
+            return Vec::new();
+        }
+        self.all_data().iter().flat_map(|d| self.runner().saves(d, &k)).filter(|p| p.exists()).collect()
     }
 
     /// Take a game out of the library. Its files stay; its saves, and what it installed, go if the player wants them to, in the

@@ -5,7 +5,7 @@ use std::process::{Command, Output, Stdio};
 use std::time::{Duration, Instant};
 
 mod common;
-use common::ours;
+use common::{dead_share, ours};
 
 const FAKE: &str = r#"#!/bin/bash
 # what xenia-pogue does, without a console: a game is any .iso, named as its file, and `launch` runs until it is stopped
@@ -456,40 +456,6 @@ fn extra_content_that_is_away() {
     assert_eq!((all(&dlc), all(&h.0.join("games/copy"))), (vec!["One".into()], vec!["Two".into()]));
 }
 
-/// `c` finds a network share at `at` whose computer doesn't answer: whoever touches it waits until they are killed.
-/// False: no such thing can be made here.
-fn dead_share(c: &mut Command, at: &Path) -> bool {
-    use std::ffi::CString;
-    use std::os::unix::ffi::OsStrExt;
-    use std::os::unix::process::CommandExt;
-    let (uid, gid) = unsafe { (libc::getuid(), libc::getgid()) };
-    let (at, users, groups) = (CString::new(at.as_os_str().as_bytes()).unwrap(), format!("{uid} {uid} 1"), format!("{gid} {gid} 1"));
-    let make = move || -> std::io::Result<()> {
-        let is = |r: i32| if r < 0 { Err(std::io::Error::last_os_error()) } else { Ok(r) };
-        unsafe {
-            is(libc::unshare(libc::CLONE_NEWUSER | libc::CLONE_NEWNS))?;
-            std::fs::write("/proc/self/setgroups", "deny")?;
-            std::fs::write("/proc/self/uid_map", &users)?;
-            std::fs::write("/proc/self/gid_map", &groups)?;
-            // (left open for as long as anybody in there runs, and never read from)
-            let fd = is(libc::open(c"/dev/fuse".as_ptr(), libc::O_RDWR))?;
-            let how = CString::new(format!("fd={fd},rootmode=40000,user_id={uid},group_id={gid}")).unwrap();
-            is(libc::mount(c"nowhere".as_ptr(), at.as_ptr(), c"fuse".as_ptr(), libc::MS_NOSUID | libc::MS_NODEV, how.as_ptr().cast()))?;
-        }
-        Ok(())
-    };
-    let mut can = Command::new("true");
-    unsafe {
-        can.pre_exec(make.clone());
-        c.pre_exec(make);
-    }
-    let can = can.status().is_ok_and(|s| s.success());
-    if !can {
-        eprintln!("(not tried: no share that doesn't answer can be made here)");
-    }
-    can
-}
-
 /// A share that doesn't answer keeps neither the library nor a game's start waiting.
 #[test]
 fn extra_content_on_a_share_that_doesnt_answer() {
@@ -512,27 +478,42 @@ fn extra_content_on_a_share_that_doesnt_answer() {
         return;
     }
     assert!(!c.output().unwrap().status.success());
-    let quick = |what: &str, most: u64, mut c: Command| {
+    let quick = |what: &str, most: u64, c: &mut Command| {
         let since = Instant::now();
-        let o = run(&mut c);
+        let o = run(c);
         assert!(since.elapsed() < Duration::from_secs(most), "{what}: {:?}", since.elapsed());
         text(&o)
     };
-    let said = quick("what is said about it", 6, dead(&["--test-xbox360-notes", "425307db"]).unwrap());
+    let mut notes = dead(&["--test-xbox360-notes", "425307db"]).unwrap();
+    let said = quick("what is said about it", 6, notes.env("POGUE_TEST_PATIENCE", "1"));
     assert!(said.contains("content: One") && said.contains("without them: Two"), "{said}");
-    quick("the library", 6, dead(&["--list-games"]).unwrap());
+    quick("the library", 6, &mut dead(&["--list-games"]).unwrap());
     // others can be added
     let more = h.file("near/Three", "EXTRA\n425307DB\n3\n");
-    let said = quick("adding", 12, dead(&["--test-xbox360-add", &more]).unwrap());
+    let said = quick("adding", 12, &mut dead(&["--test-xbox360-add", &more]).unwrap());
     assert!(said.contains("Three is added to Wet"), "{said}");
     // it goes to another computer without it
     let bundle = h.0.join("a.pogue").display().to_string();
-    quick("sending", 12, dead(&["--bundle", &bundle, "xbox360:425307db"]).unwrap());
+    quick("sending", 12, &mut dead(&["--bundle", &bundle, "xbox360:425307db"]).unwrap());
     // the start waits for a moment, as a disk that sleeps needs, and says what is missing
     let since = Instant::now();
     assert_eq!(h.starts(dead(&["--run", "xbox360:425307db", "--from-gui"]).unwrap()), "Two");
     assert!(since.elapsed() < Duration::from_secs(14), "{:?}", since.elapsed());
     assert_eq!(h.given(), [near, more]);
+    // what would go with it can't be told, and it can be taken out of the library all the same
+    let gone = |args: &[&str]| {
+        let mut c = dead(&[&["--test-remove-game", "xbox360:425307db"], args].concat()).unwrap();
+        c.env("POGUE_TEST_PATIENCE", "2");
+        c
+    };
+    let said = quick("what its removal offers", 12, &mut gone(&[]));
+    assert!(said.contains("files: Choice { go: [], why: Some(Unsure)"), "{said}");
+    let games = h.data("xbox360/games.json");
+    let before = std::fs::read(&games).unwrap();
+    assert!(!gone(&["--go", "files"]).status().unwrap().success() && std::fs::read(&games).unwrap() == before);
+    quick("removing it", 12, &mut gone(&["--go"]));
+    assert!(!std::fs::read_to_string(&games).unwrap().contains("425307"));
+    std::fs::write(&games, before).unwrap();
     // it is known all the same, and used once it is back
     assert!(h.starts(h.plays()).is_null() && h.given().len() == 3);
 }
@@ -711,4 +692,78 @@ fn dropped_updates_go_into_the_folder_of_games() {
         let mixed = zip("mixed.zip", &[("TU_1.00000000000G1", own), (with, "EXTRA\n425307DB\n")]);
         assert!(text(&run(&mut h.pogue(&["--test-updates", &mixed]))).contains("asks"), "{with}");
     }
+}
+
+/// Extra content whose game isn't there has an entry of its own, until the game comes. One the player took out comes back only
+/// when they add its content again.
+#[test]
+fn extra_content_waits_for_its_game() {
+    let h = Home::new("waits");
+    run(&mut h.pogue(&["--test-xbox360-setup"]));
+    std::fs::create_dir_all(h.0.join("games")).unwrap();
+    let pack = |name: &str| {
+        let f = h.0.join("games").join(name);
+        std::fs::write(&f, "EXTRA\n425307DB\n").unwrap();
+        f.display().to_string()
+    };
+    let add = |p: &str| { run(&mut h.pogue(&["--test-xbox360-add", p])); };
+    let entries = || text(&run(&mut h.pogue(&["--list-games", "all"]))).lines().filter(|l| l.starts_with("xbox360:")).map(|l| l.split('\t').take(2).collect::<Vec<_>>().join(" ")).collect::<Vec<_>>();
+    let remove = || { run(&mut h.pogue(&["--test-remove-game", "xbox360:425307db", "--go"])); };
+    let first = pack("Pack");
+    add(&first);
+    assert_eq!(entries(), ["xbox360:425307db Its Game"]);
+    remove();
+    assert_eq!(entries(), [""; 0]);
+    assert!(Path::new(&first).is_file());
+    add(&first);
+    assert_eq!(entries(), ["xbox360:425307db Its Game"]);
+    // the game takes its place, and leaves none when it goes
+    add(&h.iso("Wet", "425307DB"));
+    assert_eq!(entries(), ["xbox360:425307db Wet"]);
+    remove();
+    assert_eq!(entries(), [""; 0]);
+    assert!(Path::new(&first).is_file());
+}
+
+/// Updates that were unpacked for a game which isn't here are its entry, until it comes. They go from the folder of games with
+/// a tick, and leave no empty folder.
+#[test]
+#[cfg_attr(feature = "dev", ignore = "PogueDev only deletes in its own folders")]
+fn unpacked_updates_wait_for_their_game() {
+    use std::io::Write;
+    let h = Home::new("unpacked");
+    run(&mut h.pogue(&["--test-xbox360-setup"]));
+    let archive = h.0.join("srv/updates.zip");
+    let mut z = zip::ZipWriter::new(std::fs::File::create(&archive).unwrap());
+    for (n, title) in [("TU 1 - A/TU_1.00000000000G1", "425307DB"), ("TU 1 - B/TU_1.00000000000G2", "425307DB")] {
+        z.start_file(n, zip::write::SimpleFileOptions::default()).unwrap();
+        z.write_all(format!("EXTRA UPDATE {n}\n{title}\n").as_bytes()).unwrap();
+    }
+    z.finish().unwrap();
+    let take = || { run(&mut h.pogue(&["--test-updates", archive.to_str().unwrap()])); };
+    let entries = || text(&run(&mut h.pogue(&["--list-games", "all"]))).lines().filter(|l| l.starts_with("xbox360:")).map(|l| l.split('\t').take(2).collect::<Vec<_>>().join(" ")).collect::<Vec<_>>();
+    let remove = |on: &[&str]| text(&run(&mut h.pogue(&[&["--test-remove-game", "xbox360:425307db", "--go"], on].concat())));
+    let games = h.0.join(ours("Games/Pogue/Xbox 360"));
+    let there = || walk(&games.join("Updates"));
+    // one entry, and its box has both
+    take();
+    assert_eq!((entries(), there()), (vec!["xbox360:425307db Its Game".to_string()], 2));
+    let mine = games.join("Updates/Its Game/TU 1 - A/mine.txt");
+    std::fs::write(&mine, "x").unwrap();
+    remove(&["extras"]);
+    assert_eq!((entries().len(), there()), (0, 1));
+    assert!(mine.is_file() && !games.join("Updates/Its Game/TU 1 - B").exists());
+    std::fs::remove_file(&mine).unwrap();
+    // the game takes the entry's place, with the same box
+    take();
+    let iso = h.iso("Wet", "425307DB");
+    run(&mut h.pogue(&["--test-xbox360-add", &iso]));
+    assert_eq!((entries(), there()), (vec!["xbox360:425307db Wet".to_string()], 2));
+    remove(&["extras"]);
+    assert!(entries().is_empty() && !games.join("Updates").exists() && games.is_dir() && Path::new(&iso).is_file());
+}
+
+/// How many files are in a folder and those in it.
+fn walk(d: &Path) -> usize {
+    std::fs::read_dir(d).into_iter().flatten().flatten().map(|e| if e.path().is_dir() { walk(&e.path()) } else { 1 }).sum()
 }

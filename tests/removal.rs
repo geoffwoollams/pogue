@@ -768,6 +768,52 @@ fn extra_content_of_another_game() {
     assert!(pack.is_file() && !h.there("disk/Boats"));
 }
 
+/// Updates and extra content that a game is started with from where they are have a box of their own, with the game and without
+/// it. Those another edition here is started with too aren't in it.
+#[test]
+#[cfg_attr(feature = "dev", ignore = "PogueDev only deletes in its own folders")]
+fn loose_extra_content_has_its_own_box() {
+    let h = Home::new("loose-extra");
+    let (kites, near, far) = (h.file("disk/Kites/default.xex"), h.file("disk/Kites/DLC/near"), h.file("disk/packs/far"));
+    let list = h.p(".local/share/pogue/xbox360/extras.json");
+    let known = |all: &[&PathBuf]| {
+        let all: Vec<_> = all.iter().map(|p| json!({ "path": p, "kind": "dlc", "title_id": "4D530001", "game": "Kites", "place": p.file_name().unwrap().to_str() })).collect();
+        std::fs::write(&list, json!(all).to_string()).unwrap();
+    };
+    let game = || json!({ "path": kites, "name": "Kites", "title_id": "4D530001" });
+    let other = h.file("disk/Kites 2/default.xex");
+    let again = |all: &[(&str, serde_json::Value)]| {
+        let _ = std::fs::remove_file(h.p(".local/share/pogue/folders/extras.json"));
+        h.console("xbox360", all);
+        known(&[&near, &far]);
+    };
+    // not ticked: they stay, also in the game's folder
+    again(&[("kites", game())]);
+    h.remove("xbox360:kites", &["files"]);
+    assert!(near.is_file() && far.is_file() && !kites.exists());
+    // another edition has them too
+    h.file("disk/Kites/default.xex");
+    again(&[("kites", game()), ("kites2", json!({ "path": other, "name": "Kites 2", "title_id": "4D530001" }))]);
+    assert!(h.cant("xbox360:kites", &["files"]).contains("Kites 2 uses this too"));
+    assert!(h.cant("xbox360:kites", &["extras"]).contains("Kites 2 uses this too"));
+    assert!(near.is_file() && far.is_file() && kites.is_file());
+    // ticked, the game's files stay
+    again(&[("kites", game())]);
+    h.remove("xbox360:kites", &["extras"]);
+    assert!(!near.exists() && !far.exists() && kites.is_file());
+    assert_eq!(std::fs::read_to_string(&list).unwrap().trim(), "[]");
+    // without the game there is nothing but that box
+    let (near, far) = (h.file("disk/Kites/DLC/near"), h.file("disk/packs/far"));
+    again(&[]);
+    let said = String::from_utf8(h.pogue(&["--test-remove-game", "xbox360:4d530001"]).stdout).unwrap();
+    assert!(said.contains("files: Choice { go: [], why: None, hidden: true") && said.contains("saves: Choice { go: [], why: None, hidden: true"), "{said}");
+    h.remove("xbox360:4d530001", &[]);
+    assert!(near.is_file() && far.is_file());
+    again(&[]);
+    h.remove("xbox360:4d530001", &["extras"]);
+    assert!(!near.exists() && !far.exists());
+}
+
 /// A company's folder with its games in it, and something loose.
 #[test]
 #[cfg_attr(feature = "dev", ignore = "PogueDev only deletes in its own folders")]
