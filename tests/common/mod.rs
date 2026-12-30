@@ -1,5 +1,8 @@
 //! What several tests use.
 
+#[allow(dead_code)]
+pub mod releases;
+
 /// A path or text with the places the Pogue under test has: PogueDev's are others (src/paths.rs).
 #[allow(dead_code)]
 pub fn ours(text: &str) -> String {

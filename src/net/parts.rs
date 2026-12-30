@@ -12,6 +12,7 @@ use crate::consoles::{Console, RUNTIME};
 use crate::downloads::{self, Entry, Installed};
 use crate::jobs::Ctx;
 use crate::runtime::{self, Runtime, RunnerKind};
+use crate::setup::DOSBOX_SIZE;
 use crate::wingames::GameKind;
 use crate::{given, github, knownapps, ps2, runners, setup, util};
 use std::collections::BTreeSet;
@@ -315,7 +316,6 @@ fn all_needed(apps: &[App]) -> Vec<Have> {
 
 /// About how large they are to download.
 const WINE_SIZE: u64 = 250_000_000;
-const DOSBOX_SIZE: u64 = 33_000_000;
 
 /// Whether there is internet here: what Pogue's lists come from answers.
 fn internet() -> bool {
@@ -324,7 +324,11 @@ fn internet() -> bool {
     match *last {
         Some((at, is)) if at.elapsed() < Duration::from_secs(60) => is,
         _ => {
-            let is = within(|| github::fetch_text(LIST_URLS[0]).is_ok()) == Some(true);
+            let url = LIST_URLS[0].to_string();
+            // (a test's network has a server of its own)
+            #[cfg(debug_assertions)]
+            let url = std::env::var("POGUE_TEST_INTERNET").unwrap_or(url);
+            let is = within(move || github::fetch_text(&url).is_ok()) == Some(true);
             *last = Some((std::time::Instant::now(), is));
             is
         }
@@ -411,9 +415,12 @@ pub fn tidy_kept(young: Duration) {
             [name, _, sum, here] => Some((name.to_string(), sum.to_string(), here == "1")),
             _ => None,
         }).collect();
-    let things: Vec<_> = crate::arcade::gives::things(&|| false).into_iter().map(|g| g.give).filter(|g| !g.sha256.is_empty()).collect();
+    let things: Vec<_> = crate::arcade::gives::things(&|| false).into_iter().map(|g| g.give).collect();
     let tag = Runtime::runner(RunnerKind::Main).installed_tag();
+    let in_place: BTreeSet<(String, String)> = things.iter().filter(|g| g.kind == GiveKind::File).map(|g| (g.name.clone(), g.version.clone())).collect();
     let stays = |name: &str, k: &given::Kept| match what(name) {
+        // (it has no published file to know it by)
+        _ if !k.contents.is_empty() && in_place.contains(&(name.to_string(), k.version.clone())) => true,
         _ if name == "pogue" => !github::newer(crate::selfinstall::VERSION, &k.version),
         // (it waits for its turn to be put in place)
         What::Wine => tag.as_ref().is_none_or(|t| github::newer(&k.version, t)),
@@ -423,7 +430,7 @@ pub fn tidy_kept(young: Duration) {
         _ => false,
     };
     // (framework packages alone come without a name: the others keep the names they have)
-    let used: Vec<(String, String, String)> = things.into_iter().filter(|g| matches!(g.kind, GiveKind::File | GiveKind::Own))
+    let used: Vec<(String, String, String)> = things.into_iter().filter(|g| !g.sha256.is_empty()).filter(|g| matches!(g.kind, GiveKind::File | GiveKind::Own))
         .map(|g| (g.sha256, if g.kind == GiveKind::Own { format!("own/{}", g.name) } else { g.name }, g.version)).collect();
     if table.is_empty() && given::dir().join("kept.json").exists() {
         // (nor what the files without a name are)
@@ -796,7 +803,7 @@ fn get(ctx: &Ctx, p: &Part, from: &From) -> Result<PathBuf, String> {
         }
         From::Listed(e) => {
             let about = p.size.max(1);
-            let testing = e.sources.iter().any(|s| !s.contains("://"));
+            let testing = e.sources.iter().any(|s| !s.starts_with("https://"));
             downloads::fetch(ctx, e, &given::dir(), testing, &mut |n| ctx.progress(Some((n as f32 / about as f32).min(1.0))))?;
         }
         From::Tool => {
@@ -1145,7 +1152,9 @@ impl Lists {
 /// wine-pogue's list of downloads, got anew when it is a day old.
 fn wine_list(online: bool) -> Vec<Entry> {
     let Some(at) = files::list_at("downloads.txt") else { return Vec::new() };
-    let read = || std::fs::read_to_string(&at).map(|t| downloads::parse(&t, "999", false)).unwrap_or_default();
+    // (a test's files aren't at https addresses)
+    let testing = cfg!(debug_assertions) && std::env::var_os("POGUE_TEST_GITHUB").is_some();
+    let read = || std::fs::read_to_string(&at).map(|t| downloads::parse(&t, "999", testing)).unwrap_or_default();
     let fresh = at.metadata().and_then(|m| m.modified()).ok().and_then(|t| t.elapsed().ok()).is_some_and(|a| a < Duration::from_secs(86400));
     if online && !(fresh && !read().is_empty()) {
         let own = std::env::var("WINE_POGUE_DOWNLOADS_URL").ok().filter(|u| !u.is_empty());
@@ -1155,6 +1164,11 @@ fn wine_list(online: bool) -> Vec<Entry> {
         }
     }
     read()
+}
+
+/// The DOSBox-X its newest list names.
+pub fn listed_dosbox() -> Option<Entry> {
+    wine_list(true).into_iter().find(|e| e.name == DOSBOX)
 }
 
 /// What wine-pogue would download for itself now, its DOSBox-X and a newer Electron, as its newest list says.

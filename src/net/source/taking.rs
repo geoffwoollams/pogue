@@ -239,6 +239,11 @@ impl Round {
 
     /// The file with this checksum in `part`, after what is there already. `progress` gets the bytes there so far.
     pub fn get(&mut self, sum: &str, part: &Path, or: Else, stop: &dyn Fn() -> bool, progress: &mut dyn FnMut(u64)) -> Result<(), Not> {
+        self.get_if(sum, part, or, stop, progress, &|f| crate::github::sha256_file(f).map(|s| s == sum))
+    }
+
+    /// The same where the checksum isn't that of the file itself: `is_it` says whether a whole one is right.
+    pub fn get_if(&mut self, sum: &str, part: &Path, or: Else, stop: &dyn Fn() -> bool, progress: &mut dyn FnMut(u64), is_it: &dyn Fn(&Path) -> Result<bool, String>) -> Result<(), Not> {
         // (a connection may be used up, or idle for too long: then once more)
         let mut tries: Vec<usize> = (0..self.links.len()).filter(|i| self.links[*i].held.contains_key(sum)).collect();
         // (what is here already isn't thrown away because somebody says that all of it is less: the internet goes on with it, and
@@ -262,7 +267,7 @@ impl Round {
             }
             let mut later = Vec::new();
             for i in std::mem::take(&mut tries) {
-                match self.get_from(i, sum, part, or, waits, end, stop, progress) {
+                match self.get_from(i, sum, part, or, waits, end, stop, progress, is_it) {
                     Ok(One::All) => return Ok(()),
                     Ok(One::Later) => later.push(i),
                     Ok(One::Not) => {}
@@ -279,7 +284,7 @@ impl Round {
 
     #[allow(clippy::too_many_arguments)]
     fn get_from(&mut self, i: usize, sum: &str, part: &Path, or: Else, waits: bool, end: Option<Instant>, stop: &dyn Fn() -> bool,
-                progress: &mut dyn FnMut(u64)) -> Result<One, Not> {
+                progress: &mut dyn FnMut(u64), is_it: &dyn Fn(&Path) -> Result<bool, String>) -> Result<One, Not> {
         // whether all of what is in the file came from this one
         let (mut alone, mut tried) = (false, 0);
         while tried < 3 {
@@ -306,9 +311,9 @@ impl Round {
             // (more than all of it is begun again)
             alone |= before == 0 || before > l.held[sum];
             match hand(ch, sum, l.held[sum], part, or, end, stop, progress) {
-                Ok(Came::All) => match crate::github::sha256_file(part) {
-                    Ok(s) if s == sum => return Ok(One::All),
-                    Ok(_) if alone => {
+                Ok(Came::All) => match is_it(part) {
+                    Ok(true) => return Ok(One::All),
+                    Ok(false) if alone => {
                         eprintln!("pogue: network: {} sent another file", super::super::identity::short(&l.near.id)); // not translated: for the log
                         leave_alone(&l.near.id, None);
                         if let Some(at) = ch.peer_addr() {
@@ -317,7 +322,7 @@ impl Round {
                         empty(part);
                     }
                     // (somebody before it may have sent it)
-                    Ok(_) => empty(part),
+                    Ok(false) => empty(part),
                     Err(_) => return Err(Not::Here),
                 },
                 Ok(Came::Nothing { later: false }) => break,

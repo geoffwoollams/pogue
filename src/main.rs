@@ -20,6 +20,7 @@ mod copies;
 mod instances;
 #[cfg(feature = "dev")]
 mod dev;
+mod delta;
 mod deps;
 mod diag;
 mod downloads;

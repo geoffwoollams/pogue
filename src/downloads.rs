@@ -13,6 +13,8 @@ use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
+pub mod newer;
+
 /// What is in place, by its name in the list.
 #[derive(Serialize, Deserialize, Default, Clone, Debug, PartialEq)]
 #[serde(default)]
@@ -115,6 +117,21 @@ pub fn fetch(ctx: &Ctx, e: &Entry, cache: &Path, testing: bool, progress: &mut d
 
 /// The same, given up once `stop` says so. `say` gets what the output shows.
 pub fn fetch_until(stop: &dyn Fn() -> bool, say: &dyn Fn(String), e: &Entry, cache: &Path, testing: bool, progress: &mut dyn FnMut(u64)) -> Result<PathBuf, String> {
+    fetch_as(stop, say, e, cache, testing, Near::First, None, progress)
+}
+
+/// When other Pogues on the network are asked for it.
+#[derive(Clone, Copy, PartialEq)]
+enum Near {
+    First,
+    /// They were asked already: only once the internet doesn't give it.
+    Last,
+    Never,
+}
+
+/// `most`: what is larger isn't it.
+#[allow(clippy::too_many_arguments)]
+fn fetch_as(stop: &dyn Fn() -> bool, say: &dyn Fn(String), e: &Entry, cache: &Path, testing: bool, when: Near, most: Option<u64>, progress: &mut dyn FnMut(u64)) -> Result<PathBuf, String> {
     let dest = cache.join(&e.sha256);
     let here = || -> Result<bool, String> {
         if dest.is_file() {
@@ -152,13 +169,13 @@ pub fn fetch_until(stop: &dyn Fn() -> bool, say: &dyn Fn(String), e: &Entry, cac
     }
     use crate::net::source::{self, taking::Else};
     // (a test's files may lie on this computer)
-    let near = e.sources.is_empty() || e.sources.iter().any(|s| s.contains("://"));
+    let near = when != Near::Never && (e.sources.is_empty() || e.sources.iter().any(|s| s.contains("://")));
     let from_near = |or: Else, progress: &mut dyn FnMut(u64)| match if near { source::get(&e.sha256, &part, or, stop, progress) } else { Err(source::Not::Here) } {
         Ok(()) => done().map(|()| true),
         Err(source::Not::Stopped) => Err(stopped()),
         Err(source::Not::Here) => Ok(false),
     };
-    if from_near(Else::Internet, progress)? {
+    if when == Near::First && from_near(Else::Internet, progress)? {
         return Ok(dest);
     }
     for url in &e.sources {
@@ -171,7 +188,7 @@ pub fn fetch_until(stop: &dyn Fn() -> bool, say: &dyn Fn(String), e: &Entry, cac
                 return Err(stopped());
             }
             let before = part.metadata().map(|m| m.len()).unwrap_or(0);
-            match fetch_from(stop, say, url, &part, progress) {
+            match fetch_from(stop, say, url, &part, most.unwrap_or(u64::MAX), progress) {
                 Ok(()) => {
                     if github::sha256_file(&part)? == e.sha256 {
                         done()?;
@@ -280,7 +297,7 @@ fn place(url: &str) -> String {
 }
 
 /// Download `url` to `part`, after what `part` has already.
-fn fetch_from(stop: &dyn Fn() -> bool, say: &dyn Fn(String), url: &str, part: &Path, progress: &mut dyn FnMut(u64)) -> Result<(), String> {
+fn fetch_from(stop: &dyn Fn() -> bool, say: &dyn Fn(String), url: &str, part: &Path, most: u64, progress: &mut dyn FnMut(u64)) -> Result<(), String> {
     say(place(url));
     let mut have = part.metadata().map(|m| m.len()).unwrap_or(0);
     let mut reader: Box<dyn Read> = if let Some(p) = Path::new(url).is_absolute().then(|| Path::new(url)) {
@@ -317,6 +334,10 @@ fn fetch_from(stop: &dyn Fn() -> bool, say: &dyn Fn(String), url: &str, part: &P
         let n = reader.read(&mut buf).map_err(|e| t!("download interrupted: {e}", e))?;
         if n == 0 {
             break;
+        }
+        if have + n as u64 > most {
+            let _ = out.set_len(0);
+            return Err(format!("{}: more than there should be", place(url))); // not translated: for the log
         }
         out.write_all(&buf[..n]).map_err(|e| format!("{}: {e}", part.display()))?;
         have += n as u64;

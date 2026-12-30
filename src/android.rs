@@ -16,11 +16,13 @@
 //! place) holds `lock` in Pogue's Android folder, which goes with the process.
 use crate::arch::Arch;
 use crate::downloads::{entry, fetch, free_space, parse, stopped, Entry, Installed};
+use crate::downloads::newer::{Got, Update};
 use crate::jobs::Ctx;
 use crate::netlimit::{Net, On};
 use crate::others::{Game, Source};
 use crate::{controllers, github, given, paths, play, util};
 use serde::{Deserialize, Serialize};
+use std::cell::{Cell, RefCell};
 use std::collections::BTreeMap;
 use std::io::{BufRead, Read};
 use std::os::fd::AsRawFd;
@@ -290,8 +292,19 @@ pub fn set_up(ctx: &Ctx) -> Result<String, String> {
     // the runtime says which translator this processor needs
     let guess = needed(translator_guess());
     let here = |e: &Entry| cache().join(&e.sha256).is_file();
+    let (stop, at) = (|| ctx.cancelled(), cache());
+    // how each comes, looked up once, and how much that is
+    let kept_as: BTreeMap<&str, String> = list.iter().map(|e| (e.name.as_str(), named(&e.name))).collect();
+    let ways: RefCell<BTreeMap<&str, Update>> = RefCell::default();
+    let size_of = |e: &'_ Entry| -> u64 {
+        if here(e) {
+            return 0;
+        }
+        let Some((name, e)) = kept_as.get_key_value(e.name.as_str()).and_then(|(n, name)| Some((name, entry(&list, n).ok()?))) else { return 0 };
+        ways.borrow_mut().entry(e.name.as_str()).or_insert_with(|| Update::look(&stop, name, e, &at, about_size(&e.name), Vec::new())).size()
+    };
     let total = |names: &[&str], have: &Installed| -> u64 {
-        names.iter().filter_map(|n| entry(&list, n).ok()).filter(|e| !have.has(e) && !here(e)).map(|e| about_size(&e.name)).sum::<u64>().max(1)
+        names.iter().filter_map(|n| entry(&list, n).ok()).filter(|e| !have.has(e)).map(size_of).sum::<u64>().max(1)
     };
     let mut have = Installed::load(dir());
     if !program_here() {
@@ -300,40 +313,53 @@ pub fn set_up(ctx: &Ctx) -> Result<String, String> {
     if !first && !images_there() {
         have.parts.retain(|k, _| k != "system" && k != "vendor");
     }
-    let mut all = total(&guess, &have);
+    let all = Cell::new(total(&guess, &have));
     // one bar for all of it: the downloads, and then what unpacking the images takes
     let share = |names: &[&str], have: &Installed, all: u64| -> f32 {
         if IMAGES.iter().any(|i| names.contains(i) && entry(&list, i).is_ok_and(|e| !have.has(e))) { if all > 1 { DOWNLOADING } else { 0.0 } } else { 1.0 }
     };
-    let mut downloading = share(&guess, &have, all);
+    let mut downloading = share(&guess, &have, all.get());
     let mut done = 0u64;
-    let mut get = |name: &str, all: u64, downloading: f32| -> Result<PathBuf, String> {
+    let mut get = |name: &str, downloading: f32| -> Result<Got, String> {
         let e = entry(&list, name)?;
-        ctx.step(t!("Downloading ({size})", size = util::human_size(all)));
-        let size = if here(e) { 0 } else { about_size(name) };
-        let f = fetch(ctx, e, &cache(), test_list().is_some(), &mut |n| ctx.progress(Some(((done + n.min(size)) as f32 / all as f32).min(1.0) * downloading)))?;
+        let step = || ctx.step(t!("Downloading ({size})", size = util::human_size(all.get())));
+        step();
+        let mut size = size_of(e);
+        let way = ways.borrow_mut().remove(name);
+        let got = match way {
+            // (it lies ready)
+            None => fetch(ctx, e, &cache(), test_list().is_some(), &mut |_| {}).map(Got::published)?,
+            Some(way) => way.fetch(&stop, &|l| ctx.line(l), test_list().is_some(), &mut |n, of| {
+                if of != size.max(1) {
+                    all.set((all.get() - size.min(all.get()) + of).max(1));
+                    size = of;
+                    step();
+                }
+                ctx.progress(Some(((done + n.min(size)) as f32 / all.get() as f32).min(1.0) * downloading));
+            })?,
+        };
         done += size;
-        Ok(f)
+        Ok(got)
     };
     let runtime = entry(&list, "runtime")?;
-    let before = if here(runtime) || have.has(runtime) { 0 } else { about_size("runtime") };
+    let before = if have.has(runtime) { 0 } else { size_of(runtime) };
     if first && !have.has(runtime) {
-        let f = get("runtime", all, downloading)?;
+        let got = get("runtime", downloading)?;
         let _lock = lock_waiting(ctx)?;
-        put_runtime(&f)?;
+        put_runtime(&got.file)?;
         have.set(runtime)?;
-        given::keep(&named("runtime"), &runtime.version, &runtime.sha256, &f);
+        got.keep(&named("runtime"), runtime);
     }
     let names = needed(&check()?.translator);
     if names != guess {
         // (what is here by now stays counted)
-        all = total(&names, &have) + if first { before } else { 0 };
-        downloading = share(&names, &have, all);
+        all.set(total(&names, &have) + if first { before } else { 0 });
+        downloading = share(&names, &have, all.get());
     }
-    let mut files: BTreeMap<&str, PathBuf> = BTreeMap::new();
+    let mut files: BTreeMap<&str, Got> = BTreeMap::new();
     let todo: Vec<&str> = names.iter().copied().filter(|n| entry(&list, n).map_or(true, |e| !have.has(e))).collect();
     for n in &todo {
-        files.insert(n, get(n, all, downloading)?);
+        files.insert(n, get(n, downloading)?);
     }
     if !todo.is_empty() {
         let _lock = lock_waiting(ctx)?;
@@ -348,7 +374,8 @@ pub fn set_up(ctx: &Ctx) -> Result<String, String> {
         let packed = images.iter().map(|n| about_size(n)).sum::<u64>().max(1) as f32;
         let mut unpacked_before = 0u64;
         let unpacked = images.iter().try_for_each(|n| {
-            let r = unpack_image(ctx, &files[n], &image(n).with_extension("img.new"), &|part| {
+            let Some(got) = files.get_mut(n) else { return Ok(()) };
+            let r = unpack_image(ctx, got, &image(n).with_extension("img.new"), &|part| {
                 downloading + (1.0 - downloading) * (unpacked_before as f32 + about_size(n) as f32 * part) / packed
             });
             unpacked_before += about_size(n);
@@ -366,8 +393,8 @@ pub fn set_up(ctx: &Ctx) -> Result<String, String> {
             have.ready = false;
             have.parts.retain(|k, _| !files.contains_key(k.as_str()));
             have.save()?;
-            if let Some(f) = files.get("runtime") {
-                put_runtime(f)?;
+            if let Some(got) = files.get("runtime") {
+                put_runtime(&got.file)?;
             }
             for n in &images {
                 std::fs::rename(image(n).with_extension("img.new"), image(n)).map_err(|e| format!("{}: {e}", image(n).display()))?;
@@ -381,7 +408,7 @@ pub fn set_up(ctx: &Ctx) -> Result<String, String> {
         for (n, zip) in files.iter().filter(|(n, _)| n.starts_with("addon/")) {
             ctx.step(t!("Unpacking"));
             make_room(&home(), n.trim_start_matches("addon/"))?;
-            call(ctx, &["addon".as_ref(), "add".as_ref(), n.trim_start_matches("addon/").as_ref(), zip.as_os_str()], false)?;
+            call(ctx, &["addon".as_ref(), "add".as_ref(), n.trim_start_matches("addon/").as_ref(), zip.file.as_os_str()], false)?;
             have.set(entry(&list, n)?)?;
         }
     }
@@ -389,9 +416,8 @@ pub fn set_up(ctx: &Ctx) -> Result<String, String> {
         have.ready = true;
         have.save()?;
     }
-    for (n, f) in &files {
-        let e = entry(&list, n)?;
-        given::keep(&named(n), &e.version, &e.sha256, f);
+    for (n, got) in files {
+        got.keep(&named(n), entry(&list, n)?);
     }
     // (what is kept is compared with it, here and at other computers)
     if let Some(t) = text {
@@ -471,7 +497,7 @@ fn put_runtime(archive: &Path) -> Result<(), String> {
     let _ = std::fs::remove_dir_all(&new);
     std::fs::create_dir_all(&new).map_err(|e| format!("{}: {e}", new.display()))?;
     let r = (|| {
-        let out = Command::new("tar").arg("-xJf").arg(archive).arg("-C").arg(&new).arg("--no-same-owner").stdin(Stdio::null()).output()
+        let out = Command::new("tar").arg("-xf").arg(archive).arg("-C").arg(&new).arg("--no-same-owner").stdin(Stdio::null()).output()
             .map_err(|e| t!("couldn't start {command}: {error}", command = "tar", error = e))?;
         if !out.status.success() || !util::is_executable(&new.join("waydroid-pogue")) {
             return Err(t!("couldn't unpack {file}: {e}", file = archive.display(), e = String::from_utf8_lossy(&out.stderr).trim()));
@@ -504,9 +530,16 @@ pub fn put_local(ctx: &Ctx, e: &Entry, archive: &Path) -> Result<(), String> {
 
 /// Unpack an image (with the system's xz: they are packed with its x86 filter) into this file.
 /// `overall`: how far everything is when this one is so far.
-fn unpack_image(ctx: &Ctx, xz: &Path, to: &Path, overall: &dyn Fn(f32) -> f32) -> Result<(), String> {
+fn unpack_image(ctx: &Ctx, got: &mut Got, to: &Path, overall: &dyn Fn(f32) -> f32) -> Result<(), String> {
     let folder = to.parent().unwrap_or(Path::new("/"));
     std::fs::create_dir_all(folder).map_err(|e| format!("{}: {e}", folder.display()))?;
+    if got.is_contents() {
+        // (made from the one before: it is the image itself)
+        crate::consoles::move_in(&got.file, to)?;
+        got.file = PathBuf::new();
+        return Ok(());
+    }
+    let xz = &got.file;
     let failed = |e: String| t!("couldn't unpack {file}: {e}", file = xz.display(), e);
     // the size it unpacks to, for the progress ("totals" line: streams, blocks, compressed, uncompressed)
     let size = Command::new("xz").args(["--robot", "--list"]).arg(xz).stdin(Stdio::null()).stderr(Stdio::null()).output().ok()

@@ -17,6 +17,7 @@
 //! runners/dev by the checkout's own scripts/make-runner.sh (again whenever the build is newer), and its scripts/uwptool.py
 //! and apps/ are used straight from the checkout.
 use crate::arch::Arch;
+use crate::downloads::newer::Update;
 use crate::jobs::Ctx;
 use crate::netlimit::Net;
 use crate::settings::Settings;
@@ -573,11 +574,13 @@ fn put_release(ctx: &Ctx, rel: &github::Release, background: bool) -> Result<boo
     let kind = RunnerKind::Main;
     let tag = &rel.tag_name;
     let rt = Runtime::runner(kind);
+    // (also of one that was ended when it was in place, but not kept yet)
+    crate::downloads::newer::remove_leftovers(&crate::given::dir());
+    remove_leftovers("gecko"); // (an older Pogue's)
+    remove_leftovers("wine-pogue");
     if rt.installed() && rt.installed_tag().as_deref() == Some(tag.as_str()) {
         return Ok(false);
     }
-    remove_leftovers("gecko"); // (an older Pogue's)
-    remove_leftovers("wine-pogue");
     let name = asset_in(rel, Arch::HERE).ok_or_else(|| t!("wine-{tag} has nothing Pogue can download", tag))?;
     let asset = rel.asset(name).ok_or_else(|| t!("wine-{tag} has nothing Pogue can download", tag))?;
     let sum = rel.asset(&format!("{name}.sha256")).ok_or_else(|| t!("wine-{tag} has no checksum for {file}", tag, file = "wine-pogue"))?;
@@ -588,13 +591,17 @@ fn put_release(ctx: &Ctx, rel: &github::Release, background: bool) -> Result<boo
     let archive = download_dir.join("wine-pogue.tar.xz"); // the Updating popup's output shows it
     ctx.step(t!("Downloading {name}", name = format!("wine-{tag}")));
     let e = crate::downloads::Entry { name: "wine-pogue".into(), version: tag.clone(), sha256: expected.clone(), sources: vec![asset.browser_download_url.clone()] };
-    let about = asset.size.max(1) as f32;
-    let got = crate::downloads::fetch(ctx, &e, &paths::fetched(), false, &mut |n| ctx.progress(Some((n as f32 / about).min(1.0))))?;
+    let (stop, fetched) = (|| ctx.cancelled(), paths::fetched());
+    let mut got = Update::look(&stop, "wine-pogue", &e, &fetched, asset.size, Vec::new())
+        .fetch(&stop, &|l| ctx.line(l), false, &mut |n, of| ctx.progress(Some((n as f32 / of as f32).min(1.0))))?;
     ctx.progress(None);
-    std::fs::create_dir_all(&download_dir).and_then(|()| std::fs::rename(&got, &archive)).map_err(|e| format!("{}: {e}", archive.display()))?;
-    let r = put_archive(ctx, tag, &archive, background);
+    if !got.is_contents() {
+        std::fs::create_dir_all(&download_dir).and_then(|()| std::fs::rename(&got.file, &archive)).map_err(|e| format!("{}: {e}", archive.display()))?;
+        got.file = archive;
+    }
+    let r = put_archive(ctx, tag, &got.file, background);
     if r.is_ok() {
-        crate::given::keep("wine-pogue", tag, &expected, &archive);
+        got.keep("wine-pogue", &e);
     }
     let _ = std::fs::remove_dir_all(&download_dir);
     r

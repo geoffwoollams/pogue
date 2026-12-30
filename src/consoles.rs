@@ -8,7 +8,8 @@
 //! Games stay where they are: Pogue keeps a list of them (`games.json`), with the name and picture the game itself has.
 pub use extras::Extra;
 use crate::arch::Arch;
-use crate::downloads::{entry, fetch, free_space, parse, Entry, Installed};
+use crate::downloads::{entry, free_space, parse, Entry, Installed};
+use crate::downloads::newer::Update;
 use crate::jobs::Ctx;
 use crate::netlimit::{self, Net};
 use crate::others::{Game, Source};
@@ -568,13 +569,24 @@ impl Console {
         if !self.program_here() {
             have.parts.remove(RUNTIME);
         }
-        let todo: Vec<(&Part, &Entry)> = self.runner().parts().iter().filter_map(|p| Some((p, entry(list, p.name).ok()?))).filter(|(_, e)| !have.has(e)).collect();
-        let all = todo.iter().map(|(p, _)| p.size).sum::<u64>().max(1);
+        let (stop, cache) = (|| ctx.cancelled(), self.cache());
+        let todo: Vec<(&Part, &Entry, String)> = self.runner().parts().iter().filter_map(|p| Some((p, entry(list, p.name).ok()?, self.named(p.name)))).filter(|(_, e, _)| !have.has(e)).collect();
+        let ways: Vec<Update> = todo.iter().map(|(p, e, name)| Update::look(&stop, name, e, &cache, p.size, Vec::new())).collect();
+        let mut all = ways.iter().map(Update::size).sum::<u64>().max(1);
         let mut done = 0;
-        for (p, e) in todo {
-            ctx.step(if p.given.is_some() { t!("Downloading the {console}'s own software from Sony ({size})", console, size = util::human_size(p.size)) } else { t!("Downloading ({size})", size = util::human_size(all)) });
-            let got = fetch(ctx, e, &self.cache(), self.test_list().is_some(), &mut |n| ctx.progress(Some(((done + n.min(p.size)) as f32 / all as f32).min(1.0))))
-                .and_then(|f| {
+        for ((p, e, name), way) in todo.iter().zip(ways) {
+            let mut size = way.size();
+            let step = |all: u64| ctx.step(if p.given.is_some() { t!("Downloading the {console}'s own software from Sony ({size})", console, size = util::human_size(p.size)) } else { t!("Downloading ({size})", size = util::human_size(all)) });
+            step(all);
+            let got = way.fetch(&stop, &|l| ctx.line(l), self.test_list().is_some(), &mut |n, of| {
+                if of != size.max(1) {
+                    (all, size) = ((all - size.min(all) + of).max(1), of);
+                    step(all);
+                }
+                ctx.progress(Some(((done + n.min(size)) as f32 / all as f32).min(1.0)));
+            })
+                .and_then(|got| {
+                    let f = &got.file;
                     if let Some(command) = p.given {
                         // (a newer one that the player brought stays)
                         if self.system_software().is_some_and(|v| crate::github::newer(&v, &e.version)) {
@@ -582,12 +594,12 @@ impl Console {
                             return have.set(e);
                         }
                         ctx.step(t!("Installing the {console}'s own software", console));
-                        self.ask_with_progress::<serde_json::Value>(ctx, self.command().arg(command).arg(&f).arg("--progress"))?;
-                        crate::given::keep(&self.named(p.name), &e.version, &e.sha256, &f);
+                        self.ask_with_progress::<serde_json::Value>(ctx, self.command().arg(command).arg(f).arg("--progress"))?;
+                        got.keep(name, e);
                         return have.set(e);
                     }
-                    put(&f, &self.dir().join(p.into), if p.name == RUNTIME { self.runner().program() } else { "" }, p.only)?;
-                    crate::given::keep(&self.named(p.name), &e.version, &e.sha256, &f);
+                    put(f, &self.dir().join(p.into), if p.name == RUNTIME { self.runner().program() } else { "" }, p.only)?;
+                    got.keep(name, e);
                     have.set(e)
                 });
             match got {
@@ -598,7 +610,7 @@ impl Console {
                 }
                 other => other?,
             }
-            done += p.size;
+            done += size;
         }
         if !have.ready && (whole || self.runner().parts().iter().all(|p| p.optional || have.parts.contains_key(p.name))) {
             have.ready = true;

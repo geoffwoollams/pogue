@@ -136,6 +136,10 @@ fn table() -> HashMap<String, Item> {
     for (_, k) in kept.iter().filter(|(n, k)| !is_private(n) && (listed.contains(&k.sha256) || matches!(n.as_str(), "pogue" | "wine-pogue"))) {
         add(&k.sha256, &given::dir().join(&k.sha256));
     }
+    // (made from the one before by a delta: what is in a published file, by the checksum of that, which its release has too)
+    for (_, k, at) in given::contents(&given::dir()).iter().filter(|(n, k, _)| !is_private(n) && (listed.contains(&k.sha256) || n == "wine-pogue")) {
+        add(&k.contents, at);
+    }
     // (what the player brought themselves may be just the file its makers publish)
     for f in std::fs::read_dir(given::dir()).into_iter().flatten().flatten() {
         let name = f.file_name().to_string_lossy().to_string();

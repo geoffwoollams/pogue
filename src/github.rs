@@ -111,6 +111,12 @@ pub fn fetch_text_up_to(url: &str, most: u64) -> Result<String, String> {
     Ok(text)
 }
 
+/// How large the file at this address is, if it is there.
+pub fn size_of(url: &str) -> Option<u64> {
+    crate::arcade::files::online().ok()?;
+    agent(url).head(url).call().ok()?.header("Content-Length")?.parse().ok()
+}
+
 /// Download to `dest` (through a .part file), calling `progress` with the fraction done when the size is known.
 pub fn download(url: &str, dest: &Path, progress: impl FnMut(Option<f32>, u64)) -> Result<(), String> {
     download_until(url, dest, &|| false, progress)

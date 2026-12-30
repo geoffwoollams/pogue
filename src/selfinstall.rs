@@ -1,5 +1,6 @@
 //! Installing Pogue into the applications menu (Games), file associations for package files, and self-update.
 use crate::arch::Arch;
+use crate::downloads::newer::{Is, Start, Update};
 use crate::{github, icon, paths, util};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -493,9 +494,15 @@ pub fn fetch_update(r: &github::Release, tmp: &Path, stop: &dyn Fn() -> bool, mu
     let sum = r.asset(&format!("{name}.sha256")).ok_or(t!("the release has no checksum"))?;
     let expected = github::parse_sha256(&github::fetch_text(&sum.browser_download_url)?).ok_or(t!("unreadable checksum"))?;
     let e = crate::downloads::Entry { name: "Pogue".into(), version: r.tag_name.trim_start_matches('v').into(), sha256: expected, sources: vec![asset.browser_download_url.clone()] };
-    let about = asset.size.max(1) as f32;
-    let got = crate::downloads::fetch_until(stop, &|_| {}, &e, &paths::fetched(), false, &mut |n| progress(Some((n as f32 / about).min(1.0))))?;
-    lay_program(&got, tmp, &e.version, &e.sha256)
+    // (where nothing is kept, what runs is mostly the released one itself)
+    let own = exe_path().map(|file| Start { version: VERSION.into(), file, is: Is::Unknown });
+    let fetched = paths::fetched();
+    let mut u = Update::look(stop, "pogue", &e, &fetched, asset.size, own.into_iter().collect());
+    if let Some(packed) = r.asset(&format!("{name}.xz")) {
+        u = u.or_packed(&packed.browser_download_url, packed.size);
+    }
+    let got = u.fetch(stop, &|_| {}, false, &mut |n, of| progress(Some((n as f32 / of as f32).min(1.0))))?;
+    lay_program(&got.file, tmp, &e.version, &e.sha256)
 }
 
 /// A downloaded Pogue that was checked: a copy that can be started, and the file itself kept for others.

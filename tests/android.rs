@@ -206,6 +206,58 @@ fn serve(dir: PathBuf) -> (String, Arc<Mutex<Vec<String>>>) {
     (base, seen)
 }
 
+/// Releases with the small files that make each from the one before: the runtime and Android's images are updated by those, all
+/// three together, also over a release that was skipped, and a cancelled one leaves what was there.
+#[test]
+fn updated_by_deltas() {
+    use common::releases::{noise, Releases};
+    let (h, r) = (Home::new("deltas", ""), Releases::new());
+    let mut before: Vec<Vec<u8>> = Vec::new();
+    let files = [("runtime", "waydroid-pogue-x86_64.tar.xz"), ("system", "waydroid-pogue-system-x86_64.img.xz"), ("vendor", "waydroid-pogue-vendor-x86_64.img.xz")];
+    let raw = |n: &str, v: usize| [noise(n.len() as u32, 1_500_000), format!("{n} {v}").into_bytes(), noise(3, 500_000)].concat();
+    let mut lists = Vec::new();
+    for v in 1..=4usize {
+        let t = h.srv().join("t");
+        h.script(&t.join("waydroid-pogue"), &format!("{FAKE}# version {v}\n"));
+        std::fs::write(t.join("filler"), noise(1, 700_000)).unwrap();
+        run(Command::new("tar").args(["--sort=name", "--mtime=@0", "-cJf"]).arg(h.srv().join("runtime")).arg("-C").arg(&t).arg("."));
+        for n in ["system", "vendor"] {
+            let at = h.srv().join(format!("{n}.raw"));
+            std::fs::write(&at, raw(n, v)).unwrap();
+            run(Command::new("sh").arg("-c").arg("xz -0 -c \"$1\" > \"$2\"").arg("sh").arg(&at).arg(h.srv().join(n)));
+        }
+        let now: Vec<Vec<u8>> = files.iter().map(|(n, _)| std::fs::read(h.srv().join(n)).unwrap()).collect();
+        let (tag, last) = (format!("v{v}"), format!("v{}", v - 1));
+        let mut list = format!("addon/ndk v1 {} 0 {}\n", sha256(&h.srv().join("ndk")), h.srv().join("ndk").display());
+        for (i, (n, file)) in files.iter().enumerate() {
+            let (at, sum) = r.publish("waydroid-pogue", &tag, file, &now[i], before.get(i).map(|b| (last.as_str(), &b[..])));
+            list += &format!("{n} {tag} {sum} 0 {at}\n");
+        }
+        lists.push(list);
+        before = now;
+    }
+    let set_up = |v: usize| {
+        std::fs::write(h.srv().join("list"), &lists[v - 1]).unwrap();
+        run(h.pogue(&["--test-android-setup"]).env("POGUE_TEST_GITHUB", &r.base));
+        for n in ["system", "vendor"] {
+            assert!(std::fs::read(h.data(&format!("waydroid-pogue/images/{n}.img"))).unwrap() == raw(n, v), "{n} {v}");
+        }
+        let kept: serde_json::Value = serde_json::from_slice(&std::fs::read(h.data("pogue/given/kept.json")).unwrap()).unwrap();
+        for (n, _) in files {
+            assert!(kept[format!("android/{n}")]["version"] == format!("v{v}") && kept[format!("android/{n}")]["contents"].is_string() == (v > 1), "{kept}");
+        }
+        // the three, the translator and the list: nothing of the work
+        assert_eq!(std::fs::read_dir(h.data("pogue/given")).unwrap().count(), 5);
+        assert_eq!(std::fs::read_dir(h.0.join(ours(".cache/pogue/android"))).unwrap().count(), 1);
+        r.got()
+    };
+    assert!(set_up(1).iter().all(|f| f.ends_with(".xz")));
+    let deltas = |v: usize| files.map(|(_, f)| format!("waydroid-pogue v{v}/{}.from-v{}.delta", f.trim_end_matches(".xz").trim_end_matches(".tar"), v - 1)).to_vec();
+    assert_eq!(set_up(2), deltas(2));
+    let sorted = |mut a: Vec<String>| { a.sort(); a };
+    assert_eq!(sorted(set_up(4)), sorted([deltas(3), deltas(4)].concat()));
+}
+
 #[test]
 fn set_up_play_and_uninstall() {
     let h = Home::new("all", "");

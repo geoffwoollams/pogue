@@ -216,6 +216,56 @@ fn a_slow_one_is_better_than_nothing() {
     assert!(!last(&liar, &sum).has(&sum));
 }
 
+/// What is in a published file, packed by the Pogue that has it: whoever takes it compares that with what the release says.
+#[test]
+fn what_a_delta_made_is_handed_on() {
+    use crate::downloads::newer::{tests::Releases, Update};
+    use crate::{delta, given};
+    let _one = one();
+    let r = Releases::new("near", "near-x86_64.tar.xz", 2);
+    let (d, e) = (Dir::new("made"), r.entry(1));
+    let (cache, to, contents) = (d.0.join("cache"), d.0.join("given"), sha256_of(&r.contents[1]));
+    let packed = |name: &str, what: &[u8]| {
+        let (from, to) = (d.file("plain", what), d.0.join(name));
+        delta::pack(&std::fs::File::open(from).unwrap(), &to, &|| false).unwrap();
+        to
+    };
+    let take = |near: &[&Near]| {
+        let _ = std::fs::remove_dir_all(&cache);
+        let mut u = Update::look_in(to.clone(), |_| Some(100 << 30), &|| false, "x", &e, &cache, r.files[1].len() as u64, Vec::new());
+        assert_eq!(u.know_contents(&|| false), Some(contents.clone()));
+        let mut round = Round::ask_as(identity(), near.iter().map(|n| (*n).clone()).collect(), &[e.sha256.clone(), contents.clone()], false);
+        let got = u.from_these(&mut round, Some(contents.clone()), &|| false, &mut |_, _| {}).unwrap();
+        assert!(got.is_some() || std::fs::read_dir(&to).into_iter().flatten().flatten().all(|f| !f.file_name().to_string_lossy().starts_with('.')));
+        got
+    };
+    // one that has neither, as a Pogue that knows nothing of this
+    let (none, _) = honest(90);
+    assert!(take(&[&none]).is_none());
+    // another program, rubbish, and one that gets far too large: each alone, and with somebody honest too
+    let other = std::fs::read(packed("other", &data(9, 400_000))).unwrap();
+    let bomb = std::fs::read(packed("bomb", &vec![0; 80 << 20])).unwrap();
+    let good = packed("good", &r.contents[1]);
+    let liars: Vec<Near> = [other, data(10, 100_000), bomb].into_iter().enumerate().map(|(i, what)| crooked(91 + i as u8, what.len() as u64, move |ch, from| {
+        let _ = ch.send_json(&Msg::Comes { size: what.len() as u64 });
+        sends(ch, &what[from as usize..]);
+    }).0).collect();
+    for liar in &liars {
+        assert!(take(&[liar]).is_none());
+    }
+    have(&contents, &good);
+    let (a, _) = honest(95);
+    let got = take(&[&liars[0], &liars[1], &liars[2], &a]).unwrap();
+    assert!(got.is_contents() && std::fs::read(&got.file).unwrap() == r.contents[1]);
+    got.keep_in(&to, "x", &e);
+    let (k, at) = given::here(&to, "x").unwrap();
+    assert_eq!((k.sha256.as_str(), k.contents.as_str(), sha256_of(&std::fs::read(at).unwrap())), (e.sha256.as_str(), contents.as_str(), sha256_of(&std::fs::read(&good).unwrap())));
+    // the published file is taken where somebody has it
+    have(&e.sha256, &d.file("published", &r.files[1]));
+    let got = take(&[&a]).unwrap();
+    assert!(!got.is_contents() && std::fs::read(&got.file).unwrap() == r.files[1]);
+}
+
 /// Half of it is wrong and from one that goes away: the next one's half is good, but the whole is not. It isn't to blame.
 #[test]
 fn a_wrong_half_costs_only_time() {

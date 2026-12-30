@@ -2510,6 +2510,51 @@ impl Home {
     }
 }
 
+/// What is kept was made by a delta: a station never offers that as the published file, nor under its checksum, and what the desk
+/// sends goes in place there and in the Pogue at the desk as ever.
+#[test]
+fn what_a_delta_made_is_no_published_file() {
+    let b = Bench::new("made");
+    let made = |h: &Home, name: &str, version: &str, published: &str| {
+        let (given, contents) = (h.data("given"), "c".repeat(64));
+        std::fs::create_dir_all(&given).unwrap();
+        std::fs::write(given.join(format!("{contents}.zst")), "packed here").unwrap();
+        std::fs::write(given.join("kept.json"), serde_json::json!({ name: { "version": version, "sha256": published, "contents": contents } }).to_string()).unwrap();
+        let _ = std::fs::remove_file(given.join(published));
+    };
+    let first = pogue_arcade_protocol::update::sha256(&b.h.0.join("srv/nds.tar")).unwrap().0;
+    made(&b.h, "nds/runtime", "v1", &first);
+    let _ = std::fs::remove_file(b.h.0.join(ours(".cache/pogue/nds")).join(&first));
+    let got = std::sync::Arc::new(Fetched { dir: b.h.0.join("got"), ..Fetched::default() });
+    b.desk.takes(&b.h.0.join("desk/pull"), got).unwrap();
+    let all = b.list();
+    let nds = all.iter().find(|g| g.name == "nds/runtime").unwrap();
+    assert_eq!((nds.version.as_str(), nds.sha256.as_str(), nds.size), ("v1", "", 0));
+    assert!(!all.iter().any(|g| g.sha256 == "c".repeat(64)), "{all:?}");
+    // the desk has the published ones
+    let second = b.h.archive("nds2", &[("melonds-pogue", &format!("{FAKE}# the second\n"))]);
+    b.send("next", vec![b.package("nds/runtime", "v2", &second)]);
+    assert_eq!((b.end("next"), b.runner()), ((Step::Done, None), "new"));
+
+    let desk = Home::new("made-desk");
+    made(&desk, "nds/runtime", "v1", &first);
+    let (sum, size) = pogue_arcade_protocol::update::sha256(&second).unwrap();
+    std::fs::write(desk.0.join("srv/nds.list"), format!("runtime v2 {sum} 0 {}\n", second.display())).unwrap();
+    let lay = desk.0.join("lay");
+    let takes = || {
+        std::fs::create_dir_all(&lay).unwrap();
+        std::fs::copy(&second, lay.join(&sum)).unwrap();
+        std::fs::write(lay.join("files.json"), serde_json::json!([{ "sha256": sum, "size": size, "name": "nds/runtime", "version": "v2", "own": false }]).to_string()).unwrap();
+        let said = desk.says(&["--take-files", lay.to_str().unwrap()]);
+        serde_json::from_str::<serde_json::Value>(said.lines().next().unwrap()).unwrap()["how"].as_str().unwrap().to_string()
+    };
+    // (what is there stays, whatever its version)
+    assert_eq!(takes(), "here");
+    std::fs::remove_dir_all(desk.data("nds/runtime")).unwrap();
+    assert_eq!(takes(), "done");
+    assert!(std::fs::read_to_string(desk.data("nds/runtime/melonds-pogue")).unwrap().ends_with("# the second\n"));
+}
+
 /// One computer has everything; a new Pogue at the desk gets it from there, with no internet on either side.
 #[test]
 fn a_new_pogue_at_the_desk_gets_everything_from_a_station() {

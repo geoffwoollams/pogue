@@ -56,6 +56,7 @@ impl Part {
 pub fn update_electron(rt: &Runtime) {
     if rt.installed() {
         crate::net::source::together::runtimes(&Ctx::quiet());
+        update_dosbox(&Ctx::quiet());
         let _ = rt.python().arg("fetch-electron").stdin(std::process::Stdio::null()).stdout(std::process::Stdio::null())
             .stderr(std::process::Stdio::null()).status();
     }
@@ -121,6 +122,26 @@ pub fn dosbox_version() -> Option<String> {
     std::fs::read_to_string(dosbox().join(".release")).ok().filter(|_| dosbox().join("bin/dosbox-x").is_file()).map(|v| v.trim().to_string())
 }
 
+/// A newer DOSBox-X, when it can be made from the one that is here: all of one is win16rt's to download, once a game needs it.
+pub fn update_dosbox(ctx: &Ctx) {
+    use crate::downloads::newer::{Is, Start, Update};
+    let Some(is) = dosbox_version().filter(|_| !crate::arcade::files::from()) else { return };
+    let Some(e) = crate::net::parts::listed_dosbox().filter(|e| e.version != is) else { return };
+    // (where win16rt keeps what it downloaded)
+    let kept = paths::cache_home().join("wine/win16").join(format!("wine-pogue-{is}.tar.xz"));
+    let (stop, fetched) = (|| ctx.cancelled(), paths::fetched());
+    let start = Start { version: is, file: kept, is: Is::Published(String::new()) };
+    let got = Update::look(&stop, "dosbox-x", &e, &fetched, DOSBOX_SIZE, vec![start]).only_from_here(&stop, &|l| ctx.line(l), &mut |_, _| {});
+    if let Some(got) = got.filter(|_| crate::play::all_alive().is_empty()) {
+        match install_dosbox(&e.version, &got.file) {
+            Ok(()) => got.keep("dosbox-x", &e),
+            Err(e) => eprintln!("pogue: dosbox-x: {e}"),
+        }
+    }
+}
+/// About how large it is to download.
+pub const DOSBOX_SIZE: u64 = 33_000_000;
+
 /// Put DOSBox-X in place from its archive, as win16rt does.
 pub fn install_dosbox(version: &str, archive: &Path) -> Result<(), String> {
     let _one = crate::util::alone("dosbox-x");
@@ -182,6 +203,7 @@ pub fn fetch_frameworks(ctx: &Ctx, rt: &Runtime) -> Result<String, String> {
 
     if !desk {
         crate::net::source::together::runtimes(ctx);
+        update_dosbox(ctx);
     }
     if rt.has_32bit() {
         ctx.step(t!("Downloading the Windows 3.x runtimes (Visual Basic, Entertainment Pack libraries)"));

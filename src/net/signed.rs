@@ -48,6 +48,13 @@ pub struct List {
     pub lists: BTreeMap<String, String>,
 }
 
+impl List {
+    /// Whether it says of a file with this checksum what it is.
+    pub fn names(&self, sha256: &str) -> bool {
+        !sha256.is_empty() && (self.files.iter().any(|f| f.sha256 == sha256) || self.lists.values().any(|l| l.split_whitespace().any(|w| w == sha256)))
+    }
+}
+
 impl File {
     /// Whether it is for this kind of computer.
     pub fn is_for_here(&self) -> bool {

@@ -1,0 +1,233 @@
+//! Updates of what games run on, from made-up releases served here: by the small files that make a release from the one before
+//! where there are any, and as they always were where there are none. Each test in a home of its own.
+use std::os::unix::fs::PermissionsExt;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+
+mod common;
+use common::ours;
+use common::releases::{noise, sum, Releases};
+
+struct Home(PathBuf);
+
+impl Drop for Home {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+fn script(at: &Path, text: &str) {
+    std::fs::create_dir_all(at.parent().unwrap()).unwrap();
+    std::fs::write(at, text).unwrap();
+    std::fs::set_permissions(at, std::fs::Permissions::from_mode(0o755)).unwrap();
+}
+
+fn names(dir: &Path) -> Vec<String> {
+    let mut all: Vec<String> = std::fs::read_dir(dir).into_iter().flatten().flatten().map(|f| f.file_name().to_string_lossy().to_string()).collect();
+    all.sort();
+    all
+}
+
+impl Home {
+    fn new(name: &str) -> Home {
+        let h = Home(std::env::temp_dir().join(format!("pogue-updates-{name}-{}", std::process::id())));
+        let _ = std::fs::remove_dir_all(&h.0);
+        std::fs::create_dir_all(h.0.join("run")).unwrap();
+        std::fs::set_permissions(h.0.join("run"), std::fs::Permissions::from_mode(0o700)).unwrap();
+        h
+    }
+
+    fn data(&self, p: &str) -> PathBuf {
+        self.0.join(ours(&format!(".local/share/{p}")))
+    }
+
+    fn pogue(&self, r: &Releases, args: &[&str]) -> Command {
+        let mut c = Command::new(env!("CARGO_BIN_EXE_pogue"));
+        c.args(args).env_clear().env("POGUE_TEST_ALONE", "1").env("PATH", std::env::var("PATH").unwrap()).env("HOME", &self.0).env("XDG_RUNTIME_DIR", self.0.join("run"))
+            .env("LANG", "C").env("POGUE_NO_FOCUS", "1").env("POGUE_TEST_GITHUB", &r.base).env("POGUE_TEST_PSP_LIST", self.0.join("psp.list"))
+            .env("WINE_POGUE_DOWNLOADS_URL", format!("{}/none", r.base)).stdin(Stdio::null());
+        c
+    }
+
+    fn says(&self, c: &mut Command) -> String {
+        let o = c.output().unwrap();
+        let text = format!("{}{}", String::from_utf8_lossy(&o.stdout), String::from_utf8_lossy(&o.stderr));
+        assert!(o.status.success(), "{c:?}: {text}");
+        text
+    }
+
+    /// A tar of a made-up program and a lot beside it, most of that the same in each version.
+    fn tar(&self, top: &str, version: &str, programs: &[(&str, &str)]) -> Vec<u8> {
+        let t = self.0.join("tree");
+        let _ = std::fs::remove_dir_all(&t);
+        for (at, text) in programs {
+            script(&t.join(top).join(at), &text.replace("VERSION", version));
+        }
+        std::fs::write(t.join(top).join("filler"), noise(top.len() as u32, 600_000)).unwrap();
+        let to = self.0.join("made.tar.xz");
+        // (the scripts last, so that what is before them is the same)
+        assert!(Command::new("tar").args(["--sort=name", "--mtime=@0", "--owner=0", "--group=0", "-cJf"]).arg(&to).arg("-C").arg(&t).arg(top).status().unwrap().success());
+        std::fs::read(to).unwrap()
+    }
+
+    /// (the name, how it is kept: version, checksum of the file and of what is in it)
+    fn kept(&self, name: &str) -> [String; 3] {
+        let all: serde_json::Value = serde_json::from_slice(&std::fs::read(self.data("pogue/given/kept.json")).unwrap()).unwrap();
+        ["version", "sha256", "contents"].map(|k| all[name][k].as_str().unwrap_or_default().to_string())
+    }
+
+    /// Nothing of the work is left, and of the files only what the list names.
+    fn is_clean(&self) {
+        let given = names(&self.data("pogue/given"));
+        assert!(!given.iter().any(|n| n.starts_with('.')), "{given:?}");
+        let cache = self.0.join(ours(".cache/pogue"));
+        let left: Vec<PathBuf> = ["", "fetched", "psp", "android"].iter().flat_map(|d| names(&cache.join(d)).into_iter().map(|n| cache.join(d).join(n)).collect::<Vec<_>>())
+            .filter(|f| f.is_file() && !f.to_string_lossy().ends_with(".lock") && f.metadata().unwrap().len() > 100_000 || f.to_string_lossy().ends_with(".delta")).collect();
+        assert!(left.is_empty(), "{left:?}");
+    }
+}
+
+const PSP: &[(&str, &str)] = &[("ppsspp-pogue", "#!/bin/sh\n# VERSION\necho '[]'\n")];
+
+/// A console's program over some releases, one of them without a delta, and as somebody who skipped some.
+#[test]
+fn a_console() {
+    let (h, r) = (Home::new("console"), Releases::new());
+    let file = "ppsspp-pogue-x86_64.tar.xz";
+    let tars: Vec<Vec<u8>> = (1..=5).map(|i| h.tar(".", &format!("v{i}"), PSP)).collect();
+    // (the third one is as all of them were: with nothing but the file)
+    let at: Vec<(String, String)> = (0..5).map(|i| {
+        let (tag, before) = (format!("v{}", i + 1), format!("v{i}"));
+        if i == 2 { (r.put("ppsspp-pogue", &tag, file, &tars[i]), sum(&tars[i])) } else { r.publish("ppsspp-pogue", &tag, file, &tars[i], (i > 0).then(|| (before.as_str(), &tars[i - 1][..]))) }
+    }).collect();
+    let set_up = |i: usize| {
+        std::fs::write(h.0.join("psp.list"), format!("runtime v{} {} 0 {}\n", i + 1, at[i].1, at[i].0)).unwrap();
+        let said = h.says(&mut h.pogue(&r, &["--test-psp-setup"]));
+        let program = std::fs::read_to_string(h.data("pogue/psp").join("ppsspp-pogue")).or_else(|_| std::fs::read_to_string(h.data("pogue/psp/runtime/ppsspp-pogue"))).unwrap();
+        assert!(program.contains(&format!("# v{}\n", i + 1)), "{program}{said}");
+        h.is_clean();
+        assert_eq!(h.kept("psp/runtime")[..2], [format!("v{}", i + 1), at[i].1.clone()]);
+        (r.got(), h.kept("psp/runtime")[2].clone())
+    };
+    let whole = |i: usize| (vec![format!("ppsspp-pogue v{} {file}", i + 1).replacen(&format!(" {file}"), &format!("/{file}"), 1)], String::new());
+    let by = |i: &[usize], to: usize| (i.iter().map(|i| format!("ppsspp-pogue v{}/ppsspp-pogue-x86_64.from-v{}.delta", i + 1, i)).collect::<Vec<_>>(), sum(&common::releases::unxz(&tars[to])));
+    let sorted = |(mut a, b): (Vec<String>, String)| { a.sort(); (a, b) };
+    assert_eq!(set_up(0), whole(0));
+    // the published file that is kept is damaged: all of it comes
+    let first = h.data("pogue/given").join(&at[0].1);
+    let good = std::fs::read(&first).unwrap();
+    std::fs::write(&first, &good[..good.len() - 1]).unwrap();
+    let (mut got, made) = set_up(1);
+    assert_eq!((got.pop(), made), (whole(1).0.pop(), String::new()));
+    // and as it was before
+    std::fs::remove_dir_all(h.data("pogue")).unwrap();
+    assert_eq!(set_up(0), whole(0));
+    assert_eq!(set_up(1), by(&[1], 1));
+    assert_eq!(set_up(2), whole(2));
+    assert_eq!(sorted(set_up(4)), by(&[3, 4], 4));
+    // what a delta made is damaged: all of it comes
+    let given = h.data("pogue/given");
+    std::fs::write(given.join(format!("{}.zst", h.kept("psp/runtime")[2])), "x").unwrap();
+    std::fs::remove_dir_all(h.data("pogue/psp")).unwrap();
+    assert_eq!(set_up(4), whole(4));
+}
+
+/// wine-pogue, and with it the DOSBox-X that is here.
+#[test]
+fn wine_pogue_and_dosbox() {
+    let (h, r) = (Home::new("wine"), Releases::new());
+    let file = "wine-pogue-x86_64.tar.xz";
+    let tags = ["12.0-pogue1", "12.0-pogue2", "12.1-rc1-pogue3"];
+    let programs = [("bin/wine", "#!/bin/sh\necho wine-VERSION\n"), ("bin/wineserver", "#!/bin/sh\n"), ("bin/wineboot", "#!/bin/sh\nmkdir -p \"$WINEPREFIX/drive_c/windows\"; : > \"$WINEPREFIX/system.reg\"\n"), ("share/wine/uwp/uwptool.py", "import sys\n")];
+    let tars: Vec<Vec<u8>> = tags.iter().map(|t| h.tar("wine-pogue", t, &programs)).collect();
+    let install = |i: usize| {
+        let (_, s) = r.publish("wine-pogue", tags[i], file, &tars[i], (i > 0).then(|| (tags[i - 1], &tars[i - 1][..])));
+        r.put("wine-pogue", tags[i], &format!("{file}.sha256"), format!("{s}  {file}\n").as_bytes());
+        h.says(&mut h.pogue(&r, &["--test-install-runner", &format!("{}/geoffwoollams/wine-pogue/releases/download/{}", r.base, tags[i]), tags[i]]));
+        assert_eq!(h.says(&mut Command::new(h.data("pogue/runners/wine-pogue/bin/wine"))), format!("wine-{}\n", tags[i]));
+        h.is_clean();
+        assert_eq!(h.kept("wine-pogue")[..2], [tags[i].to_string(), s]);
+        r.got().into_iter().filter(|f| !f.ends_with(".sha256")).collect::<Vec<_>>()
+    };
+    assert_eq!(install(0), [format!("wine-pogue 12.0-pogue1/{file}")]);
+    assert_eq!(install(1), ["wine-pogue 12.0-pogue2/wine-pogue-x86_64.from-12.0-pogue1.delta"]);
+    assert_eq!(install(2), ["wine-pogue 12.1-rc1-pogue3/wine-pogue-x86_64.from-12.0-pogue2.delta"]);
+    assert!(!h.kept("wine-pogue")[2].is_empty());
+
+    // DOSBox-X as wine-pogue downloaded it; the newer one is made from that, and the next one from what was made
+    let file = "wine-pogue-dosbox-x-x86_64.tar.xz";
+    let tars: Vec<Vec<u8>> = (1..=3).map(|i| h.tar("dosbox-x", &format!("2026.0{i}"), &[("bin/dosbox-x", "#!/bin/sh\necho VERSION\n")])).collect();
+    let here = h.data("wine-pogue/dosbox-x");
+    script(&here.join("bin/dosbox-x"), "#!/bin/sh\necho 2026.01\n");
+    std::fs::write(here.join(".release"), "2026.01").unwrap();
+    let came = h.0.join(ours(".cache/wine/win16"));
+    std::fs::create_dir_all(&came).unwrap();
+    std::fs::write(came.join("wine-pogue-2026.01.tar.xz"), &tars[0]).unwrap();
+    for i in [1, 2] {
+        let (tag, before) = (format!("2026.0{}", i + 1), format!("2026.0{i}"));
+        let (at, s) = r.publish("dosbox-x-pogue", &tag, file, &tars[i], Some((&before, &tars[i - 1])));
+        let list = r.put("dosbox-x-pogue", "list", "downloads.txt", format!("dosbox-x {tag} {s} 0 {at}\n").as_bytes());
+        // (the list that is here is looked at for a day)
+        let _ = std::fs::remove_file(h.0.join(ours(".cache/wine-pogue/downloads.txt")));
+        let o = h.pogue(&r, &["--fetch-frameworks"]).env("WINE_POGUE_DOWNLOADS_URL", list).output().unwrap();
+        let got: Vec<String> = r.got().into_iter().filter(|f| !f.ends_with("downloads.txt")).collect();
+        assert_eq!(got, [format!("dosbox-x-pogue {tag}/wine-pogue-dosbox-x-x86_64.from-{before}.delta")], "{}", String::from_utf8_lossy(&o.stderr));
+        assert_eq!(h.says(&mut Command::new(here.join("bin/dosbox-x"))), format!("{tag}\n"));
+        assert_eq!((std::fs::read_to_string(here.join(".release")).unwrap(), h.kept("dosbox-x")[0].clone()), (tag.clone(), tag));
+        h.is_clean();
+    }
+}
+
+/// Killed at any moment, by the power or whoever: what is there works, and the next time it is updated and nothing is left behind.
+#[test]
+fn killed_in_the_middle() {
+    let (h, r) = (Home::new("killed"), Releases::new());
+    let file = "wine-pogue-x86_64.tar.xz";
+    let programs = [("bin/wine", "#!/bin/sh\necho wine-VERSION\n"), ("bin/wineserver", "#!/bin/sh\n"), ("bin/wineboot", "#!/bin/sh\nmkdir -p \"$WINEPREFIX/drive_c/windows\"; : > \"$WINEPREFIX/system.reg\"\n"), ("share/wine/uwp/uwptool.py", "import sys\n")];
+    let tag = |i: usize| format!("12.0-pogue{i}");
+    let install = |i: usize| h.pogue(&r, &["--test-install-runner", &format!("{}/geoffwoollams/wine-pogue/releases/download/{}", r.base, tag(i)), &tag(i)]);
+    let publish = |i: usize, tar: &[u8], before: Option<&[u8]>| {
+        let from = tag(i - 1);
+        let (_, s) = r.publish("wine-pogue", &tag(i), file, tar, before.map(|b| (from.as_str(), b)));
+        r.put("wine-pogue", &tag(i), &format!("{file}.sha256"), format!("{s}  {file}\n").as_bytes());
+    };
+    let version = || h.says(&mut Command::new(h.data("pogue/runners/wine-pogue/bin/wine")));
+    let mut old = h.tar("wine-pogue", &tag(1), &programs);
+    publish(1, &old, None);
+    h.says(&mut install(1));
+    let mut took = std::time::Duration::from_secs(1);
+    let mut before = 0;
+    let mut last = tag(1);
+    for i in 2..=13 {
+        let new = h.tar("wine-pogue", &tag(i), &programs);
+        publish(i, &new, Some(&old));
+        old = new;
+        let mut in_place = false;
+        // (the first one tells how long it takes)
+        if i > 2 {
+            let mut c = install(i).stdout(Stdio::null()).stderr(Stdio::null()).spawn().unwrap();
+            std::thread::sleep(took * (i as u32 - 2) / 12);
+            before += c.try_wait().unwrap().is_none() as usize;
+            let _ = c.kill();
+            c.wait().unwrap();
+            let is = version();
+            assert!(is == format!("wine-{}\n", tag(i)) || is == format!("wine-{}\n", tag(i - 1)), "{is}");
+            in_place = is == format!("wine-{}\n", tag(i));
+        }
+        r.got();
+        let begun = std::time::Instant::now();
+        h.says(&mut install(i));
+        took = if i == 2 { begun.elapsed() } else { took };
+        assert_eq!(version(), format!("wine-{}\n", tag(i)));
+        assert!(r.got().iter().all(|f| !f.ends_with(file)), "all of it came, at {i}");
+        h.is_clean();
+        // (ended when it was in place, an older one may still be what is kept: the next time it goes on from that)
+        let kept = h.kept("wine-pogue")[0].clone();
+        assert!(kept == tag(i) || in_place && kept == last, "{kept}, at {i}");
+        last = kept;
+        // (and the runner that was moved aside goes with the next one)
+        let there: Vec<String> = names(&h.data("pogue/runners")).into_iter().filter(|n| !in_place || n != ".wine-pogue.old").collect();
+        assert_eq!(there, ["wine-pogue"], "at {i}");
+    }
+    assert!(before > 0, "it was over before it was killed");
+}

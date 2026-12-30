@@ -1968,6 +1968,168 @@ fn downloaded_once_for_all() {
     ben.until("source\taround", |v| *v == 0);
 }
 
+/// The list of what PSP games run on as it was with this release.
+fn psp_from(s: &mut Station, tag: &str) {
+    s.set("POGUE_TEST_GITHUB", AT);
+    s.set("POGUE_TEST_PSP_LIST", &format!("{AT}/psp-{tag}.txt"));
+}
+
+fn files_asked(web: &Web) -> Vec<String> {
+    web.asked().lines().filter(|l| l.contains("-x86_64")).map(|l| l.rsplit('/').next().unwrap().to_string()).collect()
+}
+
+/// Two releases of what PSP games run on, the second one made by Ana from the first: the checksums of its file and of what is in it.
+fn made_by_a_delta(web: &Web, ana: &mut Station) -> (String, String) {
+    use common::releases::{delta, sum};
+    let at = |tag: &str| format!("geoffwoollams/ppsspp-pogue/releases/download/{tag}");
+    let file = "ppsspp-pogue-x86_64.tar.xz";
+    let mut old: Option<Vec<u8>> = None;
+    let (mut published, mut contents) = (String::new(), String::new());
+    for tag in ["v1", "v2"] {
+        let t = web.dir.join("../made-tree");
+        script(&t.join("ppsspp-pogue"), &format!("{FAKE}# {tag}\n"));
+        std::fs::write(t.join("filler"), noise(1, 3_000_000)).unwrap();
+        let tar = web.dir.join("made.tar");
+        run(Command::new("tar").args(["--sort=name", "--mtime=@0", "-cf"]).arg(&tar).arg("-C").arg(&t).arg("."));
+        let new = std::fs::read(&tar).unwrap();
+        std::fs::create_dir_all(web.dir.join(at(tag))).unwrap();
+        run(Command::new("sh").args(["-c", "xz -0 -c \"$1\" > \"$2\"", "sh"]).arg(&tar).arg(web.dir.join(at(tag)).join(file)));
+        (published, contents) = (whole_sha(&web.dir.join(at(tag)).join(file)), sum(&new));
+        let mut sums = format!("{published}  {file}\n{contents}  ppsspp-pogue-x86_64.tar\n");
+        if let Some(old) = &old {
+            let small = delta(("v1", "v2"), old, &new);
+            sums += &format!("{}  ppsspp-pogue-x86_64.from-v1.delta\n", web.file(&format!("{}/ppsspp-pogue-x86_64.from-v1.delta", at(tag)), &small));
+        }
+        web.file(&format!("{}/SHA256SUMS", at(tag)), sums.as_bytes());
+        std::fs::write(web.dir.join(format!("psp-{tag}.txt")), format!("runtime {tag} {published} 0 {AT}/{}/{file}\n", at(tag))).unwrap();
+        old = Some(new);
+    }
+    psp_from(ana, "v1");
+    assert!(ana.sets_up_psp().0);
+    psp_from(ana, "v2");
+    let (ok, said) = ana.sets_up_psp();
+    assert!(ok && ana.psp_version().contains("v2"), "{said}");
+    assert_eq!(files_asked(web), [file, "ppsspp-pogue-x86_64.from-v1.delta"]);
+    assert!(ana.given().join(format!("{contents}.zst")).is_file() && !ana.given().join(&published).exists());
+    (published, contents)
+}
+
+/// What one computer made with a delta goes to another that has nothing: as it is packed there, compared with what the release says
+/// is in its file. One that knows the internet only downloads the file.
+#[test]
+fn what_a_delta_made_goes_to_another_computer() {
+    if !inside("what_a_delta_made_goes_to_another_computer") {
+        return;
+    }
+    let mut net = Net::new("made");
+    let web = Web::new(&net);
+    let [ana, ben, cleo] = &mut net.all[..] else { unreachable!() };
+    let (_, contents) = made_by_a_delta(&web, ana);
+    let got = || files_asked(&web);
+    let file = "ppsspp-pogue-x86_64.tar.xz";
+    let copy = ana.given().join(format!("{contents}.zst"));
+    // Ben has nothing, and gets it from Ana, not from the internet
+    ana.quiet(true, &[]);
+    ben.quiet(true, &[]);
+    ana.gives(&contents, ben);
+    psp_from(ben, "v2");
+    let (ok, said) = ben.sets_up_psp();
+    assert!(ok && ben.psp_version().contains("v2") && got().is_empty(), "{said}");
+    assert_eq!(whole_sha(&ben.given().join(format!("{contents}.zst"))), whole_sha(&copy));
+    // Ben hands it on, and Cleo, who has the first one and nobody around, downloads what makes it from that
+    ana.quit();
+    cleo.quiet(true, &[]);
+    ben.gives(&contents, cleo);
+    ben.quit();
+    cleo.until("source\taround", |v| *v == 0);
+    psp_from(cleo, "v1");
+    assert!(cleo.sets_up_psp().0);
+    psp_from(cleo, "v2");
+    assert!(cleo.sets_up_psp().0 && cleo.psp_version().contains("v2"));
+    assert_eq!(got(), [file, "ppsspp-pogue-x86_64.from-v1.delta"]);
+}
+
+/// The same with a code, for one without internet (it may be an older Pogue): it is packed again, and taken after a yes, as nobody
+/// can compare it.
+#[test]
+fn what_a_delta_made_goes_with_a_code() {
+    use serde_json::json;
+    if !inside("what_a_delta_made_goes_with_a_code") {
+        return;
+    }
+    let mut net = Net::new("madecode");
+    let web = Web::new(&net);
+    let [ana, ben, _] = &mut net.all[..] else { unreachable!() };
+    made_by_a_delta(&web, ana);
+    ben.alone = true;
+    ana.set("POGUE_TEST_GITHUB", "http://10.77.0.100:9");
+    ana.found(&[]);
+    ben.found(&[]);
+    connect(ben, ana);
+    ben.looks("Ana PC");
+    let there = ben.until("family\tthings", |v| !v.is_null());
+    assert!(there["things"].as_array().unwrap().iter().any(|t| t["name"] == "psp/runtime" && t["can"] == true), "{there}");
+    ben.family("get-things\tAna PC\tpsp/runtime");
+    ben.until("family\tasks-unchecked", |v| !v.is_null());
+    ben.family("unchecked\tyes");
+    let said = ben.until("family\tsaid", |v| v.as_array().unwrap().len() == 2);
+    assert_eq!(said[0], "In place now: What PSP games run on", "{said}");
+    assert!(ben.home.join(ours(".local/share/pogue/psp/runtime")).exists() && ben.psp_version().contains("v2"));
+    assert_eq!(ana.family("asked"), json!([]));
+}
+
+/// The same for one that can't ask the internet what is in the file: it doesn't take it on the other's word, but as the signed
+/// list says, for which the file is fetched there.
+#[test]
+fn what_a_delta_made_without_internet() {
+    if !inside("what_a_delta_made_without_internet") {
+        return;
+    }
+    let mut net = Net::new("madeoff");
+    let web = Web::new(&net);
+    let dir = net.dir.clone();
+    let [ana, ben, cleo] = &mut net.all[..] else { unreachable!() };
+    let (published, contents) = made_by_a_delta(&web, ana);
+    // it is there, and Ben knows which file it should be, but nobody tells what is in that
+    ana.quiet(true, &[]);
+    ben.quiet(true, &[]);
+    ana.gives(&contents, ben);
+    let list = ben.home.join(ours(".cache/pogue/psp"));
+    std::fs::create_dir_all(&list).unwrap();
+    // (nothing answers there)
+    let nowhere = "http://10.77.0.100:9";
+    let text = std::fs::read_to_string(web.dir.join("psp-v2.txt")).unwrap().replace(AT, nowhere);
+    std::fs::write(list.join("downloads_psp.txt"), text).unwrap();
+    ben.set("POGUE_TEST_GITHUB", nowhere);
+    ben.set("POGUE_TEST_PSP_LIST", &format!("{nowhere}/psp.txt"));
+    let (ok, said) = ben.sets_up_psp();
+    assert!(!ok && !ben.home.join(ours(".local/share/pogue/psp/runtime")).exists(), "{said}");
+    assert!(files(&ben.given()).iter().all(|f| f.file_name().unwrap().to_string_lossy().len() < 64), "{:?}", files(&ben.given()));
+    (ana.quit(), ben.quit());
+
+    // the signed list names the file
+    let script = |args: &[&str]| run(Command::new(concat!(env!("CARGO_MANIFEST_DIR"), "/scripts/sign-list.py")).current_dir(&dir).args(args));
+    run(Command::new("openssl").current_dir(&dir).args(["genpkey", "-algorithm", "ed25519", "-out", "key.pem"]));
+    let key = script(&["--public", "key.pem"]).trim().to_string();
+    std::fs::copy(web.dir.join("psp-v2.txt"), web.dir.join("downloads_psp.txt")).unwrap();
+    web.file("pogue-x86_64", b"another Pogue");
+    script(&["key.pem", "web/signed.txt", "--file", "pogue", env!("CARGO_PKG_VERSION"), "x86_64", "web/pogue-x86_64", "--list", "web/downloads_psp.txt"]);
+    psp_from(ana, "v2");
+    ana.set("POGUE_TEST_INTERNET", &format!("{AT}/signed.txt"));
+    ana.set("POGUE_TEST_SIGNED_LIST", &format!("{AT}/signed.txt"));
+    ana.set("POGUE_TEST_SIGN_KEY", &key);
+    ana.set("POGUE_TEST_FILL_AFTER", "1");
+    ana.quiet(true, &[]);
+    cleo.alone = true;
+    cleo.set("POGUE_TEST_SIGN_KEY", &key);
+    cleo.quiet(true, &[]);
+    ana.gives(&published, cleo);
+    cleo.until("source\taround", |v| *v == 1);
+    cleo.say("source\tfirst");
+    let (ok, said) = cleo.sets_up_psp();
+    assert!(ok && cleo.psp_version().contains("v2") && cleo.given().join(&published).is_file(), "{said}");
+}
+
 /// What a_first_start_without_internet and the window's begin with.
 struct Released {
     /// The public half of the key the list is signed with.

@@ -89,7 +89,9 @@ fn fill(stop: &Arc<AtomicBool>) -> bool {
             }
             std::thread::sleep(Duration::from_millis(500));
         });
-        for h in parts::things().iter().filter(|h| h.can_be_fetched()) {
+        // (what a delta made will do for those who can ask its release; one without internet has the signed list alone, and needs the file)
+        let lacks = |p: &Part| !given::has_contents(&p.name, &p.version) || signed::here().is_some_and(|l| l.names(&p.sha256));
+        for h in parts::things().iter().filter(|h| h.can_be_fetched() && lacks(&h.part)) {
             if ctx.cancelled() {
                 break;
             }

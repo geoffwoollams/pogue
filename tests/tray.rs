@@ -674,6 +674,57 @@ fn a_new_pogue_takes_its_place() {
     w.eye.nothing();
 }
 
+/// The packed file of a release that has one, and the small one that makes the new Pogue from the one that runs.
+#[test]
+#[cfg_attr(feature = "dev", ignore = "PogueDev never updates by itself")]
+fn a_new_pogue_comes_small() {
+    use common::releases::{delta, sum};
+    let Some(mut w) = World::new("small") else { return };
+    let exe = w.data("bin/pogue");
+    let own = std::fs::read(&exe).unwrap();
+    w.start();
+    // `more`: other files of the release, and what its list says of them
+    let release = |version: &str, new: &[u8], more: &[(&str, &[u8])]| {
+        let (tag, name) = (format!("v{version}"), "pogue-x86_64");
+        let at = |f: &str| format!("/geoffwoollams/pogue/releases/download/{tag}/{f}");
+        let mut assets = Vec::new();
+        let mut sums = String::new();
+        for (f, data) in [(name, new)].iter().chain(more) {
+            w.put(&at(f), data);
+            sums += &format!("{}  {f}\n", sum(data));
+            assets.push(serde_json::json!({ "name": f, "browser_download_url": format!("http://127.0.0.1:{}{}", w.port, at(f)), "size": data.len() }));
+        }
+        for (f, text) in [("SHA256SUMS".to_string(), sums), (format!("{name}.sha256"), format!("{}  {name}\n", sum(new)))] {
+            w.put(&at(&f), text.as_bytes());
+            assets.push(serde_json::json!({ "name": f, "browser_download_url": format!("http://127.0.0.1:{}{}", w.port, at(&f)), "size": 100 }));
+        }
+        w.put("/repos/geoffwoollams/pogue/releases/latest", serde_json::json!({ "tag_name": tag, "assets": assets }).to_string().as_bytes());
+        [name.to_string(), format!("{name}.xz"), format!("{name}.from-v{}.delta", env!("CARGO_PKG_VERSION"))].map(|f| at(&f))
+    };
+    let program = |version: &str, then: &str| [format!("#!/bin/sh\n[ \"$1\" = --version ] && {{ echo pogue {version}; exit; }}\necho \"{version}\" >> \"$HOME/tries\"\n{then}\nexit\n").as_bytes(), &own].concat();
+    let first = program("91.0.0", "exit 1");
+    std::fs::write(w.dir.join("new"), &first).unwrap();
+    let packed = Command::new("xz").args(["-0", "-T0", "-c"]).arg(w.dir.join("new")).output().unwrap().stdout;
+    let files = release("91.0.0", &first, &[("pogue-x86_64.xz", &packed)]);
+    // (what runs then is this version still, and would do it again)
+    let off = &ours(r#"echo '{"network_visible":false,"auto_update_self":false}' > "$HOME/.config/pogue/settings.json""#);
+    let second = program("92.0.0", &format!("{off}\nexec {} \"$@\"", w.dir.join("real/pogue").display()));
+    let small = delta((concat!("v", env!("CARGO_PKG_VERSION")), "v92.0.0"), &own, &second);
+    assert!(small.len() < 5000);
+    let next = || release("92.0.0", &second, &[("pogue-x86_64.xz", &packed), (&format!("pogue-x86_64.from-v{}.delta", env!("CARGO_PKG_VERSION")), &small)]);
+    wait("the packed one", || w.news().contains("91.0.0"));
+    assert_eq!(files.each_ref().map(|f| w.asked(f)), [0, 1, 0]);
+    let files = next();
+    wait("the new one", || std::fs::metadata(&exe).unwrap().len() == second.len() as u64);
+    wait("the old one is gone", || w.first.as_mut().unwrap().try_wait().unwrap().is_some());
+    assert!(std::fs::read(&exe).unwrap() == second);
+    // (the first of these is asked how large it is)
+    assert_eq!((w.asked(&files[1]), w.asked(&files[0]) <= 1, w.asked(&files[2]) >= 1), (0, true, true));
+    assert_eq!(std::fs::read_to_string(w.dir.join("tries")).unwrap(), "91.0.0\n92.0.0\n");
+    assert!(std::fs::read_dir(w.data("given")).unwrap().flatten().all(|f| !f.file_name().to_string_lossy().starts_with('.')));
+    w.eye.nothing();
+}
+
 /// Without a window, with one, and before a game that Steam starts: nothing that games run on is touched before the new Pogue is
 /// there, and that one then does it.
 #[test]

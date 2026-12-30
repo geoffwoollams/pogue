@@ -13,8 +13,27 @@ use std::time::{Duration, Instant};
 #[serde(default)]
 pub struct Kept {
     pub version: String,
+    /// The published file's.
     pub sha256: String,
+    /// It was made from the one before it by a delta (delta.rs): what is kept isn't the published file, but what is in it, packed
+    /// here. This is the checksum of that. (To a Pogue that doesn't know this, the file simply isn't here.)
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub contents: String,
 }
+
+impl Kept {
+    /// What its file is called in the folder.
+    fn file(&self) -> String {
+        if self.contents.is_empty() { self.sha256.clone() } else { format!("{}{CONTENTS}", self.contents) }
+    }
+    fn is_sound(&self) -> bool {
+        let is_sum = |s: &str| github::parse_sha256(s).as_deref() == Some(s);
+        is_sum(&self.sha256) && (self.contents.is_empty() || is_sum(&self.contents))
+    }
+}
+
+/// After the checksum in the name of a file with contents.
+const CONTENTS: &str = ".zst";
 
 static ONE: Mutex<()> = Mutex::new(());
 
@@ -57,22 +76,22 @@ fn move_from(old: &Path, new: &Path) -> Result<(), String> {
     let at = |d: &Path| d.join("kept.json").metadata().and_then(|m| m.modified()).ok();
     let (theirs, later) = (list(old), at(old) > at(new));
     for (name, k) in theirs.iter().filter(|(n, _)| !n.starts_with(PACKED)) {
-        let from = old.join(&k.sha256);
-        if github::parse_sha256(&k.sha256).as_deref() != Some(k.sha256.as_str()) || list(new).get(name).is_some_and(|mine| mine == k || !later) {
+        let from = old.join(k.file());
+        if !k.is_sound() || list(new).get(name).is_some_and(|mine| mine == k || !later) {
             continue;
         }
         if from.is_file() {
             room_for(new, &from)?;
-            put(new, name, &k.version, &k.sha256, &from)?;
-        } else if new.join(&k.sha256).is_file() {
-            put(new, name, &k.version, &k.sha256, &new.join(&k.sha256))?;
+            put(new, name, k, &from)?;
+        } else if new.join(k.file()).is_file() {
+            put(new, name, k, &new.join(k.file()))?;
         }
     }
     // (framework packages without a name)
-    let named: Vec<&String> = theirs.values().map(|k| &k.sha256).collect();
+    let named: Vec<String> = theirs.values().map(Kept::file).collect();
     for f in std::fs::read_dir(old).map_err(|e| e.to_string())?.flatten() {
         let name = f.file_name().to_string_lossy().to_string();
-        if github::parse_sha256(&name).as_ref() == Some(&name) && !named.contains(&&name) && f.file_type().is_ok_and(|t| t.is_file()) && !new.join(&name).exists() {
+        if github::parse_sha256(&name).as_ref() == Some(&name) && !named.contains(&name) && f.file_type().is_ok_and(|t| t.is_file()) && !new.join(&name).exists() {
             room_for(new, &f.path())?;
             let _one = alone();
             std::fs::create_dir_all(new).map_err(|e| e.to_string())?;
@@ -132,7 +151,12 @@ fn is_desks(sha256: &str) -> bool {
 
 /// Take over a downloaded file that has done its work. The one there was under this name before goes.
 pub fn keep(name: &str, version: &str, sha256: &str, file: &Path) {
-    let kept = !is_desks(sha256) && put(&dir(), name, version, sha256, file).map_err(|e| eprintln!("pogue: {name}: {e}")).is_ok(); // not translated: for the log
+    keep_file(&dir(), name, version, sha256, file);
+}
+
+pub fn keep_file(dir: &Path, name: &str, version: &str, sha256: &str, file: &Path) {
+    let k = Kept { version: version.into(), sha256: sha256.into(), ..Kept::default() };
+    let kept = !is_desks(sha256) && put(dir, name, &k, file).map_err(|e| eprintln!("pogue: {name}: {e}")).is_ok(); // not translated: for the log
     if !kept {
         let _ = std::fs::remove_file(file);
     } else if !name.starts_with(PACKED) {
@@ -149,23 +173,31 @@ fn alone() -> (std::sync::MutexGuard<'static, ()>, Option<crate::util::Alone>) {
     (ONE.lock().unwrap_or_else(|e| e.into_inner()), crate::util::alone("given"))
 }
 
-fn put(dir: &Path, name: &str, version: &str, sha256: &str, file: &Path) -> Result<(), String> {
-    let _one = alone();
-    put_alone(dir, name, version, sha256, file)
+/// The same with what is in a published file, packed (`delta::pack`): where there is no such file to keep.
+pub fn keep_contents(dir: &Path, name: &str, k: &Kept, file: &Path) {
+    let done = !is_desks(&k.sha256) && put(dir, name, k, file).map_err(|e| eprintln!("pogue: {name}: {e}")).is_ok(); // not translated: for the log
+    if !done {
+        let _ = std::fs::remove_file(file);
+    }
 }
 
-fn put_alone(dir: &Path, name: &str, version: &str, sha256: &str, file: &Path) -> Result<(), String> {
-    let to = dir.join(sha256);
+fn put(dir: &Path, name: &str, k: &Kept, file: &Path) -> Result<(), String> {
+    let _one = alone();
+    put_alone(dir, name, k, file)
+}
+
+fn put_alone(dir: &Path, name: &str, k: &Kept, file: &Path) -> Result<(), String> {
+    let to = dir.join(k.file());
     std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
     if file != to {
         lay(file, &to)?;
         let _ = std::fs::remove_file(file);
     }
     let mut all = list(dir);
-    let before = all.insert(name.into(), Kept { version: version.into(), sha256: sha256.into() });
+    let before = all.insert(name.into(), k.clone());
     crate::consoles::write_json(&dir.join("kept.json"), &all)?;
-    if let Some(b) = before.filter(|b| all.values().all(|k| k.sha256 != b.sha256)) {
-        let _ = std::fs::remove_file(dir.join(b.sha256));
+    if let Some(b) = before.filter(|b| all.values().all(|k| k.file() != b.file())) {
+        let _ = std::fs::remove_file(dir.join(b.file()));
     }
     Ok(())
 }
@@ -177,7 +209,7 @@ pub fn keep_copy(name: &str, version: &str, file: &Path) {
         let _one = alone();
         let copy = dir().join(".copy");
         let done = std::fs::copy(file, &copy).map_err(|e| e.to_string()).and_then(|_| github::sha256_file(&copy))
-            .and_then(|sum| if is_desks(&sum) { Ok(()) } else { put_alone(&dir(), name, version, &sum, &copy) });
+            .and_then(|sum| if is_desks(&sum) { Ok(()) } else { put_alone(&dir(), name, &Kept { version: version.into(), sha256: sum, ..Kept::default() }, &copy) });
         let _ = std::fs::remove_file(&copy);
         done
     };
@@ -233,8 +265,8 @@ pub fn forget(name: &str) {
     let d = dir();
     let mut all = list(&d);
     let Some(k) = all.remove(name) else { return };
-    if crate::consoles::write_json(&d.join("kept.json"), &all).is_ok() && all.values().all(|o| o.sha256 != k.sha256) {
-        let _ = std::fs::remove_file(d.join(k.sha256));
+    if crate::consoles::write_json(&d.join("kept.json"), &all).is_ok() && all.values().all(|o| o.file() != k.file()) {
+        let _ = std::fs::remove_file(d.join(k.file()));
     }
 }
 
@@ -254,14 +286,14 @@ fn tidy_in(dir: &Path, used: &[(String, String, String)], stays: &dyn Fn(&str, &
     let before = list(dir);
     let mut all = before.clone();
     all.retain(|name, k| {
-        let f = dir.join(&k.sha256);
-        let sound = github::parse_sha256(&k.sha256).as_deref() == Some(k.sha256.as_str()) && f.is_file();
+        let f = dir.join(k.file());
+        let sound = k.is_sound() && f.is_file();
         sound && (name.starts_with(PACKED) || is_young(&f) || used.iter().any(|u| u.0 == k.sha256) || stays(name, k))
     });
     // (one that came without its name gets it, so that the next one takes its place)
     for (sum, name, version) in used {
         if !all.contains_key(name) && !all.values().any(|k| k.sha256 == *sum) && dir.join(sum).is_file() {
-            all.insert(name.clone(), Kept { version: version.clone(), sha256: sum.clone() });
+            all.insert(name.clone(), Kept { version: version.clone(), sha256: sum.clone(), ..Kept::default() });
         }
     }
     if all != before && crate::consoles::write_json(&dir.join("kept.json"), &all).is_err() {
@@ -270,13 +302,33 @@ fn tidy_in(dir: &Path, used: &[(String, String, String)], stays: &dyn Fn(&str, &
     for f in std::fs::read_dir(dir).into_iter().flatten().flatten() {
         let name = f.file_name().to_string_lossy().to_string();
         let plain = f.file_type().is_ok_and(|t| !t.is_dir());
-        if plain && name != "kept.json" && !all.values().any(|k| k.sha256 == name) && !is_young(&f.path()) {
+        if plain && name != "kept.json" && !all.values().any(|k| k.file() == name) && !is_young(&f.path()) {
             let _ = std::fs::remove_file(f.path());
         }
     }
 }
 
-/// The one that is kept under this name.
+/// Contents that are kept instead of a published file, by the name of that and its version.
+pub fn has_contents(name: &str, version: &str) -> bool {
+    contents(&dir()).iter().any(|(n, k, _)| n == name && k.version == version)
+}
+
+/// All of those, and where each is. (Compared with their checksums by whoever unpacks them.)
+pub fn contents(dir: &Path) -> Vec<(String, Kept, PathBuf)> {
+    list(dir).into_iter().filter(|(_, k)| !k.contents.is_empty() && k.is_sound()).map(|(n, k)| {
+        let f = dir.join(k.file());
+        (n, k, f)
+    }).filter(|(.., f)| f.is_file()).collect()
+}
+
+/// What is kept under this name, of either kind, not compared with anything.
+pub fn here(dir: &Path, name: &str) -> Option<(Kept, PathBuf)> {
+    let k = list(dir).remove(name).filter(Kept::is_sound)?;
+    let f = dir.join(k.file());
+    f.is_file().then_some((k, f))
+}
+
+/// The published file that is kept under this name.
 pub fn of(name: &str) -> Option<(Kept, PathBuf)> {
     let k = list(&dir()).remove(name)?;
     let f = whole(&k.sha256)?;
@@ -302,6 +354,10 @@ fn whole_in(dir: &Path, sha256: &str) -> Option<PathBuf> {
 mod tests {
     use super::*;
 
+    fn k(version: &str, sha256: &str) -> Kept {
+        Kept { version: version.into(), sha256: sha256.into(), ..Kept::default() }
+    }
+
     /// What an older Pogue left in its place comes here, and what is here already gives way only to something later.
     #[test]
     fn it_moves_from_where_it_was() {
@@ -312,7 +368,7 @@ mod tests {
             let (f, sum) = (d.join("came"), github::sha256_of(text.as_bytes()));
             std::fs::create_dir_all(&d).unwrap();
             std::fs::write(&f, text).unwrap();
-            put(to, name, text, &sum, &f).unwrap();
+            put(to, name, &k(text, &sum), &f).unwrap();
             sum
         };
         let mine = give(&new, "both", "mine");
@@ -362,7 +418,7 @@ mod tests {
                 if name.starts_with("framework/") && version != "2" {
                     std::fs::rename(&f, dir.join(sum(&text))).unwrap();
                 } else {
-                    put(&dir, name, version, &sum(&text), &f).unwrap();
+                    put(&dir, name, &k(version, &sum(&text)), &f).unwrap();
                 }
                 std::fs::write(dir.join(format!(".{}.77", sum(&text))), "cut sh").unwrap();
                 std::fs::write(dir.join(format!("{}.part", sum(&text))), "cut sh").unwrap();
@@ -370,9 +426,9 @@ mod tests {
             }
         }
         std::fs::write(d.join("came"), "x").unwrap();
-        put(&dir, "psp/gone", "1", &sum("x"), &d.join("came")).unwrap();
+        put(&dir, "psp/gone", &k("1", &sum("x")), &d.join("came")).unwrap();
         std::fs::write(d.join("came"), "y").unwrap();
-        put(&dir, "runner/unsure", "1", &sum("y"), &d.join("came")).unwrap();
+        put(&dir, "runner/unsure", &k("1", &sum("y")), &d.join("came")).unwrap();
         std::fs::write(dir.join(sum("nobody's")), "nobody's").unwrap();
         std::fs::write(dir.join(".x.lock"), "").unwrap();
         // while it is new nothing goes: it may be on its way to its place
@@ -403,7 +459,7 @@ mod tests {
         let give = |name: &str, text: &str| {
             let (f, sum) = (d.join("came"), github::sha256_of(text.as_bytes()));
             std::fs::write(&f, text).unwrap();
-            put(&d.join("kept"), name, text, &sum, &f).unwrap();
+            put(&d.join("kept"), name, &k(text, &sum), &f).unwrap();
             assert!(!f.exists());
             sum
         };
@@ -418,6 +474,62 @@ mod tests {
         // one that was changed isn't given
         std::fs::write(d.join("kept").join(&two), "tampered").unwrap();
         assert!(!whole(&two) && !whole("../kept.json"));
+        std::fs::remove_dir_all(&d).unwrap();
+    }
+
+    /// Contents that a delta made lie beside the published files, and a Pogue that knows only those takes no harm from them.
+    #[test]
+    fn both_kinds_are_kept() {
+        let d = std::env::temp_dir().join(format!("pogue-given-kinds-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        let dir = d.join("given");
+        std::fs::create_dir_all(&d).unwrap();
+        let sum = |t: &str| github::sha256_of(t.as_bytes());
+        let came = |text: &str| {
+            std::fs::write(d.join("came"), text).unwrap();
+            d.join("came")
+        };
+        let made = |version: &str| Kept { version: version.into(), sha256: sum(&format!("{version}.xz")), contents: sum(version) };
+        let files = || {
+            let mut all: Vec<String> = std::fs::read_dir(&dir).unwrap().flatten().map(|f| f.file_name().to_string_lossy().to_string()).filter(|n| n != "kept.json").collect();
+            all.sort();
+            all
+        };
+        put(&dir, "wine-pogue", &k("1", &sum("1.xz")), &came("1.xz")).unwrap();
+        assert!(!std::fs::read_to_string(dir.join("kept.json")).unwrap().contains("contents"));
+        // each takes the place of the one before, whichever kind that was
+        keep_contents(&dir, "wine-pogue", &made("2"), &came("packed 2"));
+        assert_eq!(files(), [made("2").file()]);
+        keep_contents(&dir, "wine-pogue", &made("3"), &came("packed 3"));
+        assert_eq!(files(), [made("3").file()]);
+        assert!(contents(&dir).len() == 1 && here(&dir, "wine-pogue").unwrap().0 == made("3"));
+        // nothing takes it for the published file
+        assert!(whole_in(&dir, &made("3").sha256).is_none() && whole_in(&dir, &made("3").contents).is_none());
+        // an older Pogue reads the list, finds no such file, and writes the list again without what it doesn't know
+        #[derive(Serialize, Deserialize, Default)]
+        #[serde(default)]
+        struct Older {
+            version: String,
+            sha256: String,
+        }
+        let older: BTreeMap<String, Older> = crate::consoles::read_json(&dir.join("kept.json"));
+        assert!(older["wine-pogue"].sha256 == made("3").sha256 && !dir.join(&older["wine-pogue"].sha256).exists());
+        let before = std::fs::read(dir.join("kept.json")).unwrap();
+        crate::consoles::write_json(&dir.join("kept.json"), &older).unwrap();
+        assert!(here(&dir, "wine-pogue").is_none() && contents(&dir).is_empty());
+        std::fs::write(dir.join("kept.json"), &before).unwrap();
+        // it stays as long as it is said to be in use, and moves along with the rest
+        let stays = |name: &str, k: &Kept| name == "wine-pogue" && k.version == "3";
+        tidy_in(&dir, &[], &stays, Duration::ZERO);
+        assert_eq!(files(), [made("3").file()]);
+        let moved = d.join("moved");
+        move_from(&dir, &moved).unwrap();
+        assert!(!dir.exists() && here(&moved, "wine-pogue").unwrap().0 == made("3"));
+        tidy_in(&moved, &[], &|_, _| false, Duration::ZERO);
+        assert_eq!(std::fs::read_dir(&moved).unwrap().count(), 1);
+        // a list that leads elsewhere
+        std::fs::write(moved.join("kept.json"), format!(r#"{{"x":{{"version":"1","sha256":"{}","contents":"../private"}}}}"#, sum("x"))).unwrap();
+        assert!(here(&moved, "x").is_none() && contents(&moved).is_empty());
         std::fs::remove_dir_all(&d).unwrap();
     }
 }
