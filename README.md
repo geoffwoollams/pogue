@@ -249,7 +249,7 @@ says where.
 
 Its typeface, [Onest](https://github.com/simpals/onest) (in `fonts/`, built into the program), is © The Onest Project Authors, under the SIL Open Font License 1.1 ([fonts/OFL.txt](fonts/OFL.txt)).
 
-Text in Chinese, Japanese, Korean, Hindi, Thai and Arabic is drawn with parts of the [Noto](https://github.com/notofonts) fonts (in `fonts/noto/`), © Adobe and Google, under the same licence ([fonts/noto/OFL.txt](fonts/noto/OFL.txt)).
+Text in Chinese, Japanese, Korean, Hindi, Thai, Arabic and Greek is drawn with parts of the [Noto](https://github.com/notofonts) fonts (in `fonts/noto/`), © Adobe and Google, under the same licence ([fonts/noto/OFL.txt](fonts/noto/OFL.txt)).
 
 `vendor/epaint` is a changed copy of [epaint](https://github.com/emilk/egui) 0.31.1, © Emil Ernerfeldt, under the MIT License or the Apache License 2.0 ([MIT](vendor/epaint/LICENSE-MIT), [Apache](vendor/epaint/LICENSE-APACHE)).
 

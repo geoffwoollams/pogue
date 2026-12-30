@@ -13,6 +13,9 @@ out = root / "fonts/noto"
 # Alphabets whose letters change with their neighbours: all of each, with what joins and separates letters.
 JOINERS = [(0x200C, 0x200F), (0x25CC, 0x25CC)]
 ALPHABETS = {"hi": ("Devanagari", [(0x900, 0x97F)]), "th": ("Thai", [(0xE00, 0xE7F)]), "ar": ("Arabic", [(0x600, 0x6FF)])}
+# For names, which may have letters that Onest lacks: all Latin, Greek and Cyrillic, small raised and lowered characters, currencies.
+NAMES = [(0x20, 0x7E), (0xA0, 0x52F), (0x1C80, 0x1C88), (0x1D00, 0x1DBF), (0x1E00, 0x20BF), (0x2100, 0x218F), (0x2C60, 0x2C7F),
+         (0x2DE0, 0x2E52), (0xA640, 0xA69F), (0xA720, 0xA7FF), (0xAB30, 0xAB6F), (0xFB00, 0xFB06)]
 # Chinese, Japanese and Korean: the characters of the translations, and the language's own name.
 FACES = {"zh-CN": ("Noto Sans CJK SC", "简体中文"), "zh-TW": ("Noto Sans CJK TC", "繁體中文"),
          "ja": ("Noto Sans CJK JP", "日本語"), "ko": ("Noto Sans CJK KR", "한국어")}
@@ -55,6 +58,7 @@ def main(folder, cjk):
     folder, cjk = pathlib.Path(folder), pathlib.Path(cjk)
     out.mkdir(exist_ok=True)
     for weight in ("Regular", "Bold"):
+        write(TTFont(folder / f"NotoSans-{weight}.ttf"), every(NAMES + JOINERS), out / f"names-{weight}.ttf", ["kern", "mark", "mkmk", "ccmp", "locl"])
         for lang, (script, ranges) in ALPHABETS.items():
             # with the features shaping needs, but not the ones a reader has to ask for
             write(TTFont(folder / f"NotoSans{script}-{weight}.ttf"), every(ranges + JOINERS), out / f"{lang}-{weight}.ttf",

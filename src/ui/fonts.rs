@@ -4,9 +4,10 @@
 //! Pogue's text in scripts Onest hasn't is drawn with Noto Sans (also OFL, fonts/noto/OFL.txt), built in too, with the
 //! letters of the translations only (scripts/fonts.py): regular for body text, bold for the other roles.
 //!
-//! Text that isn't Pogue's (games' titles, names) can have any character: in Chinese, Japanese and Korean the whole of Noto
-//! Sans CJK is there for it, the system's when it has one (most desktops do), else downloaded once into Pogue's data folder
-//! (`CJK_URLS`, checked against `CJK_SHA256`).
+//! Text that isn't Pogue's (games' titles, names) can have any character. Noto Sans is built in for the Latin, Greek and Cyrillic
+//! letters Onest lacks. Others come from the system's fonts. For Chinese, Japanese and Korean the whole of Noto Sans CJK is there,
+//! the system's when it has one (most desktops do), else downloaded once into Pogue's data folder (`CJK_URLS`, checked against
+//! `CJK_SHA256`): with Pogue in one of these languages, or once a name needs it.
 use eframe::egui::{self, FontFamily, RichText};
 use std::sync::Arc;
 
@@ -30,6 +31,9 @@ macro_rules! noto {
 /// For each language Onest hasn't the letters of: regular and bold.
 const NOTO: [(&str, &[u8], &[u8]); 7] =
     [noto!("zh-CN", "otf"), noto!("zh-TW", "otf"), noto!("ja", "otf"), noto!("ko", "otf"), noto!("hi", "ttf"), noto!("th", "ttf"), noto!("ar", "ttf")];
+
+/// The Latin, Greek and Cyrillic letters Onest hasn't: regular and bold.
+const NAMES: (&str, &[u8], &[u8]) = ("names", include_bytes!("../../fonts/noto/names-Regular.ttf"), include_bytes!("../../fonts/noto/names-Bold.ttf"));
 
 /// Those of the language shown first: it says how a character of several of them looks.
 fn noto() -> Vec<(&'static str, &'static [u8], &'static [u8])> {
@@ -140,8 +144,12 @@ pub fn for_names<'a>(ctx: &egui::Context, names: impl IntoIterator<Item = &'a st
     std::thread::spawn(move || {
         let mut more = false;
         for c in new {
-            let Some(f) = system_font(c) else { continue };
+            let Some(f) = system_font(c).or_else(|| cjk_for(c)) else { continue };
             let mut all = OTHERS.lock().unwrap();
+            // (one face of the downloaded font has the letters of all of them)
+            if f.0 == cjk_download() && all.iter().any(|o| o.0 == f.0) {
+                continue;
+            }
             if all.len() < MOST_OTHERS && !all.contains(&f) {
                 all.push(f);
                 more = true;
@@ -152,6 +160,23 @@ pub fn for_names<'a>(ctx: &egui::Context, names: impl IntoIterator<Item = &'a st
             ctx.request_repaint();
         }
     });
+}
+
+/// The language whose face in the CJK font suits a letter best. None: it isn't one of that font's.
+fn cjk_language(c: char) -> Option<&'static str> {
+    match c {
+        '\u{1100}'..='\u{11ff}' | '\u{3130}'..='\u{318f}' | '\u{a960}'..='\u{a97f}' | '\u{ac00}'..='\u{d7ff}' => Some("ko"),
+        '\u{3040}'..='\u{30ff}' | '\u{31f0}'..='\u{31ff}' | '\u{ff65}'..='\u{ff9f}' => Some("ja"),
+        '\u{3100}'..='\u{312f}' | '\u{31a0}'..='\u{31bf}' => Some("zh-TW"),
+        '\u{2e80}'..='\u{303f}' | '\u{31c0}'..='\u{9fff}' | '\u{f900}'..='\u{faff}' | '\u{ff00}'..='\u{ff64}' | '\u{ffa0}'..='\u{ffef}' | '\u{20000}'..='\u{3ffff}' => Some("zh-CN"),
+        _ => None,
+    }
+}
+
+/// The downloaded font for a letter the system has none for, downloaded now if it isn't there yet.
+fn cjk_for(c: char) -> Option<(std::path::PathBuf, u32)> {
+    let face = cjk_index(cjk_language(c)?);
+    (cjk_download().exists() || fetch_cjk()).then(|| (cjk_download(), face))
 }
 
 /// The system's font that has this letter.
@@ -167,37 +192,42 @@ fn system_font(c: char) -> Option<(std::path::PathBuf, u32)> {
     have.lines().any(|l| l.trim_end().trim_end_matches(':') == file).then(|| (file.into(), index.trim().parse::<u32>().unwrap_or(0) & 0xffff))
 }
 
-static CJK_FETCHING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+/// Downloads the CJK font, unless it is there. Whether it is then. (One at a time: who comes second waits for the first.)
+fn fetch_cjk() -> bool {
+    static ONE: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    let _one = ONE.lock().unwrap_or_else(|e| e.into_inner());
+    let dest = cjk_download();
+    if dest.exists() {
+        return true;
+    }
+    let part = dest.with_extension("download");
+    if crate::arcade::files::from() {
+        let _ = std::fs::create_dir_all(dest.parent().unwrap_or(&dest));
+        let got = crate::arcade::files::get(CJK_SHA256, &part, &|| false, &mut |_| {});
+        if got.is_ok() && crate::github::sha256_file(&part).ok().as_deref() == Some(CJK_SHA256) {
+            let _ = std::fs::rename(&part, &dest);
+        }
+    }
+    if !dest.exists() {
+        let e = crate::downloads::Entry { name: CJK_FILE.into(), version: "1".into(), sha256: CJK_SHA256.into(), sources: CJK_URLS.iter().map(|u| u.to_string()).collect(), inside: crate::downloads::Inside::Unknown };
+        if let Ok(f) = crate::downloads::fetch_until(&|| false, &|_| {}, &e, dest.parent().unwrap_or(&dest), false, &mut |_| {}) {
+            let _ = std::fs::rename(f, &dest);
+        }
+    }
+    dest.exists()
+}
 
 /// After Settings' language changes (and at the start): which way it is read, and its fonts, downloading the CJK font for
 /// others' text (in the background, once) when the system has none.
 pub fn language_changed(ctx: &egui::Context) {
     let lang = crate::i18n::current();
     egui::epaint::text::shaping::set_right_to_left(lang.right_to_left());
-    if lang.cjk && cjk_font(lang.code).is_none() && !CJK_FETCHING.swap(true, std::sync::atomic::Ordering::SeqCst) {
-            let ctx = ctx.clone();
-            std::thread::spawn(move || {
-                let dest = cjk_download();
-                let part = dest.with_extension("download");
-                if crate::arcade::files::from() {
-                    let _ = std::fs::create_dir_all(dest.parent().unwrap_or(&dest));
-                    let got = crate::arcade::files::get(CJK_SHA256, &part, &|| false, &mut |_| {});
-                    if got.is_ok() && crate::github::sha256_file(&part).ok().as_deref() == Some(CJK_SHA256) {
-                        let _ = std::fs::rename(&part, &dest);
-                    }
-                }
-                if !dest.exists() {
-                    let e = crate::downloads::Entry { name: CJK_FILE.into(), version: "1".into(), sha256: CJK_SHA256.into(), sources: CJK_URLS.iter().map(|u| u.to_string()).collect(), inside: crate::downloads::Inside::Unknown };
-                    if let Ok(f) = crate::downloads::fetch_until(&|| false, &|_| {}, &e, dest.parent().unwrap_or(&dest), false, &mut |_| {}) {
-                        let _ = std::fs::rename(f, &dest);
-                    }
-                }
-                CJK_FETCHING.store(false, std::sync::atomic::Ordering::SeqCst);
-                if dest.exists() {
-                    setup(&ctx);
-                    ctx.request_repaint();
-                }
-            });
+    if lang.cjk && cjk_font(lang.code).is_none() {
+        let ctx = ctx.clone();
+        std::thread::spawn(move || if fetch_cjk() {
+            setup(&ctx);
+            ctx.request_repaint();
+        });
     }
     setup(ctx);
     ctx.request_repaint();
@@ -205,7 +235,7 @@ pub fn language_changed(ctx: &egui::Context) {
 
 fn definitions() -> egui::FontDefinitions {
     let mut fonts = egui::FontDefinitions::default();
-    for (code, regular, bold) in NOTO {
+    for (code, regular, bold) in NOTO.into_iter().chain([NAMES]) {
         fonts.font_data.insert(format!("{code}-regular"), Arc::new(egui::FontData::from_static(regular)));
         fonts.font_data.insert(format!("{code}-bold"), Arc::new(egui::FontData::from_static(bold)));
     }
@@ -240,13 +270,14 @@ fn definitions() -> egui::FontDefinitions {
     for (family, (name, data)) in [(FontFamily::Proportional, body), (FontFamily::Name(ROLE_MEDIUM.into()), medium),
                                    (FontFamily::Name(ROLE_STRONG.into()), strong), (FontFamily::Name(ROLE_TITLE.into()), title)] {
         fonts.font_data.insert(name.into(), Arc::new(egui::FontData::from_static(data)));
-        let mut chain = vec![name.to_string()];
-        chain.extend(fallback.iter().cloned());
         let weight = if name == body.0 { "regular" } else { "bold" };
+        let mut chain = vec![name.to_string(), format!("{}-{weight}", NAMES.0)];
+        chain.extend(fallback.iter().cloned());
         fonts.families.insert(family, with_noto(chain, weight));
     }
     // egui's monospace stays
-    let mono = fonts.families.get(&FontFamily::Monospace).cloned().unwrap_or_default();
+    let mut mono = fonts.families.get(&FontFamily::Monospace).cloned().unwrap_or_default();
+    mono.push(format!("{}-regular", NAMES.0));
     fonts.families.insert(FontFamily::Monospace, with_noto(mono, "regular"));
     fonts
 }
@@ -316,6 +347,17 @@ mod tests {
         assert!(WAITING.lock().unwrap().is_empty());
         for_names(&ctx, ["\u{17d}ofie"]);
         assert!(WAITING.lock().unwrap().is_empty());
+    }
+
+    #[test]
+    fn letters_of_names() {
+        use ab_glyph::Font;
+        for font in [NAMES.1, NAMES.2] {
+            let font = ab_glyph::FontRef::try_from_slice(font).unwrap();
+            assert_eq!("Ελλάδα ἀρχή ăęőșț Ђѓѫ µ†₹₿".chars().filter(|c| *c != ' ' && font.glyph_id(*c).0 == 0).collect::<String>(), "");
+        }
+        assert_eq!(['넉', 'ᄀ', 'ゲ', 'ｱ', '遊', '𠮷', 'ㄅ', '！'].map(cjk_language), [Some("ko"), Some("ko"), Some("ja"), Some("ja"), Some("zh-CN"), Some("zh-CN"), Some("zh-TW"), Some("zh-CN")]);
+        assert!(['a', 'é', 'Ω', 'Ж', 'ก', 'ا', 'ह'].iter().all(|c| cjk_language(*c).is_none()));
     }
 
     #[test]
