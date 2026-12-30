@@ -25,9 +25,8 @@ cd "$REPO"
 die() { echo "error: $*" >&2; exit 1; }
 VERSION="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
 [ -z "$(git status --porcelain)" ] || die "commit your changes first"
-for f in release_deltas.py make_delta.py apply_delta.c pogue_update.c pogue_update.h zstddeclib.c; do
-    [ -e "vendor/pogue-update/$f" ] || die "vendor/pogue-update has no $f: it is in pogue-overlay's update/"
-done
+[ -x vendor/pogue-update/release_deltas.py ] || die "vendor/pogue-update has no release_deltas.py: it is in pogue-overlay's update/"
+vendor/pogue-update/release_deltas.py --check || exit 1
 arm64() { [[ "$ARCHES" = *aarch64* ]]; }
 if arm64 && [ -z "${ARM64_ROOT:-}" ]; then
     for ARM64_ROOT in "$HOME/src/wine-uwp/build/arm64/tc/root" /usr/aarch64-linux-gnu; do
