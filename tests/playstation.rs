@@ -29,7 +29,8 @@ case "$1" in
         else echo 'GAME "name":"Shop game","id":"NPUA80001","kind":"installed"' > "$HDD/$id/game"
              printf '{"installed":[{"id":"%s","category":"HG","path":"%s"}]}\n' $id "$HDD/$id"; fi ;;
   patches) [ "$ME" = ps2-pogue ] && echo '[{"name":"A fix","kind":"fix","default":true},{"name":"Another","default":true},{"name":"Cheat","kind":"cheat","new":[1]}]' || echo '[]' ;;
-  controllers) echo '[]' ;;
+  controllers) cat "$D/plugged" 2> /dev/null || echo '[]' ;;
+  settings) cat "$D/knows" 2> /dev/null || echo '[]' ;;
   launch) echo '{"progress":{"done":1,"total":9}}'; [ -f "$D/slow" ] || echo '{"progress":null}'
           for a; do [ "$n" = 1 ] && cp "$a" "$D/advice"; [ "$a" = --recommended ] && n=1 || n=; done
           trap 'rm -f "$D/running"; exit 0' TERM; touch "$D/running"; while :; do sleep 0.05; done ;;
@@ -286,6 +287,59 @@ fn the_playstation_3() {
     assert_eq!(std::fs::read_dir(hdd.join("game")).unwrap().count(), 1);
     assert_eq!(std::fs::read_dir(hdd.join("home/00000001/savedata")).unwrap().count(), 1);
     assert!(dir.join("PS3_GAME/PARAM.SFO").is_file());
+}
+
+#[test]
+fn on_the_internet_only_where_it_was_chosen() {
+    let h = Home::new("internet");
+    run(&mut h.pogue(&["--test-ps3-setup"]));
+    h.file("games/Lan/PS3_GAME/PARAM.SFO", b"\0PSF");
+    h.file("games/Lan/game", b"GAME \"name\":\"Lan\",\"id\":\"BCUS00002\",\"kind\":\"disc\"\n");
+    run(&mut h.pogue(&["--test-ps3-add", &h.0.join("games/Lan").display().to_string()]));
+    let asked = |own: &str| {
+        std::fs::write(h.data("ps3/options.json"), format!(r#"{{"bcus00002":{{{own}}}}}"#)).unwrap();
+        let said = h.play("ps3:bcus00002");
+        // (playing with others in the local network is never switched off)
+        assert!(!said.contains("lan_play"), "{said}");
+        said.contains("--set internet=on")
+    };
+    // (one from before there was this would refuse it)
+    assert!(!asked(r#""net":"internet""#));
+    std::fs::write(h.data("ps3/data/knows"), r#"[{"name":"internet"}]"#).unwrap();
+    assert!(!asked(""));
+    assert!(asked(r#""net":"internet""#) && asked(r#""net":"none","net_level":"remote""#));
+    assert!(!asked(r#""net":"lan""#) && !asked(r#""net":"none""#));
+
+    // and so is each of several players at one computer
+    std::fs::write(h.data("ps3/data/knows"), r#"[{"name":"internet"},{"name":"--only-players"}]"#).unwrap();
+    h.file(".config/pogue/settings.json", br#"{"heavy_instances":true}"#);
+    std::fs::write(h.data("ps3/data/plugged"), r#"[{"id":"0300","name":"Pad"}]"#).unwrap();
+    let share = h.file("share", br#"#!/usr/bin/env python3
+import json, os, signal, subprocess, sys
+all = []
+signal.signal(signal.SIGTERM, lambda *_: [p.terminate() for p in all])
+for i in json.load(sys.stdin)["instances"]:
+    all.append(subprocess.Popen(i["command"], env={k: v for k, v in {**os.environ, **i["env"]}.items() if v is not None}, stdout=subprocess.DEVNULL))
+for n, p in enumerate(all):
+    print(json.dumps({"instance": n, "code": p.wait(), "signal": None}), flush=True)
+"#);
+    run(Command::new("chmod").args(["+x", &share]));
+    for (own, on) in [(r#""net":"internet""#, true), ("", false)] {
+        std::fs::write(h.data("ps3/options.json"), format!(r#"{{"bcus00002":{{{own}}}}}"#)).unwrap();
+        let mut game = h.pogue(&["--run", "ps3:bcus00002", "--from-gui"]).env("POGUE_SEVERAL", "").env("POGUE_TEST_SHARE", &share).spawn().unwrap();
+        let copies = [h.data("ps3/data"), h.data("ps3/data-2")];
+        let until = Instant::now() + Duration::from_secs(15);
+        while !copies.iter().all(|d| d.join("running").exists()) {
+            assert!(Instant::now() < until, "they didn't start: {}", read(h.data("play/ps3:bcus00002.json")));
+            std::thread::sleep(Duration::from_millis(30));
+        }
+        run(&mut h.pogue(&["--stop", "ps3:bcus00002"]));
+        assert!(game.wait().unwrap().success());
+        for d in copies {
+            let said = read(d.join("calls")).lines().rfind(|l| l.starts_with("launch")).unwrap().to_string();
+            assert_eq!(said.contains("--set internet=on"), on, "{said}");
+        }
+    }
 }
 
 /// A PARAM.SFO with a version in it.

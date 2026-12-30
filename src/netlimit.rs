@@ -121,12 +121,12 @@ impl On {
             On::Console(c) => c.label(),
         }
     }
-    /// What its games may reach where nothing was chosen for it, with this for all games. Those of the Xbox 360 are on the internet only
-    /// where that was asked for: their servers are gone, and few ask for others.
+    /// What its games may reach where nothing was chosen for it, with this for all games. Those of the Xbox 360 and the PlayStation 3
+    /// are on the internet only where that was asked for: their servers are gone, and few ask for others.
     pub fn usual(self, all: Net) -> Net {
         match (self, all) {
-            (On::Console(Console::Xbox360), Net::Internet) => Net::Lan,
-            (On::Console(Console::Xbox360), Net::Remote) => Net::None,
+            (On::Console(Console::Xbox360 | Console::Ps3), Net::Internet) => Net::Lan,
+            (On::Console(Console::Xbox360 | Console::Ps3), Net::Remote) => Net::None,
             _ => all,
         }
     }
@@ -957,6 +957,8 @@ mod tests {
         assert_eq!((xbox(Net::Remote, None, None), xbox(Net::Lan, None, None)), ((Net::None, Net::None), (Net::Lan, Net::Lan)));
         assert_eq!((xbox(Net::None, Some(Net::Internet), None), xbox(Net::Internet, None, Some(Net::Remote))), ((Net::Internet, Net::Internet), (Net::Lan, Net::Remote)));
         assert_eq!((xbox(Net::Internet, None, Some(Net::Lan)), for_console(Console::Psx, None, &Settings::default())), ((Net::Lan, Net::Lan), (Net::Internet, None)));
+        // and so are the PlayStation 3's
+        assert_eq!((Settings::default().net_on(On::Console(Console::Ps3)), for_console(Console::Ps3, None, &Settings::default())), (Net::Lan, (Net::Internet, None)));
         // each has a name of its own
         let keys: std::collections::BTreeSet<_> = On::all().map(On::key).collect();
         assert_eq!(keys.len(), On::all().count());
