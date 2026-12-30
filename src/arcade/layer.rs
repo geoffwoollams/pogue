@@ -2,8 +2,9 @@
 //!
 //! Before the game starts, its `--run` process moves into a view of the disk of its own (user and mount namespaces, which need
 //! no administrator) with an overlay over the home folder, other disks mounted in it, and the places outside it that the game
-//! uses. The game and Wine see everything where it always is, but what they change is in `sessions/<id>/layers/<game>`. Other disks
-//! can't be written to, nor arcade mode's own files; of the session a game has only what is its own, and what the owner set for arcade
+//! uses. The game and Wine see everything where it always is, but what they change is in `sessions/<id>/layers/<game>`. Linux makes no
+//! overlay over a folder with a disk mounted somewhere below it: there, each folder beside the way to that disk gets one of its own
+//! (`Split`). Other disks can't be written to, nor arcade mode's own files; of the session a game has only what is its own, and what the owner set for arcade
 //! mode isn't there, nor the services of the desktop but for picture, sound and controllers. The `--run` process writes its logs,
 //! markers and records by folders of their own (`real`), and has the rest done outside (keeper.rs).
 //!
@@ -61,7 +62,9 @@ impl Mounted {
 fn plan(home: &Path, needed: &[PathBuf], mounts: &[Mounted]) -> (Vec<PathBuf>, Vec<PathBuf>) {
     let mut over = vec![home.to_path_buf()];
     let inside = |over: &[PathBuf], p: &Path| over.iter().any(|o| p.starts_with(o));
-    over.extend(mounts.iter().filter(|m| m.has_files() && !m.read_only && m.at.starts_with(home) && m.at != home).map(|m| m.at.clone()));
+    // (a folder kept in memory, too, where it is mounted in another's)
+    let below = |over: &[PathBuf]| mounts.iter().filter(|m| (m.has_files() || m.kind == "tmpfs") && inside(over, &m.at)).map(|m| m.at.clone()).collect::<Vec<_>>();
+    over.extend(below(&over));
     for p in needed {
         // (one inside the home folder may be on a disk mounted there, which is among them already)
         if inside(&over, p) {
@@ -78,11 +81,114 @@ fn plan(home: &Path, needed: &[PathBuf], mounts: &[Mounted]) -> (Vec<PathBuf>, V
     let is_mount = |p: &Path| mounts.iter().any(|m| m.at == p);
     let all = over.clone();
     over.retain(|o| is_mount(o) || o == home || !all.iter().any(|a| a != o && o.starts_with(a)));
+    over.extend(below(&over));
+    let mut seen = std::collections::HashSet::new();
+    over.retain(|o| seen.insert(o.clone()));
     over.sort_by_key(|o| o.components().count());
-    over.dedup();
-    let shut = mounts.iter().filter(|m| m.has_files() && !m.read_only && m.at != Path::new("/") && !over.contains(&m.at) && !home.starts_with(&m.at)).map(|m| m.at.clone()).collect();
+    let shut = mounts.iter().filter(|m| m.has_files() && !m.read_only && m.at != Path::new("/") && !inside(&over, &m.at) && !home.starts_with(&m.at)).map(|m| m.at.clone()).collect();
     (over, shut)
 }
+
+/// A folder that other disks are mounted in, or below: it can't have one layer over all of it. Its layer is over a copy of the folders
+/// on the way there, with the files right in them; what else is in those gets a layer for each folder.
+#[derive(Debug, Default, PartialEq)]
+struct Split {
+    /// The folders on the way, the folder itself first.
+    way: Vec<PathBuf>,
+    /// The folders beside it.
+    beside: Vec<PathBuf>,
+    /// Files and links right in those on the way. (No sockets: something else listens there.)
+    files: Vec<PathBuf>,
+    /// What is mounted there or has a layer of its own, but not what is below another of them. One without a layer (what the system or
+    /// a service shows as files) isn't there for games.
+    at: Vec<PathBuf>,
+}
+
+impl Split {
+    /// None: nothing is mounted below it.
+    fn of(top: &Path, over: &[PathBuf], mounts: &[Mounted]) -> io::Result<Option<Split>> {
+        let is = |p: &Path| !matches!(p.symlink_metadata(), Err(e) if e.kind() == io::ErrorKind::NotFound);
+        let below = |p: &Path| p != top && p.starts_with(top) && is(p);
+        if !mounts.iter().any(|m| below(&m.at)) {
+            return Ok(None);
+        }
+        let mut at: Vec<PathBuf> = mounts.iter().map(|m| &m.at).chain(over).filter(|p| below(p)).cloned().collect();
+        at.sort();
+        at.dedup();
+        let all = at.clone();
+        at.retain(|p| !all.iter().any(|a| a != p && p.starts_with(a)));
+        let mut s = Split { way: vec![top.to_path_buf()], at, ..Split::default() };
+        let mut i = 0;
+        while let Some(d) = s.way.get(i).cloned() {
+            i += 1;
+            for f in std::fs::read_dir(&d)? {
+                let f = f?;
+                let p = f.path();
+                if s.at.contains(&p) {
+                } else if s.at.iter().any(|a| a.starts_with(&p)) {
+                    s.way.push(p);
+                } else {
+                    let kind = f.file_type()?;
+                    if kind.is_dir() { s.beside.push(p) } else if kind.is_file() || kind.is_symlink() { s.files.push(p) }
+                }
+            }
+        }
+        Ok(Some(s))
+    }
+
+    /// Lay the copy at `low`. The files that are too large for it, or can't be read, are returned: they are shown as they are.
+    fn lay(&self, top: &Path, low: &Path, part: &Path) -> io::Result<Vec<PathBuf>> {
+        use std::os::unix::fs::PermissionsExt;
+        let to = |p: &Path| p.strip_prefix(top).map(|r| low.join(r)).map_err(io::Error::other);
+        for d in &self.way {
+            std::fs::create_dir_all(to(d)?)?;
+            std::fs::set_permissions(to(d)?, std::fs::Permissions::from_mode(d.metadata()?.permissions().mode() & 0o777 | 0o700))?;
+        }
+        for d in &self.beside {
+            std::fs::create_dir_all(to(d)?)?;
+        }
+        for p in &self.at {
+            // (a file can have another over it, too)
+            if p.symlink_metadata().map_or(true, |m| m.is_dir()) { std::fs::create_dir_all(to(p)?)? } else { std::fs::write(to(p)?, "")? }
+        }
+        let (mut shown, mut left) = (Vec::new(), MOST_COPIED_IN_ALL);
+        for f in &self.files {
+            let (to, m) = (to(f)?, match f.symlink_metadata() {
+                // (gone since)
+                Err(e) if e.kind() == io::ErrorKind::NotFound => continue,
+                m => m?,
+            });
+            let there = to.symlink_metadata().ok();
+            if m.is_symlink() {
+                if there.is_none() {
+                    std::os::unix::fs::symlink(std::fs::read_link(f)?, &to)?;
+                }
+            } else if there.as_ref().is_some_and(|t| t.len() == m.len()) {
+                // (copied when the game was started before)
+                left = left.saturating_sub(m.len());
+            } else if m.len() <= MOST_COPIED.min(left) && std::fs::File::open(f).is_ok() {
+                left -= m.len();
+                let _ = std::fs::remove_file(part);
+                std::fs::copy(f, part)?;
+                // (one that nobody may write to keeps the time of the copy)
+                if let (Ok(p), Ok(t)) = (std::fs::OpenOptions::new().append(true).open(part), m.modified()) {
+                    let _ = p.set_modified(t);
+                }
+                std::fs::rename(part, &to)?;
+            } else {
+                if there.is_none() {
+                    std::fs::write(&to, "")?;
+                }
+                shown.push(f.clone());
+            }
+        }
+        Ok(shown)
+    }
+}
+
+/// The largest file that is copied for `Split`, and how much of them all.
+const MOST_COPIED: u64 = 16 << 20;
+const MOST_COPIED_IN_ALL: u64 = 64 << 20;
 
 fn c(s: impl AsRef<std::ffi::OsStr>) -> io::Result<CString> {
     CString::new(s.as_ref().as_bytes()).map_err(io::Error::other)
@@ -162,20 +268,50 @@ pub fn dir_of(session: &Path, id: &str) -> PathBuf {
     session.join("layers").join(name_of(id))
 }
 
+struct Plan {
+    home: PathBuf,
+    /// Where the files are, in full.
+    needed: Vec<PathBuf>,
+    mounts: Vec<Mounted>,
+    over: Vec<PathBuf>,
+    shut: Vec<PathBuf>,
+}
+
 /// What gets a layer over it for these files, and what is only to be read.
-fn plan_here(needed: &[PathBuf]) -> io::Result<(PathBuf, Vec<PathBuf>, Vec<PathBuf>)> {
+fn plan_here(needed: &[PathBuf]) -> io::Result<Plan> {
     let home = std::fs::canonicalize(paths::home())?;
     let mut all: Vec<PathBuf> = needed.iter().chain(&[paths::gui_data(), paths::gui_config(), paths::gui_cache(), paths::uwp_data()]).filter_map(|p| there(p)).collect();
     all.sort();
     all.dedup();
-    let (over, shut) = plan(&home, &all, &mounted(&std::fs::read_to_string("/proc/self/mountinfo")?));
-    Ok((home, over, shut))
+    let mounts = mounted(&std::fs::read_to_string("/proc/self/mountinfo")?);
+    let (over, shut) = plan(&home, &all, &mounts);
+    Ok(Plan { home, needed: all, mounts, over, shut })
+}
+
+/// Where a layer has what is changed in this folder.
+fn upper_of(layers: &Path, over: &Path) -> PathBuf {
+    layers.join(name_of(&over.to_string_lossy()))
+}
+
+/// The folders beside the way that get a layer. Not one that the session made for itself, when there was none yet.
+fn beside(s: &Split, top: &Path, layers: &Path) -> Vec<PathBuf> {
+    let up = upper_of(layers, top).join("up");
+    s.beside.iter().filter(|d| !d.strip_prefix(top).is_ok_and(|r| up.join(r).symlink_metadata().is_ok())).cloned().collect()
 }
 
 /// A game's layers in a session as the library sees them: what each is over, and the folder with what was changed there.
 pub fn uppers(session: &Path, id: &str, needed: &[PathBuf]) -> io::Result<Vec<(PathBuf, PathBuf)>> {
     let layers = dir_of(session, id);
-    Ok(plan_here(needed)?.1.into_iter().map(|o| { let up = layers.join(name_of(&o.to_string_lossy())).join("up"); (o, up) }).collect())
+    let p = plan_here(needed)?;
+    let mut all = Vec::new();
+    for o in &p.over {
+        all.push(o.clone());
+        // (one that can't be looked into has no layer either)
+        if let Ok(Some(s)) = Split::of(o, &p.over, &p.mounts) {
+            all.extend(beside(&s, o, &layers));
+        }
+    }
+    Ok(all.into_iter().map(|o| { let up = upper_of(&layers, &o).join("up"); (o, up) }).collect())
 }
 
 /// The folders that this process writes to itself in a game's view, by their names: its markers and records, its note on shaders, and
@@ -217,11 +353,84 @@ fn hide(at: &Path, kept: &[(PathBuf, OwnedFd)]) -> io::Result<()> {
     read_only(at)
 }
 
+/// A layer to be made: over `at`, as it was (`lower`), with what changes in `upper`.
+struct Layer {
+    at: PathBuf,
+    lower: PathBuf,
+    upper: PathBuf,
+    /// Without it the game can't be played: where that isn't so, the folder can only be read instead.
+    must: bool,
+}
+
+/// What is shown as it is in a split folder, only to be read.
+struct Shown {
+    at: PathBuf,
+    /// It and what is mounted below it, by whether they can be only read already.
+    mounts: Vec<(PathBuf, bool)>,
+}
+
+/// The layers for a plan, the outer ones first, and what is shown between them. Makes the folders they need.
+fn layers_for(p: &Plan, layers: &Path) -> io::Result<(Vec<Layer>, Vec<Shown>)> {
+    let (mut all, mut shown) = (Vec::new(), Vec::new());
+    for o in &p.over {
+        // (a file that another is mounted over)
+        if o.is_file() {
+            shown.push(Shown { at: o.clone(), mounts: vec![(o.clone(), false)] });
+            continue;
+        }
+        let upper = upper_of(layers, o);
+        std::fs::create_dir_all(&upper)?;
+        let must = |d: &Path| p.home.starts_with(d) || d == p.home || p.needed.iter().any(|n| n.starts_with(d) && !p.over.iter().any(|x| x != d && x.starts_with(d) && n.starts_with(x)));
+        // (a disk that has only to be there, and doesn't let itself be looked into, is as one without anything mounted in it)
+        let split = Split::of(o, &p.over, &p.mounts).or_else(|e| if must(o) { Err(e) } else { Ok(None) })?;
+        let Some(s) = split else {
+            all.push(Layer { at: o.clone(), lower: o.clone(), must: must(o), upper });
+            continue;
+        };
+        let low = upper.join("low");
+        let large = s.lay(o, &low, &upper.join("part"))?;
+        let beside = beside(&s, o, layers);
+        // (without this one nothing there would be covered)
+        all.push(Layer { at: o.clone(), lower: low, upper, must: true });
+        for d in beside {
+            let upper = upper_of(layers, &d);
+            std::fs::create_dir_all(&upper)?;
+            all.push(Layer { lower: d.clone(), must: must(&d), at: d, upper });
+        }
+        shown.extend(large.into_iter().map(|f| Shown { mounts: vec![(f.clone(), false)], at: f }));
+    }
+    Ok((all, shown))
+}
+
+/// Show a file or folder again where a layer hides it, with all that is mounted there, only to be read. If that can't be, it isn't there.
+fn show(s: &Shown, from: &OwnedFd) -> io::Result<()> {
+    let at = c(&s.at)?;
+    if let Err(e) = mount(Some(&c(held(from))?), &at, None, libc::MS_BIND | libc::MS_REC, None) {
+        // (the visitor may have deleted what it would be over)
+        if e.kind() != io::ErrorKind::NotFound {
+            eprintln!("pogue: arcade mode: {}: not there for games: {e}", s.at.display()); // not translated: for the log
+        }
+        return Ok(());
+    }
+    let shut = mount(None, &at, None, libc::MS_PRIVATE | libc::MS_REC, None).and_then(|()| {
+        s.mounts.iter().filter(|m| !m.1).try_for_each(|m| match read_only(&m.0) {
+            // (nobody here can look into it, nor write)
+            Err(e) if matches!(e.raw_os_error(), Some(libc::EACCES | libc::ENOENT)) => Ok(()),
+            r => r,
+        })
+    });
+    if let Err(e) = shut {
+        eprintln!("pogue: arcade mode: {}: not there for games: {e}", s.at.display()); // not translated: for the log
+        ok(unsafe { libc::umount2(at.as_ptr(), libc::MNT_DETACH) })?;
+    }
+    Ok(())
+}
+
 /// Move this process into the game's view. `needed`: where its files are; `own`: the folders of the session that it may write to.
 /// Everything before this has to be on one thread.
 pub fn enter(session: &Path, id: &str, needed: &[PathBuf], own: &[PathBuf]) -> Result<(), String> {
     let go = || -> io::Result<()> {
-        let (home, over, shut) = plan_here(needed)?;
+        let plan = plan_here(needed)?;
         let layers = dir_of(session, id);
         std::fs::create_dir_all(&layers)?;
         let layers = std::fs::canonicalize(layers)?;
@@ -236,12 +445,9 @@ pub fn enter(session: &Path, id: &str, needed: &[PathBuf], own: &[PathBuf]) -> R
             let place = o.strip_prefix(&sessions).map_err(io::Error::other)?.to_path_buf();
             Ok((o, place))
         }).collect::<io::Result<Vec<_>>>()?;
-        let uppers = over.iter().map(|o| layers.join(name_of(&o.to_string_lossy()))).collect::<Vec<_>>();
-        for u in &uppers {
-            std::fs::create_dir_all(u)?;
-        }
+        let (over, shown) = layers_for(&plan, &layers)?;
         // (a home folder in there is for testing)
-        let tmp = (!over.iter().any(|o| o.starts_with("/tmp"))).then(|| layers.join("tmp"));
+        let tmp = (!plan.over.iter().any(|o| o.starts_with("/tmp"))).then(|| layers.join("tmp"));
         if let Some(t) = &tmp {
             std::fs::create_dir_all(t)?;
         }
@@ -255,16 +461,39 @@ pub fn enter(session: &Path, id: &str, needed: &[PathBuf], own: &[PathBuf]) -> R
         let real = (hold(&data)?, std::fs::canonicalize(&data)?);
         let own = own.into_iter().map(|(o, place)| Ok((place, hold(&o)?))).collect::<io::Result<Vec<_>>>()?;
         let set = std::fs::canonicalize(set)?;
-        let lower = over.iter().map(|o| hold(o)).collect::<io::Result<Vec<_>>>()?;
-        let uppers = uppers.iter().map(|u| hold(u)).collect::<io::Result<Vec<_>>>()?;
-        for ((o, l), u) in over.iter().zip(&lower).zip(&uppers) {
-            cover(l, o, Path::new(&held(u))).map_err(|e| io::Error::new(e.kind(), format!("{}: {e}", o.display())))?;
+        let named = |at: &Path, e: io::Error| io::Error::new(e.kind(), format!("{}: {e}", at.display()));
+        let folders = over.iter().map(|l| Ok((hold(&l.lower).map_err(|e| named(&l.at, e)), hold(&l.upper)?))).collect::<io::Result<Vec<_>>>()?;
+        let shown = shown.into_iter().map(|s| { let fd = hold_file(&s.at); (s, fd) }).collect::<Vec<_>>();
+        for (l, (lower, upper)) in over.iter().zip(folders) {
+            let lower = match lower {
+                Ok(fd) => fd,
+                Err(e) if l.must => return Err(e),
+                // (under the layer around it there is nothing in its place)
+                Err(e) => { eprintln!("pogue: arcade mode: {e}"); continue }
+            };
+            if let Err(e) = cover(&lower, &l.at, Path::new(&held(&upper))) {
+                if l.must {
+                    return Err(named(&l.at, e));
+                }
+                eprintln!("pogue: arcade mode: {}: it can only be read: {e}", l.at.display()); // not translated: for the log
+                let mounts = plan.mounts.iter().filter(|m| m.at.starts_with(&l.at) && m.at != l.at).map(|m| (m.at.clone(), m.read_only));
+                show(&Shown { at: l.at.clone(), mounts: std::iter::once((l.at.clone(), false)).chain(mounts).collect() }, &lower)?;
+            }
+        }
+        for (s, fd) in &shown {
+            match fd {
+                Ok(fd) => show(s, fd)?,
+                Err(e) => eprintln!("pogue: arcade mode: {}: {e}", s.at.display()),
+            }
         }
         mount(Some(&c(held(&real.0))?), &c(&real.1)?, None, libc::MS_BIND | libc::MS_REC, None)?;
         read_only(&real.1)?;
+        for m in plan.mounts.iter().filter(|m| m.at != real.1 && m.at.starts_with(&real.1) && !m.read_only) {
+            read_only(&m.at)?;
+        }
         hide(&sessions, &own)?;
         hide(&set, &[])?;
-        for s in &shut {
+        for s in &plan.shut {
             // (one that this account can't even look into is no matter)
             match read_only(s) {
                 Err(e) if !matches!(e.raw_os_error(), Some(libc::EACCES | libc::ENOENT)) => eprintln!("pogue: arcade mode: {}: {e}", s.display()),
@@ -280,7 +509,7 @@ pub fn enter(session: &Path, id: &str, needed: &[PathBuf], own: &[PathBuf]) -> R
         // (a path where nothing is: without one, some programs start a bus of their own)
         std::env::set_var("DBUS_SESSION_BUS_ADDRESS", "unix:path=/nonexistent");
         // (the folder it was started in is the uncovered one)
-        let _ = std::env::set_current_dir(here.unwrap_or(home));
+        let _ = std::env::set_current_dir(here.unwrap_or(plan.home));
         let _ = REAL.set(mine);
         Ok(())
     };
@@ -491,5 +720,42 @@ mod tests {
         // never the system's own folders
         assert_eq!(plan(home, &p(&["/var/games/kites"]), &m).0, p(&["/home/player", "/home/player/Games", "/var/games/kites"]));
         assert_ne!(name_of("/a b"), name_of("/a_b"));
+        // a disk below another's folder, or below that of all accounts, is among them, but not what only looks like files
+        let m = mounted("22 1 8:2 / / rw - ext4 /dev/sda2 rw\n30 22 8:3 / /mnt/big rw - ext4 /dev/sdb1 rw\n31 30 8:4 / /mnt/big/more rw - ext4 /dev/sdc1 rw\n\
+                         32 22 8:5 / /home/third/disk rw - ext4 /dev/sdd1 rw\n33 22 0:9 / /home/player/.cache rw - tmpfs tmpfs rw\n34 22 0:7 / /home/player/net rw - autofs systemd-1 rw\n");
+        let (over, shut) = plan(home, &p(&["/mnt/big/kites", "/home/other/kites"]), &m);
+        assert_eq!(over, p(&["/home", "/home/player", "/mnt/big", "/home/player/.cache", "/mnt/big/more", "/home/third/disk"]));
+        assert_eq!(shut, p(&[]));
+    }
+
+    #[test]
+    fn a_folder_with_a_disk_below_it() {
+        let d = std::env::temp_dir().join(format!("pogue-split-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        let (top, low, part) = (d.join("top"), d.join("low"), d.join("part"));
+        for f in ["a/disk/deep", "a/b/c", "e", "own/x", "up"] {
+            std::fs::create_dir_all(top.join(f)).unwrap();
+        }
+        std::fs::write(top.join("a/f"), "small").unwrap();
+        std::fs::File::create(top.join("a/large")).unwrap().set_len(MOST_COPIED + 1).unwrap();
+        std::os::unix::fs::symlink("nowhere", top.join("l")).unwrap();
+        let _socket = std::os::unix::net::UnixListener::bind(top.join("s")).unwrap();
+        let on = |p: &str| Mounted { at: top.join(p), kind: "ext4".into(), from: "x".into(), read_only: false };
+        assert_eq!(Split::of(&top, &[top.clone(), top.join("own")], &[on(""), on("gone")]).unwrap(), None);
+        let mut s = Split::of(&top, &[top.clone(), top.join("own")], &[on(""), on("a/disk"), on("a/disk/deep"), on("gone")]).unwrap().unwrap();
+        let all = |s: &[&str]| s.iter().map(|p| if p.is_empty() { top.clone() } else { top.join(p) }).collect::<Vec<_>>();
+        for l in [&mut s.beside, &mut s.files] {
+            l.sort();
+        }
+        assert_eq!(s, Split { way: all(&["", "a"]), beside: all(&["a/b", "e", "up"]), files: all(&["a/f", "a/large", "l"]), at: all(&["a/disk", "own"]) });
+        // twice, as for a game that is started again
+        for _ in 0..2 {
+            assert_eq!(s.lay(&top, &low, &part).unwrap(), all(&["a/large"]));
+            assert_eq!(std::fs::read_to_string(low.join("a/f")).unwrap(), "small");
+            assert_eq!(low.join("a/f").metadata().unwrap().modified().unwrap(), top.join("a/f").metadata().unwrap().modified().unwrap());
+            assert!(low.join("l").is_symlink() && !low.join("s").exists() && low.join("a/disk").is_dir() && !low.join("a/disk/deep").exists());
+            assert_eq!(low.join("a/large").metadata().unwrap().len(), 0);
+        }
+        std::fs::remove_dir_all(&d).unwrap();
     }
 }

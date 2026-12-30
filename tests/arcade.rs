@@ -40,6 +40,13 @@ impl Drop for Home {
         if std::thread::panicking() && std::env::var_os("POGUE_TEST_KEEP").is_some() {
             return;
         }
+        if std::env::var_os(DISKS).is_some() {
+            let mounts = std::fs::read_to_string("/proc/self/mountinfo").unwrap_or_default();
+            for at in mounts.lines().rev().filter_map(|l| l.split(' ').nth(4)).map(|at| at.replace("\\040", " ")).filter(|at| Path::new(at).starts_with(&self.0)) {
+                let at = std::ffi::CString::new(at).unwrap();
+                unsafe { libc::umount2(at.as_ptr(), libc::MNT_DETACH) };
+            }
+        }
         let _ = std::fs::remove_dir_all(&self.0);
     }
 }
@@ -87,7 +94,45 @@ fn layers() -> bool {
     can
 }
 
+/// Set where these tests may mount things, which only they see: each home then has other disks in it.
+const DISKS: &str = "POGUE_TEST_DISKS";
+/// Where: one deep in a folder with Pogue's own, one in that, one in memory, one that is a game's folder, and one that is in two layers
+/// already, over which Linux makes no third.
+const DISKS_AT: [&str; 5] = [".local/share/other/disk", ".local/share/other/disk/in/it", "mem", "games/boats, big: one", "full"];
+
+fn mount(from: &Path, at: &Path, kind: &str, flags: libc::c_ulong, options: &str) {
+    let c = |p: &str| std::ffi::CString::new(p).unwrap();
+    let (from, to, kind, options) = (c(from.to_str().unwrap()), c(at.to_str().unwrap()), c(kind), c(options));
+    let r = unsafe { libc::mount(from.as_ptr(), to.as_ptr(), kind.as_ptr(), flags, options.as_ptr().cast()) };
+    assert_eq!(r, 0, "{}: {}", at.display(), std::io::Error::last_os_error());
+}
+
 impl Home {
+    fn mount_disks(&self) {
+        for (i, at) in DISKS_AT.iter().enumerate() {
+            let (from, at) = (self.0.join(format!("disks/{i}")), self.0.join(if i == 3 { playable(at) } else { at.to_string() }));
+            std::fs::create_dir_all(&from).unwrap();
+            std::fs::create_dir_all(&at).unwrap();
+            match i {
+                2 => mount(Path::new("tmpfs"), &at, "tmpfs", 0, ""),
+                4 => for n in ["1", "2"] {
+                    let d = self.0.join("disks").join(format!("over{n}"));
+                    ["up", "work"].iter().for_each(|f| std::fs::create_dir_all(d.join(f)).unwrap());
+                    let (lower, d) = (if n == "1" { &from } else { &at }, d.display());
+                    mount(Path::new("overlay"), &at, "overlay", 0, &format!("userxattr,lowerdir={},upperdir={d}/up,workdir={d}/work", lower.display()));
+                },
+                _ => mount(&from, &at, "", libc::MS_BIND, ""),
+            }
+            for f in ["file", "gone"] {
+                std::fs::write(at.join(f), "the owner's\n").unwrap();
+            }
+        }
+        std::fs::create_dir_all(self.0.join("closed")).unwrap();
+        std::fs::set_permissions(self.0.join("closed"), std::os::unix::fs::PermissionsExt::from_mode(0)).unwrap();
+        // (what is started from here may do no more than ever)
+        unsafe { libc::prctl(libc::PR_CAP_AMBIENT, libc::PR_CAP_AMBIENT_CLEAR_ALL, 0, 0, 0) };
+    }
+
     /// The console is set up, with a game, which the owner has played.
     fn new(name: &str) -> Home {
         use std::os::unix::fs::PermissionsExt;
@@ -116,6 +161,9 @@ impl Home {
         // what a console may share with another player's
         std::fs::create_dir_all(h.data("nds/data/shared")).unwrap();
         std::fs::write(h.data("nds/data/shared/thing"), "the owner's").unwrap();
+        if std::env::var_os(DISKS).is_some() {
+            h.mount_disks();
+        }
         h
     }
 
@@ -873,6 +921,69 @@ fn every_game_starts_clean() {
     let mut s = h.station_of({ let mut c = h.pogue(&["--test-arcade", "2468"]); c.env("POGUE_TEST_NO_LAYERS", "1"); c });
     let shown = s.order("games");
     assert!(shown.contains(r#"["win:kites","kites","windows",0,false]"#) && shown.contains(r#""nds",0,true]"#), "{shown}");
+}
+
+/// Other disks are mounted in the home folder: games start all the same and find what is on them, and nothing they change there or
+/// beside it stays. All that holds without such disks holds with them.
+#[test]
+fn games_start_beside_other_disks() {
+    if std::env::var_os(DISKS).is_none() {
+        let inside = ["-Um", "--map-current-user", "--keep-caps"];
+        if !layers() || !Command::new("unshare").args(inside).arg("true").status().is_ok_and(|s| s.success()) {
+            return;
+        }
+        let all = ["games_start_beside_other_disks", "every_game_starts_clean", "a_customer_goes_on_at_another_computer", "no_game_gets_at_what_is_shared",
+                   "what_is_kept_of_a_game_in_a_layer", "a_log_leads_to_nothing_of_the_owners", "a_visitors_game_reaches_no_services", "a_visitors_game_asks_the_desk"];
+        let o = Command::new("unshare").args(inside).arg(std::env::current_exe().unwrap()).args(all).args(["--exact", "--test-threads", "2"]).env(DISKS, "1").output().unwrap();
+        let said = String::from_utf8_lossy(&o.stdout);
+        assert!(o.status.success() && said.contains(&format!(" {} passed", all.len())), "{said}{}", String::from_utf8_lossy(&o.stderr));
+        return;
+    }
+    let h = Home::new("disks");
+    let games = h.windows();
+    let tries = r#"
+cd "$HOME"; for d in .local/share/other/disk .local/share/other/disk/in/it mem beside .; do
+  cat "$d/file"; echo changed >> "$d/file"; tail -n 1 "$d/file"; echo new > "$d/new" && cat "$d/new"; rm "$d/gone"; ls "$d/gone"
+done > tried.new 2>&1
+(echo changed >> full/file; echo new > full/new; rm -f full/gone; chmod 777 full) 2> /dev/null; cat full/file >> tried.new; ls full >> tried.new
+wc -c < large >> tried.new; (echo x >> large) 2> /dev/null && echo "it writes to it" >> tried.new
+mv tried.new tried
+"#;
+    for exe in [h.data("prefixes/apps/kites/drive_c/Kites/kites.bat"), h.0.join(playable("games/boats, big: one/boats.bat"))] {
+        std::fs::write(exe, format!("{tries}{SAVES}")).unwrap();
+    }
+    std::fs::create_dir_all(h.0.join("beside")).unwrap();
+    for f in ["beside/file", "beside/gone", "file", "gone"] {
+        std::fs::write(h.0.join(f), "the owner's\n").unwrap();
+    }
+    std::fs::write(h.0.join("large"), vec![b'l'; 17 << 20]).unwrap();
+    let mut s = h.station();
+    wait("they are made ready", || s.order("ready").contains(r#""done":2,"failed":[],"of":2,"working":false"#));
+    let own = || all_in(&h.0, &[h.data("arcade"), h.0.join(ours(".config/pogue/arcade")), h.data("logs"), h.0.join("told"), h.0.join(ours(".cache"))]);
+    let before = own();
+    let place = |d: &str| format!("the owner's\nchanged\nnew\nls: cannot access '{d}/gone': No such file or directory\n");
+    let all = [".local/share/other/disk", ".local/share/other/disk/in/it", "mem", "beside", "."].map(place).concat() + &format!("the owner's\nfile\ngone\n{}\n", 17 << 20);
+    for visitor in 0..2 {
+        s.order("new 600");
+        wait("a session", || s.order("status").contains(r#""locked":false"#));
+        let session = h.session().unwrap();
+        let mut playing: Vec<Child> = games.iter().map(|g| h.play_it(g)).collect();
+        wait("both save", || kept(&session, "count").len() == 2 && kept(&session, "found").len() == 2);
+        for t in kept(&session, "tried") {
+            assert_eq!(std::fs::read_to_string(t).unwrap(), all, "visitor {visitor}");
+        }
+        assert_eq!(kept(&session, "tried").len(), 2);
+        assert_eq!(own(), before);
+        // started again, it finds what it left
+        unsafe { libc::kill(playing[1].id() as i32, libc::SIGTERM) };
+        playing[1].wait().unwrap();
+        playing[1] = h.play_it(games[1]);
+        wait("it finds its own", || kept(&session, "found").iter().any(|f| std::fs::read_to_string(f).is_ok_and(|n| n.trim() == "10")));
+        s.order("end");
+        wait("the end", || h.session().is_none());
+        playing.iter_mut().for_each(|p| { p.wait().unwrap(); });
+        assert_eq!(own(), before);
+    }
 }
 
 /// A game that counts how often it was played, wherever games keep such things, and leaves what isn't a save beside that.
