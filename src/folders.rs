@@ -97,6 +97,9 @@ pub struct Place {
     ids: Vec<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     failed: Option<String>,
+    /// An update or extra content for a game that is somewhere else.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    extra: bool,
 }
 
 /// What is remembered of a folder.
@@ -142,6 +145,8 @@ pub struct Took {
     pub place: PathBuf,
     pub ids: Vec<String>,
     pub failed: Option<String>,
+    /// There was no game, only updates or extra content for some.
+    pub extra: bool,
 }
 
 enum Say {
@@ -225,7 +230,7 @@ pub fn add(rt: &crate::runtime::Runtime, key: &str, places: &[PathBuf], each: &m
                 Ok((id, new)) => (id.into_iter().collect(), new.into_iter().collect(), None),
                 Err(e) => (Vec::new(), Vec::new(), Some(e)),
             };
-            each(Took { place: p.clone(), ids, failed }, new);
+            each(Took { place: p.clone(), ids, failed, extra: false }, new);
         }
     } else if let Some(c) = crate::others::Source::from_key(key).and_then(Console::of) {
         c.add_found(places, each);
@@ -507,7 +512,7 @@ impl Walk<'_> {
                 let mut all = self.belonging(p);
                 all.extend(parts.iter().cloned());
                 let what = if self.arrived(p, &all) { (self.judge)(p, self.console) } else { What::Fresh };
-                Place { what, own, whole, parts, missing, done: false, ids: Vec::new(), failed: None }
+                Place { what, own, whole, parts, missing, done: false, ids: Vec::new(), failed: None, extra: false }
             }
         };
         self.places.insert(p.to_path_buf(), new);
@@ -926,6 +931,7 @@ impl Eye {
 
     fn watch(mut self, tell: impl Fn(PathBuf, Status)) {
         let mut told = None;
+        let mut first = true;
         let mut unread = false;
         loop {
             let before = self.mem.clone();
@@ -933,8 +939,8 @@ impl Eye {
             // (a damaged file must not end the thread)
             let mut careful = |p: &Path, console: Option<&str>| std::panic::catch_unwind(|| judge(p, console)).unwrap_or(What::Nothing);
             let asked = self.looking.load(SeqCst);
-            if asked {
-                // (what couldn't be added may have been the disk being full, or a runner that wasn't here)
+            // (also at the start: what couldn't be added may have been the disk being full, or a runner that wasn't here)
+            if std::mem::take(&mut first) || asked {
                 self.mem.places.values_mut().filter(|p| p.failed.is_some()).for_each(|p| (p.done, p.failed) = (false, None));
             }
             // what Pogue puts there itself is added by what puts it there
@@ -1004,7 +1010,7 @@ impl Eye {
                             Ok(Say::Took(t)) => {
                                 if let Some(p) = self.mem.places.get_mut(&t.place) {
                                     heard = true;
-                                    (p.done, p.ids, p.failed) = (true, t.ids, t.failed);
+                                    (p.done, p.ids, p.failed, p.extra) = (true, t.ids, t.failed, t.extra);
                                 }
                             }
                             Ok(Say::Forgot) => {
@@ -1135,7 +1141,7 @@ impl Eye {
                 _ => p.failed.clone()?,
             }))).collect(),
             // (updates and extra content are no games)
-            count: self.mem.places.iter().filter(|(at, p)| is(p).is_some() && p.failed.is_none() && !(p.done && p.ids.is_empty() && at.is_file() && detect::has_extras(at))).count() + set_up,
+            count: self.mem.places.values().filter(|p| is(p).is_some() && p.failed.is_none() && !p.extra).count() + set_up,
             more: self.mem.more,
             network: self.network,
         }
@@ -1550,7 +1556,7 @@ mod tests {
         d.write("notes.txt", b"");
         let got = rx.recv_timeout(Duration::from_secs(20)).unwrap();
         assert_eq!(got.games, [(d.0.join("a.chd"), "psx".to_string())]);
-        w.took(Took { place: d.0.join("a.chd"), ids: vec!["psx:x".into()], failed: None });
+        w.took(Took { place: d.0.join("a.chd"), ids: vec!["psx:x".into()], failed: None, extra: false });
         let done = rx.recv_timeout(Duration::from_secs(10)).unwrap();
         assert_eq!((done.games.len(), done.count), (0, 1));
         let there = std::fs::read(memory_file(&d.0)).unwrap();

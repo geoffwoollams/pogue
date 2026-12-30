@@ -1108,7 +1108,7 @@ impl Console {
             let place = match self.own_place(&place) {
                 Ok(p) => p,
                 Err(e) => {
-                    each(crate::folders::Took { place: p.clone(), ids, failed: Some(e) }, new);
+                    each(crate::folders::Took { place: p.clone(), ids, failed: Some(e), extra: false }, new);
                     continue;
                 }
             };
@@ -1122,6 +1122,7 @@ impl Console {
             } else if found.as_ref().is_ok_and(|f| f.is_empty()) && extras.is_empty() {
                 failed = Some(t!("no {console} game was found in it", console = self.name()).to_string());
             }
+            let extra = !extras.is_empty() && found.as_ref().is_ok_and(|f| f.is_empty());
             let found = found.unwrap_or_else(|e| {
                 failed = Some(e);
                 Vec::new()
@@ -1163,7 +1164,7 @@ impl Console {
                 ids.push(format!("{key}:{id}"));
                 new.extend(is_new.then_some(name));
             }
-            each(crate::folders::Took { place: p.clone(), ids, failed }, new);
+            each(crate::folders::Took { place: p.clone(), ids, failed, extra }, new);
         }
         self.ask_about_updates();
     }

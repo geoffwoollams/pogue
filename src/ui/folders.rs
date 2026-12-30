@@ -197,7 +197,7 @@ impl Gui {
             })));
             if said.is_err() {
                 for p in places {
-                    let _ = tx.send(Told::Took(Took { place: p, ids: Vec::new(), failed: Some(t!("this file couldn't be read").into()) }, Vec::new()));
+                    let _ = tx.send(Told::Took(Took { place: p, ids: Vec::new(), failed: Some(t!("this file couldn't be read").into()), extra: false }, Vec::new()));
                 }
             }
             let _ = tx.send(Told::Added);
