@@ -13,6 +13,7 @@ D=$XENIA_POGUE_DATA; mkdir -p "$D"; echo "$*" >> "$D/calls"
 case "$1" in
   info) printf '['; s=; for f in "$2" "$2"/*; do case "$f" in *.iso) ;; *) continue;; esac; [ -f "$f" ] || continue
           n=$(basename "$f" .iso); printf '%s{"path":"%s","name":"%s","title_id":"%s","media_id":"1","hash":"%s","icon":null,"discs":[]}' "$s" "$f" "${n%% disc*}" "$(tail -c 8 "$f")" "$n"; s=,; done; echo ']' ;;
+  settings) cat "$D/knows" 2> /dev/null || echo '[]' ;;
   launch) case "$2" in *Broken*) echo "xenia-pogue: disc 2 of the game is missing" >&2; exit 1;; esac
           trap 'rm -f "$D/running"; exit 0' TERM; touch "$D/running"; while :; do sleep 0.05; done ;;
 esac
@@ -155,6 +156,28 @@ fn set_up_add_play_and_remove() {
     assert!(!h.games().contains("425307db") && !launcher.exists() && !h.data("play/xbox360:425307db.json").exists());
     assert!(!saves("425307DB").exists() && saves("000000B0").exists() && h.0.join("games/Wet.iso").exists());
     assert!(!std::fs::read_to_string(h.data("xbox360/options.json")).unwrap().contains("425307db"));
+}
+
+#[test]
+fn on_the_internet_only_where_it_was_chosen() {
+    let h = Home::new("internet");
+    run(&mut h.pogue(&["--test-xbox360-setup"]));
+    run(&mut h.pogue(&["--test-xbox360-add", &h.iso("Wet", "425307DB")]));
+    let running = h.data("xbox360/data/running");
+    let asked = |own: &str| {
+        std::fs::write(h.data("xbox360/options.json"), format!(r#"{{"425307db":{{{own}}}}}"#)).unwrap();
+        let mut game = h.pogue(&["--run", "xbox360:425307db", "--from-gui"]).spawn().unwrap();
+        h.wait("the game to start", || running.exists());
+        run(&mut h.pogue(&["--stop", "xbox360:425307db"]));
+        assert!(game.wait().unwrap().success() && !running.exists());
+        h.calls().trim_end().lines().last().unwrap().contains("--set internet=on")
+    };
+    // (one from before there was this would refuse it)
+    assert!(!asked(r#""net":"internet""#));
+    std::fs::write(h.data("xbox360/data/knows"), r#"[{"name":"internet"}]"#).unwrap();
+    assert!(!asked(""));
+    assert!(asked(r#""net":"internet""#) && asked(r#""net":"none","net_level":"remote""#));
+    assert!(!asked(r#""net":"lan""#) && !asked(r#""net":"none""#));
 }
 
 #[test]

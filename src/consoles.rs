@@ -1783,7 +1783,8 @@ pub fn run(c: Console, g: &Game) -> play::Outcome {
         Ok(a) => more.extend(a),
         Err(e) => return session.failed(1, e, None),
     }
-    let net = Net::of(options.net, None, On::Console(c));
+    let (net, internet) = crate::netlimit::for_console(c, options.net, &settings);
+    more.extend(internet.into_iter().flat_map(|s| ["--set".into(), s.into()]));
     if net != Net::Internet && c == Console::Linux && crate::instances::knows(c, "appimage") {
         // (they mount themselves with a program that has to become root, which nothing limited can)
         more.extend(["--set".into(), "appimage=unpack".into()]);

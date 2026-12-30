@@ -707,7 +707,7 @@ pub fn run(c: Console, key: &str, id: &str, k: &Known, o: &Options, more: &[OsSt
     let (share_log, file) = play::new_log(&format!("{key}+0"));
     cmd.stderr(file.map_or_else(Stdio::null, Stdio::from));
     // (what they start is limited with this one)
-    let net = Net::of(o.net, None, On::Console(c));
+    let (net, _) = netlimit::for_console(c, o.net, &settings);
     let mut child = match netlimit::spawn(cmd, net) {
         Ok(c) => c,
         Err(e) => return session.failed(127, netlimit::why(net, &e, || t!("couldn't start {command}: {error}", command = program.display(), error = e)), None),

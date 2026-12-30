@@ -449,7 +449,7 @@ impl Settings {
     }
     /// What the games on it may reach without a choice of their own.
     pub fn net_on(&self, on: On) -> Net {
-        self.runner_net(on).unwrap_or(self.games_net)
+        self.runner_net(on).unwrap_or_else(|| on.usual(self.games_net))
     }
 }
 

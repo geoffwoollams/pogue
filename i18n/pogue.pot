@@ -232,7 +232,7 @@ msgstr ""
 msgid "A file"
 msgstr ""
 
-#: src/ui/network.rs:584
+#: src/ui/network.rs:586
 msgid "A game is a program that somebody else gives you: it can do on this computer what you can."
 msgstr ""
 
@@ -723,7 +723,7 @@ msgstr ""
 msgid "Another game"
 msgstr ""
 
-#: src/netlimit.rs:315
+#: src/netlimit.rs:324
 msgid "Another game in the same prefix is running with another network setting. Close it first, or give both the same setting."
 msgstr ""
 
@@ -1459,7 +1459,7 @@ msgstr ""
 msgid "Colours"
 msgstr ""
 
-#: src/ui/network.rs:570
+#: src/ui/network.rs:572
 msgid "Comes along, as it is missing here:"
 msgstr ""
 
@@ -1769,6 +1769,7 @@ msgstr ""
 msgid "Default (the manifest's)"
 msgstr ""
 
+#: src/ui/network.rs:542
 #: src/ui/sidebar.rs:615
 msgid "Default ({program})"
 msgstr ""
@@ -4353,7 +4354,7 @@ msgid "Not ready yet"
 msgstr ""
 
 #: src/net/family.rs:1448
-#: src/ui/network.rs:580
+#: src/ui/network.rs:582
 msgid "Not taken from {name}, as it isn't what its makers publish: {what}. Pogue downloads it itself."
 msgstr ""
 
@@ -5054,7 +5055,7 @@ msgstr ""
 msgid "Player profile"
 msgstr ""
 
-#: src/consoles.rs:1832
+#: src/consoles.rs:1833
 #: src/instances.rs:693
 #: src/ui/consoles.rs:643
 #: src/ui/consoles.rs:778
@@ -5136,7 +5137,7 @@ msgstr ""
 msgid "Pogue can show you who else is there and what they play, invite them to a game, and send it to those who don't have it."
 msgstr ""
 
-#: src/ui/network.rs:576
+#: src/ui/network.rs:578
 msgid "Pogue can't check this at the moment, as it needs the internet for that: {what}. Take it only if you trust {name}."
 msgstr ""
 
@@ -7512,7 +7513,7 @@ msgstr ""
 msgid "This computer was started again. Ask at the desk to go on."
 msgstr ""
 
-#: src/netlimit.rs:308
+#: src/netlimit.rs:317
 msgid "This computer's Linux can't limit what a game reaches ({e}), so the game wasn't started. Choose \"Internet\" as its network setting to play it."
 msgstr ""
 
@@ -8302,7 +8303,7 @@ msgid "What games may do online. Games that check Xbox Live's privileges (most d
 msgstr ""
 
 #: src/ui/dialogs.rs:1276
-#: src/ui/network.rs:537
+#: src/ui/network.rs:536
 msgid "What games run on"
 msgstr ""
 
@@ -9342,7 +9343,7 @@ msgstr ""
 #: src/consoles.rs:619
 #: src/consoles.rs:654
 #: src/consoles.rs:665
-#: src/consoles.rs:1841
+#: src/consoles.rs:1842
 #: src/instances.rs:713
 #: src/jobs.rs:174
 #: src/runners.rs:337
@@ -9603,7 +9604,7 @@ msgstr ""
 msgid "its files can't be read: check their permissions"
 msgstr ""
 
-#: src/consoles.rs:1793
+#: src/consoles.rs:1794
 #: src/copies.rs:37
 msgid "its files couldn't be made ready: {error}"
 msgstr ""
@@ -10744,7 +10745,7 @@ msgstr ""
 #: src/ui/bundle.rs:94
 #: src/ui/family.rs:676
 #: src/ui/network.rs:277
-#: src/ui/network.rs:572
+#: src/ui/network.rs:574
 msgid "{kind}, {size}"
 msgstr ""
 
@@ -11333,7 +11334,7 @@ msgstr ""
 msgid "{title} can't be read: {e}"
 msgstr ""
 
-#: src/netlimit.rs:320
+#: src/netlimit.rs:344
 msgid "{title} can't play with other computers in your network: its network setting is \"{level}\". Choose \"Internet\" or \"Local network only\" for it first."
 msgstr ""
 

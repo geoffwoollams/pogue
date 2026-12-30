@@ -121,6 +121,15 @@ impl On {
             On::Console(c) => c.label(),
         }
     }
+    /// What its games may reach where nothing was chosen for it, with this for all games. Those of the Xbox 360 are on the internet only
+    /// where that was asked for: their servers are gone, and few ask for others.
+    pub fn usual(self, all: Net) -> Net {
+        match (self, all) {
+            (On::Console(Console::Xbox360), Net::Internet) => Net::Lan,
+            (On::Console(Console::Xbox360), Net::Remote) => Net::None,
+            _ => all,
+        }
+    }
     /// Whether it is on this computer.
     pub fn is_here(self) -> bool {
         match self {
@@ -313,6 +322,21 @@ pub fn why(net: Net, e: &io::Error, usual: impl FnOnce() -> String) -> String {
 /// Why a game doesn't start when `server_fits` said no.
 pub fn other_level() -> String {
     t!("Another game in the same prefix is running with another network setting. Close it first, or give both the same setting.").into()
+}
+
+/// What a console's game is started with: its level, and what is said to the runner of it. One that stays off the internet by itself
+/// until it is told otherwise isn't limited for that, unless a limit was chosen.
+pub fn for_console(c: Console, own: Option<Net>, s: &Settings) -> (Net, Option<&'static str>) {
+    let on = On::Console(c);
+    let net = own.unwrap_or_else(|| s.net_on(on));
+    if on.usual(Net::Internet) == Net::Internet {
+        return (net, None);
+    }
+    match net {
+        Net::Internet | Net::Remote => (net, crate::instances::knows(c, "internet").then_some("internet=on")),
+        Net::Lan if own.or(s.runner_net(on)).is_none() && s.games_net == Net::Internet => (Net::Internet, None),
+        _ => (net, None),
+    }
 }
 
 /// Why a game can't meet others in the local network, if its level keeps it from that.
@@ -923,6 +947,16 @@ mod tests {
         assert!(back.games_net == Net::Remote && back.runners_net == s.runners_net && back.lan_peers == "a" && back.net_on(On::Umu) == Net::Remote && back.net_on(On::Dos) == Net::Internet);
         let v = serde_json::to_value(Settings::default()).unwrap();
         assert!(v["games_net"] == "internet" && v["runners_net"] == serde_json::json!({}) && v.get("games_net_level").is_none() && v.get("runners_net_level").is_none());
+        // the Xbox 360's are on the internet only where that was asked for
+        let xbox = |all, runner, own| {
+            let mut s = Settings { games_net: all, ..Default::default() };
+            s.set_runner_net(On::Console(Console::Xbox360), runner);
+            (s.net_on(On::Console(Console::Xbox360)), for_console(Console::Xbox360, own, &s).0)
+        };
+        assert_eq!((xbox(Net::Internet, None, None), xbox(Net::Internet, Some(Net::Lan), None)), ((Net::Lan, Net::Internet), (Net::Lan, Net::Lan)));
+        assert_eq!((xbox(Net::Remote, None, None), xbox(Net::Lan, None, None)), ((Net::None, Net::None), (Net::Lan, Net::Lan)));
+        assert_eq!((xbox(Net::None, Some(Net::Internet), None), xbox(Net::Internet, None, Some(Net::Remote))), ((Net::Internet, Net::Internet), (Net::Lan, Net::Remote)));
+        assert_eq!((xbox(Net::Internet, None, Some(Net::Lan)), for_console(Console::Psx, None, &Settings::default())), ((Net::Lan, Net::Lan), (Net::Internet, None)));
         // each has a name of its own
         let keys: std::collections::BTreeSet<_> = On::all().map(On::key).collect();
         assert_eq!(keys.len(), On::all().count());

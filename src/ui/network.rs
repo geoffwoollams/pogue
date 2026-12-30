@@ -530,7 +530,6 @@ impl Gui {
         }
         let here = self.net_runners.as_ref().map(|r| r.1.clone()).unwrap_or_default();
         let all = t!("As for all games ({level})", level = crate::i18n::tr(self.settings.games_net.label()));
-        let name = |n: Option<Net>| n.map_or(all.as_str(), |n| crate::i18n::tr(n.label()));
         let listed: Vec<On> = On::all().filter(|o| here.contains(o) || self.settings.runner_net(*o).is_some()).collect();
         let mut changed = false;
         ui.add_space(4.0);
@@ -539,6 +538,9 @@ impl Gui {
             for on in listed {
                 let was = self.settings.runner_net(on);
                 let mut now = was;
+                let usual = on.usual(self.settings.games_net);
+                let all = if usual == self.settings.games_net { all.clone() } else { t!("Default ({program})", program = crate::i18n::tr(usual.label())) };
+                let name = |n: Option<Net>| n.map_or(all.as_str(), |n| crate::i18n::tr(n.label()));
                 ui.label(on.label());
                 egui::ComboBox::from_id_salt(("runner_net", on.key())).width(super::theme::fits(ui, 260.0)).selected_text(name(now)).list(ui, |ui| {
                     ui.selectable_value(&mut now, None, name(None));
