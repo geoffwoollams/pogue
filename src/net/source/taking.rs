@@ -72,9 +72,11 @@ pub(in crate::net) fn is_back(id: &str) {
     held(&LEFT_ALONE).retain(|(i, t)| i != id || t.is_none());
 }
 
-fn is_left_alone(n: &Near) -> bool {
+/// `last`: there is nobody else to get it from, so only those that sent something wrong.
+fn is_left_alone(n: &Near, last: bool) -> bool {
     let mut l = held(&LEFT_ALONE);
     l.retain(|(_, t)| t.is_none_or(|t| t > Instant::now()));
+    let l: Vec<_> = l.iter().filter(|(_, t)| !last || t.is_none()).collect();
     l.iter().any(|(i, _)| *i == n.id) || !n.addrs.is_empty() && n.addrs.iter().all(|a| l.iter().any(|(i, _)| *i == a.ip().to_string()))
 }
 
@@ -110,15 +112,15 @@ impl Drop for Turn {
 }
 
 /// A connection to one that hands files on.
-fn connect(id: &Identity, near: &Near) -> Result<Channel, String> {
+fn connect(id: &Identity, near: &Near, within: Duration) -> Result<Channel, String> {
     let mut why = "no address".to_string();
     for at in near.addrs.iter().filter(|a: &&SocketAddr| reach::near(a.ip()) && !is_bad_address(a)).take(4) {
-        match Channel::connect(*at, id, CONNECT) {
+        match Channel::connect(*at, id, within) {
             Ok(ch) if super::super::identity::fingerprint(&ch.remote) != near.id => why = "another computer than the one that was announced".into(),
             Ok(mut ch) => {
                 // (no name, nor what runs here: this isn't about anybody)
                 let mine = Hello { proto: proto::PROTOCOL, min_proto: proto::MIN_PROTOCOL, caps: vec![proto::SOURCE.into()], ..Default::default() };
-                ch.all_within(Some(CONNECT));
+                ch.all_within(Some(within));
                 ch.send_json(&Msg::Hello(mine))?;
                 super::is_at(&near.id, *at);
                 return match ch.recv_json::<Msg>(proto::HELLO_LIMIT)? {
@@ -145,6 +147,8 @@ struct Link {
 pub struct Round {
     id: Identity,
     links: Vec<Link>,
+    /// The internet didn't have it: those that were slow or away before are asked too, and may take longer to answer.
+    last: bool,
 }
 
 enum Came {
@@ -165,27 +169,28 @@ enum Bad {
 impl Round {
     /// Ask all of them, at once.
     pub fn ask(sums: &[String]) -> Round {
-        Round::ask_these(around(), sums)
+        Round::ask_these(around(), sums, false)
     }
 
-    fn ask_these(near: Vec<Near>, sums: &[String]) -> Round {
+    fn ask_these(near: Vec<Near>, sums: &[String], last: bool) -> Round {
         // (nobody has to know who asks)
         match Identity::for_now() {
-            Ok(id) => Round::ask_as(id, near, sums),
-            Err(_) => Round { id: Identity { private: [0; 32], public: [0; 32] }, links: Vec::new() },
+            Ok(id) => Round::ask_as(id, near, sums, last),
+            Err(_) => Round { id: Identity { private: [0; 32], public: [0; 32] }, links: Vec::new(), last },
         }
     }
 
-    pub(super) fn ask_as(id: Identity, near: Vec<Near>, sums: &[String]) -> Round {
+    pub(super) fn ask_as(id: Identity, near: Vec<Near>, sums: &[String], last: bool) -> Round {
+        let patience = if last { 4 } else { 1 };
         let (tx, rx) = channel();
-        let near: Vec<Near> = near.into_iter().filter(|n| !is_left_alone(n)).collect();
+        let near: Vec<Near> = near.into_iter().filter(|n| !is_left_alone(n, last)).collect();
         for n in near {
             let (tx, id, sums) = (tx.clone(), id.clone(), sums.to_vec());
             std::thread::spawn(move || {
-                let r = connect(&id, &n).and_then(|mut ch| {
+                let r = connect(&id, &n, CONNECT * patience).and_then(|mut ch| {
                     let mut held = HashMap::new();
                     for some in sums.chunks(MOST_SUMS) {
-                        ch.all_within(Some(ASK));
+                        ch.all_within(Some(ASK * patience));
                         ch.send_json(&Msg::Has { sums: some.to_vec() })?;
                         let Msg::Held { held: h } = ch.recv_json(proto::SMALL_LIMIT)? else { return Err("not an answer".to_string()) };
                         held.extend(h.into_iter().filter(|(_, size)| (1..=LARGEST).contains(size)).filter_map(|(i, size)| Some((some.get(i as usize)?.clone(), size))));
@@ -202,7 +207,7 @@ impl Round {
             });
         }
         drop(tx);
-        let mut end = Instant::now() + ASK * (1 + sums.len() as u32 / MOST_SUMS as u32);
+        let mut end = Instant::now() + ASK * patience * (1 + sums.len() as u32 / MOST_SUMS as u32);
         let mut links: Vec<Link> = Vec::new();
         loop {
             // (once all of it is found, one that is slow to answer isn't waited for)
@@ -216,11 +221,11 @@ impl Round {
             }
         }
         // (the quickest to answer first)
-        Round { id, links }
+        Round { id, links, last }
     }
 
     pub fn has(&self, sum: &str) -> bool {
-        self.links.iter().any(|l| l.held.contains_key(sum) && !is_left_alone(&l.near))
+        self.links.iter().any(|l| l.held.contains_key(sum) && !is_left_alone(&l.near, self.last))
     }
 
     pub fn size(&self, sum: &str) -> Option<u64> {
@@ -280,7 +285,7 @@ impl Round {
         while tried < 3 {
             tried += 1;
             let l = &mut self.links[i];
-            if is_left_alone(&l.near) {
+            if is_left_alone(&l.near, self.last) {
                 break;
             }
             if stop() {
@@ -288,7 +293,7 @@ impl Round {
             }
             let fresh = l.ch.is_none();
             if fresh {
-                l.ch = connect(&self.id, &l.near).ok().map(|mut ch| {
+                l.ch = connect(&self.id, &l.near, if self.last { CONNECT * 4 } else { CONNECT }).ok().map(|mut ch| {
                     ch.set_timeout(SILENT);
                     ch
                 });
@@ -432,7 +437,7 @@ pub fn get(sum: &str, part: &Path, or: Else, stop: &dyn Fn() -> bool, progress: 
     if near.is_empty() {
         return Err(Not::Here);
     }
-    Round::ask_these(near, &[sum.to_string()]).get(sum, part, or, stop, progress)
+    Round::ask_these(near, &[sum.to_string()], or == Else::Nothing).get(sum, part, or, stop, progress)
 }
 
 /// The same with a picture.

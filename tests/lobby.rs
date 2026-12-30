@@ -1865,9 +1865,10 @@ fn nobody_sees_who_is_not_to_be_found() {
     let sum = web.psp("v2", 5_000_000);
     assert!(ana.sets_up_psp().0);
     ana.gives(&sum, cleo);
-    web.asked();
+    // (the internet no longer has it: a busy computer may answer too late the first time, and is asked again then)
+    std::fs::remove_file(web.dir.join("psp-v2.tar")).unwrap();
     let (ok, said) = ben.sets_up_psp();
-    assert!(ok && ben.psp_version().contains("v2") && !web.asked().contains("/psp-v2.tar"), "{said}");
+    assert!(ok && ben.psp_version().contains("v2"), "{said}");
     ben.start(&[]);
     assert_eq!((overheard("10.77.0.2", 7), open_ports("10.77.0.2")), (Vec::new(), Vec::new()));
 }

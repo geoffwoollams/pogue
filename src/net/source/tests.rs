@@ -109,7 +109,7 @@ fn sends(ch: &mut Channel, bytes: &[u8]) {
 }
 
 fn round(near: &[&Near], sum: &str) -> Round {
-    Round::ask_as(identity(), near.iter().map(|n| (*n).clone()).collect(), &[sum.to_string()])
+    Round::ask_as(identity(), near.iter().map(|n| (*n).clone()).collect(), &[sum.to_string()], false)
 }
 
 fn get(r: &mut Round, sum: &str, part: &Path) -> Result<(), Not> {
@@ -179,6 +179,41 @@ fn who_sends_something_else_is_left_alone() {
     let renamed = Near { id: "f".repeat(32), ..liar.clone() };
     assert!(!round(&[&liar], &sum).has(&sum) && !round(&[&renamed], &sum).has(&sum));
     assert_eq!(asked.load(Ordering::SeqCst), before);
+}
+
+/// It was slow, so the internet was to go on with it, but that hasn't got it either: then the slow one is asked again. Not one that
+/// sent something wrong.
+#[test]
+fn a_slow_one_is_better_than_nothing() {
+    let _one = one();
+    let d = Dir::new("slow");
+    let all = data(7, 300_000);
+    let sum = sha256_of(&all);
+    let part = d.0.join("part");
+    let text = all.clone();
+    let (slow, _) = crooked(60, 300_000, move |ch, from| {
+        let _ = ch.send_json(&Msg::Comes { size: 300_000 });
+        for c in text[from as usize..].chunks(2_000) {
+            if ch.send_data(c, false).is_err() {
+                return;
+            }
+            std::thread::sleep(Duration::from_millis(100));
+        }
+    });
+    assert_eq!(get(&mut round(&[&slow], &sum), &sum, &part), Err(Not::Here));
+    let some = std::fs::metadata(&part).unwrap().len();
+    assert!(some > 0 && !round(&[&slow], &sum).has(&sum));
+    let last = |n: &Near, sum: &str| Round::ask_as(identity(), vec![n.clone()], &[sum.to_string()], true);
+    let mut first = None;
+    assert_eq!(last(&slow, &sum).get(&sum, &part, Else::Nothing, &|| false, &mut |n| { first.get_or_insert(n); }), Ok(()));
+    assert!(first == Some(some) && std::fs::read(&part).unwrap() == all);
+    let (liar, _) = crooked(61, 1000, |ch, from| {
+        let _ = ch.send_json(&Msg::Comes { size: 1000 });
+        sends(ch, &[1; 1000][from as usize..]);
+    });
+    std::fs::remove_file(&part).unwrap();
+    assert_eq!(get(&mut round(&[&liar], &sum), &sum, &part), Err(Not::Here));
+    assert!(!last(&liar, &sum).has(&sum));
 }
 
 /// Half of it is wrong and from one that goes away: the next one's half is good, but the whole is not. It isn't to blame.
