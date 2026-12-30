@@ -162,6 +162,7 @@ fn end(session: &str, id: &str) -> Closed {
         its.look(session, id);
         if its.0.is_empty() && play::alive_pid(id).is_none() {
             log::killed(id);
+            super::shaders::hung(session, id);
             return Closed::Force;
         }
         if Instant::now() > until {

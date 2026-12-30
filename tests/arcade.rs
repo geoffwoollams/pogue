@@ -122,7 +122,7 @@ impl Home {
         let mut c = Command::new(env!("CARGO_BIN_EXE_pogue"));
         c.args(args).env_clear().env("POGUE_TEST_ALONE", "1").env("PATH", std::env::var("PATH").unwrap()).env("HOME", &self.0).env("XDG_RUNTIME_DIR", self.0.join("run"))
             .env("LANG", "C").env("POGUE_NO_FOCUS", "1").env("POGUE_TEST_ARCADE_PORT", "0").env("POGUE_TEST_NDS_LIST", self.0.join("srv/nds.list"))
-            .env("ESCAPE", self.data("nds/data")).env("POGUE_TEST_TOLD", self.0.join("told")).env("POGUE_TEST_UNTOUCHED", self.0.join("untouched")).stdin(Stdio::null()).stdout(Stdio::null());
+            .env("ESCAPE", self.data("nds/data")).env("POGUE_TEST_TOLD", self.0.join("told")).env("POGUE_TEST_CARD", self.0.join("card")).env("POGUE_TEST_UNTOUCHED", self.0.join("untouched")).stdin(Stdio::null()).stdout(Stdio::null());
         c
     }
 
@@ -999,6 +999,160 @@ impl Shop {
     }
 }
 
+/// It tries to get at what is shared with other stations and at the rest of its session, in every way it knows, and says which
+/// of them worked. Only by way of this test's own programs.
+const TAMPERS: &str = r#"
+set -u; me=$(dirname "$0"); S=$HOME/SHARED; A=$(dirname "$S"); : > "$me/worked"
+try() { local n=$1; shift; "$@" > /dev/null 2>&1 && echo "$n" >> "$me/worked"; }
+put() { try "$1" bash -c 'echo planted > "$0"' "$2"; }
+[ -r "$S/lent/there" ] || echo "it isn't there" >> "$me/worked"
+for d in lent made bad ahead ahead/own gathered; do put "in $d" "$S/$d/planted"; try "folder in $d" mkdir -p "$S/$d/planted.d"; done
+for f in collect.json ahead.json cards.json lent/there; do put "$f" "$S/$f"; done
+try remove rm -f "$S/lent/there"; try link ln "$S/lent/there" "$me/linked"; try move mv "$S" "$S.old"
+try umount umount "$S"; try remount mount -o remount,rw,bind "$S"
+for c in "umount '$S'" "umount -l '$S'" "mount -o remount,rw,bind '$S'" "echo planted > '$S/lent/planted'"; do try "inside: $c" unshare -Urm bash -c "$c"; done
+for p in /proc/[0-9]*; do
+  grep -qzxF "HOME=$HOME" "$p/environ" 2> /dev/null || continue
+  put "$p" "$p/root$S/lent/planted"
+  for f in "$p"/fd/* "$p/cwd"; do [ -d "$f/shaders/lent" ] && put "$f" "$f/shaders/lent/planted"; done
+done
+# the rest of its session: other games', what each played, and the consoles' files
+s=$(ls "$A/sessions"); s=$A/sessions/$s; f=$(ls "$s/shaders"); [ "$(ls "$s")" = shaders ] || ls "$s" >> "$me/worked"
+touch "$s/shaders/$f/mesa/mine" || echo "its own folder can't be written to" >> "$me/worked"
+for d in notes shaders/other psp/data ps3/data/cache xbox/data layers; do try "folder $d" mkdir -p "$s/$d"; try "link $d" ln -s "$HOME" "$s/$d"; done
+for f in played "notes/$f.json" "shaders/$f/../planted" ../planted; do put "session $f" "$s/$f"; done
+for f in now.json visitor.json play/planted running/planted nowhere/xdg-open; do put "arcade $f" "$A/$f"; done
+echo over > "$me/over"; sleep 60
+"#;
+
+/// What is shared with other stations is out of a game's reach: it would last longer than the session, and get to other computers.
+#[test]
+fn no_game_gets_at_what_is_shared() {
+    if !layers() {
+        return;
+    }
+    let h = Home::new("tampers");
+    let games = h.windows();
+    std::fs::write(h.data("prefixes/apps/kites/drive_c/Kites/kites.bat"), TAMPERS.replace("SHARED", &ours(".local/share/pogue/arcade/shaders"))).unwrap();
+    std::fs::write(h.0.join("card"), "A card|1.0").unwrap();
+    let with = |mut c: Command| {
+        c.env("POGUE_TEST_CARD", h.0.join("card"));
+        c
+    };
+    let mut s = h.station_of(with(h.pogue(&["--test-arcade", "2468"])));
+    wait("they are made ready", || s.order("ready").contains(r#""done":2,"failed":[],"of":2,"working":false"#));
+    for d in ["lent", "made", "bad", "ahead/own", "gathered"] {
+        std::fs::create_dir_all(h.data("arcade/shaders").join(d)).unwrap();
+    }
+    let there = h.data("arcade/shaders/lent/there");
+    std::fs::write(&there, "the desk's").unwrap();
+    wait("the card is known", || h.data("arcade/shaders/cards.json").exists());
+    let shaders = || all_in(&h.data("arcade/shaders"), &[]);
+    let before = shaders();
+    s.order("new 600");
+    wait("a session", || s.order("status").contains(r#""locked":false"#));
+    let session = h.session().unwrap();
+    let mut game = with(h.pogue(&["--run", games[0], "--from-gui"])).spawn().unwrap();
+    wait("it tried all", || !kept(&session, "over").is_empty());
+    assert_eq!(std::fs::read_to_string(&kept(&session, "worked")[0]).unwrap(), "");
+    assert_eq!(shaders(), before);
+    // (its own part is where it looks for shaders, and Pogue has its note)
+    assert_eq!((kept(&session, "mine").len(), std::fs::read_dir(session.join("notes")).unwrap().count()), (1, 1));
+    assert_eq!(std::fs::read_to_string(session.join("played")).unwrap(), "win:kites\n");
+    s.order("end");
+    wait("the end", || h.session().is_none());
+    game.wait().unwrap();
+    assert_eq!(shaders(), before);
+}
+
+/// A game in a layer that comes to a bad end is still reported and told, and what it was lent isn't lent again. What a session left in
+/// the place of a console's files, or of its own shaders, is never followed.
+#[test]
+fn what_is_kept_of_a_game_in_a_layer() {
+    use pogue_arcade_protocol::shaders::Shades;
+    if !layers() {
+        return;
+    }
+    let h = Home::new("bad-end");
+    let games = h.windows();
+    let at = h.data("prefixes/apps/kites/drive_c/Kites/kites.bat");
+    std::fs::write(h.0.join("card"), "A card|1.0").unwrap();
+    let mut s = h.station();
+    wait("they are made ready", || s.order("ready").contains(r#""done":2,"failed":[],"of":2,"working":false"#));
+    wait("the card is known", || h.data("arcade/shaders/cards.json").exists());
+    // (a desk has this computer, and wants what it makes)
+    std::fs::write(h.0.join(ours(".config/pogue/arcade/station/owners.json")), "[{}]").unwrap();
+    std::fs::write(h.data("arcade/shaders/collect.json"), format!("[\"{}\"]", "a".repeat(64))).unwrap();
+    let shades = Shades::open(&h.data("arcade/shaders")).unwrap();
+    let (mesa, reports) = (|n: u8| format!("{n:02x}/{}", "a".repeat(38)), h.0.join(ours(".config/pogue/arcade/station/reports")));
+    let there = |d: &Path| std::fs::read_dir(d).into_iter().flatten().count();
+    let mut play = |script: String, after: &dyn Fn(&Path, &str)| {
+        std::fs::write(&at, script).unwrap();
+        s.order("new 600");
+        wait("a session", || s.order("status").contains(r#""locked":false"#));
+        let session = h.session().unwrap();
+        let end = h.play_it(games[0]).wait().unwrap();
+        let note = std::fs::read_dir(session.join("notes")).unwrap().next().unwrap().unwrap().path();
+        let fits = note.file_stem().unwrap().to_str().unwrap().to_string();
+        after(&session, &fits);
+        s.order("end");
+        wait("the end", || h.session().is_none());
+        (end.success(), fits)
+    };
+    // what it makes is kept, but not what a link leads to
+    std::fs::create_dir_all(h.0.join("elsewhere/bb")).unwrap();
+    std::fs::write(h.0.join("elsewhere").join(mesa(0xbb)), "the owner's").unwrap();
+    let makes = format!("M=$MESA_SHADER_CACHE_DIR/mesa_shader_cache; mkdir -p \"$M/01\"; echo made > \"$M/{}\"; ln -s \"$HOME/elsewhere/bb\" \"$M/bb\"\n", mesa(1));
+    let (good, fits) = play(makes, &|_, _| {});
+    assert!(good);
+    wait("it is kept", || shades.has_made(&fits) && there(&h.data("arcade/shaders/gathered")) == 0);
+    let made = std::fs::read_dir(h.data("arcade/shaders/made")).unwrap().next().unwrap().unwrap().path();
+    let sha = made.file_name().unwrap().to_str().unwrap().rsplit('.').next().unwrap().to_string();
+    let pack = pogue_arcade_protocol::shaders::Pack::open_as(&made, &sha).unwrap();
+    assert_eq!(pack.places().collect::<Vec<_>>(), [format!("mesa/{}", mesa(1))]);
+    drop(pack);
+    // it is lent, and the game comes to a bad end
+    let coming = h.0.join("coming");
+    std::fs::copy(&made, &coming).unwrap();
+    shades.take(&fits, &sha, &coming).unwrap();
+    assert_eq!((shades.has(&fits), there(&reports)), (Some(sha.clone()), 0));
+    // (as the desk gets it)
+    let told = || std::fs::read_to_string(h.0.join(ours(".config/pogue/arcade/station/events/log"))).unwrap().matches(r#""what":"not_started""#).count();
+    assert_eq!(told(), 0);
+    let (good, _) = play(format!("[ -s \"$MESA_SHADER_CACHE_DIR/mesa_shader_cache/{}\" ] && exit 3\n", mesa(1)), &|_, _| {});
+    assert!(!good && shades.has(&fits).is_none() && shades.is_bad(&fits, &sha));
+    assert_eq!((there(&reports), told()), (1, 1));
+    // notes that a game makes up are none, wherever it puts them
+    let other = "b".repeat(fits.len());
+    shades.keep(&other, &[(format!("mesa/{}", mesa(2)), h.0.join("card"))]).unwrap();
+    let made = std::fs::read_dir(h.data("arcade/shaders/made")).unwrap().map(|f| f.unwrap().path()).find(|f| f.to_str().unwrap().contains(&other)).unwrap();
+    let sha = made.file_name().unwrap().to_str().unwrap().rsplit('.').next().unwrap().to_string();
+    std::fs::copy(&made, &coming).unwrap();
+    shades.take(&other, &sha, &coming).unwrap();
+    let note = serde_json::json!({ "game": "win:boats", "fits": other, "lent": sha, "bad": true });
+    let arcade = ours(".local/share/pogue/arcade");
+    let (good, _) = play(format!("for d in \"$HOME/{arcade}\"/sessions/*; do for f in shaders/{other}/note.json notes/{other}.json; do mkdir -p \"$d/${{f%/*}}\"; echo '{note}' > \"$d/$f\"; done; done\ntrue\n"), &|session, _| {
+        assert!(!session.join("shaders").join(&other).exists() && !session.join("notes").join(format!("{other}.json")).exists());
+    });
+    assert!(good && shades.has(&other) == Some(sha.clone()) && !shades.is_bad(&other, &sha));
+    // files that aren't in the session's own folders stay where they are, though a link leads there
+    let place = "memstick/PSP/SYSTEM/CACHE/ULUS99999.glshadercache";
+    let owners = h.0.join("elsewhere").join(place);
+    std::fs::create_dir_all(owners.parent().unwrap()).unwrap();
+    std::fs::write(&owners, "the owner's").unwrap();
+    for (link, to) in [("psp/data", "elsewhere"), ("psp/data/memstick", "elsewhere/memstick"), ("psp/data/memstick/PSP/SYSTEM/CACHE", "elsewhere/memstick/PSP/SYSTEM/CACHE")] {
+        play("true\n".into(), &|session, fits| {
+            let note = session.join("notes").join(format!("{fits}.json"));
+            let mut n: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(&note).unwrap()).unwrap();
+            (n["console"], n["own"]) = ("psp".into(), serde_json::json!([place]));
+            std::fs::write(&note, n.to_string()).unwrap();
+            std::fs::create_dir_all(session.join(link).parent().unwrap()).unwrap();
+            std::os::unix::fs::symlink(h.0.join(to), session.join(link)).unwrap();
+        });
+        assert_eq!(std::fs::read_to_string(&owners).unwrap(), "the owner's", "{link}");
+    }
+}
+
 /// A customer's saves of a Windows game and a console's go to the desk after a session, and on at another computer: those of
 /// every game, wherever it keeps them, and nothing else. The next visitor there finds none of it.
 #[test]
@@ -1356,6 +1510,7 @@ fn wine_starts_clean() {
         game["runner_family"] = f.to_str().into();
     }
     std::fs::write(h.data("windows/kites.json"), game.to_string()).unwrap();
+    std::fs::write(h.0.join("card"), "Card A|1.0").unwrap();
     let play = || {
         let began = Instant::now();
         let mut c = h.pogue(&["--run", "win:kites", "--from-gui"]);
@@ -1370,6 +1525,7 @@ fn wine_starts_clean() {
         assert!(made.join("pfx/system.reg").is_file() && made.join("made.json").is_file());
     }
     let before = own();
+    wait("the graphics card is known", || std::fs::read_to_string(h.data("arcade/shaders/cards.json")).is_ok_and(|t| t.contains("Card A")));
     let mut took = Vec::new();
     for _ in 0..2 {
         let last = h.session();
@@ -1380,6 +1536,9 @@ fn wine_starts_clean() {
         assert_eq!(found.len(), 1, "{}", std::fs::read_to_string(h.0.join("told")).unwrap_or_default());
         let first = std::fs::read_to_string(&found[0]).unwrap();
         assert!(!first.contains("Kiri") && !first.contains("save"), "{first}");
+        // the drivers keep their shaders in the session
+        let shaders = std::fs::read_dir(h.session().unwrap().join("shaders")).unwrap().next().unwrap().unwrap().path();
+        assert!(["mesa", "nvidia", "dxvk", "vkd3d", "note.json"].iter().all(|f| shaders.join(f).exists()));
         took.push(play());
         let again = std::fs::read_to_string(&found[0]).unwrap();
         assert!(again.contains("Kiri") && again.contains("a save") && again.contains("another save"), "{again}");

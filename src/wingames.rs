@@ -1577,7 +1577,9 @@ pub fn check_boot(rt: &Runtime) -> Result<(), String> {
 /// The file Pogue writes to ask a booted Windows to shut down ("shutdown") or to force quit it ("force"), which winevdm
 /// reads (WINEDOSBOX_STOP_FILE).
 pub fn stop_file(key: &str) -> PathBuf {
-    paths::play_dir().join(format!("{key}.stop"))
+    // (the game reads it, and has it by its name)
+    let dir = if crate::arcade::is_on() { crate::arcade::play_dir() } else { paths::play_dir() };
+    dir.join(format!("{key}.stop"))
 }
 
 /// The `--run` mode's work for a whole Windows: `winevdm --boot` with its settings, waited for. Stop asks Windows to
@@ -1626,7 +1628,7 @@ fn run_os(rt: &Runtime, g: &WinGame, key: &str, session: play::Session) -> play:
         None => None,
     };
     let stop = stop_file(key);
-    let _ = std::fs::remove_file(&stop);
+    let _ = std::fs::remove_file(crate::arcade::layer::real(stop.clone()));
     if !crate::uwp::ready_prefix(rt, &g.prefix) {
         return session.finish(-1, true, Some(log), None, None);
     }

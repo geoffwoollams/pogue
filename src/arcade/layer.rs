@@ -2,8 +2,10 @@
 //!
 //! Before the game starts, its `--run` process moves into a view of the disk of its own (user and mount namespaces, which need
 //! no administrator) with an overlay over the home folder, other disks mounted in it, and the places outside it that the game
-//! uses. The game and Wine see everything where it always is, but what they change is in `sessions/<id>/layers/<game>`. Only
-//! arcade mode's own files and the logs stay the real ones there, as the library reads them. Other disks can't be written to.
+//! uses. The game and Wine see everything where it always is, but what they change is in `sessions/<id>/layers/<game>`. The logs stay
+//! the real ones there, as the library reads them. Other disks can't be written to, nor what arcade mode keeps
+//! beside them; of the session a game has only what is its own. The `--run` process itself still gets at all of it, by a folder that it
+//! opened before (`real`).
 //!
 //! The library isn't in that view: what it starts for a running game goes in by `join`.
 use crate::paths;
@@ -14,7 +16,7 @@ use std::os::unix::ffi::OsStrExt;
 use std::os::unix::process::CommandExt;
 use std::path::{Component, Path, PathBuf};
 use std::process::{Command, Stdio};
-use std::sync::Mutex;
+use std::sync::{Mutex, OnceLock};
 
 /// A mounted file system, from /proc/self/mountinfo.
 #[derive(Debug, PartialEq, Clone)]
@@ -164,17 +166,44 @@ pub fn uppers(session: &Path, id: &str, needed: &[PathBuf]) -> io::Result<Vec<(P
     Ok(plan_here(needed)?.1.into_iter().map(|o| { let up = layers.join(name_of(&o.to_string_lossy())).join("up"); (o, up) }).collect())
 }
 
-/// Move this process into the game's view. `needed`: where its files are. Everything before this has to be on one thread.
-pub fn enter(session: &Path, id: &str, needed: &[PathBuf]) -> Result<(), String> {
+/// Arcade mode's folder by its name, and as it was opened before this process had a view of its own. Its programs don't get it,
+/// and may not look into this process: it could do more in that view than they can.
+static REAL: OnceLock<Vec<(PathBuf, OwnedFd)>> = OnceLock::new();
+
+/// A file or folder of arcade mode's own for this process itself, also in a game's view. Never for what it starts.
+pub fn real(p: PathBuf) -> PathBuf {
+    REAL.get().into_iter().flatten().find_map(|(name, fd)| Some(PathBuf::from(held(fd)).join(p.strip_prefix(name).ok()?))).unwrap_or(p)
+}
+
+/// An empty folder over this one, with `kept` of what was there: each a folder, by its place below it.
+fn hide(at: &Path, kept: &[(PathBuf, OwnedFd)]) -> io::Result<()> {
+    mount(Some(c"tmpfs"), &c(at)?, Some(c"tmpfs"), libc::MS_NOSUID | libc::MS_NODEV, Some(c"mode=0700,size=1m"))?;
+    for (place, fd) in kept {
+        let to = at.join(place);
+        std::fs::create_dir_all(&to)?;
+        mount(Some(&c(held(fd))?), &c(&to)?, None, libc::MS_BIND, None)?;
+    }
+    read_only(at)
+}
+
+/// Move this process into the game's view. `needed`: where its files are; `own`: the folders of the session that it may write to.
+/// Everything before this has to be on one thread.
+pub fn enter(session: &Path, id: &str, needed: &[PathBuf], own: &[PathBuf]) -> Result<(), String> {
     let go = || -> io::Result<()> {
         let (home, over, shut) = plan_here(needed)?;
         let layers = dir_of(session, id);
         std::fs::create_dir_all(&layers)?;
         let layers = std::fs::canonicalize(layers)?;
-        let own = [super::dir(), super::config_dir(), crate::play::own_logs()];
-        for o in &own {
+        let (data, set, logs) = (super::dir(), super::config_dir(), crate::play::own_logs());
+        for o in [&data, &set, &logs].into_iter().chain(own) {
             std::fs::create_dir_all(o)?;
         }
+        let sessions = std::fs::canonicalize(super::sessions())?;
+        let own = own.iter().map(|o| {
+            let o = std::fs::canonicalize(o)?;
+            let place = o.strip_prefix(&sessions).map_err(io::Error::other)?.to_path_buf();
+            Ok((o, place))
+        }).collect::<io::Result<Vec<_>>>()?;
         let uppers = over.iter().map(|o| layers.join(name_of(&o.to_string_lossy()))).collect::<Vec<_>>();
         for u in &uppers {
             std::fs::create_dir_all(u)?;
@@ -185,10 +214,12 @@ pub fn enter(session: &Path, id: &str, needed: &[PathBuf]) -> Result<(), String>
             std::fs::create_dir_all(t)?;
         }
         let here = std::env::current_dir().ok();
+        let opened = vec![(data.clone(), hold(&data)?)];
         own_view()?;
         let tmp = tmp.map(|t| hold(&t)).transpose()?;
         // (opened in the new view, where they can be mounted; by name they can't be reached once the home folder is covered)
-        let real = own.iter().map(|o| Ok((hold(o)?, std::fs::canonicalize(o)?))).collect::<io::Result<Vec<_>>>()?;
+        let real = [&data, &set, &logs].into_iter().map(|o| Ok((hold(o)?, std::fs::canonicalize(o)?))).collect::<io::Result<Vec<_>>>()?;
+        let own = own.into_iter().map(|(o, place)| Ok((place, hold(&o)?))).collect::<io::Result<Vec<_>>>()?;
         let lower = over.iter().map(|o| hold(o)).collect::<io::Result<Vec<_>>>()?;
         let uppers = uppers.iter().map(|u| hold(u)).collect::<io::Result<Vec<_>>>()?;
         for ((o, l), u) in over.iter().zip(&lower).zip(&uppers) {
@@ -197,6 +228,8 @@ pub fn enter(session: &Path, id: &str, needed: &[PathBuf]) -> Result<(), String>
         for (fd, at) in &real {
             mount(Some(&c(held(fd))?), &c(at)?, None, libc::MS_BIND | libc::MS_REC, None)?;
         }
+        read_only(&std::fs::canonicalize(&data)?)?;
+        hide(&sessions, &own)?;
         for s in &shut {
             // (one that this account can't even look into is no matter)
             match read_only(s) {
@@ -209,6 +242,7 @@ pub fn enter(session: &Path, id: &str, needed: &[PathBuf]) -> Result<(), String>
         }
         // (the folder it was started in is the uncovered one)
         let _ = std::env::set_current_dir(here.unwrap_or(home));
+        let _ = REAL.set(opened);
         Ok(())
     };
     go().map_err(|e| e.to_string())

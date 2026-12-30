@@ -100,7 +100,7 @@ pub fn runners() -> PathBuf {
 pub fn play_dir() -> PathBuf {
     // (visitors' games have markers and records of their own)
     if crate::arcade::is_on() {
-        return crate::arcade::play_dir();
+        return crate::arcade::own_play_dir();
     }
     gui_data().join("play")
 }

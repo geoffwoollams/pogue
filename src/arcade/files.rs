@@ -159,6 +159,9 @@ fn look(f: &SharedFile) -> Look {
     if f.kind == FileKind::Own {
         return super::own::look(f);
     }
+    if f.kind == FileKind::Shaders {
+        return super::shaders::look(f);
+    }
     if f.kind != FileKind::Published {
         return Look::NoUse;
     }
@@ -212,6 +215,9 @@ fn look(f: &SharedFile) -> Look {
 pub(crate) fn take(f: &SharedFile, file: &Path) -> Put {
     if f.kind == FileKind::Own {
         return super::own::take(f, file);
+    }
+    if f.kind == FileKind::Shaders {
+        return super::shaders::take(f, file);
     }
     // (what somebody waits for is laid there first: where it belongs is out of the reach of a game's own view)
     let ask = wanted().join(&f.sha256);

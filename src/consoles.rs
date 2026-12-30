@@ -1908,6 +1908,7 @@ pub fn run(c: Console, g: &Game) -> play::Outcome {
         if let Err(e) = crate::instances::for_a_visitor(c, &k) {
             return session.failed(1, t!("its files couldn't be made ready: {error}", error = e), None);
         }
+        crate::arcade::shaders::lend_own(c);
     } else {
         c.all_data().iter().for_each(|d| crate::history::ready(d));
     }
@@ -2000,6 +2001,9 @@ pub fn run(c: Console, g: &Game) -> play::Outcome {
     }
     if exit != 0 && !stopped {
         return session.failed(exit, c.why_it_ended(&wrote, crashed), Some(log));
+    }
+    if exit == 0 {
+        crate::arcade::shaders::ended(c);
     }
     session.finish(if stopped { 0 } else { exit }, stopped, Some(log), None, None)
 }

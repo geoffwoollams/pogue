@@ -23,6 +23,7 @@ pub mod ready;
 pub mod saves;
 pub mod session;
 pub mod setup;
+pub mod shaders;
 pub mod stuck;
 pub mod touched;
 pub mod updates;
@@ -69,6 +70,10 @@ pub fn time_left_file() -> PathBuf {
 pub fn play_dir() -> PathBuf {
     dir().join("play")
 }
+/// `play_dir` for Pogue itself, also where a game can't write to it.
+pub fn own_play_dir() -> PathBuf {
+    layer::real(play_dir())
+}
 fn session_dir(session: &str) -> Option<PathBuf> {
     (!session.is_empty() && session.len() <= 64 && session.bytes().all(|b| b.is_ascii_alphanumeric())).then(|| sessions().join(session))
 }
@@ -81,6 +86,7 @@ fn station_dir() -> PathBuf {
 /// A game went wrong: the report on it waits for the owner's desk (Pogue Manager), which alone can send it to Pogue's
 /// developer. From the game's own `--run` process, so that it is kept whatever becomes of the library.
 pub fn keep_report(app: &crate::apps::App, wine: &str, o: &play::Outcome) {
+    shaders::spoiled();
     let json = crate::crash_report::to_send(app, wine, o.log.as_deref().unwrap_or(Path::new("")));
     if let Err(e) = pogue_arcade_protocol::reports::keep(&station_dir(), app.title(), o.crash.is_some(), json.to_string().as_bytes()) {
         eprintln!("pogue: {e}");
@@ -545,9 +551,12 @@ pub fn enter(id: &str) -> Result<(), String> {
     ready::wait();
     saves::plays(&folder, id);
     links_lead_nowhere();
+    let lent = shaders::lend(&folder, id);
     // (before the first thread)
     if place_of(id) == Place::Layer {
-        layer::enter(&folder, id, &places_of(id)).map_err(|e| t!("what you do in this game couldn't be kept apart from the computer's own files: {error}", error = e))?;
+        // (a Linux game's own home is there)
+        let home = crate::others::source_of(id).and_then(Console::of).map(|c| folder.join(c.source().key()));
+        layer::enter(&folder, id, &places_of(id), &lent.into_iter().chain(home).collect::<Vec<_>>()).map_err(|e| t!("what you do in this game couldn't be kept apart from the computer's own files: {error}", error = e))?;
     }
     let _ = VISITOR.set(folder);
     std::thread::spawn(move || mind(&session));
@@ -911,6 +920,8 @@ impl Mode {
         o.files = Some(files::options(between.clone()));
         o.contents = Some(contents::options(between.clone(), move || wakes_too()));
         o.gives = Some(gives::options(between.clone()));
+        o.shaders = Some(shaders::options());
+        shaders::keep_gathered();
         o.has_code = Some(Arc::new(|| code().is_set()));
         o.close_after = Some(Arc::new(|| Config::load().closes_after()));
         let arcade = Arcade::start(o, Arc::new(side)).map(Arc::new);
@@ -1223,6 +1234,7 @@ fn end(session: &str) {
     let _ = std::fs::remove_file(visitor_file());
     close_games(session);
     let Some(folder) = session_dir(session) else { return };
+    shaders::gather(&folder);
     let until = Instant::now() + Duration::from_secs(5);
     while folder.symlink_metadata().is_ok() && Instant::now() < until {
         remove(&folder);
@@ -1230,6 +1242,7 @@ fn end(session: &str) {
             std::thread::sleep(Duration::from_millis(200));
         }
     }
+    shaders::keep_gathered();
 }
 
 fn is_folder(p: &Path) -> bool {

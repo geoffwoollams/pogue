@@ -72,7 +72,7 @@ fn mine() -> MutexGuard<'static, Option<(Game, Option<String>, bool)>> {
 }
 
 fn running() -> PathBuf {
-    dir().join("running")
+    super::layer::real(dir().join("running"))
 }
 fn file(key: &str) -> PathBuf {
     running().join(format!("{key}.json"))
