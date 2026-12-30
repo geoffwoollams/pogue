@@ -286,14 +286,13 @@ impl Gui {
             Some(f) if f < size.saturating_add(256 << 20) => t!("There isn't room: unpacked, it takes about {size}, and {free} are free.", size = util::human_size(size), free = util::human_size(f)),
             _ => t!("Unpacked, it takes about {size}.", size = util::human_size(size)),
         });
-        ui.add_space(8.0);
-        ui.horizontal(|ui| {
+        super::theme::buttons(ui, |ui| {
             if ui.button(RichText::new(t!("Unpack and add")).bold()).clicked() {
                 archives.iter().for_each(|(p, ..)| self.folder_open(p.clone()));
                 return Outcome::Close;
             }
             if ui.button(t!("Cancel")).clicked() { Outcome::Close } else { Outcome::Keep }
-        }).inner
+        })
     }
 
     /// Install something of the list. An archive is unpacked beside itself first.
@@ -435,25 +434,22 @@ impl Gui {
         super::theme::headline(ui, t!("Folder for new games"));
         ui.dim(t!("Games you receive go here. It has a folder for each console: games you put there are added to the library. Changing it doesn't move anything."));
         let dir = self.settings.games_dir();
-        ui.horizontal(|ui| {
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if self.settings.games_folder.is_some() && ui.button(t!("Reset")).on_hover_text(util::short(&crate::paths::default_games_dir())).clicked() {
-                    self.games_folder_chosen(None);
-                }
-                if ui.button(t!("Change…")).clicked() {
-                    self.pick(Pick::GamesFolder);
-                }
-                if ui.add_enabled(is_folder(ui, &dir) == Some(true), egui::Button::new(t!("Open"))).clicked() {
-                    util::open_path(&dir);
-                }
-                ui.with_layout(egui::Layout::top_down(egui::Align::Min), |ui| {
-                    ui.spacing_mut().item_spacing.y = 3.0;
-                    ui.add(egui::Label::new(RichText::new(util::short(&dir)).strong()).truncate());
-                    if let Some(w) = self.folders.list.iter().find(|w| w.root == dir) {
-                        how_it_is(ui, &w.status);
-                    }
-                });
-            });
+        let status = self.folders.list.iter().find(|w| w.root == dir).map(|w| w.status.clone());
+        super::theme::row(ui, |ui| {
+            if self.settings.games_folder.is_some() && ui.button(t!("Reset")).on_hover_text(util::short(&crate::paths::default_games_dir())).clicked() {
+                self.games_folder_chosen(None);
+            }
+            if ui.button(t!("Change…")).clicked() {
+                self.pick(Pick::GamesFolder);
+            }
+            if ui.add_enabled(is_folder(ui, &dir) == Some(true), egui::Button::new(t!("Open"))).clicked() {
+                util::open_path(&dir);
+            }
+        }, |ui| {
+            ui.add(egui::Label::new(RichText::new(util::short(&dir)).strong()).truncate());
+            if let Some(s) = &status {
+                how_it_is(ui, s);
+            }
         });
         if let Some(w) = self.folders.list.iter().find(|w| w.root == dir) {
             what_is_wrong(ui, &w.status);
@@ -473,23 +469,19 @@ impl Gui {
         for w in self.folders.list.iter().filter(|w| self.settings.library_folders.contains(&w.root)) {
             let s = &w.status;
             ui.push_id(&w.root, |ui| {
-                ui.horizontal(|ui| {
-                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        if ui.button(t!("Remove")).on_hover_text(t!("Pogue will no longer look through this folder. Its games stay in the library.")).clicked() {
-                            remove = Some(w.root.clone());
-                        }
-                        if ui.button("⟳").on_hover_text(t!("Look through it again now")).clicked() {
-                            w.look(true);
-                        }
-                        if ui.add_enabled(s.here == Some(true), egui::Button::new(t!("Open"))).clicked() {
-                            util::open_path(&w.root);
-                        }
-                        ui.with_layout(egui::Layout::top_down(egui::Align::Min), |ui| {
-                            ui.spacing_mut().item_spacing.y = 3.0;
-                            ui.add(egui::Label::new(RichText::new(w.root.display().to_string()).strong()).truncate());
-                            how_it_is(ui, s);
-                        });
-                    });
+                super::theme::row(ui, |ui| {
+                    if ui.button(t!("Remove")).on_hover_text(t!("Pogue will no longer look through this folder. Its games stay in the library.")).clicked() {
+                        remove = Some(w.root.clone());
+                    }
+                    if ui.button("⟳").on_hover_text(t!("Look through it again now")).clicked() {
+                        w.look(true);
+                    }
+                    if ui.add_enabled(s.here == Some(true), egui::Button::new(t!("Open"))).clicked() {
+                        util::open_path(&w.root);
+                    }
+                }, |ui| {
+                    ui.add(egui::Label::new(RichText::new(w.root.display().to_string()).strong()).truncate());
+                    how_it_is(ui, s);
                 });
                 what_is_wrong(ui, s);
             });

@@ -165,8 +165,7 @@ impl Gui {
             });
         }
         ui.dim(t!("This is done once. Your desktop asks for your password next; Pogue never sees it."));
-        ui.add_space(8.0);
-        ui.horizontal(|ui| {
+        super::theme::buttons(ui, |ui| {
             if ui.button(RichText::new(t!("Continue")).bold()).clicked() {
                 self.android.files.extend(files.iter().cloned());
                 self.android.play = play.clone();
@@ -175,7 +174,7 @@ impl Gui {
                 return Outcome::Close;
             }
             if ui.button(t!("Cancel")).clicked() { Outcome::Close } else { Outcome::Keep }
-        }).inner
+        })
     }
 
     /// Uninstall's question: the game always goes, its saves if the player wants that.
@@ -189,8 +188,7 @@ impl Gui {
         } else {
             ui.dim(t!("Its saves are kept, and are there again once you install it again."));
         }
-        ui.add_space(8.0);
-        ui.horizontal(|ui| {
+        super::theme::buttons(ui, |ui| {
             let running = self.is_running(app);
             if ui.add_enabled(!running, egui::Button::new(RichText::new(t!("Uninstall")).color(super::theme::red(ui))))
                 .on_disabled_hover_text(t!("Close the game first")).clicked() {
@@ -198,7 +196,7 @@ impl Gui {
                 return Outcome::Close;
             }
             if ui.button(t!("Cancel")).clicked() { Outcome::Close } else { Outcome::Keep }
-        }).inner
+        })
     }
 
     fn remove_android(&mut self, app: &App, saves: bool) {

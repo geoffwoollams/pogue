@@ -96,6 +96,10 @@ const MENU_PAD: i8 = 10;
 pub const CARD_PAD: Margin = Margin::symmetric(18, 14);
 /// Tick boxes and radio buttons.
 const TICK: f32 = 20.0;
+/// Between the name of a field or a list and what it names.
+const NEAR: f32 = 5.0;
+/// Above the buttons at the foot of a window.
+const ABOVE_BUTTONS: f32 = 8.0;
 /// The top bar: around its controls, and between them.
 pub const BAR_PAD: Margin = Margin::symmetric(12, 7);
 pub const BAR_GAP: f32 = 6.0;
@@ -348,6 +352,11 @@ pub fn page(ctx: &egui::Context) -> egui::Frame {
     egui::Frame::central_panel(&ctx.style()).inner_margin(DIALOG_PAD)
 }
 
+/// The frame of a window in front of the others.
+pub fn window(ctx: &egui::Context) -> egui::Frame {
+    egui::Frame::window(&ctx.style()).inner_margin(DIALOG_PAD)
+}
+
 /// How much room there is in a window for what is in it.
 pub fn room(ctx: &egui::Context) -> egui::Vec2 {
     ctx.screen_rect().size() - DIALOG_PAD.sum() - egui::Vec2::splat(2.0 * DIALOG_EDGE)
@@ -358,18 +367,62 @@ fn lines(ctx: &egui::Context) -> f32 {
     if ctx.screen_rect().height() < 700.0 { 9.0 } else { 11.0 }
 }
 
+/// Where the part of a window that scrolls is: the window's upper end, the part's lower end, and how much is below it.
+#[derive(Clone, Copy, Default)]
+struct Part {
+    top: f32,
+    end: Option<f32>,
+    below: f32,
+}
+fn part_id() -> egui::Id {
+    egui::Id::new("the part that scrolls")
+}
+
+/// What is in a window: it scrolls when it is too high for the screen, all of it or only its part in `scrolls`.
+fn whole<R>(ui: &mut Ui, high: f32, add: impl FnOnce(&mut Ui) -> R) -> R {
+    egui::ScrollArea::vertical().id_salt("whole").drag_to_scroll(false).max_height(high).min_scrolled_height(high)
+        .show(ui, |ui| super::in_view(ui, |ui| {
+            ui.set_width(ui.available_width());
+            ui.spacing_mut().item_spacing.y = lines(ui.ctx());
+            let known = ui.id().with("below");
+            let below = ui.data(|d| d.get_temp::<f32>(known)).unwrap_or(0.0);
+            let top = ui.min_rect().top();
+            ui.data_mut(|d| d.insert_temp(part_id(), Part { top, end: None, below }));
+            let r = add(ui);
+            let end = ui.data_mut(|d| d.remove_temp::<Part>(part_id())).and_then(|p| p.end);
+            if let Some(now) = end.map(|e| ui.min_rect().bottom() - e).filter(|n| (n - below).abs() > 0.5) {
+                // (how high that is is known only now)
+                ui.data_mut(|d| d.insert_temp(known, now));
+                ui.ctx().request_discard("the buttons under what scrolls");
+            }
+            r
+        })).inner
+}
+
+/// The part of a window that scrolls when the window is too high for the screen, or this for `most`: what stands above and
+/// below it, as the window's buttons, stays in sight. One in a window.
+pub fn scrolls<R>(ui: &mut Ui, most: f32, add: impl FnOnce(&mut Ui) -> R) -> R {
+    let part = ui.data(|d| d.get_temp::<Part>(part_id())).unwrap_or(Part { top: ui.min_rect().top(), end: None, below: 0.0 });
+    let above = ui.cursor().top() - part.top;
+    let high = (room(ui.ctx()).y - above - part.below - 1.0).max(90.0).min(most);
+    let shown = egui::ScrollArea::vertical().id_salt("part").drag_to_scroll(false).max_height(high).min_scrolled_height(high)
+        .auto_shrink([false, true]).show(ui, |ui| super::in_view(ui, add));
+    ui.data_mut(|d| d.insert_temp(part_id(), Part { end: Some(ui.min_rect().bottom()), ..part }));
+    shown.inner
+}
+
+/// The buttons at the foot of a window.
+pub fn buttons<R>(ui: &mut Ui, add: impl FnOnce(&mut Ui) -> R) -> R {
+    ui.add_space(ABOVE_BUTTONS);
+    ui.horizontal_wrapped(add).inner
+}
+
 /// A window in front of everything, as wide as `width` where the screen has the room; it scrolls when it is too high for it.
 pub fn modal<R>(ctx: &egui::Context, id: impl std::hash::Hash, width: f32, add: impl FnOnce(&mut Ui) -> R) -> egui::ModalResponse<R> {
     let room = room(ctx);
-    let frame = egui::Frame::window(&ctx.style()).inner_margin(DIALOG_PAD);
-    egui::Modal::new(egui::Id::new(id)).frame(frame).show(ctx, |ui| {
+    egui::Modal::new(egui::Id::new(id)).frame(window(ctx)).show(ctx, |ui| {
         ui.set_width(width.min(room.x));
-        egui::ScrollArea::vertical().id_salt("whole").drag_to_scroll(false).max_height(room.y).min_scrolled_height(room.y)
-            .show(ui, |ui| super::in_view(ui, |ui| {
-            ui.set_width(ui.available_width());
-            ui.spacing_mut().item_spacing.y = lines(ui.ctx());
-            add(ui)
-        })).inner
+        whole(ui, room.y, add)
     })
 }
 
@@ -378,16 +431,11 @@ pub fn modal<R>(ctx: &egui::Context, id: impl std::hash::Hash, width: f32, add: 
 pub fn asking(ctx: &egui::Context, id: impl std::hash::Hash, width: f32, at: egui::Vec2, add: impl FnOnce(&mut Ui)) {
     let room = room(ctx);
     egui::Window::new("").id(egui::Id::new(id)).title_bar(false).resizable(false).order(egui::Order::Foreground)
-        .frame(egui::Frame::window(&ctx.style()).inner_margin(DIALOG_PAD))
+        .frame(window(ctx))
         .pivot(egui::Align2::CENTER_CENTER).default_pos(ctx.screen_rect().center() + at)
         .show(ctx, |ui| {
             ui.set_width(width.min(room.x));
-            egui::ScrollArea::vertical().id_salt("whole").drag_to_scroll(false).max_height(room.y).min_scrolled_height(room.y)
-                .show(ui, |ui| super::in_view(ui, |ui| {
-                    ui.set_width(ui.available_width());
-                    ui.spacing_mut().item_spacing.y = lines(ui.ctx());
-                    add(ui)
-                }))
+            whole(ui, room.y, add)
         });
 }
 
@@ -432,6 +480,88 @@ pub fn headline(ui: &mut Ui, text: impl Into<String>) {
         ui.add_space(9.0);
     }
     ui.label(RichText::new(text).bold());
+}
+
+/// A line of `words` with `buttons` at its end (the last one first), each in the middle of the other's height.
+pub fn row(ui: &mut Ui, buttons: impl FnOnce(&mut Ui), words: impl FnOnce(&mut Ui)) {
+    let id = ui.next_auto_id().with("row");
+    let known = ui.data(|d| d.get_temp::<f32>(id));
+    let was = known.unwrap_or(0.0);
+    let high = was.max(HIGH);
+    ui.allocate_ui_with_layout(vec2(ui.available_width(), high), egui::Layout::right_to_left(egui::Align::Center), |ui| {
+        ui.set_min_height(high);
+        buttons(ui);
+        ui.with_layout(egui::Layout::top_down(egui::Align::Min), |ui| {
+            ui.add_space((high - was) / 2.0);
+            let now = ui.scope(|ui| {
+                ui.spacing_mut().interact_size.y = 0.0;
+                ui.spacing_mut().item_spacing.y = 3.0;
+                words(ui);
+            }).response.rect.height();
+            if known.is_none_or(|w| (w - now).abs() > 0.5) {
+                // (how high they are is known only now)
+                ui.data_mut(|d| d.insert_temp(id, now));
+                ui.ctx().request_discard("words beside buttons");
+            }
+        });
+    });
+}
+
+/// A field or a drop-down list with its name above it. (Beside it, no two of them would begin at the same place.)
+pub fn named<R>(ui: &mut Ui, name: impl Into<WidgetText>, about: &str, add: impl FnOnce(&mut Ui) -> R) -> R {
+    let r = ui.vertical(|ui| {
+        let gap = std::mem::replace(&mut ui.spacing_mut().item_spacing.y, NEAR);
+        ui.label(name);
+        ui.spacing_mut().item_spacing.y = gap;
+        add(ui)
+    });
+    if !about.is_empty() {
+        r.response.on_hover_text(about);
+    }
+    r.inner
+}
+
+/// How wide a drop-down list is that takes all the room there is.
+pub fn full(ui: &Ui) -> f32 {
+    ui.available_width().max(60.0)
+}
+
+/// Choices to pick one of, under what they are for.
+pub fn choices<R>(ui: &mut Ui, name: &str, about: &str, add: impl FnOnce(&mut Ui) -> R) -> R {
+    let r = ui.label(name);
+    if !about.is_empty() {
+        r.on_hover_text(about);
+    }
+    ui.indent(name, add).inner
+}
+
+/// A tick box or a radio button with where the thing is under its words, and some room before the next.
+pub fn with_path<R>(ui: &mut Ui, path: &std::path::Path, add: impl FnOnce(&mut Ui) -> R) -> R {
+    let r = ui.vertical(|ui| {
+        ui.spacing_mut().item_spacing.y = 0.0;
+        let r = add(ui);
+        ui.spacing_mut().interact_size.y = 0.0;
+        ui.horizontal(|ui| {
+            ui.add_space(TICK + ui.spacing().icon_spacing);
+            let c = dim(ui);
+            ui.add(egui::Label::new(RichText::new(path.display().to_string()).color(c).size(SMALL)).truncate());
+        });
+        r
+    }).inner;
+    ui.add_space(3.0);
+    r
+}
+
+/// One of several things listed: its further lines begin under the first one's words.
+pub fn point(ui: &mut Ui, text: impl Into<RichText>) -> egui::Response {
+    let text = text.into();
+    ui.scope(|ui| {
+        ui.spacing_mut().interact_size.y = 0.0;
+        ui.horizontal_top(|ui| {
+            ui.label("•");
+            ui.add(egui::Label::new(text).wrap());
+        }).response
+    }).inner
 }
 
 /// A box with round corners for things that belong together, in a window.

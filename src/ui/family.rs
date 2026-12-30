@@ -75,14 +75,6 @@ fn older(p: &Peer) -> bool {
     p.pogue != crate::selfinstall::VERSION && crate::github::newer(family::SINCE, &p.pogue)
 }
 
-/// A point of what connecting means.
-fn point(ui: &mut egui::Ui, text: &str) {
-    ui.horizontal_top(|ui| {
-        ui.label("•");
-        ui.add(egui::Label::new(text).wrap());
-    });
-}
-
 fn on_list(kinds: &BTreeSet<String>, g: &parts::Group) -> bool {
     kinds.contains(&g.label)
 }
@@ -250,10 +242,10 @@ impl Gui {
     }
 
     fn what_it_means(&self, ui: &mut egui::Ui, name: &str) {
-        point(ui, t!("From then on, {name} can see the games on this computer and copy them at any time, without asking you. You can do the same there.", name).as_ref());
-        point(ui, t!("Your saves, play time and player name aren't shared, and neither are games you have hidden. Nobody can change or delete anything on the other computer."));
-        point(ui, t!("DOS and Windows 3.x games keep their saves in their own folder: those come along with the game."));
-        point(ui, t!("Either of you can disconnect at any time."));
+        super::theme::point(ui, t!("From then on, {name} can see the games on this computer and copy them at any time, without asking you. You can do the same there.", name).to_string());
+        super::theme::point(ui, t!("Your saves, play time and player name aren't shared, and neither are games you have hidden. Nobody can change or delete anything on the other computer."));
+        super::theme::point(ui, t!("DOS and Windows 3.x games keep their saves in their own folder: those come along with the game."));
+        super::theme::point(ui, t!("Either of you can disconnect at any time."));
     }
 
     // ------------------------------------------------------------------------------------------------------ the window

@@ -15,11 +15,18 @@ impl Gui {
         };
         let area = ctx.screen_rect().shrink(32.0);
         let mut open = true;
-        egui::Window::new(crate::i18n::tr(&j.title).to_string()).id(egui::Id::new("job output")).open(&mut open)
-            .collapsible(false).constrain_to(area).pivot(egui::Align2::CENTER_CENTER).default_pos(area.center())
-            .default_size(egui::vec2(760.0_f32.min(area.width() - 36.0), 420.0_f32.min(area.height() - 110.0)))
+        let most = theme::room(ctx).min(area.size() - egui::vec2(56.0, 48.0));
+        egui::Window::new("").id(egui::Id::new("job output")).title_bar(false).frame(theme::window(ctx))
+            .constrain_to(area).pivot(egui::Align2::CENTER_CENTER).default_pos(area.center())
+            .default_size(egui::vec2(760.0_f32.min(most.x), 460.0_f32.min(most.y)))
             .resizable(true)
             .show(ctx, |ui| {
+                ui.horizontal(|ui| ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    open = !super::close_button(ui, t!("Close")).clicked();
+                    ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                        ui.add(egui::Label::new(RichText::new(crate::i18n::tr(&j.title)).heading()).truncate().selectable(false));
+                    });
+                }));
                 ui.horizontal(|ui| {
                     let (state, color) = match &j.state {
                         JobState::Queued => (t!("Waiting").to_string(), theme::dim(ui)),
@@ -68,16 +75,28 @@ impl Gui {
             if first {
                 self.ready_inline(ui);
             }
+            let mut stop = None;
             for j in self.jobs.list.iter().filter(|j| ids.contains(&j.id) && !first) {
                 ui.add_space(6.0);
                 ui.label(RichText::new(crate::i18n::tr(&j.title)).bold());
                 ui.add(egui::Label::new(RichText::new(&j.step).color(theme::dim(ui))).truncate());
-                ui.add(match j.progress {
-                    Some(p) => theme::counted(p).show_percentage(),
-                    None => theme::counted(0.0),
-                });
+                ui.horizontal(|ui| ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    // (what comes from another computer can be stopped)
+                    if j.cancel.is_some() && j.state == JobState::Running && ui.add_enabled(!j.stopped(), egui::Button::new(t!("Stop"))).clicked() {
+                        stop = Some(j.id);
+                    }
+                    ui.add(match j.progress {
+                        Some(p) => theme::counted(p).show_percentage(),
+                        None => theme::counted(0.0),
+                    });
+                }));
             }
-            self.coming_inline(ui);
+            if let Some(id) = stop {
+                self.jobs.cancel(id);
+            }
+            if first {
+                self.coming_inline(ui);
+            }
             ui.add_space(6.0);
             ui.dim(if first { t!("Your library opens once Windows games are ready. The rest goes on in the background.") } else { t!("Games can't be started until this finishes.") });
             if let Some(j) = self.jobs.list.iter().filter(|j| ids.contains(&j.id)).last() {

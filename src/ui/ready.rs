@@ -21,7 +21,7 @@ const STAY_UPDATED: f64 = 3.0;
 /// From the last download's end to another try of what failed, in seconds.
 const PAUSE: f64 = 5.0;
 const TILE: f32 = 116.0;
-const LOW_WIDTH: f32 = 140.0;
+const LOW_WIDTH: f32 = 172.0;
 /// The card at its widest, with room for a tile more when there is another kind of game.
 pub(super) const CARD: f32 = 5.0 * 160.0;
 /// About how many MB each part of what Windows games need is to download: wine-pogue, and the first setup's two.
@@ -731,7 +731,7 @@ impl Gui {
                     }
                     ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
                         let title = if updating && busy { t!("Updating what your games run on") } else if updating && failed { t!("Some updates didn't finish") } else if updating && asks { t!("Update available") } else if updating { t!("The updates are in place") } else if busy { t!("Getting Pogue ready for every kind of game") } else if failed { t!("Some downloads didn't finish") } else { t!("Everything is ready to play") };
-                        ui.add(egui::Label::new(RichText::new(title).title().size(super::theme::SUBTITLE).color(text)).truncate().selectable(false));
+                        ui.add(egui::Label::new(RichText::new(title).title().size(super::theme::SUBTITLE).color(text)).wrap().selectable(false));
                     });
                 });
             });
@@ -988,8 +988,8 @@ fn tile(ui: &mut egui::Ui, kind: Kind, now: &Now, word: &str, width: f32, low: b
     }
     let ring_size = size;
     let line = |y: f32, s: &str, size: f32, color: Color32, family: egui::FontFamily| {
-        let left = if low { 2.0 * ring_size + 20.0 } else { 6.0 };
-        let room = width - left - 6.0;
+        let left = if low { 2.0 * ring_size + 16.0 } else { 6.0 };
+        let room = width - left - 5.0;
         let fit = |size: f32| {
             let mut job = egui::text::LayoutJob::simple_singleline(s.to_string(), egui::FontId::new(size, family.clone()), color);
             job.wrap = egui::text::TextWrapping::truncate_at_width(room);
@@ -997,7 +997,7 @@ fn tile(ui: &mut egui::Ui, kind: Kind, now: &Now, word: &str, width: f32, low: b
         };
         // a long name in some languages: smaller first, cut only if that isn't enough
         let whole = ui.fonts(|f| f.layout_no_wrap(s.to_string(), egui::FontId::new(size, family.clone()), color)).size().x;
-        let g = fit((size * (room / whole).min(1.0)).max(10.0).min(size));
+        let g = fit((size * (room * 0.98 / whole).min(1.0)).max(10.0).min(size));
         p.galley(egui::pos2(if low { rect.left() + left } else { rect.center().x - g.size().x / 2.0 }, rect.top() + y), g, color);
     };
     let status = match now {

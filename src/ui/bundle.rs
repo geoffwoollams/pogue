@@ -71,7 +71,7 @@ impl Gui {
         }
         let games = self.settings.games_dir();
         let set_up: Vec<String> = self.apps.iter().filter(|a| a.is_uwp()).map(|a| a.name.clone()).collect();
-        egui::ScrollArea::vertical().drag_to_scroll(false).max_height(380.0).show(ui, |ui| super::in_view(ui, |ui| {
+        super::theme::scrolls(ui, 380.0, |ui| {
             for (i, (g, (on, title))) in m.games.iter().zip(rows.iter_mut()).enumerate() {
                 ui.push_id(i, |ui| {
                     let here = g.kind == "store" && set_up.iter().any(|n| Some(n) == g.package.as_ref());
@@ -80,7 +80,7 @@ impl Gui {
                     }
                     ui.horizontal(|ui| {
                         ui.add_enabled_ui(!here, |ui| super::check(ui, on, ""));
-                        let edit = ui.add_enabled(*on, egui::TextEdit::singleline(title).desired_width(440.0).roomy());
+                        let edit = ui.add_enabled(*on, egui::TextEdit::singleline(title).desired_width(f32::INFINITY).roomy());
                         super::text_nav(ui, &edit, title);
                     });
                     ui.indent("about", |ui| {
@@ -99,7 +99,7 @@ impl Gui {
                     ui.add_space(4.0);
                 });
             }
-        }));
+        });
         super::check(ui, launcher, t!("Add launchers to the applications menu"));
         ui.add_space(8.0);
         let can = self.rt.installed();

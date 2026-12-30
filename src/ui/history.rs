@@ -182,14 +182,13 @@ impl Gui {
             });
             e.back = Some(said);
         }
-        ui.add_space(8.0);
-        ui.horizontal(|ui| {
+        super::theme::buttons(ui, |ui| {
             // (not in the middle of it: how it ends is told here)
             let close = ui.add_enabled(!going, egui::Button::new(t!("Close"))).clicked();
             if going {
                 super::shade::turning(ui, None);
             }
             if close { Outcome::Close } else { Outcome::Keep }
-        }).inner
+        })
     }
 }

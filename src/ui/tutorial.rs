@@ -221,7 +221,8 @@ impl Gui {
             ui.label(RichText::new(t!("Two things worth knowing")).title().size(theme::HEADING).color(text));
             ui.label(RichText::new(t!("Step {n} of {all}", n = f.page + 1, all = PAGES)).color(text.gamma_multiply(0.85)));
         });
-        match f.page {
+        // (in a low window; the buttons stay in sight)
+        theme::scrolls(ui, f32::INFINITY, |ui| match f.page {
             0 => {
                 ui.label(RichText::new(t!("Closing a game")).bold().size(theme::TITLE));
                 // (as the game's window is)
@@ -237,7 +238,7 @@ impl Gui {
                              controller), to pause the game and open its menu: the on-screen keyboard, volume, screenshots, \
                              achievements, or quit the game. B or Esc goes back to the game."));
             }
-        }
+        });
         ui.add_space(6.0);
         let mut out = Outcome::Keep;
         ui.horizontal(|ui| {
