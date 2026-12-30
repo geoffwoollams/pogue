@@ -31,7 +31,7 @@ pub(super) struct ConsoleUi {
     facts: Option<(String, Facts, std::time::Instant)>,
     players: Option<Players>,
     /// How much room each game's files take, once it was shown. None while it is counted.
-    pub(super) sizes: Arc<Mutex<std::collections::HashMap<String, Option<Option<u64>>>>>,
+    pub(super) sizes: Arc<Mutex<crate::sizes::Counts<String, Option<u64>>>>,
     controllers: Arc<Mutex<Looked>>,
 }
 
@@ -209,7 +209,7 @@ impl Gui {
             ui.job = None;
             ui.edit = None;
             ui.facts = None;
-            ui.sizes = Default::default();
+            ui.sizes.lock().unwrap().count_again();
             // (an update that failed leaves the games on what was there)
             if c.installed() {
                 self.console_go_on(c);
@@ -367,20 +367,20 @@ impl Gui {
         }
     }
 
-    /// None while it is counted (away from the window's thread: a game may be a folder of many thousand files).
+    /// None until it is counted (away from the window's thread: a game may be a folder of many thousand files).
     pub(super) fn console_size(&mut self, c: Console, id: &str) -> Option<Option<u64>> {
         let sizes = &self.consoles[c as usize].sizes;
-        if let Some(s) = sizes.lock().unwrap().get(id) {
-            return *s;
+        let (known, count) = sizes.lock().unwrap().get(id.to_string());
+        if !count {
+            return known;
         }
-        sizes.lock().unwrap().insert(id.to_string(), None);
         let (to, id, wake) = (sizes.clone(), id.to_string(), self.wake());
         std::thread::spawn(move || {
             let size = std::panic::catch_unwind(|| c.size(&id)).unwrap_or(None);
-            to.lock().unwrap().insert(id, Some(size));
+            to.lock().unwrap().counted(id, size);
             wake();
         });
-        None
+        known
     }
 
     /// What the player should know about a game, and how much room it takes on the console's hard disk. Looked up again

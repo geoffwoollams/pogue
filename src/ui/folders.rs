@@ -556,8 +556,8 @@ impl Gui {
         self.nearby.stale = true;
         // (one that was moved is found again, and one that is there may have a picture)
         self.scan_others();
-        self.sizes.forget();
-        self.consoles.iter_mut().for_each(|c| c.sizes.lock().unwrap().clear());
+        self.sizes.count_again();
+        self.consoles.iter_mut().for_each(|c| c.sizes.lock().unwrap().count_again());
         // (what was said when one was to be played is over)
         let back: Vec<String> = self.apps.iter().filter(|a| self.folders.refused.contains(&a.play_key()) && playable::why(a).is_none()).map(|a| a.play_key()).collect();
         for key in back {

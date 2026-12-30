@@ -1423,7 +1423,7 @@ impl Gui {
                     // the same list as shown (the cached one at start): nothing to redraw, so nothing flickers
                     if std::mem::take(&mut self.apps_changed) || !apps::same(&list, &self.uwp_apps) {
                         self.uwp_apps = list;
-                        self.sizes.forget();
+                        self.sizes.count_again();
                         self.in_steam.clear();
                         self.options = None;
                         // icons may have changed under the same path (a version switch)
