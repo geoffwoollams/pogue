@@ -29,6 +29,7 @@ struct Content {
     file: String,
     whole: bool,
     fits: String,
+    exact: bool,
 }
 
 /// What is at a place, and whether it fits the game that is at another. (An older runner doesn't know the command.)
@@ -89,10 +90,12 @@ impl Runner for XeniaPogue {
                     disk: x.path.metadata().map_or(0, |m| m.dev()), path: x.path, kind: x.kind, title_id: x.title_id, name: x.name, game: x.game, ..Default::default() }
         }).collect())
     }
-    fn takes_update(&self, c: Console, k: &Known, e: &Extra) -> Option<bool> {
-        match content(c, &e.path, Some(&k.path)).ok()?.first()?.fits.as_str() {
-            "yes" => Some(true),
-            "no" => Some(false),
+    fn takes_update(&self, c: Console, k: &Known, e: &Extra) -> Option<(bool, bool)> {
+        let all = content(c, &e.path, Some(&k.path)).ok()?;
+        let x = all.first()?;
+        match x.fits.as_str() {
+            "yes" => Some((true, x.exact)),
+            "no" => Some((false, false)),
             _ => None,
         }
     }

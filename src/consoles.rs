@@ -24,6 +24,7 @@ use std::time::{Duration, Instant};
 
 pub mod detect;
 pub mod extras;
+pub mod updates;
 pub mod system;
 pub use system::System;
 
@@ -261,8 +262,9 @@ pub trait Runner: Sync {
     fn extras(&self, _: Console, _place: &Path) -> Result<Vec<Extra>, String> {
         Ok(Vec::new())
     }
-    /// Whether this copy of a game takes an update. None: that can't be told.
-    fn takes_update(&self, _: Console, _: &Known, _: &Extra) -> Option<bool> {
+    /// Whether this copy of a game takes an update, and whether it was made for its very edition: others can fit too, and give
+    /// way to that one. None: that can't be told.
+    fn takes_update(&self, _: Console, _: &Known, _: &Extra) -> Option<(bool, bool)> {
         None
     }
     /// A game that was found, before it is kept: installed first, if it has to be. None: it isn't one of its own.

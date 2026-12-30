@@ -590,6 +590,17 @@ fn main() {
                 return;
             }
             #[cfg(debug_assertions)]
+            "--test-updates" => {
+                // for testing: archives with only updates are dropped
+                let mut all: std::collections::VecDeque<PathBuf> = args.map(PathBuf::from).collect();
+                let Some(c) = all.iter().map(|p| consoles::updates::is_one(p)).reduce(|a, b| a.and(b)).flatten() else {
+                    println!("asks"); // not translated: a testing command's output
+                    std::process::exit(0);
+                };
+                let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
+                jobs.queue("test", move |ctx| consoles::updates::take(ctx, c, &mut || all.pop_front(), &|p| println!("done {}", p.display()))); // not translated: a testing command
+                std::process::exit(job_in_terminal(jobs));
+            }
             "--test-unpack" => {
                 // for testing: install an archive from a folder with games, as its Install does
                 let Some(p) = args.next().map(PathBuf::from) else { std::process::exit(2) };

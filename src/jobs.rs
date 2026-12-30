@@ -44,6 +44,10 @@ pub enum UiEvent {
     /// An archive that was opened: how much room it takes unpacked, if there is a game in it, or why it couldn't be. And how
     /// much there is.
     Archive { archive: std::path::PathBuf, size: Result<Option<u64>, String>, free: Option<u64> },
+    /// One with nothing but updates of a console's in it.
+    Updates { archive: std::path::PathBuf, console: crate::consoles::Console },
+    /// What is in it is in the folder of games: the archive isn't needed any more.
+    Taken(std::path::PathBuf),
     /// An archive from the player's folders is unpacked, and what is in it has to be chosen from (None: it couldn't be).
     Unpacked { archive: std::path::PathBuf, dir: Option<std::path::PathBuf> },
     /// The player said that a game is to be started.

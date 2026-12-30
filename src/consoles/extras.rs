@@ -28,6 +28,9 @@ pub struct Extra {
     pub asked: Option<PathBuf>,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub unfit: bool,
+    /// It was made for that very edition of the game.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub exact: bool,
     /// The game was started without it, since it is away: the player knows.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub without: bool,
@@ -37,6 +40,9 @@ pub struct Extra {
     /// The player deleted it, or moved it. (One whose disk is away comes back.)
     #[serde(skip)]
     pub gone: bool,
+    /// The game would take it, but has one that was made for its very edition (`settle`).
+    #[serde(skip)]
+    pub gives_way: bool,
 }
 
 impl Extra {
@@ -55,7 +61,7 @@ impl Extra {
     }
     /// This copy of the game doesn't take it.
     pub fn is_refused_by(&self, k: &Known) -> bool {
-        self.unfit && self.asked.as_ref() == Some(&k.path)
+        (self.unfit || self.gives_way) && self.asked.as_ref() == Some(&k.path)
     }
     /// What to say once it is known.
     fn added(&self, all: &[Known]) -> String {
@@ -75,24 +81,43 @@ const NAMED: usize = 8;
 pub fn added(c: Console, found: &[Extra]) -> Vec<String> {
     let games: Vec<Known> = c.games().into_values().collect();
     // (as it is now: its game may have been asked since)
-    let now = c.all_extras();
-    let mut said: Vec<String> = Vec::new();
+    let mut now = c.all_extras();
+    games.iter().for_each(|k| settle(&mut now, k));
+    // (of an update that came for several editions, the one that is used matters)
+    let quiet = |e: &Extra| e.gives_way
+        && now.iter().any(|o| o.exact && o.title_id.eq_ignore_ascii_case(&e.title_id) && found.iter().any(|f| f.path == o.path));
+    let (mut said, mut odd): (Vec<String>, Vec<String>) = Default::default();
+    let mut away = std::collections::HashSet::new();
     for e in found {
-        let line = now.iter().find(|n| n.path == e.path).unwrap_or(e).added(&games);
+        let e = now.iter().find(|n| n.path == e.path).unwrap_or(e);
+        // (nor is a game that isn't here named for every edition)
+        if quiet(e) || e.is_update() && !games.iter().any(|k| e.is_for(k)) && !away.insert(e.title_id.to_lowercase()) {
+            continue;
+        }
+        let line = e.added(&games);
         if !said.contains(&line) {
+            // (what isn't as expected is worth a line, however many there are)
+            if games.iter().find(|k| e.is_for(k)).is_none_or(|k| e.is_refused_by(k)) {
+                odd.push(line.clone());
+            }
             said.push(line);
         }
     }
     if said.len() > NAMED {
-        let all = said.len();
-        // (what isn't as expected is worth a line)
-        let odd = |e: &&Extra| games.iter().find(|k| e.is_for(k)).is_none_or(|k| e.is_refused_by(k));
-        let mut some: Vec<String> = found.iter().filter_map(|e| now.iter().find(|n| n.path == e.path)).filter(odd).take(NAMED).map(|e| e.added(&games)).collect();
-        some.dedup();
-        some.insert(0, tn!(all, "{n} update or extra content file was added", "{n} updates and extra content files were added"));
-        return some;
+        let all = found.len();
+        odd.truncate(NAMED);
+        odd.insert(0, tn!(all, "{n} update or extra content file was added", "{n} updates and extra content files were added"));
+        return odd;
     }
     said
+}
+
+/// Where one of the updates was made for this very copy of the game, those for other editions aren't used.
+fn settle(all: &mut [Extra], k: &Known) {
+    let its = |e: &Extra| e.is_update() && e.is_for(k) && e.asked.as_ref() == Some(&k.path);
+    if all.iter().any(|e| its(e) && e.exact && !e.gone) {
+        all.iter_mut().filter(|e| its(e) && !e.exact).for_each(|e| e.gives_way = true);
+    }
 }
 
 impl Console {
@@ -107,13 +132,17 @@ impl Console {
 
     /// Those of a game.
     pub fn extras_of(self, k: &Known) -> Vec<Extra> {
-        self.all_extras().into_iter().filter(|e| e.is_for(k)).collect()
+        let mut all: Vec<Extra> = self.all_extras().into_iter().filter(|e| e.is_for(k)).collect();
+        settle(&mut all, k);
+        all
     }
 
     /// Those a game is started with: the ones it takes and whose files are there.
     pub fn extras_to_start(self, k: &Known) -> Vec<Extra> {
         let its = read_json::<Vec<Extra>>(&self.extras_file()).into_iter().filter(|e| e.is_for(k) && !e.is_refused_by(k)).collect();
-        let mut all: Vec<Extra> = seen(its, START).into_iter().filter(|e| e.there).collect();
+        let mut all = seen(its, START);
+        settle(&mut all, k);
+        all.retain(|e| e.there && !e.is_refused_by(k));
         // (the same content in two places counts once)
         let mut places = std::collections::HashSet::new();
         all.retain(|e| places.insert(e.place.to_lowercase()));
@@ -127,7 +156,9 @@ impl Console {
         if all.is_empty() {
             return Vec::new();
         }
-        let all = seen(all, START);
+        let mut all = seen(all, START);
+        settle(&mut all, k);
+        all.retain(|e| !e.is_refused_by(k));
         // (one that is back can be missed again)
         if all.iter().any(|e| e.there && e.without) {
             self.change_extras(k, |a| if all.iter().any(|e| e.there && e.path == a.path) { a.without = false });
@@ -165,7 +196,7 @@ impl Console {
         let before = all.clone();
         for e in found {
             match all.iter_mut().find(|a| a.path == e.path) {
-                Some(a) if a.place == e.place => *a = Extra { asked: a.asked.take(), unfit: a.unfit, ..e.clone() },
+                Some(a) if a.place == e.place => *a = Extra { asked: a.asked.take(), unfit: a.unfit, exact: a.exact, ..e.clone() },
                 Some(a) => *a = e.clone(),
                 None => all.push(e.clone()),
             }
@@ -181,11 +212,11 @@ impl Console {
         // (a runner that is asked about a disk that doesn't answer never ends)
         for e in self.all_extras().into_iter().filter(|e| e.there) {
             let Some(k) = games.values().find(|k| e.is_for(k)).filter(|k| waits(&e, k)) else { continue };
-            let Some(takes) = self.runner().takes_update(self, k, &e) else { continue };
+            let Some((takes, exact)) = self.runner().takes_update(self, k, &e) else { continue };
             let _one = lock_games();
             let Ok(mut all) = util::json_to_change::<Vec<Extra>>(&self.extras_file()) else { return };
             if let Some(a) = all.iter_mut().find(|a| a.path == e.path) {
-                (a.asked, a.unfit) = (Some(k.path.clone()), !takes);
+                (a.asked, a.unfit, a.exact) = (Some(k.path.clone()), !takes, exact);
                 let _ = write_json(&self.extras_file(), &all);
             }
         }
@@ -229,6 +260,8 @@ impl Console {
         if !away.is_empty() {
             notes.push(t!("These aren't where they were, and the game starts without them: {names}", names = away.join(", ")));
         }
+        // (editions of the one that is used have its name)
+        unfit.retain(|n| !used.contains(n));
         if !unfit.is_empty() {
             notes.push(t!("Made for another edition of the game, and not used: {names}", names = unfit.join(", ")));
         }

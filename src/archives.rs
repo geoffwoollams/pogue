@@ -3,7 +3,7 @@
 //!
 //! What is in an archive may be made to do harm: nothing is unpacked from one with a name that leads out of its folder, and
 //! no link that leads out of it stays. It is unpacked to a hidden folder first, so that nothing half done is taken for a game.
-use crate::consoles::detect;
+use crate::consoles::{detect, Console};
 use crate::jobs::Ctx;
 use crate::{bundle, gamesdir, util, wingames};
 use std::io::Read;
@@ -148,6 +148,16 @@ pub fn size_with_game(p: &Path) -> Result<Option<u64>, String> {
     Ok(["", "any console's"].iter().any(|c| any_game(&all, Some(c))).then(|| all.iter().fold(0u64, |n, e| n.saturating_add(e.size))))
 }
 
+/// The console whose updates are all there is in it, by their names. (What is said about them beside them is no matter.)
+pub fn only_updates(p: &Path) -> Option<Console> {
+    let (_, all) = list(p).ok()?;
+    let text = |f: &Path| ["txt", "nfo", "url", "htm", "html", "jpg", "png"].contains(&ext(f).as_str());
+    let update = |f: &Path| f.file_name().is_some_and(|n| detect::is_update_name(&n.to_string_lossy()))
+        || f.parent().and_then(Path::file_name).is_some_and(|d| d.eq_ignore_ascii_case("000b0000")) && ext(f).is_empty();
+    let mut files = all.iter().filter(|e| !e.folder).filter(|e| !text(Path::new(&e.name))).peekable();
+    (files.peek().is_some() && files.all(|e| !e.link && update(Path::new(&e.name)))).then_some(Console::Xbox360)
+}
+
 fn any_game(all: &[Entry], console: Option<&str>) -> bool {
     let files = || all.iter().filter(|e| !e.folder && !e.link).map(|e| Path::new(&e.name));
     // these say by their name what they are
@@ -181,6 +191,11 @@ struct Coming {
 }
 
 const NOTES: &str = "unpacking-";
+
+/// Whether this is such a folder itself, not one in it.
+pub fn is_unpacking(dir: &Path) -> bool {
+    name_of(dir).starts_with(UNPACKING)
+}
 
 fn random() -> String {
     let mut b = [0u8; 12];
@@ -241,6 +256,35 @@ fn clean() {
 
 /// Unpack it into a new folder beside it, which is returned.
 pub fn unpack(ctx: &Ctx, p: &Path) -> Result<PathBuf, String> {
+    let home = p.parent().ok_or_else(|| p.display().to_string())?;
+    #[cfg(feature = "dev")]
+    let home = &crate::dev::own_folder(home)?;
+    unpack_in(ctx, p, home, &|from, name| {
+        let name = if name.is_empty() || gamesdir::named(name.as_ref()).is_some() { format!("{name} game").trim().to_string() } else { name.to_string() };
+        for n in 1u32.. {
+            let to = home.join(if n == 1 { name.clone() } else { format!("{name} ({n})") });
+            // (made here, so that nobody else takes it; what is moved takes the place of an empty folder)
+            match std::fs::create_dir(&to) {
+                Ok(()) => {
+                    let all = crate::removal::all_in(from).unwrap_or_default();
+                    std::fs::rename(from, &to).map_err(|e| {
+                        let _ = std::fs::remove_dir(&to);
+                        format!("{}: {e}", to.display())
+                    })?;
+                    crate::removal::note(&to, &all, false);
+                    return Ok(to);
+                }
+                Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {}
+                Err(e) => return Err(format!("{}: {e}", to.display())),
+            }
+        }
+        unreachable!()
+    })
+}
+
+/// Unpack it for a moment into a folder in `home`, which goes again: `then` gets that folder and a name for what is in it,
+/// and moves what is to stay.
+pub fn unpack_in<T>(ctx: &Ctx, p: &Path, home: &Path, then: &dyn Fn(&Path, &str) -> Result<T, String>) -> Result<T, String> {
     let file = name_of(p);
     ctx.step(t!("Unpacking {title}", title = file));
     let (tool, all) = list(p)?;
@@ -258,9 +302,6 @@ pub fn unpack(ctx: &Ctx, p: &Path) -> Result<PathBuf, String> {
     if all.len() > MOST {
         return Err(t!("there are too many files in {file}", file));
     }
-    let home = p.parent().ok_or_else(|| p.display().to_string())?;
-    #[cfg(feature = "dev")]
-    let home = &crate::dev::own_folder(home)?;
     let total: u64 = all.iter().fold(0, |n, e| n.saturating_add(e.size));
     if let Some(free) = bundle::free_space(home).filter(|f| *f < total.saturating_add(256 << 20)) {
         return Err(t!("There isn't room: unpacked, it takes about {size}, and {free} are free.", size = util::human_size(total), free = util::human_size(free)));
@@ -295,25 +336,7 @@ pub fn unpack(ctx: &Ctx, p: &Path) -> Result<PathBuf, String> {
         _ => (dir.clone(), stem),
     };
     tidy(&from)?;
-    let name = if name.is_empty() || gamesdir::named(name.as_ref()).is_some() { format!("{name} game").trim().to_string() } else { name };
-    for n in 1u32.. {
-        let to = home.join(if n == 1 { name.clone() } else { format!("{name} ({n})") });
-        // (made here, so that nobody else takes it; what is moved takes the place of an empty folder)
-        match std::fs::create_dir(&to) {
-            Ok(()) => {
-                let all = crate::removal::all_in(&from).unwrap_or_default();
-                std::fs::rename(&from, &to).map_err(|e| {
-                    let _ = std::fs::remove_dir(&to);
-                    format!("{}: {e}", to.display())
-                })?;
-                crate::removal::note(&to, &all, false);
-                return Ok(to);
-            }
-            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {}
-            Err(e) => return Err(format!("{}: {e}", to.display())),
-        }
-    }
-    unreachable!()
+    then(&from, &name)
 }
 
 /// Until a program has unpacked it, or the player has had enough.

@@ -1470,6 +1470,8 @@ impl Gui {
                         self.dialog = Some(Dialog::Found { items: f.into_iter().map(|x| { let other = names.contains(&x.info.name); (x, !other) }).collect(), launcher: self.settings.install_launcher });
                     }
                 }
+                UiEvent::Updates { archive, console } => self.take_updates(archive, console),
+                UiEvent::Taken(archive) => self.archive_taken(archive),
                 UiEvent::Archive { archive, size: Ok(Some(size)), free } => self.ask_to_unpack(archive, size, free),
                 UiEvent::Archive { archive, size: Ok(None), .. } => self.not_ours(&archive),
                 UiEvent::Archive { archive, size: Err(why), .. } => self.banner(About::File(archive), Level::Error, why),
@@ -2198,7 +2200,11 @@ impl Gui {
         }
         if p.is_file() && crate::archives::is_archive(&p) {
             let ctx = self.jobs.ctx();
-            std::thread::spawn(move || ctx.ui(UiEvent::Archive { size: crate::archives::size_with_game(&p), free: p.parent().and_then(crate::bundle::free_space), archive: p }));
+            std::thread::spawn(move || ctx.ui(if let Some(console) = crate::consoles::updates::is_one(&p) {
+                UiEvent::Updates { archive: p, console }
+            } else {
+                UiEvent::Archive { size: crate::archives::size_with_game(&p), free: p.parent().and_then(crate::bundle::free_space), archive: p }
+            }));
             return;
         }
         // a whole Windows installation: a hard disk image of Windows 3.x, 95, 98 or ME, or Windows 3.x's C: folder

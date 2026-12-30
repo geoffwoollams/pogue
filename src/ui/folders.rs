@@ -12,6 +12,7 @@ use eframe::egui::{self, RichText};
 use std::collections::{BTreeMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{channel, Receiver, Sender};
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 /// The library is read again this often while many games are added.
@@ -40,12 +41,14 @@ pub(super) struct Folders {
     looked: Option<Instant>,
     /// The player asked for a look.
     asked: Option<Instant>,
+    /// Archives with updates that wait to be unpacked, and the consoles whose are being unpacked.
+    updates: Arc<Mutex<(Vec<(Console, PathBuf)>, Vec<Console>)>>,
 }
 
 impl Default for Folders {
     fn default() -> Self {
         let (tx, rx) = channel();
-        Folders { list: Vec::new(), tx, rx, kept: Kept::load(), adding: false, given: HashSet::new(), new: Vec::new(), refreshed: None, looked: None, asked: None }
+        Folders { list: Vec::new(), tx, rx, kept: Kept::load(), adding: false, given: HashSet::new(), new: Vec::new(), refreshed: None, looked: None, asked: None, updates: Default::default() }
     }
 }
 
@@ -205,6 +208,54 @@ impl Gui {
         });
     }
 
+    /// An archive with updates only: it goes into the folder of games without a question. Those that come together are one job.
+    pub(super) fn take_updates(&mut self, p: PathBuf, c: Console) {
+        let waiting = self.folders.updates.clone();
+        {
+            let mut w = waiting.lock().unwrap();
+            if !w.0.iter().any(|x| x.1 == p) {
+                w.0.push((c, p));
+            }
+            if w.1.contains(&c) {
+                return;
+            }
+            w.1.push(c);
+        }
+        self.jobs.queue(t!("Unpacking updates"), move |ctx| {
+            let mut ended = false;
+            let mut next = || {
+                let mut w = waiting.lock().unwrap();
+                match w.0.iter().position(|x| x.0 == c) {
+                    Some(i) => Some(w.0.remove(i).1),
+                    None => {
+                        w.1.retain(|x| *x != c);
+                        ended = true;
+                        None
+                    }
+                }
+            };
+            let said = crate::consoles::updates::take(ctx, c, &mut next, &|p| ctx.ui(UiEvent::Taken(p.to_path_buf())));
+            // (stopped, or no folder to put them in: the others aren't taken either)
+            if !ended {
+                let mut w = waiting.lock().unwrap();
+                w.0.retain(|x| x.0 != c);
+                w.1.retain(|x| *x != c);
+            }
+            ctx.ui(UiEvent::RefreshApps { select: None });
+            said
+        });
+    }
+
+    /// One in a library folder isn't offered any more.
+    pub(super) fn archive_taken(&mut self, p: PathBuf) {
+        if self.folders.list.iter().any(|w| w.status.install.contains(&p)) {
+            Kept::change(|k| {
+                k.hidden.insert(p);
+            });
+            self.folders.kept = Kept::load();
+        }
+    }
+
     /// An archive that was opened: nothing is unpacked before the player says so.
     pub(super) fn ask_to_unpack(&mut self, p: PathBuf, size: u64, free: Option<u64>) {
         if let Some(Dialog::Unpack { archives }) = self.dialog.iter_mut().chain(self.asks.iter_mut()).find(|d| matches!(d, Dialog::Unpack { .. })) {
@@ -253,6 +304,12 @@ impl Gui {
         }
         let rt = self.rt.clone();
         self.jobs.queue(t!("Unpacking {title}", title = name_of(&p)), move |ctx| {
+            if let Some(c) = crate::consoles::updates::is_one(&p) {
+                let mut one = Some(p);
+                let said = crate::consoles::updates::take(ctx, c, &mut || one.take(), &|p| ctx.ui(UiEvent::Taken(p.to_path_buf())));
+                ctx.ui(UiEvent::RefreshApps { select: None });
+                return said;
+            }
             // (nobody else takes what is only half there)
             let _putting = crate::gamesdir::putting();
             let dir = crate::archives::unpack(ctx, &p).inspect_err(|_| ctx.ui(UiEvent::Unpacked { archive: p.clone(), dir: None }))?;
