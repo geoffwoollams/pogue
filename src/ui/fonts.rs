@@ -453,6 +453,10 @@ mod tests {
         // joined: narrower than its letters are alone
         let alone: f32 = "لعبة".chars().map(|c| laid_out(&c.to_string(), f32::INFINITY, 1).rect.width()).sum();
         assert!(laid_out("لعبة", f32::INFINITY, 1).rect.width() < alone * 0.9);
+        // a vowel sign goes on its letter, which still joins the next
+        for (word, plain) in [("تُلعب", "تلعب"), ("لم تُلعب قط", "لم تلعب قط")] {
+            assert_eq!(laid_out(word, f32::INFINITY, 1).rect.width(), laid_out(plain, f32::INFINITY, 1).rect.width(), "{word}");
+        }
         // what is left out is at the end, the left one
         let g = laid_out("ملفات اللعبة في هذا المجلد", 70.0, 1);
         let last = g.rows[0].glyphs.last().unwrap();

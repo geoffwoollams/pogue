@@ -147,6 +147,11 @@ fn starts_at_the_right(text: &str) -> bool {
 /// commands, "1.5 GB", names of several words. By character.
 fn left_to_right_parts(text: &[char]) -> Vec<Range<usize>> {
     const SENTENCE: &str = ".,:;!?…،؛؟";
+    // (a vowel sign is its letter's)
+    let mut right = vec![false; text.len()];
+    for (i, &c) in text.iter().enumerate() {
+        right[i] = is_right_to_left(c) || i > 0 && right[i - 1] && bidi_class(c) == BidiClass::NSM;
+    }
     let letter = |c: char| c.is_alphabetic() && !is_right_to_left(c);
     let mut parts: Vec<Range<usize>> = Vec::new();
     let mut open = false; // whether the next word may belong to the last part
@@ -157,8 +162,8 @@ fn left_to_right_parts(text: &[char]) -> Vec<Range<usize>> {
             continue;
         }
         let mut start = i;
-        let after_letter = i > 0 && is_right_to_left(text[i - 1]);
-        while i < text.len() && !text[i].is_whitespace() && !is_right_to_left(text[i]) {
+        let after_letter = i > 0 && right[i - 1];
+        while i < text.len() && !text[i].is_whitespace() && !right[i] {
             i += 1;
         }
         if i == start {
@@ -174,7 +179,7 @@ fn left_to_right_parts(text: &[char]) -> Vec<Range<usize>> {
             }
         }
         let mut end = i;
-        if i < text.len() && is_right_to_left(text[i]) {
+        if i < text.len() && right[i] {
             while end > start && !text[end - 1].is_alphanumeric() {
                 end -= 1;
             }
@@ -658,6 +663,7 @@ mod tests {
             ("אב .iso, .cue", ".cue ,.iso בא"),
             ("אב .iso, גד", "דג ,.iso בא"),
             ("אב.iso", ".isoבא"),
+            ("אָב גד", "דג בָא"),
             ("אב-abc", "abc-בא"),
             ("אב Ctrl+Alt+Del גד", "דג Ctrl+Alt+Del בא"),
             ("אב \"~/x\"", "\"~/x\" בא"),
