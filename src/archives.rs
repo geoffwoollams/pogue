@@ -142,10 +142,10 @@ pub fn has_game(p: &Path, console: Option<&str>) -> bool {
 }
 
 /// The same for one that was opened, wherever it is: how much room it takes unpacked.
-pub fn size_with_game(p: &Path) -> Option<u64> {
-    let (_, all) = list(p).ok()?;
+pub fn size_with_game(p: &Path) -> Result<Option<u64>, String> {
+    let (_, all) = list(p)?;
     // (what is in the folder of any console, or of Windows, could be one here)
-    ["", "any console's"].iter().any(|c| any_game(&all, Some(c))).then(|| all.iter().fold(0u64, |n, e| n.saturating_add(e.size)))
+    Ok(["", "any console's"].iter().any(|c| any_game(&all, Some(c))).then(|| all.iter().fold(0u64, |n, e| n.saturating_add(e.size))))
 }
 
 fn any_game(all: &[Entry], console: Option<&str>) -> bool {
@@ -414,4 +414,80 @@ fn tidy(dir: &Path) -> Result<(), String> {
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::Write;
+    use std::sync::atomic::AtomicBool;
+    use std::sync::{mpsc, Arc};
+
+    fn folder(name: &str) -> PathBuf {
+        let d = std::env::temp_dir().join(format!("pogue-archives-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        d
+    }
+
+    /// `files` of zeros; each says in the archive's list that it has `says` bytes.
+    fn zip_of(at: &Path, files: usize, size: usize, says: Option<u32>) -> PathBuf {
+        let mut z = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+        for n in 0..files {
+            z.start_file(format!("Kites/{n}.iso"), zip::write::SimpleFileOptions::default()).unwrap();
+            z.write_all(&vec![0; size]).unwrap();
+        }
+        let mut b = z.finish().unwrap().into_inner();
+        if let Some(says) = says {
+            for at in (0..b.len() - 4).filter(|i| b[*i..*i + 4] == *b"PK\x01\x02").collect::<Vec<_>>() {
+                b[at + 24..at + 28].copy_from_slice(&says.to_le_bytes());
+            }
+        }
+        let f = at.join("Kites.zip");
+        std::fs::write(&f, b).unwrap();
+        f
+    }
+
+    fn there(d: &Path) -> usize {
+        std::fs::read_dir(d).unwrap().count()
+    }
+
+    #[test]
+    fn nothing_is_left_of_one_that_lies_is_too_large_or_is_cancelled() {
+        let d = folder("bad");
+        // more than it says it has
+        let f = zip_of(&d, 1, 5 << 20, Some(1000));
+        assert_eq!(size_with_game(&f), Ok(Some(1000)));
+        let said = unpack(&Ctx::quiet(), &f);
+        assert!(said.is_err(), "{said:?}");
+        assert_eq!(there(&d), 1);
+        // a small file that says it is larger than any disk
+        let f = zip_of(&d, 20_000, 1, Some(u32::MAX - 1));
+        assert!(size_with_game(&f).unwrap().unwrap() > 70 << 40);
+        assert!(unpack(&Ctx::quiet(), &f).unwrap_err().contains("There isn't room"));
+        assert_eq!(there(&d), 1);
+        // cancelled
+        let f = zip_of(&d, 3, 1 << 20, None);
+        let (tx, _rx) = mpsc::channel();
+        assert_eq!(unpack(&Ctx::watched(tx, Arc::new(AtomicBool::new(true))), &f).unwrap_err(), t!("cancelled").to_string());
+        assert_eq!(there(&d), 1);
+        // and as it should be: what is there already isn't touched
+        std::fs::create_dir(d.join("Kites")).unwrap();
+        assert_eq!(unpack(&Ctx::quiet(), &f).unwrap(), d.join("Kites (2)"));
+        assert_eq!((there(&d.join("Kites")), there(&d.join("Kites (2)"))), (0, 3));
+        std::fs::remove_dir_all(&d).unwrap();
+    }
+
+    #[test]
+    fn why_one_cant_be_opened() {
+        let d = folder("why");
+        let f = d.join("a.zip");
+        std::fs::write(&f, "no archive").unwrap();
+        assert!(size_with_game(&f).unwrap_err().contains("a.zip is damaged"));
+        let mut z = zip::ZipWriter::new(std::fs::File::create(&f).unwrap());
+        z.start_file("letters/one.doc", zip::write::SimpleFileOptions::default()).unwrap();
+        z.finish().unwrap();
+        assert_eq!(size_with_game(&f), Ok(None));
+        std::fs::remove_dir_all(&d).unwrap();
+    }
 }

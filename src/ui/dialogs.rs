@@ -40,8 +40,8 @@ pub enum Dialog {
     ConfirmRemoveSelf,
     /// What the library folders have to install, or (`hidden`) what was put away of it.
     FromFolders { hidden: bool },
-    /// Archives that were opened, and how much room each takes unpacked.
-    Unpack { archives: Vec<(PathBuf, u64)> },
+    /// Archives that were opened, how much room each takes unpacked, and how much there is.
+    Unpack { archives: Vec<(PathBuf, u64, Option<u64>)> },
     /// A game's earlier saves, to go back to one (history.rs).
     EarlierSaves(Box<super::history::Earlier>),
     /// The first Android games: what is downloaded for them (android.rs), and how much.

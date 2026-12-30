@@ -206,33 +206,39 @@ impl Gui {
     }
 
     /// An archive that was opened: nothing is unpacked before the player says so.
-    pub(super) fn ask_to_unpack(&mut self, p: PathBuf, size: u64) {
+    pub(super) fn ask_to_unpack(&mut self, p: PathBuf, size: u64, free: Option<u64>) {
         if let Some(Dialog::Unpack { archives }) = self.dialog.iter_mut().chain(self.asks.iter_mut()).find(|d| matches!(d, Dialog::Unpack { .. })) {
             if !archives.iter().any(|a| a.0 == p) {
-                archives.push((p, size));
+                archives.push((p, size, free));
             }
             return;
         }
-        self.ask(Dialog::Unpack { archives: vec![(p, size)] });
+        self.ask(Dialog::Unpack { archives: vec![(p, size, free)] });
     }
 
-    pub(super) fn unpack_dialog(&mut self, ui: &mut egui::Ui, archives: &[(PathBuf, u64)]) -> Outcome {
+    pub(super) fn unpack_dialog(&mut self, ui: &mut egui::Ui, archives: &[(PathBuf, u64, Option<u64>)]) -> Outcome {
         ui.heading(tn!(archives.len(), "Unpack this file?", "Unpack these files?"));
-        for (p, _) in archives.iter().take(6) {
+        for (p, ..) in archives.iter().take(6) {
             ui.add(egui::Label::new(RichText::new(name_of(p)).bold()).truncate());
         }
         if archives.len() > 6 {
             ui.label("…");
         }
         ui.label(t!("Pogue unpacks it into a folder beside it, and adds the games, updates and extra content it finds there. The file itself stays."));
-        let mut folders: Vec<String> = archives.iter().filter_map(|(p, _)| p.parent()).map(util::short).collect();
+        let mut folders: Vec<String> = archives.iter().filter_map(|(p, ..)| p.parent()).map(util::short).collect();
         folders.dedup();
         ui.dim(folders.join("\n"));
-        ui.label(t!("Unpacked, it takes about {size}.", size = util::human_size(archives.iter().fold(0, |n, a| n.saturating_add(a.1)))));
+        let size = archives.iter().fold(0u64, |n, a| n.saturating_add(a.1));
+        // (the least of them, where they are on several disks: said, not decided by)
+        let free = archives.iter().filter_map(|a| a.2).min();
+        ui.label(match free {
+            Some(f) if f < size.saturating_add(256 << 20) => t!("There isn't room: unpacked, it takes about {size}, and {free} are free.", size = util::human_size(size), free = util::human_size(f)),
+            _ => t!("Unpacked, it takes about {size}.", size = util::human_size(size)),
+        });
         ui.add_space(8.0);
         ui.horizontal(|ui| {
             if ui.button(RichText::new(t!("Unpack and add")).bold()).clicked() {
-                archives.iter().for_each(|(p, _)| self.folder_open(p.clone()));
+                archives.iter().for_each(|(p, ..)| self.folder_open(p.clone()));
                 return Outcome::Close;
             }
             if ui.button(t!("Cancel")).clicked() { Outcome::Close } else { Outcome::Keep }

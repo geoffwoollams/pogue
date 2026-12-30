@@ -37,13 +37,14 @@ pub enum UiEvent {
     RuntimeReady,
     /// PlayStation 2 games were added, and there is no BIOS for them (ps2.rs).
     NeedsBios,
-    /// An archive from the player's folders is unpacked, and what is in it has to be chosen from (None: it couldn't be).
     /// What was opened, and what was seen in the folders of it.
     Looked { paths: Vec<std::path::PathBuf>, seen: Vec<(std::path::PathBuf, crate::consoles::detect::Seen)> },
     /// What a folder with consoles' games had besides them.
     Beside { more: Vec<std::path::PathBuf>, asked: Vec<(crate::consoles::Console, std::path::PathBuf)> },
-    /// An archive that was opened: how much room it takes unpacked, if there is a game in it.
-    Archive { archive: std::path::PathBuf, size: Option<u64> },
+    /// An archive that was opened: how much room it takes unpacked, if there is a game in it, or why it couldn't be. And how
+    /// much there is.
+    Archive { archive: std::path::PathBuf, size: Result<Option<u64>, String>, free: Option<u64> },
+    /// An archive from the player's folders is unpacked, and what is in it has to be chosen from (None: it couldn't be).
     Unpacked { archive: std::path::PathBuf, dir: Option<std::path::PathBuf> },
     Exported(std::path::PathBuf),
     ExportedAppx(std::path::PathBuf),

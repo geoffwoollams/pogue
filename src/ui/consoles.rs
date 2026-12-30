@@ -459,7 +459,7 @@ impl Gui {
             ("trust", Some(app)) => self.ask(Dialog::Trust { app }),
             ("several", Some(app)) => self.ask_several(&app),
             ("earlier", Some(app)) => self.earlier_saves(&app),
-            ("unpack", _) => self.ask(Dialog::Unpack { archives: vec![("/games/A game.zip".into(), 3 << 30)] }),
+            ("unpack", _) => self.ask(Dialog::Unpack { archives: vec![("/games/A game.zip".into(), 3 << 30, None)] }),
             ("folders", _) => self.ask(Dialog::FromFolders { hidden: false }),
             ("export", Some(app)) => {
                 let net = self.export_net(&app);
