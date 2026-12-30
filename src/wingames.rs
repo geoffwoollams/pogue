@@ -1829,6 +1829,8 @@ pub fn run(rt: &Runtime, g: &WinGame, key: &str) -> play::Outcome {
         _ => None,
     };
     cmd.process_group(0);
+    let run = std::process::id() as i32;
+    cmd.env(play::GAME_VAR, run.to_string());
     let net = Net::of(g.net, None, On::with(g, runner));
     let net = match runner {
         Runner::WinePogue | Runner::Default => netlimit::on_wine_pogue(&mut cmd, rt, net, g.kind() != GameKind::Windows),
@@ -1860,6 +1862,9 @@ pub fn run(rt: &Runtime, g: &WinGame, key: &str) -> play::Outcome {
     // (closing DOSBox's window saves nothing in a DOS game)
     let ask = || g.kind() != GameKind::Dos && play::ask_to_close(pgid, &prefix);
     let stop_all = |rt: &Runtime| {
+        if play::end_beside_others(run, pgid, &prefix) {
+            return;
+        }
         unsafe { libc::kill(-pgid, libc::SIGTERM) };
         match runner {
             Runner::Other(f) => home.iter().for_each(|h| runners::kill(f, h)),

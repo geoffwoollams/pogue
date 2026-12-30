@@ -533,10 +533,12 @@ fn began(pid: i32) -> Option<u64> {
 /// session as stopped and remove the marker.
 pub fn force_stop(key: &str) {
     let Some(m) = read_marker(key) else { return };
-    if m.pgid > 0 && is_its_group(&m) {
+    let group = if is_its_group(&m) { m.pgid } else { -1 };
+    let shared = m.pgid > 0 && m.prefix.as_ref().is_some_and(|p| end_beside_others(m.pid, group, p));
+    if !shared && m.pgid > 0 && is_its_group(&m) {
         unsafe { libc::kill(-m.pgid, libc::SIGKILL) };
     }
-    if let (Some(ws), Some(prefix)) = (&m.wineserver, &m.prefix) {
+    if let (Some(ws), Some(prefix), false) = (&m.wineserver, &m.prefix, shared) {
         let mut c = Command::new(ws);
         util::restore_env(&mut c);
         crate::arcade::layer::join(&mut c, m.pid);
@@ -737,13 +739,56 @@ impl Closing {
     }
 }
 
-/// Ask the windows of a game under Wine to close: its process group's, and what else runs in its prefix.
+/// In the environment of all that a game under Wine starts: the process number of its --run. What has left its process group is
+/// still known by it, and Wine's own background processes are the only ones that others may have started.
+pub const GAME_VAR: &str = "POGUE_GAME";
+
+/// The processes of a game under Wine that are its own, whatever else runs in its prefix: `run` is its --run process.
+fn is_own(pid: i32, run: i32, pgid: i32) -> bool {
+    pid == pgid || is_the_games(pid, pgid) || {
+        let tag = format!("{GAME_VAR}={run}");
+        std::fs::read(format!("/proc/{pid}/environ")).is_ok_and(|e| e.split(|b| *b == 0).any(|v| v == tag.as_bytes()))
+            && crate::focus::pgid_of(pid as u32).is_some_and(|g| is_the_games(pid, g))
+    }
+}
+
+fn own_processes(run: i32, pgid: i32) -> Vec<i32> {
+    std::fs::read_dir("/proc").into_iter().flatten().flatten().filter_map(|e| e.file_name().to_str()?.parse().ok())
+        .filter(|p| is_own(*p, run, pgid) && !is_over(*p)).collect()
+}
+
+/// Ask the windows of a game under Wine to close: its own, and what else runs in its prefix when no other game does.
 pub fn ask_to_close(pgid: i32, prefix: &std::path::Path) -> bool {
+    let run = std::process::id() as i32;
+    let alone = others_in(prefix, run).is_empty();
     crate::focus::ask_to_close(|pid| {
         let cmdline = std::fs::read(format!("/proc/{pid}/cmdline")).unwrap_or_default();
         let arg0 = String::from_utf8_lossy(cmdline.split(|b| *b == 0).next().unwrap_or(&[])).to_string();
-        !is_wine_background(program_name(&arg0)) && (crate::focus::pgid_of(pid as u32) == Some(pgid) || crate::focus::in_prefix(pid as u32, prefix))
+        !is_wine_background(program_name(&arg0)) && (is_own(pid, run, pgid) || alone && crate::focus::in_prefix(pid as u32, prefix))
     })
+}
+
+/// End a game under Wine that shares its prefix with others that run now, and only that one: none of Wine's own processes there,
+/// which are for all of them. False, with nothing done, when no other game runs there: then the prefix can be ended.
+pub fn end_beside_others(run: i32, pgid: i32, prefix: &std::path::Path) -> bool {
+    if others_in(prefix, run).is_empty() {
+        return false;
+    }
+    // (again, for what it was just starting)
+    for _ in 0..20 {
+        let pids = own_processes(run, pgid);
+        if pids.is_empty() {
+            break;
+        }
+        crate::procs::signal(&pids, libc::SIGKILL);
+        std::thread::sleep(std::time::Duration::from_millis(100));
+    }
+    true
+}
+
+/// Whether a process has ended, and is only still there for its parent to see.
+fn is_over(pid: i32) -> bool {
+    std::fs::read_to_string(format!("/proc/{pid}/stat")).ok().and_then(|s| parse_stat(&s)).is_none_or(|(_, zombie)| zombie) || ended_but_there(pid).is_some()
 }
 
 impl Session {
@@ -981,7 +1026,9 @@ pub fn run_game(rt: &Runtime, app: &App, open: Option<&str>) -> Outcome {
         Ok(None) => return session.finish(-1, true, None, None, None),
         Err(e) => return session.failed(1, e, None),
     };
-    let Prepared { cmd, log, net } = prepared;
+    let Prepared { mut cmd, log, net } = prepared;
+    let run = std::process::id() as i32;
+    cmd.env(GAME_VAR, run.to_string());
     let visitor = crate::arcade::visitor().is_some();
     if let Some((_, base, _)) = store_saves(app).filter(|_| !visitor) {
         crate::history::ready(&base);
@@ -998,7 +1045,7 @@ pub fn run_game(rt: &Runtime, app: &App, open: Option<&str>) -> Outcome {
     let mut closing = Closing::default();
     let ask = || ask_to_close(pgid, &app.prefix);
     let status = loop {
-        if closing.end_now(&session, ask) {
+        if closing.end_now(&session, ask) && !end_beside_others(run, pgid, &app.prefix) {
             unsafe { libc::kill(-pgid, libc::SIGTERM) };
             rt.kill_prefix(&app.prefix);
         }
@@ -1011,7 +1058,7 @@ pub fn run_game(rt: &Runtime, app: &App, open: Option<&str>) -> Outcome {
     // the game's own processes gone (a launcher stub's child exits while the game runs on in the prefix): only Wine's
     // background processes left means the game is over for the library, which shows Play while the prefix shuts down
     wait_game_gone(pgid, || {
-        if closing.end_now(&session, ask) {
+        if closing.end_now(&session, ask) && !end_beside_others(run, pgid, &app.prefix) {
             rt.kill_prefix(&app.prefix);
         }
     });
@@ -1020,8 +1067,14 @@ pub fn run_game(rt: &Runtime, app: &App, open: Option<&str>) -> Outcome {
     let mut ws = rt.wine_cmd("wineserver", &app.prefix);
     if let Ok(mut w) = ws.arg("-w").stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).spawn() {
         loop {
-            if closing.end_now(&session, ask) {
+            if closing.end_now(&session, ask) && !end_beside_others(run, pgid, &app.prefix) {
                 rt.kill_prefix(&app.prefix);
+            }
+            if stop_requested() && !others_in(&app.prefix, run).is_empty() && own_processes(run, pgid).is_empty() {
+                // (Wine goes on for the others)
+                let _ = w.kill();
+                let _ = w.wait();
+                break;
             }
             match w.try_wait() {
                 Ok(None) => std::thread::sleep(std::time::Duration::from_millis(250)),
@@ -1270,10 +1323,10 @@ fn prune_logs(stem: &str) {
     }
 }
 
-/// The other games that run in this prefix now, by their process groups.
-pub fn others_in(prefix: &std::path::Path) -> Vec<i32> {
+/// The games that run in this prefix now, by their process groups, but for the one with this --run process.
+pub fn others_in(prefix: &std::path::Path, own: i32) -> Vec<i32> {
     let real = |p: &std::path::Path| p.canonicalize().unwrap_or_else(|_| p.to_path_buf());
-    let (own, prefix) = (std::process::id() as i32, real(prefix));
+    let prefix = real(prefix);
     all_running().iter().filter_map(|k| read_marker(k))
         .filter(|m| m.pid != own && m.pgid > 0 && m.prefix.as_ref().is_some_and(|p| real(p) == prefix)).map(|m| m.pgid).collect()
 }

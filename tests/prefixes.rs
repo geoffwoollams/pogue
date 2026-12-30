@@ -206,3 +206,31 @@ fn a_prefix_left_half_made_is_finished() {
     assert_eq!((old(10..30), h.is_whole()), (4, true));
     assert_eq!(std::fs::read_to_string(&save).unwrap(), "level 7");
 }
+
+/// Two games share a prefix, as all Store apps do: stopping one of them leaves the other, and what Wine runs for both.
+#[test]
+fn stopping_one_of_two_games_in_a_prefix() {
+    let h = Home::new("two");
+    let (first, second) = ("kites", "marbles");
+    h.game(first);
+    h.game(second);
+    for (stopped, other) in [(second, first), (first, second)] {
+        let mut runs = [first, second].map(|g| {
+            let run = h.start(g);
+            until("it runs", || h.runs(&format!("{g}.pid")) && h.runs(&format!("{g}.more")) && std::fs::read_dir(h.data("play")).unwrap().flatten()
+                .any(|f| f.file_name().to_string_lossy().contains(g) && std::fs::read_to_string(f.path()).is_ok_and(|t| t.contains("prefix="))));
+            run
+        });
+        let ends = h.lines("ends");
+        h.stop(stopped);
+        runs[usize::from(stopped == second)].wait().unwrap();
+        assert!(!h.runs(&format!("{stopped}.pid")) && !h.runs(&format!("{stopped}.more")), "all of {stopped} ends");
+        assert!(h.runs(&format!("{other}.pid")) && h.runs(&format!("{other}.more")), "{other} goes on");
+        assert!([first, second].iter().all(|g| h.runs(&format!("{g}.services"))));
+        assert_eq!(h.lines("ends"), ends);
+        // the last one ends Wine too
+        h.stop(other);
+        runs[usize::from(other == second)].wait().unwrap();
+        assert!(h.lines("ends") > ends && ![first, second].iter().any(|g| h.runs(&format!("{g}.services"))));
+    }
+}

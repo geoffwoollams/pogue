@@ -248,7 +248,7 @@ pub fn ready_prefix(rt: &Runtime, prefix: &Path) -> bool {
 
 fn complete(rt: &Runtime, prefix: &Path, starts: bool) {
     // (a game that runs there has found it as it should be, and isn't to be disturbed)
-    if !crate::play::others_in(prefix).is_empty() {
+    if !crate::play::others_in(prefix, std::process::id() as i32).is_empty() {
         return;
     }
     let marker = prefix.join(NO_WEB_MARKER);
