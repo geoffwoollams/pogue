@@ -390,6 +390,11 @@ pub struct Gui {
     banners: Vec<Banner>,
     /// The job whose output is shown in a window.
     output_job: Option<usize>,
+    /// Its window's two buttons, while it's open, and how many lines the keys scroll it by.
+    output_keys: Option<[egui::Id; 2]>,
+    output_scroll: f32,
+    /// Whether the keys have left its newest line.
+    output_stays: bool,
     /// Jobs that have had a notice (one closed by hand doesn't come back).
     noticed_jobs: HashSet<usize>,
     missing_deps: Vec<deps::Missing>,
@@ -634,6 +639,9 @@ impl Gui {
             arcade_ui: Default::default(),
             banners: Vec::new(),
             output_job: None,
+            output_keys: None,
+            output_scroll: 0.0,
+            output_stays: false,
             noticed_jobs: HashSet::new(),
             missing_deps: deps::check(),
             checks: Arc::default(),

@@ -128,7 +128,7 @@ impl Gui {
                     modifiers.shift = back;
                 }
             }
-        } else if !self.top_bar_arrows(ctx, raw) {
+        } else if !self.output_arrows(ctx, raw) && !self.top_bar_arrows(ctx, raw) {
             self.release_arrows(ctx, raw);
         }
         if let Some((d, next)) = &mut self.pad_held {
@@ -138,6 +138,34 @@ impl Gui {
             }
             ctx.request_repaint_after(next.saturating_duration_since(now));
         }
+    }
+
+    /// In a job's output, Left and Right go between its two buttons, Up and Down through its lines. True when the focus is there.
+    fn output_arrows(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) -> bool {
+        let Some(buttons) = self.output_keys.filter(|_| self.output_job.is_some()) else { return false };
+        let Some(mut at) = ctx.memory(|m| m.focused()).and_then(|f| buttons.iter().position(|b| *b == f)) else { return false };
+        raw.events.retain(|e| {
+            let egui::Event::Key { key, pressed, modifiers, .. } = e else { return true };
+            if !modifiers.is_none() {
+                return true;
+            }
+            let lines = match key {
+                Key::ArrowLeft | Key::ArrowRight => 0.0,
+                Key::ArrowUp => 3.0,
+                Key::ArrowDown => -3.0,
+                Key::PageUp => 15.0,
+                Key::PageDown => -15.0,
+                _ => return true,
+            };
+            if *pressed && lines == 0.0 {
+                at = 1 - at;
+            } else if *pressed {
+                self.output_scroll += lines;
+            }
+            false
+        });
+        ctx.memory_mut(|m| m.request_focus(buttons[at]));
+        true
     }
 
     /// Back from the top bar to the games, the selected one in view (the first result if the search hid it).
@@ -283,6 +311,10 @@ impl Gui {
         if ctx.memory(|m| m.any_popup_open()) {
             return;
         }
+        if self.output_job.is_some() && ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape)) {
+            self.output_job = None;
+            return;
+        }
         let search_id = egui::Id::new(super::SEARCH_ID);
         if ctx.input_mut(|i| i.consume_key(Modifiers::COMMAND, Key::F)) {
             ctx.memory_mut(|m| m.request_focus(search_id));
@@ -354,8 +386,11 @@ impl Gui {
             return; // Enter presses the focused button
         }
         if ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Enter)) {
-            if let Some(a) = self.selected_app().cloned() {
-                self.play(&a);
+            // (never one that the search or the filter hides)
+            match self.selected_app().cloned().filter(|a| self.visible_apps().iter().any(|v| v.id() == a.id())) {
+                Some(a) => self.play(&a),
+                None if !self.visible_apps().is_empty() => self.back_to_games(),
+                None => {}
             }
             return;
         }
