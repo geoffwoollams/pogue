@@ -130,6 +130,7 @@ pub fn update_dosbox(ctx: &Ctx) {
     // (where win16rt keeps what it downloaded)
     let kept = paths::cache_home().join("wine/win16").join(format!("wine-pogue-{is}.tar.xz"));
     let (stop, fetched) = (|| ctx.cancelled(), paths::fetched());
+    ctx.step(t!("Downloading {name}", name = "DOSBox-X"));
     let start = Start { version: is, file: kept, is: Is::Published(String::new()) };
     let got = Update::look(&stop, "dosbox-x", &e, &fetched, DOSBOX_SIZE, vec![start]).only_from_here(&stop, &|l| ctx.line(l), &mut |_, _| {});
     if let Some(got) = got.filter(|_| crate::play::all_alive().is_empty()) {

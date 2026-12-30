@@ -156,7 +156,7 @@ fn console(c: Console, files: &[Ready]) -> Result<(), String> {
     let mut list = Vec::new();
     for f in files {
         let Some(name) = f.item.part.strip_prefix(c.source().key()).and_then(|n| n.strip_prefix('/')) else { continue };
-        list.push(Entry { name: name.into(), version: f.item.version.clone(), sha256: f.item.sha256.clone(), sources: Vec::new() });
+        list.push(Entry { name: name.into(), version: f.item.version.clone(), sha256: f.item.sha256.clone(), sources: Vec::new(), inside: crate::downloads::Inside::Unknown });
         // where its own downloads are, before they are unpacked
         let to = c.cache().join(&f.item.sha256);
         std::fs::create_dir_all(c.cache()).map_err(|e| e.to_string())?;

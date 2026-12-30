@@ -1995,13 +1995,13 @@ fn made_by_a_delta(web: &Web, ana: &mut Station) -> (String, String) {
         std::fs::create_dir_all(web.dir.join(at(tag))).unwrap();
         run(Command::new("sh").args(["-c", "xz -0 -c \"$1\" > \"$2\"", "sh"]).arg(&tar).arg(web.dir.join(at(tag)).join(file)));
         (published, contents) = (whole_sha(&web.dir.join(at(tag)).join(file)), sum(&new));
-        let mut sums = format!("{published}  {file}\n{contents}  ppsspp-pogue-x86_64.tar\n");
+        let mut sums = format!("{published}  {file}\n#contents {published} {contents}\n");
         if let Some(old) = &old {
             let small = delta(("v1", "v2"), old, &new);
             sums += &format!("{}  ppsspp-pogue-x86_64.from-v1.delta\n", web.file(&format!("{}/ppsspp-pogue-x86_64.from-v1.delta", at(tag)), &small));
         }
         web.file(&format!("{}/SHA256SUMS", at(tag)), sums.as_bytes());
-        std::fs::write(web.dir.join(format!("psp-{tag}.txt")), format!("runtime {tag} {published} 0 {AT}/{}/{file}\n", at(tag))).unwrap();
+        std::fs::write(web.dir.join(format!("psp-{tag}.txt")), format!("runtime {tag} {published} 0 {AT}/{}/{file}\n#contents {published} {contents}\n", at(tag))).unwrap();
         old = Some(new);
     }
     psp_from(ana, "v1");

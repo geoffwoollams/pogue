@@ -3,6 +3,7 @@
 use std::collections::HashMap;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::TcpListener;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
 pub fn sum(b: &[u8]) -> String {
@@ -60,6 +61,11 @@ pub fn unxz(file: &[u8]) -> Vec<u8> {
     out
 }
 
+/// What a list of downloads says is in a file, as a comment.
+pub fn inside(file: &[u8]) -> String {
+    format!("#contents {} {}\n", sum(file), sum(&unxz(file)))
+}
+
 type Files = HashMap<String, Vec<u8>>;
 
 pub struct Releases {
@@ -68,6 +74,8 @@ pub struct Releases {
     files: Arc<Mutex<Files>>,
     /// Each as "GET repository TAG/FILE".
     asked: Arc<Mutex<Vec<String>>>,
+    /// Questions about deltas get no answer, for as long as anybody waits.
+    pub silent: Arc<AtomicBool>,
 }
 
 impl Releases {
@@ -76,14 +84,20 @@ impl Releases {
         let base = format!("http://{}", l.local_addr().unwrap());
         let (files, asked) = (Arc::new(Mutex::new(Files::new())), Arc::new(Mutex::new(Vec::new())));
         let (f, a) = (files.clone(), asked.clone());
+        let silent = Arc::new(AtomicBool::new(false));
+        let quiet = silent.clone();
         std::thread::spawn(move || for mut s in l.incoming().flatten() {
-            let (f, a) = (f.clone(), a.clone());
+            let (f, a, quiet) = (f.clone(), a.clone(), quiet.clone());
             std::thread::spawn(move || {
                 let (mut r, mut head) = (BufReader::new(s.try_clone().unwrap()), String::new());
                 while r.read_line(&mut head).is_ok_and(|n| n > 2) {}
                 let mut words = head.split_whitespace();
                 let (how, at) = (words.next().unwrap_or_default().to_string(), words.next().unwrap_or_default().to_string());
                 a.lock().unwrap().push(format!("{how} {}", at.trim_start_matches("/geoffwoollams/").replace("/releases/download/", " ")));
+                if quiet.load(Ordering::Relaxed) && (how == "HEAD" || at.ends_with("SHA256SUMS")) {
+                    std::thread::sleep(std::time::Duration::from_secs(120));
+                    return;
+                }
                 let from: usize = head.lines().find_map(|l| l.strip_prefix("Range: bytes=")?.trim_end_matches('-').parse().ok()).unwrap_or(0);
                 let Some(body) = f.lock().unwrap().get(&at).cloned() else {
                     let _ = s.write_all(b"HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
@@ -96,7 +110,7 @@ impl Releases {
                 }
             });
         });
-        Releases { base, files, asked }
+        Releases { base, files, asked, silent }
     }
 
     /// Another file of a release, and its address.
@@ -113,7 +127,7 @@ impl Releases {
         let new = inside(data);
         let mut sums = format!("{}  {name}\n", sum(data));
         if name.ends_with(".xz") {
-            sums += &format!("{}  {}\n", sum(&new), name.trim_end_matches(".xz"));
+            sums += &self::inside(data);
         }
         if let Some((from, old)) = before {
             let d = delta((from, tag), &inside(old), &new);

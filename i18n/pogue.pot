@@ -701,7 +701,7 @@ msgstr ""
 msgid "Android games"
 msgstr ""
 
-#: src/android.rs:405
+#: src/android.rs:435
 msgid "Android games are ready to be added"
 msgstr ""
 
@@ -709,11 +709,11 @@ msgstr ""
 msgid "Android games can't run: {e}"
 msgstr ""
 
-#: src/android.rs:593
+#: src/android.rs:630
 msgid "Android games need {list}, which this computer doesn't have."
 msgstr ""
 
-#: src/android.rs:592
+#: src/android.rs:629
 msgid "Android games need {list}, which this computer doesn't have. Install it with: {command}"
 msgstr ""
 
@@ -1912,13 +1912,15 @@ msgstr ""
 msgid "Downloading"
 msgstr ""
 
-#: src/android.rs:312
+#: src/android.rs:318
+#: src/android.rs:329
 #: src/consoles.rs:575
+#: src/consoles.rs:582
 #: src/runners.rs:283
 msgid "Downloading ({size})"
 msgstr ""
 
-#: src/setup.rs:187
+#: src/setup.rs:210
 msgid "Downloading the Windows 3.x runtimes (Visual Basic, Entertainment Pack libraries)"
 msgstr ""
 
@@ -1927,7 +1929,7 @@ msgstr ""
 msgid "Downloading the drivers Pogue puts into it"
 msgstr ""
 
-#: src/setup.rs:205
+#: src/setup.rs:228
 msgid "Downloading the framework packages and the .NET runtime UWP apps use"
 msgstr ""
 
@@ -1941,11 +1943,12 @@ msgstr ""
 msgid "Downloading the game: {percent}%"
 msgstr ""
 
-#: src/consoles.rs:575
+#: src/consoles.rs:582
 msgid "Downloading the {console}'s own software from Sony ({size})"
 msgstr ""
 
-#: src/runtime.rs:589
+#: src/runtime.rs:592
+#: src/setup.rs:133
 msgid "Downloading {name}"
 msgstr ""
 
@@ -2455,7 +2458,7 @@ msgstr ""
 msgid "Game patches"
 msgstr ""
 
-#: src/consoles.rs:68
+#: src/consoles.rs:69
 msgid "GameCube and Wii"
 msgstr ""
 
@@ -2467,7 +2470,7 @@ msgstr ""
 msgid "GameCube game"
 msgstr ""
 
-#: src/consoles.rs:81
+#: src/consoles.rs:82
 msgid "GameCube or Wii"
 msgstr ""
 
@@ -2665,7 +2668,7 @@ msgstr ""
 msgid "Getting a file from the desk…"
 msgstr ""
 
-#: src/net/source/together.rs:140
+#: src/net/source/together.rs:142
 #: src/ui/ready.rs:437
 msgid "Getting from another computer: {what}"
 msgstr ""
@@ -2715,8 +2718,8 @@ msgstr ""
 msgid "Getting your saves: {n}%"
 msgstr ""
 
-#: src/net/parts.rs:593
-#: src/net/parts.rs:752
+#: src/net/parts.rs:600
+#: src/net/parts.rs:759
 msgid "Getting: {what}"
 msgstr ""
 
@@ -2724,7 +2727,7 @@ msgstr ""
 msgid "Give the sidebar the selected game's colours"
 msgstr ""
 
-#: src/android.rs:601
+#: src/android.rs:638
 msgid "Give your account spare user numbers, which keep Android games apart from your own files."
 msgstr ""
 
@@ -3141,7 +3144,7 @@ msgstr ""
 msgid "Installer running: finish it in its own window ({program})"
 msgstr ""
 
-#: src/consoles.rs:584
+#: src/consoles.rs:599
 #: src/ps3.rs:213
 msgid "Installing the {console}'s own software"
 msgstr ""
@@ -3160,7 +3163,7 @@ msgid_plural "Installing {n} Android games"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/android.rs:950
+#: src/android.rs:987
 #: src/ui/android.rs:85
 #: src/ui/mod.rs:854
 #: src/ui/windows.rs:269
@@ -3656,7 +3659,7 @@ msgstr ""
 msgid "Left stick click (L3)"
 msgstr ""
 
-#: src/android.rs:603
+#: src/android.rs:640
 msgid "Let Android games use the graphics card."
 msgstr ""
 
@@ -3668,7 +3671,7 @@ msgstr ""
 msgid "Let other Pogues on this network find me"
 msgstr ""
 
-#: src/android.rs:602
+#: src/android.rs:639
 msgid "Let the program that runs Android games keep them in a space of their own."
 msgstr ""
 
@@ -3676,7 +3679,7 @@ msgstr ""
 msgid "Let them be added again"
 msgstr ""
 
-#: src/net/parts.rs:128
+#: src/net/parts.rs:129
 msgid "Letters for Chinese, Japanese and Korean"
 msgstr ""
 
@@ -3828,11 +3831,11 @@ msgstr ""
 msgid "Looking at what is there…"
 msgstr ""
 
-#: src/consoles.rs:984
+#: src/consoles.rs:999
 msgid "Looking at {name}"
 msgstr ""
 
-#: src/android.rs:414
+#: src/android.rs:444
 msgid "Looking for Android games installed before"
 msgstr ""
 
@@ -3860,8 +3863,8 @@ msgstr ""
 msgid "Looking for new games"
 msgstr ""
 
-#: src/net/source/together.rs:194
-#: src/net/source/together.rs:249
+#: src/net/source/together.rs:196
+#: src/net/source/together.rs:251
 #: src/ui/family.rs:364
 #: src/ui/network.rs:417
 msgid "Looking for other Pogues on this network…"
@@ -3876,8 +3879,8 @@ msgstr ""
 msgid "Looking for what it installed"
 msgstr ""
 
-#: src/android.rs:279
-#: src/consoles.rs:537
+#: src/android.rs:281
+#: src/consoles.rs:538
 #: src/runners.rs:261
 msgid "Looking for what to download"
 msgstr ""
@@ -3938,11 +3941,11 @@ msgstr ""
 msgid "Making a prefix for {runner}"
 msgstr ""
 
-#: src/runtime.rs:417
+#: src/runtime.rs:418
 msgid "Making a runner from the build in {folder}"
 msgstr ""
 
-#: src/runtime.rs:447
+#: src/runtime.rs:448
 msgid "Making a runner from your wine-pogue build"
 msgstr ""
 
@@ -3950,7 +3953,7 @@ msgstr ""
 msgid "Making the AppImage"
 msgstr ""
 
-#: src/setup.rs:176
+#: src/setup.rs:198
 msgid "Making the Wine prefixes games start in"
 msgstr ""
 
@@ -4109,7 +4112,7 @@ msgstr ""
 msgid "Name"
 msgstr ""
 
-#: src/net/parts.rs:129
+#: src/net/parts.rs:130
 msgid "Names and pictures of known games"
 msgstr ""
 
@@ -4203,7 +4206,7 @@ msgstr ""
 msgid "Nintendo games"
 msgstr ""
 
-#: src/consoles.rs:85
+#: src/consoles.rs:86
 msgid "Nintendo or Sega"
 msgstr ""
 
@@ -4252,7 +4255,7 @@ msgstr ""
 msgid "No game has this in its name."
 msgstr ""
 
-#: src/main.rs:1049
+#: src/main.rs:1050
 msgid "No game is called {id}"
 msgstr ""
 
@@ -4450,7 +4453,7 @@ msgstr ""
 msgid "Nothing left"
 msgstr ""
 
-#: src/runtime.rs:961
+#: src/runtime.rs:968
 msgid "Nothing to remove"
 msgstr ""
 
@@ -4803,7 +4806,7 @@ msgstr ""
 msgid "Other"
 msgstr ""
 
-#: src/android.rs:1542
+#: src/android.rs:1579
 msgid "Other Android games that may not use the internet couldn't be kept from it, so this game wasn't started: {e}"
 msgstr ""
 
@@ -5002,7 +5005,7 @@ msgstr ""
 msgid "Picture:"
 msgstr ""
 
-#: src/net/parts.rs:139
+#: src/net/parts.rs:140
 #: src/ui/mod.rs:2054
 #: src/ui/mod.rs:2056
 #: src/ui/mod.rs:2086
@@ -5119,7 +5122,7 @@ msgstr ""
 msgid "Player profile"
 msgstr ""
 
-#: src/consoles.rs:1910
+#: src/consoles.rs:1925
 #: src/instances.rs:693
 #: src/ui/consoles.rs:713
 #: src/ui/consoles.rs:848
@@ -5229,7 +5232,7 @@ msgstr ""
 msgid "Pogue couldn't find your location: {e}"
 msgstr ""
 
-#: src/android.rs:1517
+#: src/android.rs:1554
 msgid "Pogue couldn't reach the desktop to show it on"
 msgstr ""
 
@@ -5241,7 +5244,7 @@ msgstr ""
 msgid "Pogue found a PlayStation 2 BIOS in {folder} and made a copy of its own ({names})"
 msgstr ""
 
-#: src/android.rs:837
+#: src/android.rs:874
 msgid "Pogue is adding, removing or updating Android games: wait until that is done"
 msgstr ""
 
@@ -5336,11 +5339,11 @@ msgstr ""
 msgid "Pogue's menu in the game and its title bar are wine-pogue's: they aren't there with another runner. The game's files and saved files stay the same with each of them, but settings a game keeps in the Windows registry are kept apart."
 msgstr ""
 
-#: src/setup.rs:225
+#: src/setup.rs:248
 msgid "Pogue's prefixes are ready and every runtime and framework is downloaded"
 msgstr ""
 
-#: src/setup.rs:227
+#: src/setup.rs:250
 msgid "Pogue's prefixes are ready; some downloads failed ({what}), tried again on the next start"
 msgstr ""
 
@@ -5425,15 +5428,15 @@ msgstr ""
 msgid "Putting DXVK and vkd3d-proton (Direct3D 10 to 12 on Vulkan) in the prefix"
 msgstr ""
 
-#: src/android.rs:1171
+#: src/android.rs:1208
 #: src/bundle.rs:1445
 #: src/bundle.rs:1506
 #: src/bundle.rs:1550
 msgid "Putting back {title}'s saves"
 msgstr ""
 
-#: src/net/parts.rs:1239
-#: src/net/parts.rs:1250
+#: src/net/parts.rs:1259
+#: src/net/parts.rs:1270
 msgid "Putting in place: {what}"
 msgstr ""
 
@@ -5683,7 +5686,7 @@ msgstr ""
 msgid "Removed from Steam."
 msgstr ""
 
-#: src/runtime.rs:966
+#: src/runtime.rs:973
 msgid "Removed the old wine-uwp copy: games run on the runner now"
 msgstr ""
 
@@ -5707,8 +5710,8 @@ msgstr ""
 msgid "Removing the login session"
 msgstr ""
 
-#: src/runtime.rs:675
-#: src/runtime.rs:948
+#: src/runtime.rs:682
+#: src/runtime.rs:955
 #: src/ui/mod.rs:738
 msgid "Removing the old wine-pogue"
 msgstr ""
@@ -5717,7 +5720,7 @@ msgstr ""
 msgid "Removing the old wine-uwp copy"
 msgstr ""
 
-#: src/runtime.rs:963
+#: src/runtime.rs:970
 msgid "Removing the old wine-uwp copy in {folder}"
 msgstr ""
 
@@ -5738,7 +5741,7 @@ msgstr ""
 msgid "Removing {runner}"
 msgstr ""
 
-#: src/android.rs:1198
+#: src/android.rs:1235
 #: src/removal.rs:831
 #: src/removal.rs:844
 #: src/removal.rs:1002
@@ -6558,7 +6561,7 @@ msgstr ""
 msgid "Some games only play at the right web address, and others only without one. Change it if this one says that it can't be played here, or waits forever."
 msgstr ""
 
-#: src/consoles.rs:1070
+#: src/consoles.rs:1085
 msgid "Some games were added, but not all: {why}"
 msgstr ""
 
@@ -6971,8 +6974,8 @@ msgstr ""
 msgid "The PlayStation 2 BIOS is in place ({names})"
 msgstr ""
 
-#: src/net/parts.rs:138
-#: src/net/parts.rs:1279
+#: src/net/parts.rs:139
+#: src/net/parts.rs:1299
 msgid "The PlayStation 2's BIOS"
 msgstr ""
 
@@ -7107,7 +7110,7 @@ msgstr ""
 msgid "The game makes it again when it's next started, and its updates and extra content have to be installed again. A few games keep their progress there."
 msgstr ""
 
-#: src/consoles.rs:597
+#: src/consoles.rs:612
 #: src/ps3.rs:401
 msgid "The game patches can't be downloaded at the moment"
 msgstr ""
@@ -7220,7 +7223,7 @@ msgstr ""
 msgid "The last visitor's saves are being kept…"
 msgstr ""
 
-#: src/main.rs:1049
+#: src/main.rs:1050
 msgid "The link names a game Pogue doesn't have (any more). Open Pogue to see your games."
 msgstr ""
 
@@ -7397,9 +7400,9 @@ msgstr ""
 msgid "The wine-pogue folder {folder} can't be used. To go back to the wine-pogue Pogue downloads, open Settings, Updates."
 msgstr ""
 
-#: src/net/parts.rs:130
-#: src/net/parts.rs:141
-#: src/net/parts.rs:1262
+#: src/net/parts.rs:131
+#: src/net/parts.rs:142
+#: src/net/parts.rs:1282
 msgid "The {console}'s own software"
 msgstr ""
 
@@ -7596,7 +7599,7 @@ msgstr ""
 msgid "This computer is locked"
 msgstr ""
 
-#: src/android.rs:627
+#: src/android.rs:664
 msgid "This computer is set up for Android games"
 msgstr ""
 
@@ -7624,15 +7627,15 @@ msgstr ""
 msgid "This computer's name in the app"
 msgstr ""
 
-#: src/net/parts.rs:1246
-#: src/net/parts.rs:1256
-#: src/net/parts.rs:1262
-#: src/net/parts.rs:1274
-#: src/net/parts.rs:1279
+#: src/net/parts.rs:1266
+#: src/net/parts.rs:1276
+#: src/net/parts.rs:1282
+#: src/net/parts.rs:1294
+#: src/net/parts.rs:1299
 msgid "This couldn't be put in place: {what} ({error})"
 msgstr ""
 
-#: src/net/parts.rs:1214
+#: src/net/parts.rs:1234
 msgid "This didn't arrive right: {what}"
 msgstr ""
 
@@ -7818,7 +7821,7 @@ msgstr ""
 msgid "Turn on arcade mode"
 msgstr ""
 
-#: src/android.rs:600
+#: src/android.rs:637
 msgid "Turn on the part of Linux that Android programs talk to each other with (binder)."
 msgstr ""
 
@@ -7934,10 +7937,10 @@ msgstr ""
 msgid "Unpacked, it takes about {size}."
 msgstr ""
 
-#: src/android.rs:346
-#: src/android.rs:382
+#: src/android.rs:376
+#: src/android.rs:413
 #: src/runners.rs:302
-#: src/runtime.rs:638
+#: src/runtime.rs:645
 #: src/ui/folders.rs:225
 #: src/ui/mod.rs:912
 msgid "Unpacking"
@@ -8058,11 +8061,11 @@ msgstr ""
 msgid "Updating before {title} starts"
 msgstr ""
 
-#: src/runtime.rs:908
+#: src/runtime.rs:915
 msgid "Updating the games' Wine prefix for the new Wine"
 msgstr ""
 
-#: src/runtime.rs:906
+#: src/runtime.rs:913
 msgid "Updating the games' Wine prefixes for the new Wine ({i} of {n})"
 msgstr ""
 
@@ -8312,11 +8315,11 @@ msgstr ""
 msgid "Waiting for Pogue to finish updating wine-pogue"
 msgstr ""
 
-#: src/runtime.rs:1005
+#: src/runtime.rs:1012
 msgid "Waiting for Pogue's other jobs to finish"
 msgstr ""
 
-#: src/runtime.rs:1021
+#: src/runtime.rs:1028
 msgid "Waiting for another copy of Pogue to finish updating wine-pogue"
 msgstr ""
 
@@ -8334,7 +8337,7 @@ msgstr ""
 msgid "Waiting for the installer's programs to finish"
 msgstr ""
 
-#: src/android.rs:865
+#: src/android.rs:902
 #: src/ui/mod.rs:3226
 msgid "Waiting for the job before it"
 msgstr ""
@@ -8351,7 +8354,7 @@ msgstr ""
 msgid "Waiting for your answer"
 msgstr ""
 
-#: src/android.rs:615
+#: src/android.rs:652
 msgid "Waiting for your password"
 msgstr ""
 
@@ -8363,7 +8366,7 @@ msgstr ""
 msgid "Waiting for {name} to come back"
 msgstr ""
 
-#: src/android.rs:864
+#: src/android.rs:901
 msgid "Waiting for {title} to close"
 msgstr ""
 
@@ -8388,22 +8391,22 @@ msgid "Welcome to Pogue"
 msgstr ""
 
 #: src/daily.rs:119
-#: src/net/parts.rs:126
-#: src/net/parts.rs:1274
+#: src/net/parts.rs:127
+#: src/net/parts.rs:1294
 #: src/quiet.rs:359
 #: src/ui/mod.rs:1125
 msgid "What Android games run on"
 msgstr ""
 
-#: src/android.rs:1346
+#: src/android.rs:1383
 msgid "What Android games run on can't limit a game to \"{level}\" yet. Update it in Settings, under Updates, or choose another network setting for this game."
 msgstr ""
 
-#: src/android.rs:405
+#: src/android.rs:435
 msgid "What Android games run on is up to date"
 msgstr ""
 
-#: src/net/parts.rs:132
+#: src/net/parts.rs:133
 msgid "What DOS games run on"
 msgstr ""
 
@@ -8411,7 +8414,7 @@ msgstr ""
 msgid "What Windows changed in its last run couldn't be copied back into its C: folder: {e}"
 msgstr ""
 
-#: src/net/parts.rs:131
+#: src/net/parts.rs:132
 #: src/ui/family.rs:767
 #: src/ui/family.rs:788
 msgid "What Windows games run on"
@@ -8486,7 +8489,7 @@ msgstr ""
 msgid "What the game is told is connected"
 msgstr ""
 
-#: src/net/parts.rs:133
+#: src/net/parts.rs:134
 msgid "What the game needs from Microsoft and others"
 msgstr ""
 
@@ -8519,10 +8522,10 @@ msgid "What your controller is to the game. Automatic goes by the game; the menu
 msgstr ""
 
 #: src/daily.rs:112
-#: src/net/parts.rs:127
-#: src/net/parts.rs:142
-#: src/net/parts.rs:1250
-#: src/net/parts.rs:1256
+#: src/net/parts.rs:128
+#: src/net/parts.rs:143
+#: src/net/parts.rs:1270
+#: src/net/parts.rs:1276
 #: src/ui/family.rs:767
 msgid "What {console} games run on"
 msgstr ""
@@ -8531,7 +8534,7 @@ msgstr ""
 msgid "What {console} games run on has to be updated first: this version can't keep the players' controllers apart."
 msgstr ""
 
-#: src/consoles.rs:554
+#: src/consoles.rs:555
 msgid "What {console} games run on is up to date"
 msgstr ""
 
@@ -8659,7 +8662,7 @@ msgstr ""
 msgid "Windows 3.x games play its CD music."
 msgstr ""
 
-#: src/setup.rs:197
+#: src/setup.rs:220
 msgid "Windows 3.x runtimes"
 msgstr ""
 
@@ -9069,7 +9072,7 @@ msgstr ""
 #: src/archives.rs:523
 #: src/bundle.rs:907
 #: src/bundle.rs:962
-#: src/consoles.rs:1314
+#: src/consoles.rs:1329
 #: src/net/receive.rs:530
 #: src/net/receive.rs:541
 msgid "a file that can't be put anywhere safe: {file}"
@@ -9095,7 +9098,7 @@ msgstr ""
 msgid "a new package folder"
 msgstr ""
 
-#: src/android.rs:667
+#: src/android.rs:704
 msgid "a newer version is installed: uninstall it first"
 msgstr ""
 
@@ -9163,14 +9166,14 @@ msgstr[1] ""
 msgid "another {console} game is running: close it first"
 msgstr ""
 
-#: src/net/source/together.rs:233
-#: src/selfinstall.rs:126
-#: src/selfinstall.rs:477
+#: src/net/source/together.rs:235
+#: src/selfinstall.rs:127
+#: src/selfinstall.rs:478
 msgid "bad path"
 msgstr ""
 
-#: src/runtime.rs:412
 #: src/runtime.rs:413
+#: src/runtime.rs:414
 msgid "bad runner folder"
 msgstr ""
 
@@ -9203,14 +9206,14 @@ msgstr ""
 msgid "by {author}"
 msgstr ""
 
-#: src/net/source/together.rs:232
-#: src/selfinstall.rs:476
+#: src/net/source/together.rs:234
+#: src/selfinstall.rs:477
 msgid "can't tell where Pogue is"
 msgstr ""
 
-#: src/android.rs:728
-#: src/android.rs:858
-#: src/android.rs:1202
+#: src/android.rs:765
+#: src/android.rs:895
+#: src/android.rs:1239
 #: src/archives.rs:387
 #: src/archives.rs:405
 #: src/archives.rs:506
@@ -9230,7 +9233,7 @@ msgstr ""
 msgid "cancelled on the other computer"
 msgstr ""
 
-#: src/downloads.rs:107
+#: src/downloads.rs:122
 msgid "cancelled: what was downloaded is kept, and carries on from there next time"
 msgstr ""
 
@@ -9242,7 +9245,7 @@ msgstr ""
 msgid "chosen by you"
 msgstr ""
 
-#: src/consoles.rs:86
+#: src/consoles.rs:87
 msgid "classic adventure"
 msgstr ""
 
@@ -9278,7 +9281,7 @@ msgstr ""
 msgid "couldn't check {what}"
 msgstr ""
 
-#: src/selfinstall.rs:129
+#: src/selfinstall.rs:130
 msgid "couldn't copy Pogue to {folder}: {e}"
 msgstr ""
 
@@ -9305,7 +9308,7 @@ msgid "couldn't create {folder}: {e}"
 msgstr ""
 
 #: src/removal.rs:970
-#: src/runtime.rs:965
+#: src/runtime.rs:972
 #: src/util.rs:184
 msgid "couldn't delete {folder}: {e}"
 msgstr ""
@@ -9314,7 +9317,7 @@ msgstr ""
 msgid "couldn't download the framework package {n}: {detail}"
 msgstr ""
 
-#: src/downloads.rs:203
+#: src/downloads.rs:233
 #: src/play.rs:1431
 msgid "couldn't download {name}: {why}"
 msgstr ""
@@ -9327,8 +9330,8 @@ msgstr ""
 msgid "couldn't finish the package: {e}"
 msgstr ""
 
-#: src/android.rs:288
-#: src/consoles.rs:546
+#: src/android.rs:290
+#: src/consoles.rs:547
 msgid "couldn't get the list of downloads: {e}"
 msgstr ""
 
@@ -9350,7 +9353,7 @@ msgstr ""
 msgid "couldn't make {folder}: {e}"
 msgstr ""
 
-#: src/runtime.rs:669
+#: src/runtime.rs:676
 msgid "couldn't move the old runner aside: {e}"
 msgstr ""
 
@@ -9391,7 +9394,7 @@ msgstr ""
 msgid "couldn't pack {file}: {e}"
 msgstr ""
 
-#: src/runtime.rs:673
+#: src/runtime.rs:680
 msgid "couldn't put the new runner in place: {e}"
 msgstr ""
 
@@ -9477,15 +9480,15 @@ msgstr ""
 msgid "couldn't start Wine: {e}"
 msgstr ""
 
-#: src/android.rs:475
-#: src/android.rs:570
-#: src/android.rs:699
-#: src/android.rs:929
-#: src/android.rs:1579
-#: src/consoles.rs:630
-#: src/consoles.rs:665
-#: src/consoles.rs:676
-#: src/consoles.rs:1919
+#: src/android.rs:505
+#: src/android.rs:607
+#: src/android.rs:736
+#: src/android.rs:966
+#: src/android.rs:1616
+#: src/consoles.rs:645
+#: src/consoles.rs:680
+#: src/consoles.rs:691
+#: src/consoles.rs:1934
 #: src/instances.rs:713
 #: src/jobs.rs:187
 #: src/runners.rs:337
@@ -9500,9 +9503,9 @@ msgstr ""
 msgid "couldn't start {title}: {e}"
 msgstr ""
 
-#: src/android.rs:477
-#: src/android.rs:510
-#: src/consoles.rs:632
+#: src/android.rs:507
+#: src/android.rs:547
+#: src/consoles.rs:647
 #: src/runners.rs:309
 #: src/runners.rs:323
 msgid "couldn't unpack {file}: {e}"
@@ -9523,13 +9526,13 @@ msgstr ""
 msgid "counting…"
 msgstr ""
 
-#: src/downloads.rs:305
-#: src/github.rs:130
+#: src/downloads.rs:335
+#: src/github.rs:136
 msgid "download failed: {url}: {e}"
 msgstr ""
 
-#: src/downloads.rs:317
-#: src/github.rs:142
+#: src/downloads.rs:347
+#: src/github.rs:148
 msgid "download interrupted: {e}"
 msgstr ""
 
@@ -9545,7 +9548,7 @@ msgstr ""
 msgid "files kept arriving wrong"
 msgstr ""
 
-#: src/setup.rs:214
+#: src/setup.rs:237
 msgid "framework packages"
 msgstr ""
 
@@ -9595,11 +9598,11 @@ msgstr ""
 msgid "it couldn't open a window"
 msgstr ""
 
-#: src/android.rs:663
+#: src/android.rs:700
 msgid "it crashed"
 msgstr ""
 
-#: src/android.rs:661
+#: src/android.rs:698
 msgid "it crashed because what Android games run on is incomplete: Pogue's next update puts that right, or Check for updates in Settings does it now"
 msgstr ""
 
@@ -9611,12 +9614,12 @@ msgstr ""
 msgid "it ended at the start ({status})"
 msgstr ""
 
-#: src/android.rs:679
-#: src/consoles.rs:655
+#: src/android.rs:716
+#: src/consoles.rs:670
 msgid "it gave no reason"
 msgstr ""
 
-#: src/android.rs:1111
+#: src/android.rs:1148
 #: src/removal/taking.rs:17
 #: src/trash.rs:149
 #: src/trash.rs:174
@@ -9647,11 +9650,11 @@ msgstr ""
 msgid "it is for other computers"
 msgstr ""
 
-#: src/consoles.rs:1820
+#: src/consoles.rs:1835
 msgid "it isn't in the library any more"
 msgstr ""
 
-#: src/android.rs:669
+#: src/android.rs:706
 msgid "it isn't made for this kind of processor"
 msgstr ""
 
@@ -9659,7 +9662,7 @@ msgstr ""
 msgid "it needs a library that isn't on this computer: its log says which"
 msgstr ""
 
-#: src/android.rs:671
+#: src/android.rs:708
 msgid "it needs a newer Android than Android 13"
 msgstr ""
 
@@ -9736,7 +9739,7 @@ msgstr ""
 msgid "its files aren't where they were"
 msgstr ""
 
-#: src/consoles.rs:1829
+#: src/consoles.rs:1844
 msgid "its files aren't where they were: {path}"
 msgstr ""
 
@@ -9748,7 +9751,7 @@ msgstr ""
 msgid "its files can't be read: check their permissions"
 msgstr ""
 
-#: src/consoles.rs:1871
+#: src/consoles.rs:1886
 #: src/copies.rs:37
 msgid "its files couldn't be made ready: {error}"
 msgstr ""
@@ -9866,9 +9869,9 @@ msgstr ""
 msgid "no one answered"
 msgstr ""
 
-#: src/consoles.rs:1018
-#: src/consoles.rs:1087
-#: src/consoles.rs:1135
+#: src/consoles.rs:1033
+#: src/consoles.rs:1102
+#: src/consoles.rs:1150
 #: src/incoming.rs:264
 #: src/playstation.rs:13
 #: src/standard.rs:347
@@ -9922,11 +9925,11 @@ msgstr ""
 msgid "nothing was added"
 msgstr ""
 
-#: src/downloads.rs:139
+#: src/downloads.rs:169
 msgid "nowhere to download it from"
 msgstr ""
 
-#: src/android.rs:833
+#: src/android.rs:870
 msgid "only one Android game can run at a time: close {title} first"
 msgstr ""
 
@@ -9986,11 +9989,11 @@ msgstr ""
 msgid "the app's package family isn't known"
 msgstr ""
 
-#: src/android.rs:625
+#: src/android.rs:662
 msgid "the computer couldn't be set up for Android games ({left}): see Output"
 msgstr ""
 
-#: src/android.rs:621
+#: src/android.rs:658
 msgid "the computer wasn't allowed to be set up for Android games"
 msgstr ""
 
@@ -10003,16 +10006,16 @@ msgstr ""
 msgid "the controllers can't be read"
 msgstr ""
 
-#: src/selfinstall.rs:507
+#: src/selfinstall.rs:514
 msgid "the download doesn't match its checksum"
 msgstr ""
 
-#: src/android.rs:677
+#: src/android.rs:714
 msgid "the file is damaged, or isn't an Android game"
 msgstr ""
 
-#: src/net/parts.rs:1304
-#: src/net/parts.rs:1306
+#: src/net/parts.rs:1324
+#: src/net/parts.rs:1326
 msgid "the file isn't what it should be"
 msgstr ""
 
@@ -10046,7 +10049,7 @@ msgstr ""
 msgid "the game couldn't be started: its files may be damaged or incomplete"
 msgstr ""
 
-#: src/consoles.rs:660
+#: src/consoles.rs:675
 #: src/playstation.rs:24
 #: src/xbox.rs:52
 #: src/xbox360.rs:49
@@ -10107,7 +10110,7 @@ msgstr ""
 msgid "the job stopped unexpectedly (a bug in Pogue)"
 msgstr ""
 
-#: src/downloads.rs:103
+#: src/downloads.rs:118
 #: src/runners.rs:298
 msgid "the list of downloads has no {name} for this Pogue"
 msgstr ""
@@ -10149,16 +10152,16 @@ msgstr ""
 msgid "the password wasn't given"
 msgstr ""
 
-#: src/selfinstall.rs:491
 #: src/selfinstall.rs:492
+#: src/selfinstall.rs:493
 msgid "the release has no binary"
 msgstr ""
 
-#: src/selfinstall.rs:493
+#: src/selfinstall.rs:494
 msgid "the release has no checksum"
 msgstr ""
 
-#: src/runtime.rs:584
+#: src/runtime.rs:587
 msgid "the runner's checksum file is unreadable"
 msgstr ""
 
@@ -10183,7 +10186,7 @@ msgstr ""
 msgid "the transfer was cancelled"
 msgstr ""
 
-#: src/android.rs:665
+#: src/android.rs:702
 msgid "the version installed is signed by somebody else: uninstall it first"
 msgstr ""
 
@@ -10223,11 +10226,11 @@ msgstr ""
 msgid "there is no package and no installer program on this disc"
 msgstr ""
 
-#: src/net/parts.rs:1291
+#: src/net/parts.rs:1311
 msgid "there isn't enough room"
 msgstr ""
 
-#: src/android.rs:281
+#: src/android.rs:283
 msgid "there isn't enough room in {folder}: Android games need {size} free to set up"
 msgstr ""
 
@@ -10236,11 +10239,11 @@ msgstr ""
 msgid "there isn't enough room in {folder}: it needs {size}"
 msgstr ""
 
-#: src/consoles.rs:540
+#: src/consoles.rs:541
 msgid "there isn't enough room in {folder}: {console} games need {size} free to set up"
 msgstr ""
 
-#: src/android.rs:675
+#: src/android.rs:712
 #: src/playstation.rs:39
 msgid "there isn't enough room on the disk"
 msgstr ""
@@ -10270,7 +10273,7 @@ msgstr ""
 msgid "this comes from the owner's desk here"
 msgstr ""
 
-#: src/android.rs:1514
+#: src/android.rs:1551
 msgid "this computer has to be set up for Android games first: open Pogue and start it from there"
 msgstr ""
 
@@ -10320,7 +10323,7 @@ msgstr ""
 msgid "this file couldn't be read"
 msgstr ""
 
-#: src/android.rs:673
+#: src/android.rs:710
 msgid "this file is only a part of the game: use its .xapk, .apks or .apkm"
 msgstr ""
 
@@ -10423,7 +10426,7 @@ msgstr ""
 msgid "unpacks the wine-pogue runners"
 msgstr ""
 
-#: src/selfinstall.rs:494
+#: src/selfinstall.rs:495
 msgid "unreadable checksum"
 msgstr ""
 
@@ -10476,7 +10479,7 @@ msgstr ""
 msgid "what you do in this game couldn't be kept apart from the computer's own files: {error}"
 msgstr ""
 
-#: src/consoles.rs:547
+#: src/consoles.rs:548
 msgid "what {console} games run on can't be downloaded at the moment: try again later"
 msgstr ""
 
@@ -10485,11 +10488,11 @@ msgstr ""
 msgid "what {console} games run on has to be updated first: add it again after that"
 msgstr ""
 
-#: src/net/parts.rs:1301
+#: src/net/parts.rs:1321
 msgid "what {console} games run on isn't here"
 msgstr ""
 
-#: src/consoles.rs:1826
+#: src/consoles.rs:1841
 msgid "what {console} games run on isn't here: open Pogue and start it from there"
 msgstr ""
 
@@ -10510,7 +10513,7 @@ msgstr ""
 
 #: src/export/games.rs:31
 #: src/export.rs:159
-#: src/net/parts.rs:1352
+#: src/net/parts.rs:1372
 #: src/run_mode.rs:205
 msgid "wine-pogue isn't installed"
 msgstr ""
@@ -10532,7 +10535,7 @@ msgstr ""
 msgid "wine-pogue isn't installed yet: it is, once Pogue has set it up"
 msgstr ""
 
-#: src/setup.rs:171
+#: src/setup.rs:193
 msgid "wine-pogue isn't installed yet: open Pogue once to set it up"
 msgstr ""
 
@@ -10570,17 +10573,17 @@ msgstr ""
 msgid "wine-pogue: {version} ({folder})"
 msgstr ""
 
-#: src/runtime.rs:583
+#: src/runtime.rs:586
 msgid "wine-{tag} has no checksum for {file}"
 msgstr ""
 
-#: src/runtime.rs:581
-#: src/runtime.rs:582
+#: src/runtime.rs:584
+#: src/runtime.rs:585
 #: src/ui/mod.rs:1160
 msgid "wine-{tag} has nothing Pogue can download"
 msgstr ""
 
-#: src/runtime.rs:953
+#: src/runtime.rs:960
 #: src/ui/mod.rs:1262
 msgid "wine-{tag} is installed: games start on it from now on"
 msgstr ""
@@ -10617,11 +10620,11 @@ msgstr ""
 msgid "{capability}: a restricted capability, which Windows only grants apps the Store allows"
 msgstr ""
 
-#: src/consoles.rs:554
+#: src/consoles.rs:555
 msgid "{console} games are ready to be added"
 msgstr ""
 
-#: src/consoles.rs:389
+#: src/consoles.rs:390
 msgid "{console} games can't be played on this computer yet: what they run on isn't made for {arch} processors."
 msgstr ""
 
@@ -10682,7 +10685,7 @@ msgstr ""
 msgid "{file} doesn't exist"
 msgstr ""
 
-#: src/runtime.rs:645
+#: src/runtime.rs:652
 msgid "{file} doesn't hold one folder"
 msgstr ""
 
@@ -10782,7 +10785,7 @@ msgstr ""
 msgid "{file} isn't a readable package file"
 msgstr ""
 
-#: src/runtime.rs:647
+#: src/runtime.rs:654
 msgid "{file} isn't a wine-pogue runner (no bin/wine or share/wine/uwp/uwptool.py)"
 msgstr ""
 
@@ -10822,12 +10825,12 @@ msgstr ""
 msgid "{folder} already exists: choose another folder, or move it away first"
 msgstr ""
 
-#: src/android.rs:1232
+#: src/android.rs:1269
 #: src/removal.rs:947
 msgid "{folder} couldn't be moved to the Trash and stays: {e}"
 msgstr ""
 
-#: src/runtime.rs:486
+#: src/runtime.rs:487
 msgid "{folder} has no build yet (build/wine-root): run scripts/build-wine.sh and scripts/build-dxvk.sh"
 msgstr ""
 
@@ -10843,7 +10846,7 @@ msgstr ""
 msgid "{folder} is a link, not wine-pogue's folder of links: not touching it"
 msgstr ""
 
-#: src/runtime.rs:479
+#: src/runtime.rs:480
 msgid "{folder} is a wine-pogue for another kind of processor: this computer needs the one for {arch}"
 msgstr ""
 
@@ -10855,7 +10858,7 @@ msgstr ""
 msgid "{folder} is looked through already."
 msgstr ""
 
-#: src/runtime.rs:490
+#: src/runtime.rs:491
 msgid "{folder} is neither a wine-pogue runner (bin/wine, share/wine/uwp) nor a wine-pogue checkout (scripts/make-runner.sh)"
 msgstr ""
 
@@ -11114,7 +11117,7 @@ msgstr ""
 msgid "{name} isn't a DOS file name (8.3)"
 msgstr ""
 
-#: src/downloads.rs:150
+#: src/downloads.rs:180
 msgid "{name} isn't at the owner's desk"
 msgstr ""
 
@@ -11194,13 +11197,13 @@ msgstr ""
 msgid "{name}'s lobby for {title}"
 msgstr ""
 
-#: src/android.rs:954
+#: src/android.rs:991
 #: src/consoles/extras.rs:390
 #: src/consoles/extras.rs:395
-#: src/consoles.rs:1001
-#: src/consoles.rs:1009
-#: src/consoles.rs:1018
-#: src/consoles.rs:1032
+#: src/consoles.rs:1016
+#: src/consoles.rs:1024
+#: src/consoles.rs:1033
+#: src/consoles.rs:1047
 #: src/incoming.rs:63
 #: src/ui/consoles.rs:98
 #: src/ui/consoles.rs:99
@@ -11297,7 +11300,7 @@ msgid_plural "{n} games are in the library: {titles}"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/consoles.rs:1073
+#: src/consoles.rs:1088
 msgid "{n} game is in your library"
 msgid_plural "{n} games are in your library"
 msgstr[0] ""
@@ -11458,7 +11461,7 @@ msgstr ""
 msgid "{runner} isn't on this computer: until it is, the game runs with wine-pogue's Wine."
 msgstr ""
 
-#: src/runtime.rs:568
+#: src/runtime.rs:569
 msgid "{runner} {tag} is installed"
 msgstr ""
 
@@ -11485,7 +11488,7 @@ msgstr ""
 msgid "{text} (found beside the game)"
 msgstr ""
 
-#: src/android.rs:990
+#: src/android.rs:1027
 msgid "{titles} is installed."
 msgid_plural "{titles} are installed."
 msgstr[0] ""
@@ -11560,7 +11563,7 @@ msgstr ""
 msgid "{title} has no folder in the bundle"
 msgstr ""
 
-#: src/android.rs:965
+#: src/android.rs:1002
 msgid "{title} has saves already, so those from before stay in {file}."
 msgstr ""
 
@@ -11609,15 +11612,15 @@ msgstr ""
 msgid "{title} is in the library: start it to install Windows"
 msgstr ""
 
-#: src/consoles.rs:1072
+#: src/consoles.rs:1087
 msgid "{title} is in your library"
 msgstr ""
 
-#: src/consoles.rs:1031
+#: src/consoles.rs:1046
 msgid "{title} is installed"
 msgstr ""
 
-#: src/android.rs:969
+#: src/android.rs:1006
 msgid "{title} is installed, but its saves from before couldn't be put back: {e}. They are in {file}, and Pogue tries again the next time the game is uninstalled and installed."
 msgstr ""
 
@@ -11625,7 +11628,7 @@ msgstr ""
 msgid "{title} is installed."
 msgstr ""
 
-#: src/android.rs:1217
+#: src/android.rs:1254
 #: src/removal.rs:872
 #: src/removal.rs:907
 msgid "{title} is removed"
@@ -11755,8 +11758,8 @@ msgstr ""
 msgid "{title} was started without these, which aren't where they were: {names}"
 msgstr ""
 
-#: src/android.rs:1197
-#: src/android.rs:1199
+#: src/android.rs:1234
+#: src/android.rs:1236
 msgid "{title} wasn't uninstalled, because its saves couldn't be kept: {e}"
 msgstr ""
 
@@ -11806,7 +11809,7 @@ msgstr ""
 msgid "{tool} failed (exit status {rc})"
 msgstr ""
 
-#: src/downloads.rs:182
+#: src/downloads.rs:212
 msgid "{url}: not the right file (its SHA-256 doesn't match)"
 msgstr ""
 

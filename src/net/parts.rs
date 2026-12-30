@@ -798,7 +798,7 @@ fn get(ctx: &Ctx, p: &Part, from: &From) -> Result<PathBuf, String> {
     match from {
         From::Kept(f) => return Ok(f.clone()),
         From::Release(url) => {
-            let (e, about) = (Entry { name: p.name.clone(), version: p.version.clone(), sha256: p.sha256.clone(), sources: vec![url.clone()] }, p.size.max(1));
+            let (e, about) = (Entry { name: p.name.clone(), version: p.version.clone(), sha256: p.sha256.clone(), sources: vec![url.clone()], inside: crate::downloads::Inside::Unknown }, p.size.max(1));
             downloads::fetch(ctx, &e, &given::dir(), false, &mut |n| ctx.progress(Some((n as f32 / about as f32).min(1.0))))?;
         }
         From::Listed(e) => {
@@ -1151,10 +1151,15 @@ impl Lists {
 
 /// wine-pogue's list of downloads, got anew when it is a day old.
 fn wine_list(online: bool) -> Vec<Entry> {
+    wine_list_for("999", online)
+}
+
+/// The same for one wine-pogue release, by its number: as win16rt and uwptool.py read it.
+fn wine_list_for(pogue: &str, online: bool) -> Vec<Entry> {
     let Some(at) = files::list_at("downloads.txt") else { return Vec::new() };
     // (a test's files aren't at https addresses)
     let testing = cfg!(debug_assertions) && std::env::var_os("POGUE_TEST_GITHUB").is_some();
-    let read = || std::fs::read_to_string(&at).map(|t| downloads::parse(&t, "999", testing)).unwrap_or_default();
+    let read = || std::fs::read_to_string(&at).map(|t| downloads::parse(&t, pogue, testing)).unwrap_or_default();
     let fresh = at.metadata().and_then(|m| m.modified()).ok().and_then(|t| t.elapsed().ok()).is_some_and(|a| a < Duration::from_secs(86400));
     if online && !(fresh && !read().is_empty()) {
         let own = std::env::var("WINE_POGUE_DOWNLOADS_URL").ok().filter(|u| !u.is_empty());
@@ -1166,9 +1171,10 @@ fn wine_list(online: bool) -> Vec<Entry> {
     read()
 }
 
-/// The DOSBox-X its newest list names.
+/// The DOSBox-X its newest list names for the wine-pogue that is here.
 pub fn listed_dosbox() -> Option<Entry> {
-    wine_list(true).into_iter().find(|e| e.name == DOSBOX)
+    let tag = Runtime::runner(RunnerKind::Main).wine_version().unwrap_or_default();
+    wine_list_for(github::pogue_number(&tag), true).into_iter().find(|e| e.name == DOSBOX)
 }
 
 /// What wine-pogue would download for itself now, its DOSBox-X and a newer Electron, as its newest list says.
@@ -1241,7 +1247,7 @@ pub fn put(ctx: &Ctx, dir: &Path, parts: &[Part]) -> Vec<String> {
             What::Live => continue,
             What::Console(_) => {
                 if let Some((c, part)) = files::of_console(&p.name).filter(|(c, part)| lacks(*c, part)) {
-                    let e = Entry { name: part.into(), version: p.version.clone(), sha256: p.sha256.clone(), sources: Vec::new() };
+                    let e = Entry { name: part.into(), version: p.version.clone(), sha256: p.sha256.clone(), sources: Vec::new(), inside: crate::downloads::Inside::Unknown };
                     match of_consoles.iter_mut().find(|(k, _)| *k == c) {
                         Some((_, l)) => l.push((e, file, p.packed)),
                         None => of_consoles.push((c, vec![(e, file, p.packed)])),
@@ -1374,7 +1380,7 @@ fn put_one(ctx: &Ctx, w: What, p: &Part, file: &Path) -> Result<(), String> {
         What::Runner => {
             let part = runners_part(p).ok_or("no such part")?; // not translated: for the log
             if runners::place(part.name).is_none() {
-                let e = Entry { name: part.name.into(), version: p.version.clone(), sha256: p.sha256.clone(), sources: Vec::new() };
+                let e = Entry { name: part.name.into(), version: p.version.clone(), sha256: p.sha256.clone(), sources: Vec::new(), inside: crate::downloads::Inside::Unknown };
                 runners::put(ctx, &e, file)?;
                 given::keep(&p.name, &p.version, &p.sha256, file);
             }

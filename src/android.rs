@@ -183,7 +183,7 @@ pub fn list_here() -> Vec<Entry> {
 /// Every part that is in place, or waits here as it was downloaded, and where it is so; none when it wasn't kept.
 pub fn parts_here() -> Vec<(Entry, Option<PathBuf>)> {
     let mut all: Vec<Entry> = Installed::load(dir()).parts.into_iter()
-        .map(|(name, p)| Entry { name, version: p.version, sha256: p.sha256, sources: Vec::new() }).collect();
+        .map(|(name, p)| Entry { name, version: p.version, sha256: p.sha256, sources: Vec::new(), inside: crate::downloads::Inside::Unknown }).collect();
     for e in list_here() {
         if cache().join(&e.sha256).is_file() && all.iter().all(|a| a.sha256 != e.sha256) {
             all.push(e);
@@ -312,6 +312,10 @@ pub fn set_up(ctx: &Ctx) -> Result<String, String> {
     }
     if !first && !images_there() {
         have.parts.retain(|k, _| k != "system" && k != "vendor");
+    }
+    let about = guess.iter().filter_map(|n| entry(&list, n).ok()).filter(|e| !have.has(e) && !here(e)).map(|e| about_size(&e.name)).sum::<u64>();
+    if about > 0 {
+        ctx.step(t!("Downloading ({size})", size = util::human_size(about)));
     }
     let all = Cell::new(total(&guess, &have));
     // one bar for all of it: the downloads, and then what unpacking the images takes

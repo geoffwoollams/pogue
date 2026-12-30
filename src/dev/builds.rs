@@ -176,7 +176,7 @@ fn entry(key: &str) -> Option<Entry> {
         let _ = std::fs::create_dir_all(place());
         let _ = write_json(&note, &p);
     }
-    Some(Entry { name: RUNTIME.into(), version: p.version, sha256: p.sha256, sources: Vec::new() })
+    Some(Entry { name: RUNTIME.into(), version: p.version, sha256: p.sha256, sources: Vec::new(), inside: crate::downloads::Inside::Unknown })
 }
 
 /// A list of downloads, with the build here in place of the released program.

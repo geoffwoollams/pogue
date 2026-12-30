@@ -295,7 +295,7 @@ fn runner(part: &str, f: &SharedFile, file: &Path) -> Put {
     if runners::at_station(part, &f.sha256).is_none() {
         return Put::Wrong("it isn't in the list here, or no game uses it".into()); // not translated: for the log
     }
-    let e = Entry { name: part.into(), version: f.version.clone(), sha256: f.sha256.clone(), sources: Vec::new() };
+    let e = Entry { name: part.into(), version: f.version.clone(), sha256: f.sha256.clone(), sources: Vec::new(), inside: crate::downloads::Inside::Unknown };
     if downloads::free_space(&runners::dir()).zip(runners::part(part)).is_some_and(|(free, p)| free < p.disk) {
         return Put::NoRoom;
     }

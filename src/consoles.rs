@@ -571,6 +571,9 @@ impl Console {
         }
         let (stop, cache) = (|| ctx.cancelled(), self.cache());
         let todo: Vec<(&Part, &Entry, String)> = self.runner().parts().iter().filter_map(|p| Some((p, entry(list, p.name).ok()?, self.named(p.name)))).filter(|(_, e, _)| !have.has(e)).collect();
+        if !todo.is_empty() {
+            ctx.step(t!("Downloading ({size})", size = util::human_size(todo.iter().map(|(p, ..)| p.size).sum())));
+        }
         let ways: Vec<Update> = todo.iter().map(|(p, e, name)| Update::look(&stop, name, e, &cache, p.size, Vec::new())).collect();
         let mut all = ways.iter().map(Update::size).sum::<u64>().max(1);
         let mut done = 0;

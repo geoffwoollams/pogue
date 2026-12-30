@@ -590,7 +590,7 @@ fn put_release(ctx: &Ctx, rel: &github::Release, background: bool) -> Result<boo
     let download_dir = cache.join(format!("runner-download.{}", std::process::id()));
     let archive = download_dir.join("wine-pogue.tar.xz"); // the Updating popup's output shows it
     ctx.step(t!("Downloading {name}", name = format!("wine-{tag}")));
-    let e = crate::downloads::Entry { name: "wine-pogue".into(), version: tag.clone(), sha256: expected.clone(), sources: vec![asset.browser_download_url.clone()] };
+    let e = crate::downloads::Entry { name: "wine-pogue".into(), version: tag.clone(), sha256: expected.clone(), sources: vec![asset.browser_download_url.clone()], inside: crate::downloads::Inside::Release };
     let (stop, fetched) = (|| ctx.cancelled(), paths::fetched());
     let mut got = Update::look(&stop, "wine-pogue", &e, &fetched, asset.size, Vec::new())
         .fetch(&stop, &|l| ctx.line(l), false, &mut |n, of| ctx.progress(Some((n as f32 / of as f32).min(1.0))))?;

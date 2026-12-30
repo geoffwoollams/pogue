@@ -6,7 +6,7 @@
 //! name without that, and x86-64 ones never see it. The other lines are for both, but for the ones in X86_ONLY.
 use crate::arch::Arch;
 use crate::jobs::Ctx;
-use crate::{github, util};
+use crate::{delta, github, util};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::io::{Read, Write};
@@ -60,6 +60,18 @@ pub struct Entry {
     pub version: String,
     pub sha256: String,
     pub sources: Vec<String>,
+    pub inside: Inside,
+}
+
+/// Who says what is in an entry's file: only then can that be had some other way than by downloading the file (newer.rs).
+#[derive(Clone, Debug, PartialEq)]
+pub enum Inside {
+    /// Nobody does.
+    Unknown,
+    /// Its checksum, in the list that has the file's own.
+    Listed(String),
+    /// The release does, whose word is taken for the file itself too.
+    Release,
 }
 
 /// What is for x86-64 computers only, by its plain name: programs, and Android's system.
@@ -90,7 +102,8 @@ fn parse_for(text: &str, pogue: &str, testing: bool, arch: Arch) -> Vec<Entry> {
             (None, _) => name,
         };
         out.retain(|e| e.name != *name);
-        out.push(Entry { name: name.to_string(), version: version.to_string(), sha256: sha256.to_lowercase(), sources });
+        let sha256 = sha256.to_lowercase();
+        out.push(Entry { name: name.to_string(), version: version.to_string(), inside: delta::contents_in(text, &sha256).map_or(Inside::Unknown, |c| Inside::Listed(c.into())), sha256, sources });
     }
     out
 }
@@ -401,12 +414,31 @@ mod tests {
     }
 
     #[test]
+    fn what_a_list_says_is_in_a_file() {
+        let (a, b, c, d) = ("a".repeat(64), "b".repeat(64), "c".repeat(64), "d".repeat(64));
+        let plain = format!("runtime v1 {a} 0 https://x/1\nsystem v1 {b} 0 https://x/2\n");
+        let of = |lines: &str| [format!("{lines}\n{plain}"), format!("{plain}{lines}\n")].map(|t| parse_for(&t, "0.9.0", false, Arch::X86_64));
+        let none = parse_for(&plain, "0.9.0", false, Arch::X86_64);
+        assert!(none.len() == 2 && none.iter().all(|e| e.inside == Inside::Unknown));
+        // anywhere, twice too, and nothing else is read in another way
+        for lines in [format!("#contents {a} {c}"), format!("#contents {a} {c}\n# x\n#contents {a} {c}\n#contents {d} {b}")] {
+            for l in of(&lines) {
+                assert_eq!((&l[0].inside, &l[1].inside), (&Inside::Listed(c.clone()), &Inside::Unknown));
+                assert_eq!(l.iter().map(|e| Entry { inside: Inside::Unknown, ..e.clone() }).collect::<Vec<_>>(), none);
+            }
+        }
+        for lines in [format!("#contents {a} {c}\n#contents {a} {d}"), format!("#contents {a} {c} x"), format!("#contents {c} {a}")] {
+            assert_eq!(of(&lines), [none.clone(), none.clone()], "{lines}");
+        }
+    }
+
+    #[test]
     fn the_last_line_this_pogue_can_use() {
         let (a, b, c) = ("a".repeat(64), "b".repeat(64), "c".repeat(64));
         let text = format!("# comment\n\nsystem v1 {a} 0 https://x/1\nsystem v2 {b} 0.8.0 https://x/2 http://plain/2\nsystem v3 {c} 9.0 https://x/3\n\
                             vendor v1 nothash 0 https://x/v\nshort v1\n");
         let l = parse(&text, "0.8.0", false);
-        assert_eq!(l, vec![Entry { name: "system".into(), version: "v2".into(), sha256: b, sources: vec!["https://x/2".into()] }]);
+        assert_eq!(l, vec![Entry { name: "system".into(), version: "v2".into(), sha256: b, sources: vec!["https://x/2".into()], inside: Inside::Unknown }]);
         assert_eq!(parse(&text, "0.7.0", false)[0].version, "v1");
         assert_eq!(parse(&text, "0.8.0", true)[0].sources.len(), 2);
         // plain http only from the one server that has nothing else

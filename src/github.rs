@@ -204,6 +204,13 @@ pub fn newer(candidate: &str, current: &str) -> bool {
     false
 }
 
+/// The N of a release's "-pogueN", as win16rt reads it: 0 where there is none.
+pub fn pogue_number(tag: &str) -> &str {
+    let n = tag.rsplit_once("-pogue").map_or("", |(_, n)| n);
+    let n = &n[..n.bytes().take_while(u8::is_ascii_digit).count()];
+    if n.is_empty() { "0" } else { n }
+}
+
 /// wine-pogue tags look like "12.0-rc1-pogue13": Wine's tag (a release candidate comes before its release), then
 /// wine-pogue's own number. Before the rename they were wine-uwp's, "11.22-uwp6", without release candidates.
 pub fn runtime_newer(candidate: &str, current: &str) -> bool {
@@ -224,6 +231,7 @@ mod tests {
 
     #[test]
     fn versions() {
+        assert_eq!(["12.0-rc3-pogue22", "12.0-pogue7.1", "12.0", "", "12.0-pogue"].map(pogue_number), ["22", "7", "0", "0", "0"]);
         assert!(newer("v0.10.0", "0.9.3"));
         assert!(!newer("v0.1.0", "0.1.0"));
         assert!(newer("0.1.1", "0.1"));

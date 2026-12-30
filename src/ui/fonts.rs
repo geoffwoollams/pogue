@@ -187,7 +187,7 @@ pub fn language_changed(ctx: &egui::Context) {
                     }
                 }
                 if !dest.exists() {
-                    let e = crate::downloads::Entry { name: CJK_FILE.into(), version: "1".into(), sha256: CJK_SHA256.into(), sources: CJK_URLS.iter().map(|u| u.to_string()).collect() };
+                    let e = crate::downloads::Entry { name: CJK_FILE.into(), version: "1".into(), sha256: CJK_SHA256.into(), sources: CJK_URLS.iter().map(|u| u.to_string()).collect(), inside: crate::downloads::Inside::Unknown };
                     if let Ok(f) = crate::downloads::fetch_until(&|| false, &|_| {}, &e, dest.parent().unwrap_or(&dest), false, &mut |_| {}) {
                         let _ = std::fs::rename(f, &dest);
                     }

@@ -49,9 +49,9 @@ pub struct List {
 }
 
 impl List {
-    /// Whether it says of a file with this checksum what it is.
+    /// Whether it says of a file with this checksum what it is. (A list's comments are about what is in files, not about files.)
     pub fn names(&self, sha256: &str) -> bool {
-        !sha256.is_empty() && (self.files.iter().any(|f| f.sha256 == sha256) || self.lists.values().any(|l| l.split_whitespace().any(|w| w == sha256)))
+        !sha256.is_empty() && (self.files.iter().any(|f| f.sha256 == sha256) || self.lists.values().flat_map(|l| l.lines()).filter(|l| !l.starts_with('#')).any(|l| l.split_whitespace().any(|w| w == sha256)))
     }
 }
 
@@ -250,6 +250,27 @@ pub mod tests {
         }
         // signed, but of a later kind
         assert!(read(&sign(&[&one], r#"{"format":2,"number":1}"#), &known).is_err());
+    }
+
+    /// What a list says is in a file (`#contents`) is signed with the rest, and is no file of its own.
+    #[test]
+    fn what_is_in_the_files_is_signed_too() {
+        let k = key();
+        let known = [k.public_key().as_ref().to_vec()];
+        let [a, b, c] = ["a", "b", "c"].map(|x| x.repeat(64));
+        let list = format!("#contents {a} {b}\nruntime v1 {a} 0 https://x/1\n");
+        let body = serde_json::json!({"format": 1, "number": 1, "lists": {"downloads_x.txt": list}}).to_string();
+        let good = String::from_utf8(sign(&[&k], &body)).unwrap();
+        let l = read(good.as_bytes(), &known).unwrap();
+        assert_eq!(l.lists["downloads_x.txt"], list);
+        let e = &crate::downloads::parse(&l.lists["downloads_x.txt"], "0.9.0", false)[0];
+        assert_eq!((e.sha256.as_str(), &e.inside), (a.as_str(), &crate::downloads::Inside::Listed(b.clone())));
+        assert!(l.names(&a) && !l.names(&b) && !l.names("#contents"));
+        // changed, taken out or added afterwards
+        for (from, to) in [(b.as_str(), c.as_str()), (&format!("#contents {a} {b}\\n"), ""), ("runtime v1", &format!("#contents {a} {c}\\nruntime v1"))] {
+            let bad = good.replacen(from, to, 1);
+            assert!(bad != good && read(bad.as_bytes(), &known).is_err(), "{to}");
+        }
     }
 
     /// What scripts/sign-list.py writes is read here, with either of two keys, and its numbers only grow.

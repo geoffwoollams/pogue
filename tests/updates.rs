@@ -6,7 +6,7 @@ use std::process::{Command, Stdio};
 
 mod common;
 use common::ours;
-use common::releases::{noise, sum, Releases};
+use common::releases::{inside, noise, sum, Releases};
 
 struct Home(PathBuf);
 
@@ -101,7 +101,7 @@ fn a_console() {
         if i == 2 { (r.put("ppsspp-pogue", &tag, file, &tars[i]), sum(&tars[i])) } else { r.publish("ppsspp-pogue", &tag, file, &tars[i], (i > 0).then(|| (before.as_str(), &tars[i - 1][..]))) }
     }).collect();
     let set_up = |i: usize| {
-        std::fs::write(h.0.join("psp.list"), format!("runtime v{} {} 0 {}\n", i + 1, at[i].1, at[i].0)).unwrap();
+        std::fs::write(h.0.join("psp.list"), format!("{}runtime v{} {} 0 {}\n", inside(&tars[i]), i + 1, at[i].1, at[i].0)).unwrap();
         let said = h.says(&mut h.pogue(&r, &["--test-psp-setup"]));
         let program = std::fs::read_to_string(h.data("pogue/psp").join("ppsspp-pogue")).or_else(|_| std::fs::read_to_string(h.data("pogue/psp/runtime/ppsspp-pogue"))).unwrap();
         assert!(program.contains(&format!("# v{}\n", i + 1)), "{program}{said}");
@@ -130,6 +130,29 @@ fn a_console() {
     std::fs::write(given.join(format!("{}.zst", h.kept("psp/runtime")[2])), "x").unwrap();
     std::fs::remove_dir_all(h.data("pogue/psp")).unwrap();
     assert_eq!(set_up(4), whole(4));
+}
+
+/// A list that doesn't say what is in the files, and a server that takes every question and answers none: all of it comes, and soon.
+#[test]
+fn nobody_vouches_or_answers() {
+    let (h, r) = (Home::new("silent"), Releases::new());
+    let file = "ppsspp-pogue-x86_64.tar.xz";
+    let mut last: Option<Vec<u8>> = None;
+    for i in 1..=4 {
+        let (tag, before) = (format!("v{i}"), format!("v{}", i - 1));
+        let tar = h.tar(".", &tag, PSP);
+        let (at, s) = r.publish("ppsspp-pogue", &tag, file, &tar, last.as_ref().map(|b| (before.as_str(), &b[..])));
+        let says = if i == 2 { String::new() } else { inside(&tar) };
+        std::fs::write(h.0.join("psp.list"), format!("{says}runtime {tag} {s} 0 {at}\n")).unwrap();
+        r.silent.store(i == 3, std::sync::atomic::Ordering::Relaxed);
+        let begun = std::time::Instant::now();
+        h.says(&mut h.pogue(&r, &["--test-psp-setup"]));
+        let took = begun.elapsed().as_secs();
+        assert!(if i == 3 { (10..40).contains(&took) } else { took < 10 }, "{i}: {took} s");
+        assert_eq!(r.got(), [if i == 4 { format!("ppsspp-pogue v4/ppsspp-pogue-x86_64.from-{before}.delta") } else { format!("ppsspp-pogue {tag}/{file}") }]);
+        h.is_clean();
+        last = Some(tar);
+    }
 }
 
 /// wine-pogue, and with it the DOSBox-X that is here.
@@ -166,8 +189,8 @@ fn wine_pogue_and_dosbox() {
     for i in [1, 2] {
         let (tag, before) = (format!("2026.0{}", i + 1), format!("2026.0{i}"));
         let (at, s) = r.publish("dosbox-x-pogue", &tag, file, &tars[i], Some((&before, &tars[i - 1])));
-        let list = r.put("dosbox-x-pogue", "list", "downloads.txt", format!("dosbox-x {tag} {s} 0 {at}\n").as_bytes());
-        // (the list that is here is looked at for a day)
+        let list = r.put("dosbox-x-pogue", "list", "downloads.txt", format!("dosbox-x {tag} {s} 3 {at}\ndosbox-x 2026.09 {} 4 {at}x\n{}", "a".repeat(64), inside(&tars[i])).as_bytes());
+        // (and one for a wine-pogue after this one. The list that is here is looked at for a day)
         let _ = std::fs::remove_file(h.0.join(ours(".cache/wine-pogue/downloads.txt")));
         let o = h.pogue(&r, &["--fetch-frameworks"]).env("WINE_POGUE_DOWNLOADS_URL", list).output().unwrap();
         let got: Vec<String> = r.got().into_iter().filter(|f| !f.ends_with("downloads.txt")).collect();

@@ -210,7 +210,7 @@ fn serve(dir: PathBuf) -> (String, Arc<Mutex<Vec<String>>>) {
 /// three together, also over a release that was skipped, and a cancelled one leaves what was there.
 #[test]
 fn updated_by_deltas() {
-    use common::releases::{noise, Releases};
+    use common::releases::{inside, noise, Releases};
     let (h, r) = (Home::new("deltas", ""), Releases::new());
     let mut before: Vec<Vec<u8>> = Vec::new();
     let files = [("runtime", "waydroid-pogue-x86_64.tar.xz"), ("system", "waydroid-pogue-system-x86_64.img.xz"), ("vendor", "waydroid-pogue-vendor-x86_64.img.xz")];
@@ -231,7 +231,7 @@ fn updated_by_deltas() {
         let mut list = format!("addon/ndk v1 {} 0 {}\n", sha256(&h.srv().join("ndk")), h.srv().join("ndk").display());
         for (i, (n, file)) in files.iter().enumerate() {
             let (at, sum) = r.publish("waydroid-pogue", &tag, file, &now[i], before.get(i).map(|b| (last.as_str(), &b[..])));
-            list += &format!("{n} {tag} {sum} 0 {at}\n");
+            list += &format!("{}{n} {tag} {sum} 0 {at}\n", inside(&now[i]));
         }
         lists.push(list);
         before = now;

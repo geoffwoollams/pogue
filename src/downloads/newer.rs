@@ -4,11 +4,12 @@
 //!
 //! What a delta makes is what is in the published file, not that file itself: it is kept packed (given.rs), for the next one.
 //! Nothing that goes wrong with a delta is the player's business: the log has it, and all of it is downloaded.
-use super::{fetch_as, fetch_near, free_space, stopped, Entry, Near, Turn};
+use super::{fetch_as, fetch_near, free_space, stopped, Entry, Inside, Near, Turn};
 use crate::delta::{self, Address, Contents, Delta, Not, Step};
 use crate::given::{self, Kept};
 use crate::net::source::{self, taking::{Else, Round}};
 use crate::{github, util};
+use std::cell::Cell;
 use std::collections::HashMap;
 use std::fs::File;
 use std::path::{Path, PathBuf};
@@ -23,6 +24,8 @@ const SUMS: &str = "SHA256SUMS";
 const LARGE: u64 = 50 << 20;
 /// What stays free on the disk.
 const FREE: u64 = 512 << 20;
+/// How long all questions about the deltas of one file may take together.
+const PATIENCE: Duration = Duration::from_secs(10);
 type Stop<'a> = &'a dyn Fn() -> bool;
 /// Gets how much came so far, and of how much: that is more once it turns out that all of it has to come.
 type Progress<'a> = &'a mut dyn FnMut(u64, u64);
@@ -60,6 +63,8 @@ pub struct Update<'a> {
     free: fn(&Path) -> Option<u64>,
     /// Whether others on the network are asked.
     near: Near,
+    /// What is left of PATIENCE.
+    left: Cell<Duration>,
 }
 
 struct Way {
@@ -98,22 +103,57 @@ fn asked<T: Send + 'static>(stop: Stop, f: impl FnOnce() -> T + Send + 'static) 
     }
 }
 
+/// Servers that kept a question waiting for too long: until then they are asked no more of them.
+static SLOW: Mutex<Vec<(String, Instant)>> = Mutex::new(Vec::new());
+/// How long an answer counts, and that there was none.
+const FRESH: Duration = Duration::from_secs(300);
+
+fn server(url: &str) -> &str {
+    url.splitn(4, '/').nth(2).unwrap_or_default()
+}
+
+/// Ask a server something, for as long as is `left`.
+fn asked_within<T: Send + 'static>(left: &Cell<Duration>, stop: Stop, url: &str, f: impl FnOnce() -> T + Send + 'static) -> Option<T> {
+    let slow = || SLOW.lock().unwrap_or_else(|e| e.into_inner());
+    if left.get().is_zero() || slow().iter().any(|(s, t)| s == server(url) && t.elapsed() < FRESH) {
+        return None;
+    }
+    let began = Instant::now();
+    let answer = asked(&|| stop() || began.elapsed() >= left.get(), f);
+    left.set(left.get().saturating_sub(began.elapsed()));
+    if answer.is_none() && left.get().is_zero() {
+        eprintln!("pogue: {}: no answer in time", server(url)); // not translated: for the log
+        let mut slow = slow();
+        slow.retain(|(s, _)| s != server(url));
+        slow.push((server(url).into(), Instant::now()));
+    }
+    answer
+}
+
 /// A release's list of checksums, asked for once in a while: several files may be of one release.
-fn sums_of(at: &Address, tag: &str, stop: Stop) -> Option<String> {
+fn sums_of(at: &Address, tag: &str, left: &Cell<Duration>, stop: Stop) -> Option<String> {
     static ASKED: Mutex<Option<HashMap<String, (Instant, Option<String>)>>> = Mutex::new(None);
     let url = at.url(tag, SUMS);
-    let fresh = |t: &Instant| t.elapsed() < Duration::from_secs(300);
-    if let Some((_, text)) = ASKED.lock().unwrap_or_else(|e| e.into_inner()).as_ref().and_then(|a| a.get(&url)).filter(|a| fresh(&a.0)) {
+    if let Some((_, text)) = ASKED.lock().unwrap_or_else(|e| e.into_inner()).as_ref().and_then(|a| a.get(&url)).filter(|a| a.0.elapsed() < FRESH) {
         return text.clone();
     }
     let from = url.clone();
     // (without internet it isn't waited for again with each file)
-    let text = asked(stop, move || github::fetch_text_if_there(&from))?.unwrap_or_else(|e| {
+    let text = asked_within(left, stop, &url, move || github::fetch_text_if_there(&from))?.unwrap_or_else(|e| {
         eprintln!("pogue: {e}");
         None
     }).filter(|t| t.len() < 1 << 20);
     ASKED.lock().unwrap_or_else(|e| e.into_inner()).get_or_insert_default().insert(url, (Instant::now(), text.clone()));
     text
+}
+
+/// How large each of these files is, asked for all at once.
+fn sizes_of(urls: Vec<String>, left: &Cell<Duration>, stop: Stop) -> Option<Vec<Option<u64>>> {
+    let first = urls.first()?.clone();
+    asked_within(left, stop, &first, move || {
+        let all: Vec<_> = urls.into_iter().map(|u| std::thread::spawn(move || github::size_of(&u))).collect();
+        all.into_iter().map(|t| t.join().ok().flatten()).collect()
+    })
 }
 
 impl<'a> Update<'a> {
@@ -125,7 +165,7 @@ impl<'a> Update<'a> {
     #[allow(clippy::too_many_arguments)]
     pub(crate) fn look_in(given: PathBuf, free: fn(&Path) -> Option<u64>, stop: Stop, name: &'a str, e: &'a Entry, cache: &'a Path, about: u64, more: Vec<Start>) -> Update<'a> {
         let at = owners().iter().find_map(|o| e.sources.iter().find_map(|s| Address::of(s, o)));
-        let mut u = Update { name, e, cache, given, about, at, contents: None, way: None, packed: None, free, near: Near::First };
+        let mut u = Update { name, e, cache, given, about, at, contents: None, way: None, packed: None, free, near: Near::First, left: Cell::new(PATIENCE) };
         // (it lies ready, or the owner's desk has it)
         if cache.join(&e.sha256).is_file() || crate::arcade::files::from() {
             return u;
@@ -136,7 +176,7 @@ impl<'a> Update<'a> {
 
     /// It is kept already, though not as it was published.
     fn there(&self) -> Option<Way> {
-        let (k, file) = given::here(&self.given, self.name).filter(|(k, _)| k.sha256 == self.e.sha256 && !k.contents.is_empty())?;
+        let (k, file) = given::here(&self.given, self.name).filter(|(k, _)| k.sha256 == self.e.sha256 && !k.contents.is_empty() && self.may_be(&k.contents))?;
         Some(Way { start: Start { version: k.version, file, is: Is::Contents }, steps: Vec::new() })
     }
 
@@ -151,21 +191,48 @@ impl<'a> Update<'a> {
         }
         self.know_contents(stop)?;
         let here: Vec<String> = starts.iter().map(|s| s.version.clone()).collect();
-        let steps = delta::steps(&at, &here, &mut |tag| sums_of(&at, tag, stop))?;
+        let steps = delta::steps(&at, &here, &mut |tag| sums_of(&at, tag, &self.left, stop))?;
         let i = here.iter().position(|v| steps[0].from == *v || steps[0].from.strip_prefix('v') == Some(v))?;
-        let size_of = |url: String| asked(stop, move || github::size_of(&url)).flatten();
-        let steps = steps.into_iter().map(|s| Some((size_of(at.url(&s.to, &s.file))?, s))).map(|s| s.map(|(n, s)| (s, n))).collect::<Option<Vec<_>>>()?;
-        let way = Way { start: starts.swap_remove(i), steps };
-        let all = size_of(at.url(&at.tag, &at.file)).unwrap_or(self.about);
+        let urls = steps.iter().map(|s| at.url(&s.to, &s.file)).chain([at.url(&at.tag, &at.file)]).collect();
+        let mut sizes = sizes_of(urls, &self.left, stop)?;
+        let all = sizes.pop()?.unwrap_or(self.about);
+        let way = Way { start: starts.swap_remove(i), steps: steps.into_iter().zip(sizes).map(|(s, n)| Some((s, n?))).collect::<Option<_>>()? };
         (way.size() <= all / 2).then_some(way)
     }
 
-    /// What is in the file, as its release says: only when that says the same of the file itself as is known already.
+    /// Whether the file may have contents with this checksum, as far as its list says.
+    fn may_be(&self, contents: &str) -> bool {
+        match &self.e.inside {
+            Inside::Release => true,
+            Inside::Listed(c) => c == contents,
+            Inside::Unknown => false,
+        }
+    }
+
+    /// What is in the file, as its release says: only when that says the same of the file itself as is known already, and the
+    /// list that has the file's checksum says the same of what is in it.
     pub(crate) fn know_contents(&mut self, stop: Stop) -> Option<String> {
         if self.contents.is_none() {
             let at = self.at.as_ref()?;
-            let sums = sums_of(at, &at.tag, stop)?;
-            self.contents = delta::sum_in(&sums, &at.file).filter(|s| *s == self.e.sha256).and_then(|_| delta::sum_in(&sums, at.contents()));
+            // (what isn't packed is what is in it)
+            let plain = at.contents() == at.file;
+            if !plain && self.e.inside == Inside::Unknown {
+                return None;
+            }
+            let sums = sums_of(at, &at.tag, &self.left, stop)?;
+            if delta::sum_in(&sums, &at.file)? != self.e.sha256 {
+                return None;
+            }
+            if plain {
+                self.contents = Some(self.e.sha256.clone());
+            } else {
+                let c = delta::contents_in(&sums, &self.e.sha256)?;
+                if !self.may_be(c) {
+                    eprintln!("pogue: {}: its release says that something else is in it than the list does", at.file); // not translated: for the log
+                    return None;
+                }
+                self.contents = Some(c.into());
+            }
         }
         self.contents.clone()
     }
@@ -259,7 +326,7 @@ impl<'a> Update<'a> {
         let mut done = 0;
         let mut files = Used(Vec::new(), false);
         for (s, n) in &way.steps {
-            let e = Entry { name: s.file.clone(), version: s.to.clone(), sha256: s.sha256.clone(), sources: vec![at.url(&s.to, &s.file)] };
+            let e = Entry { name: s.file.clone(), version: s.to.clone(), sha256: s.sha256.clone(), sources: vec![at.url(&s.to, &s.file)], inside: Inside::Unknown };
             let f = fetch_as(stop, say, &e, self.cache, false, Near::Never, Some(*n), &mut |n| progress((((done + n) as f64 * share) as u64).min(of), of))
                 .map_err(|e| if stop() { Not::Stopped } else { Not::Wrong(crate::i18n::to_english(&e)) });
             // (stopped, those that are here lie ready for the next time)
@@ -649,7 +716,7 @@ pub(crate) mod tests {
         fn serve(&self, i: usize, spoil: &mut dyn FnMut(&mut Vec<u8>, &mut String)) {
             let mut sums = format!("{}  {}\n", sum(&self.files[i]), self.file);
             if self.packed() {
-                sums += &format!("{}  {}\n", sum(&self.contents[i]), self.file.trim_end_matches(".xz"));
+                sums += &format!("#contents {} {}\n", sum(&self.files[i]), sum(&self.contents[i]));
             }
             if i > 0 {
                 let name = format!("{}.from-{}.delta", self.stem(), self.tag(i - 1));
@@ -665,7 +732,7 @@ pub(crate) mod tests {
         }
         pub fn entry(&self, i: usize) -> Entry {
             let at = serve(&self.repository, &self.tag(i), &self.file, &self.files[i]);
-            Entry { name: "runtime".into(), version: self.tag(i), sha256: sum(&self.files[i]), sources: vec![at] }
+            Entry { name: "runtime".into(), version: self.tag(i), sha256: sum(&self.files[i]), sources: vec![at], inside: Inside::Listed(sum(&self.contents[i])) }
         }
         /// Kept as it is after a full download.
         pub fn keep(&self, d: &Dir, i: usize) {
@@ -785,10 +852,12 @@ pub(crate) mod tests {
         let tags: Spoil = |d, _| if !d.is_empty() { *d = String::from_utf8_lossy(&d[..40]).replacen("x1\n", "x0\n", 1).into_bytes().into_iter().chain(d[40..].iter().copied()).collect() };
         let list: Spoil = |_, s| *s = s.replace("  damaged-x86_64.tar.xz", "0 damaged-x86_64.tar.xz");
         let other_sum: Spoil = |_, s| *s = s.lines().map(|l| if l.ends_with(".delta") { format!("{}{}\n", "0".repeat(64), &l[64..]) } else { format!("{l}\n") }).collect();
-        let other_contents: Spoil = |_, s| *s = s.lines().map(|l| if l.ends_with(".tar") { format!("{}{}\n", "0".repeat(64), &l[64..]) } else { format!("{l}\n") }).collect();
+        let other_contents: Spoil = |_, s| *s = s.lines().map(|l| if l.starts_with('#') { format!("{}{}\n", &l[..l.len() - 64], "0".repeat(64)) } else { format!("{l}\n") }).collect();
+        let no_contents: Spoil = |_, s| *s = s.lines().filter(|l| !l.starts_with('#')).map(|l| format!("{l}\n")).collect();
+        let two_contents: Spoil = |_, s| if let Some(l) = s.lines().find(|l| l.starts_with('#')).map(String::from) { *s += &format!("{}{}\n", &l[..l.len() - 64], "0".repeat(64)) };
         let large: Spoil = |d, _| if !d.is_empty() { d.resize(390_000, 0) };
         for (i, (why, spoil)) in [("a byte", flip), ("cut", cut), ("rubbish", rubbish), ("another", another), ("other tags", tags), ("the list", list), ("its checksum", other_sum),
-                                  ("other contents", other_contents), ("too large to be of use", large)].into_iter().enumerate() {
+                                  ("other contents", other_contents), ("no contents", no_contents), ("two contents", two_contents), ("too large to be of use", large)].into_iter().enumerate() {
             // (what a release's list says is remembered: each has a repository of its own)
             let mut r = Releases::new("damaged", "damaged-x86_64.tar.xz", 2);
             r.repository = format!("damaged{}x", (b'a' + i as u8) as char);
@@ -804,6 +873,49 @@ pub(crate) mod tests {
         r.keep(&d, 0);
         comes_whole(&d, &r, 1, "more than it said");
         assert_eq!(r.got("liar2/liar.from-liar1.delta"), 1);
+    }
+
+    /// Somebody who can change a release, but not the list, puts something else into its delta: nobody gets that.
+    #[test]
+    fn the_list_vouches_for_what_is_in_a_file() {
+        let (d, r) = (Dir::new("vouch"), Releases::new("vouch", "vouch.tar.xz", 2));
+        let (mut evil, cache) = (r.contents[1].clone(), d.0.join("cache"));
+        evil.splice(390_000..390_010, bytes(77, 500));
+        let small = delta(("vouch1", "vouch2"), &r.contents[0], &evil);
+        serve("vouch", "vouch2", "vouch.from-vouch1.delta", &small);
+        serve("vouch", "vouch2", SUMS, format!("{0}  vouch.tar.xz\n#contents {0} {1}\n{2}  vouch.from-vouch1.delta\n", sum(&r.files[1]), sum(&evil), sum(&small)).as_bytes());
+        let about = 2 * r.files[1].len();
+        let mut e = r.entry(1);
+        for (says, takes) in [(Inside::Listed(sum(&r.contents[1])), false), (Inside::Unknown, false), (Inside::Listed("0".repeat(64)), false), (Inside::Release, true)] {
+            r.keep(&d, 0);
+            e.inside = says;
+            let mut u = update(&d, &e, &cache, about);
+            assert_eq!(u.know_contents(&|| false), takes.then(|| sum(&evil)), "{:?}", e.inside);
+            let got = fetched(u).unwrap();
+            assert!(std::fs::read(&got.file).unwrap() == if takes { evil.clone() } else { r.files[1].clone() }, "{:?}", e.inside);
+            got.keep_in(&d.0.join("given"), "x", &e);
+        }
+        // what is kept as made counts only where the list says the same
+        assert!(update(&d, &e, &cache, about).way.is_some_and(|w| w.steps.is_empty()));
+        for says in [Inside::Unknown, Inside::Listed(sum(&r.contents[1]))] {
+            e.inside = says;
+            assert!(update(&d, &e, &cache, about).way.is_none());
+        }
+    }
+
+    #[test]
+    fn a_slow_server_is_asked_once() {
+        let (left, begun) = (Cell::new(Duration::from_millis(600)), Instant::now());
+        let quick = |left: &Cell<Duration>, server: &str| asked_within(left, &|| false, server, || 5);
+        // (what it takes counts for all of them together)
+        assert!(asked_within(&left, &|| false, "http://slow/a", || std::thread::sleep(Duration::from_millis(200))).is_some() && left.get() <= Duration::from_millis(400));
+        assert!(asked_within(&left, &|| false, "http://slow/b", || std::thread::sleep(Duration::from_secs(20))).is_none() && left.get().is_zero());
+        assert!(begun.elapsed() < Duration::from_secs(10));
+        let fresh = Cell::new(PATIENCE);
+        assert_eq!((quick(&left, "http://other/a"), quick(&fresh, "http://slow/c"), quick(&fresh, "http://other/a")), (None, None, Some(5)));
+        // one that the player stopped isn't slow
+        assert!(asked_within(&fresh, &|| true, "http://stopped/a", || std::thread::sleep(Duration::from_secs(20))).is_none());
+        assert_eq!(quick(&fresh, "http://stopped/b"), Some(5));
     }
 
     #[test]
