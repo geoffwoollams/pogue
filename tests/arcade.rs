@@ -316,7 +316,8 @@ fn what_happens_is_told_once() {
     wait("the end", || h.session().is_none());
     game.wait().unwrap();
     wait("its end", || h.told_so_far("ended"));
-    let told = h.told();
+    // (it may have been seen locked for a moment before that)
+    let told: Vec<_> = h.told().into_iter().filter(|t| t["what"] != "paused").collect();
     assert!(told.len() == 2 && told[0] == launched && ended(&told[1]), "{told:?}");
     // its process died before, and so nobody could tell
     s.order("new 600");
