@@ -750,6 +750,24 @@ fn a_folder_with_more_than_the_game() {
     assert!(!h.there("disk/Kites"));
 }
 
+/// Extra content that another game is started with, in this one's folder: that stays.
+#[test]
+#[cfg_attr(feature = "dev", ignore = "PogueDev only deletes in its own folders")]
+fn extra_content_of_another_game() {
+    let h = Home::new("extra");
+    let (kites, boats, pack) = (h.file("disk/Kites/default.xex"), h.file("disk/Boats/default.xex"), h.file("disk/Kites/DLC/pack"));
+    let game = |p: &Path, name: &str, title: &str| json!({ "path": p, "name": name, "title_id": title });
+    h.console("xbox360", &[("kites", game(&kites, "Kites", "4D530001")), ("boats", game(&boats, "Boats", "4D530002"))]);
+    let extra = |title: &str| std::fs::write(h.p(".local/share/pogue/xbox360/extras.json"), json!([{ "path": pack, "kind": "dlc", "title_id": title, "place": "x" }]).to_string()).unwrap();
+    extra("4d530002");
+    assert!(h.cant("xbox360:kites", &["files"]).contains("Boats uses this too"));
+    assert!(pack.is_file() && kites.is_file());
+    // its own, elsewhere, is the player's
+    extra("4D530002");
+    h.remove("xbox360:boats", &["files"]);
+    assert!(pack.is_file() && !h.there("disk/Boats"));
+}
+
 /// A company's folder with its games in it, and something loose.
 #[test]
 #[cfg_attr(feature = "dev", ignore = "PogueDev only deletes in its own folders")]

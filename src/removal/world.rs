@@ -516,6 +516,7 @@ impl World {
                 self.unsure = true;
                 continue;
             };
+            let extras: Vec<crate::consoles::Extra> = self.read_json(&c.dir().join("extras.json")).and_then(|v| serde_json::from_value(v).ok()).unwrap_or_default();
             for (n, k) in &all {
                 let id = format!("{}:{n}", c.source().key());
                 if *but == Entry::Other(id.clone()) {
@@ -526,6 +527,9 @@ impl World {
                 for p in std::iter::once(&k.path).chain(&k.discs) {
                     self.uses(&title, p, false);
                     self.uses_listed(&title, p);
+                }
+                for e in extras.iter().filter(|e| e.is_for(k)) {
+                    self.uses(&title, &e.path, false);
                 }
                 for p in console_files(c, k).unwrap_or_default().iter().chain(&k.within) {
                     self.uses(&title, p, p.is_dir());
