@@ -2,7 +2,8 @@
 //! that one), what old and newer Windows games need (setup.rs), and what the consoles' and Android games run on. Nothing is
 //! asked: it starts with Pogue, in the background, and what couldn't be downloaded is tried again at the next start.
 //! One card over the library's foot shows how far each of them is (the welcome screen has the same in it), small if the
-//! player folds it, and gone once all of it is there. Their updates have the same tiles, in the same card and in Settings.
+//! player folds it, and gone once all of it is there. Their updates have the same tiles, in the same card and in Settings; for
+//! them it is small until the player opens it, and small again for a moment once they are in place.
 use super::fonts::Weight;
 use super::notes;
 use super::{theme, Gui};
@@ -15,6 +16,8 @@ use eframe::egui::{self, Color32, Pos2, Rect, RichText, Stroke, Vec2};
 
 /// How long the card stays once everything is there.
 const STAY: f64 = 7.0;
+/// The same for updates, which it only says small.
+const STAY_UPDATED: f64 = 3.0;
 /// From the last download's end to another try of what failed, in seconds.
 const PAUSE: f64 = 5.0;
 const TILE: f32 = 116.0;
@@ -118,8 +121,8 @@ struct Stay {
 }
 
 impl Stay {
-    /// The seconds that are left at the time `now` (None: it isn't over). `used`: the player just did something in it.
-    fn left(&mut self, now: f64, over: bool, used: bool) -> Option<f64> {
+    /// The seconds of `stay` that are left at the time `now` (None: it isn't over). `used`: the player just did something in it.
+    fn left(&mut self, stay: f64, now: f64, over: bool, used: bool) -> Option<f64> {
         if !over {
             self.since = None;
             return None;
@@ -127,7 +130,7 @@ impl Stay {
         if used {
             self.since = Some(now);
         }
-        Some((STAY - (now - *self.since.get_or_insert(now))).max(0.0))
+        Some((stay - (now - *self.since.get_or_insert(now))).max(0.0))
     }
 }
 
@@ -201,9 +204,10 @@ impl Ready {
         self.showing && self.updating
     }
 
-    /// The card for updates, from its start.
+    /// The card for updates, from its start: small, unless the player has it open.
     fn update_card(&mut self) {
-        (self.updating, self.showing, self.small, self.furthest, self.stay) = (true, true, false, 0.0, Stay::default());
+        self.small |= !self.has_updates();
+        (self.updating, self.showing, self.furthest, self.stay) = (true, true, 0.0, Stay::default());
         (self.setup, self.android, self.wine, self.consoles, self.runners) = (None, None, None, Default::default(), Default::default());
         (self.again, self.again_at) = (false, None);
     }
@@ -222,8 +226,10 @@ impl Gui {
     /// Start what isn't here yet. Called with every frame: it does something once, when wine-pogue is there.
     pub(super) fn get_ready(&mut self) {
         if std::env::var_os("POGUE_TEST_READY").is_some() {
+            if !self.ready.tried && !self.ready.updating && std::env::var("POGUE_TEST_READY").is_ok_and(|v| v.starts_with("update")) {
+                self.ready.update_card();
+            }
             self.ready.showing = !self.ready.tried;
-            self.ready.updating = std::env::var("POGUE_TEST_READY").is_ok_and(|v| v.starts_with("update"));
             return;
         }
         // (a test's screenshot downloads nothing)
@@ -671,7 +677,9 @@ impl Gui {
         // (nothing runs any more, and something is missing: seen even if the card was folded)
         let rest = self.rest();
         let going = busy || rest.is_some();
-        let small = self.ready.small && going;
+        let updated = updating && !going && over(&all);
+        self.ready.small |= updated;
+        let small = self.ready.small && (going || updated);
         // (of the updates only those there are)
         let counted: Vec<_> = all.iter().filter(|(k, n)| !updating || self.has_update(*k) || matches!(n, Now::Waiting | Now::Busy(..) | Now::Again(_))).cloned().collect();
         self.ready.furthest = self.ready.furthest.max(whole(&counted));
@@ -689,14 +697,20 @@ impl Gui {
                     ui.set_max_width(220.0);
                     ui.horizontal(|ui| {
                         let (r, _) = ui.allocate_exact_size(Vec2::splat(22.0), egui::Sense::hover());
-                        ring(ui, r.center(), 9.0, 3.0, Some(whole), text);
-                        ui.label(RichText::new(t!("Downloading: {percent}%", percent = (whole * 100.0) as u32)).color(text));
+                        ring(ui, r.center(), 9.0, 3.0, Some(if updated { 1.0 } else { whole }), text);
+                        let percent = (whole * 100.0) as u32;
+                        let word = if updated { t!("Updates Complete").to_string() } else if updating { t!("Downloading Updates: {percent}%", percent) } else { t!("Downloading: {percent}%", percent) };
+                        ui.label(RichText::new(word).color(text));
                     });
-                }).response.interact(egui::Sense::click()).on_hover_text(t!("Show the downloads"));
-                if r.clicked() {
+                }).response;
+                if !updated && r.interact(egui::Sense::click()).on_hover_text(t!("Show the downloads")).clicked() {
                     self.ready.small = false;
                 }
             });
+            // (counted from the start again when more begins)
+            if let Some(left) = self.ready.stay.left(STAY_UPDATED, ui.input(|i| i.time), updated, false) {
+                self.gone_in(left);
+            }
             return;
         }
         let (mut close, mut again, mut elsewhere, mut stop) = (false, false, false, false);
@@ -733,9 +747,9 @@ impl Gui {
             }
         }).response.rect;
         let reading = self.output_job.is_some_and(|id| self.ready_jobs().contains(&id));
-        let left = self.ready.stay.left(ui.input(|i| i.time), over(&all) && rest.is_none(), reading || used(ui, card));
+        let left = self.ready.stay.left(STAY, ui.input(|i| i.time), over(&all) && rest.is_none(), reading || used(ui, card));
         if let Some(left) = left {
-            ui.ctx().request_repaint_after(std::time::Duration::from_secs_f64(left));
+            self.gone_in(left);
         }
         if stop {
             self.ready.rest.iter().for_each(|id| self.jobs.cancel(*id));
@@ -752,11 +766,20 @@ impl Gui {
             (self.ready.small, self.ready.furthest) = (false, 0.0);
         } else if close && going {
             self.ready.small = true;
-        } else if close || left == Some(0.0) {
-            self.ready.showing = false;
-            self.ready.tried |= std::env::var_os("POGUE_TEST_READY").is_some();
+        } else if close {
+            self.gone_in(0.0);
         }
         ui.add_space(6.0);
+    }
+
+    /// The card goes away in this many seconds.
+    fn gone_in(&mut self, left: f64) {
+        if left > 0.0 {
+            self.ctx.request_repaint_after(std::time::Duration::from_secs_f64(left));
+            return;
+        }
+        self.ready.showing = false;
+        self.ready.tried |= std::env::var_os("POGUE_TEST_READY").is_some();
     }
 
     /// The same without the card, in the welcome screen and the first start's popup.
@@ -1145,12 +1168,27 @@ mod tests {
     #[test]
     fn the_card_goes_seven_seconds_after_all_is_done() {
         let mut stay = Stay::default();
-        assert_eq!(stay.left(10.0, false, false), None);
-        assert_eq!(stay.left(100.0, true, false), Some(7.0));
-        assert_eq!(stay.left(104.0, true, false), Some(3.0));
-        assert!(stay.left(106.9, true, false).is_some_and(|l| l > 0.0));
-        assert_eq!(stay.left(107.0, true, false), Some(0.0));
-        assert_eq!(stay.left(500.0, true, false), Some(0.0));
+        assert_eq!(stay.left(STAY, 10.0, false, false), None);
+        assert_eq!(stay.left(STAY, 100.0, true, false), Some(7.0));
+        assert_eq!(stay.left(STAY, 104.0, true, false), Some(3.0));
+        assert!(stay.left(STAY, 106.9, true, false).is_some_and(|l| l > 0.0));
+        assert_eq!(stay.left(STAY, 107.0, true, false), Some(0.0));
+        assert_eq!(stay.left(STAY, 500.0, true, false), Some(0.0));
+    }
+
+    #[test]
+    fn updates_are_small_unless_opened() {
+        let mut ready = Ready::default();
+        ready.update_card();
+        assert!(ready.small);
+        // the player opened it, and another update begins; the next ones are small again
+        ready.small = false;
+        ready.update_card();
+        assert!(!ready.small);
+        ready.showing = false;
+        ready.update_card();
+        assert!(ready.small);
+        assert_eq!((ready.stay.left(STAY_UPDATED, 5.0, true, false), ready.stay.left(STAY_UPDATED, 8.0, true, false)), (Some(3.0), Some(0.0)));
     }
 
     #[test]
@@ -1194,13 +1232,13 @@ mod tests {
     #[test]
     fn the_card_stays_for_who_uses_it() {
         let mut stay = Stay::default();
-        stay.left(0.0, true, false);
-        assert_eq!(stay.left(6.0, true, true), Some(7.0));
-        assert_eq!(stay.left(12.0, true, false), Some(1.0));
+        stay.left(STAY, 0.0, true, false);
+        assert_eq!(stay.left(STAY, 6.0, true, true), Some(7.0));
+        assert_eq!(stay.left(STAY, 12.0, true, false), Some(1.0));
         // more to do after all: from the start once that is done
-        assert_eq!(stay.left(12.5, false, false), None);
-        assert_eq!(stay.left(13.0, false, true), None);
-        assert_eq!(stay.left(20.0, true, false), Some(7.0));
+        assert_eq!(stay.left(STAY, 12.5, false, false), None);
+        assert_eq!(stay.left(STAY, 13.0, false, true), None);
+        assert_eq!(stay.left(STAY, 20.0, true, false), Some(7.0));
     }
 
     #[test]
