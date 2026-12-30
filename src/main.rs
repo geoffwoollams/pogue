@@ -1088,7 +1088,7 @@ fn export_cli(id: &str, parent: &std::path::Path, include_saves: bool, net: Opti
         }
         let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
         let title = game.title.clone();
-        let req = export::GameRequest { game, title: title.clone(), parent, include_saves };
+        let req = export::GameRequest { game, title: title.clone(), parent, include_saves, net };
         jobs.queue(format!("Exporting {title}"), move |ctx| export::run_game(ctx, &rt, req).map(|d| format!("Exported to {}", d.display())));
         return job_in_terminal(jobs);
     }

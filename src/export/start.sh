@@ -37,7 +37,7 @@ export WINEDEBUG="${WINEDEBUG:-err+all,fixme-all}"   # errors only: set WINEDEBU
 export DXVK_LOG_LEVEL="${DXVK_LOG_LEVEL:-warn}" DXVK_LOG_PATH="$DATA/logs"
 
 WINE_USER=player GAMERTAG="" GAMERPIC="" MC_SKIN="" MC_SKIN_MODEL="" XBL_DENY="" WINDOWED=0 FPS_HUD=0 OFFLINE=0 BLOCK_NET=0 LOCAL_NET=0 INTERNET_ONLY=0 BLOCK_ADS=0 PHONE="" POINTER=idle MANGOHUD=0 GAMEMODE=0 DLC=() PACKAGE="" EXE="" TITLE=""
-KIND="" WORKDIR="" DISC="" SHUTDOWN_FILE=0 DOTNET=0 ARGS=()
+KIND="" WORKDIR="" DISC="" SHUTDOWN_FILE=0 DOTNET=0 NATIVE=0 ARGS=()
 source "$DATA/game.conf" || die "game.conf has an error"
 [ -n "$PACKAGE" ] && [ -n "$EXE" ] || die "game.conf lacks PACKAGE or EXE (its last section)"
 [[ "$WINE_USER" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || die "WINE_USER in game.conf is letters, digits, dots, dashes and underscores (got '$WINE_USER')"
@@ -142,8 +142,6 @@ if [ "$WINDOWED" = 1 ]; then export WINE_CORE_WINDOWED=1; else export WINE_CORE_
 export WINE_UWP_CONF_DONE=1   # game.conf has the app's conf in it: Wine doesn't run its own copy again
 export WINE_UWP_OFFLINE="$OFFLINE"
 export WINE_UWP_BLOCK_NET="$BLOCK_NET"
-[ "$INTERNET_ONLY" = 1 ] && export WINE_UWP_NET=remote
-[ "$LOCAL_NET" = 1 ] && export WINE_UWP_NET=lan
 [ "$BLOCK_ADS" = 1 ] && export WINE_UWP_BLOCK_ADS=1
 # the mouse pointer over the game: idle hides it until the mouse moves (wine-pogue 12.0-rc2-pogue16 and newer)
 [ -n "$POINTER" ] && export WINE_POINTER="$POINTER"
@@ -177,7 +175,29 @@ else
     # a whole Windows is asked to shut down, not stopped under it
     if [ "$SHUTDOWN_FILE" = 1 ]; then export WINEDOSBOX_STOP_FILE="$DATA/logs/shut-down"; rm -f "$WINEDOSBOX_STOP_FILE"; fi
 fi
+# What the game may reach. It isn't started when it can't be kept to that here.
 WRAPPER=()
+NET=""
+[ "$INTERNET_ONLY" = 1 ] && NET=remote
+[ "$LOCAL_NET" = 1 ] && NET=lan
+[ "$BLOCK_NET" = 1 ] && NET=none
+case "$NET" in
+    remote|lan)
+        # its Wine does it, where it is one that can; DOSBox isn't one of Wine's programs
+        if [ "$NATIVE" = 1 ] || ! grep -qx "net $NET" "$HERE/wine-pogue/share/wine/uwp/runner" 2>/dev/null; then
+            die "this copy can't keep the game to a part of the network, so it isn't started: set LOCAL_NET and INTERNET_ONLY to 0 in $DATA/game.conf, and BLOCK_NET to 1 for no network at all"
+        fi
+        export WINE_UWP_BLOCK_NET=0 WINE_UWP_NET="$NET"
+        ;;
+    none)
+        export WINE_UWP_BLOCK_NET=1
+        if [ "$NATIVE" = 1 ]; then
+            WRAPPER=(unshare --map-current-user --net --)
+            "${WRAPPER[@]}" true 2>/dev/null ||
+                die "this computer can't cut the game off from the network (unshare doesn't work here), so it isn't started: set BLOCK_NET to 0 in $DATA/game.conf to play it with the network"
+        fi
+        ;;
+esac
 if [ "$MANGOHUD" = 1 ]; then
     if command -v mangohud >/dev/null; then WRAPPER+=(mangohud); else echo "warning: MANGOHUD=1 but MangoHud isn't installed" >&2; fi
 fi

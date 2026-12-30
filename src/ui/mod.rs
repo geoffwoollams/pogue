@@ -2346,7 +2346,7 @@ impl Gui {
         let title = self.title_of(&app);
         let rt = self.rt.clone();
         if let Some(game) = app.id().strip_prefix("win:").and_then(crate::wingames::load) {
-            let req = crate::export::GameRequest { game, title: title.clone(), parent, include_saves };
+            let req = crate::export::GameRequest { game, title: title.clone(), parent, include_saves, net };
             self.jobs.queue(t!("Exporting {title}", title), move |ctx| {
                 let dest = crate::export::run_game(ctx, &rt, req)?;
                 ctx.ui(UiEvent::Exported(dest.clone()));
@@ -3253,8 +3253,11 @@ impl Gui {
         }
     }
 
-    /// What an exported copy begins with: the game's level here. None for what can't be limited without Pogue.
+    /// What an exported copy begins with: the game's level here.
     pub(super) fn export_net(&mut self, a: &App) -> Option<crate::netlimit::Net> {
+        if let Some(g) = a.id().strip_prefix("win:").and_then(crate::wingames::load) {
+            return Some(g.net.unwrap_or(self.settings.net_on(crate::netlimit::On::of_game(&g))));
+        }
         a.is_uwp().then(|| {
             let all = self.settings.net_on(crate::netlimit::On::WinePogue);
             let o = &self.options_for(a).2;

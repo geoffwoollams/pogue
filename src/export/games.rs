@@ -2,8 +2,9 @@
 //! installations. The folder is as a Store app's (export.rs), with `game/` for files that aren't in the prefix, `cd/`
 //! or `disc/` for its discs and `wine-data/` for DOSBox-X; game.conf says KIND=game, and has the variables Pogue starts
 //! the game with.
-use super::{copy_wine, userfiles, Act, Copier, DEFAULT_USER, START_SH};
+use super::{can_keep_to, copy_wine, net_lines, userfiles, Act, Copier, DEFAULT_USER, START_SH};
 use crate::jobs::Ctx;
+use crate::netlimit::{Net, On};
 use crate::runtime::Runtime;
 use crate::util;
 use crate::wingames::{GameKind, Runner, WinGame};
@@ -17,6 +18,8 @@ pub struct Request {
     pub title: String,
     pub parent: PathBuf,
     pub include_saves: bool,
+    /// What the copy may reach, or None for what the game may here.
+    pub net: Option<Net>,
 }
 
 pub fn run(ctx: &Ctx, rt: &Runtime, req: Request) -> Result<PathBuf, String> {
@@ -150,6 +153,9 @@ impl Plan {
         } else if let Some(f) = crate::runners::effective(&g).family() {
             ctx.warning(t!("{title} runs with {runner} here: the copy runs it with wine-pogue's Wine", title = req.title, runner = f.name()));
         }
+        let net = req.net.unwrap_or_else(|| Net::of(g.net, None, On::of_game(g)));
+        let native = kind != GameKind::Windows;
+        can_keep_to(rt, net, native)?;
         let src_user = crate::saves::user_dir(&prefix).and_then(|u| u.file_name().map(|n| n.to_string_lossy().to_string()))
             .unwrap_or_else(|| std::env::var("USER").unwrap_or_default());
 
@@ -268,6 +274,7 @@ impl Plan {
         conf += "# start.sh reads this file each time it starts the game. It is a bash file: NAME=value lines, # starts a comment.\n\n";
         conf += "# The Windows user the game runs as. Letters, digits, dots, dashes and underscores.\n";
         conf += &format!("WINE_USER={DEFAULT_USER}\n");
+        conf += &net_lines(net);
         conf += &format!("MANGOHUD={}     # the MangoHud overlay, when MangoHud is installed\n", u8::from(g.mangohud));
         conf += &format!("GAMEMODE={}     # GameMode, when it is installed\n\n", u8::from(g.gamemode));
         conf += "# ---- Environment ----\n# The game's options, as variables. Add more as export NAME=value.\n";
@@ -285,6 +292,9 @@ impl Plan {
         }
         if disc.is_some() {
             conf += "DISC=disc\n";
+        }
+        if native {
+            conf += "NATIVE=1\n";
         }
         if guest.is_some() {
             conf += "SHUTDOWN_FILE=1\n";

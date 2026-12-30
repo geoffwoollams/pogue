@@ -238,8 +238,8 @@ impl Gui {
                 modal(ctx, "export", 520.0, |ui| {
                     let title = match &app.slot { Some(_) => format!("{} {}", self.title_of(&app), app.version.as_deref().unwrap_or("")), None => self.title_of(&app) };
                     ui.heading(t!("Export {title}", title = title.trim()));
-                    // only Store apps can be an AppImage or have their network blocked: other games write beside their
-                    // programs, which a read-only file can't take
+                    // only Store apps can be an AppImage: other games write beside their programs, which a read-only file
+                    // can't take
                     let store = app.is_uwp();
                     ui.label(if *appimage {
                         t!("Copies the game, Wine and everything they need into one AppImage file, to play without Pogue \
@@ -251,17 +251,15 @@ impl Gui {
                     ui.add_space(6.0);
                     super::check(ui, saves, t!("Include its saves and settings"))
                         .on_hover_text(t!("The app's data folder (LocalState and the rest). Without it the copy starts as if new."));
+                    if let Some(n) = net {
+                        ui.label(t!("Network:")).on_hover_text(t!("What the copy can reach. BLOCK_NET, LOCAL_NET and INTERNET_ONLY in game.conf change it later."));
+                        ui.indent("net", |ui| for each in Net::ALL {
+                            theme::radio(ui, n, each, crate::i18n::tr(each.label())).on_hover_text(crate::i18n::tr(each.about()));
+                        });
+                    }
                     if store {
-                        if let Some(n) = net {
-                            ui.label(t!("Network:")).on_hover_text(t!("What the copy can reach. BLOCK_NET, LOCAL_NET and INTERNET_ONLY in game.conf change it later."));
-                            ui.indent("net", |ui| for each in Net::ALL {
-                                theme::radio(ui, n, each, crate::i18n::tr(each.label())).on_hover_text(crate::i18n::tr(each.about()));
-                            });
-                        }
                         super::check(ui, appimage, t!("Make one AppImage file"))
                             .on_hover_text(t!("One file to run, rather than a folder with start.sh, game.conf and the game's files in the open."));
-                    } else if app.id().strip_prefix("win:").and_then(crate::wingames::load).is_some_and(|g| g.net.unwrap_or(self.settings.net_on(crate::netlimit::On::of_game(&g))) != Net::Internet) {
-                        ui.dim(t!("The copy isn't limited in the network: only Pogue does that for this game."));
                     }
                     ui.add_space(8.0);
                     ui.horizontal(|ui| {
