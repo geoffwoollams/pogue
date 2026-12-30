@@ -7,7 +7,6 @@ use super::{Dim, Gui, Level};
 use crate::android::{self, Options};
 use crate::apps::App;
 use crate::jobs::JobState;
-use crate::util;
 use eframe::egui::{self, RichText};
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
@@ -39,7 +38,7 @@ enum Doing {
 }
 
 impl Gui {
-    /// Android games opened (dropped, picked or given to Pogue): installed, after the popup when they are the first.
+    /// Android games opened (dropped, picked or given to Pogue): installed, once what they run on is there: it is downloaded first if it isn't.
     pub(super) fn add_android(&mut self, files: Vec<PathBuf>) {
         if self.android.job.is_some() {
             self.android.files.extend(files); // they go on by themselves after it
@@ -55,12 +54,9 @@ impl Gui {
             self.banner(About::Topic("android"), Level::Warning, why);
             return;
         }
-        // more of them while the popup is open, or waits for another question
-        if let Some(Dialog::AndroidFirst { files: f, .. }) = self.dialog.iter_mut().chain(self.asks.iter_mut()).find(|d| matches!(d, Dialog::AndroidFirst { .. })) {
-            f.extend(files);
-            return;
-        }
-        self.ask(Dialog::AndroidFirst { files, size: android::download_size() });
+        // (they go on by themselves after it)
+        self.android.files.extend(files);
+        self.android_get_ready();
     }
 
     /// What was asked for, now that nothing is in its way: the games installed, or the one to play started.
@@ -155,36 +151,6 @@ impl Gui {
             }
         }
         true
-    }
-
-    /// The first Android game: what is downloaded for it.
-    pub(super) fn android_first_dialog(&mut self, ui: &mut egui::Ui, files: &[PathBuf], size: u64) -> Outcome {
-        ui.heading(t!("Your first Android game"));
-        for f in files.iter().take(6) {
-            ui.add(egui::Label::new(RichText::new(f.file_name().unwrap_or_default().to_string_lossy()).bold()).truncate());
-        }
-        if files.len() > 6 {
-            let n = files.len() - 6;
-            ui.dim(tn!(n, "and {n} more", "and {n} more"));
-        }
-        ui.label(t!("Android games run on a small Android of their own, made for Pogue. You only ever see the game: \
-                     Android starts and stops with it. Pogue has to download it once."));
-        if size == 0 {
-            ui.label(t!("Everything it needs is on this computer already: there's nothing to download."));
-        } else {
-            ui.label(RichText::new(t!("Download: about {size}. On the disk: about {disk}.", size = util::human_size(size),
-                                      disk = util::human_size(android::DISK_SIZE))).bold());
-        }
-        ui.add_space(8.0);
-        ui.horizontal(|ui| {
-            let yes = if size == 0 { t!("Set it up and install") } else { t!("Download and install") };
-            if ui.button(RichText::new(yes).bold()).clicked() {
-                self.android.files.extend(files.iter().cloned());
-                self.android_set_up(t!("Getting ready for Android games").into());
-                return Outcome::Close;
-            }
-            if ui.button(t!("Cancel")).clicked() { Outcome::Close } else { Outcome::Keep }
-        }).inner
     }
 
     /// What has to change in the system once, and why, before the desktop asks for the password.

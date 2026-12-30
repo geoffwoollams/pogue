@@ -704,10 +704,6 @@ msgstr "E hiahiatia ana a {list} e ngā kēmu Android, engari kāore i runga i t
 msgid "Android games need {list}, which this computer doesn't have. Install it with: {command}"
 msgstr "E hiahiatia ana a {list} e ngā kēmu Android, engari kāore i runga i tēnei rorohiko. Tāutahia mā tēnei whakahau: {command}"
 
-#: src/ui/android.rs:161
-msgid "Android games run on a small Android of their own, made for Pogue. You only ever see the game: Android starts and stops with it. Pogue has to download it once."
-msgstr "Ka whakahaerehia ngā kēmu Android i runga i tētahi Android iti, he mea hanga mō Pogue. Ko te kēmu anake ka kitea e koe: ka tīmata, ka mutu tahi a Android me te kēmu. Kotahi noa te wā me tikiake e Pogue."
-
 #: src/settings.rs:447
 msgid "Android games set up in Pogue"
 msgstr "Ngā kēmu Android kua whakaritea ki Pogue"
@@ -1143,10 +1139,6 @@ msgstr "Rapua he whakahoutanga"
 #: src/manifest.rs:202
 msgid "Check its Store licence"
 msgstr "Te tirotiro i tōna raihana Store"
-
-#: src/runtime.rs:567
-msgid "Checking the download"
-msgstr "E tirotiro ana i te tikiakenga"
 
 #: src/ui/dialogs.rs:1266
 #: src/ui/ready.rs:718
@@ -1895,21 +1887,9 @@ msgstr "Tikiake ({size})"
 msgid "Download a missing file here when the control app doesn't answer"
 msgstr "Tikiakehia ki konei tētahi kōnae e ngaro ana ina kore te taupānga whakahaere e whakautu"
 
-#: src/ui/android.rs:171
-msgid "Download and install"
-msgstr "Tikiakehia, ka tāuta ai"
-
 #: src/ui/nearby.rs:529
 msgid "Download and join"
 msgstr "Tikiake, ka hono atu"
-
-#: src/ui/consoles.rs:198
-msgid "Download: about {size}."
-msgstr "Te tikiakenga: tata ki te {size}."
-
-#: src/ui/android.rs:166
-msgid "Download: about {size}. On the disk: about {disk}."
-msgstr "Te tikiakenga: tata ki te {size}. I te kōpae mārō: tata ki te {disk}."
 
 #: src/ui/mod.rs:1111
 #: src/updates.rs:77
@@ -2101,10 +2081,6 @@ msgstr "Mā te kaitākaro 1 ngā pūmana kēmu katoa me te papapātuhi, ki te ko
 #: src/ui/ready.rs:524
 msgid "Everything is ready to play"
 msgstr "Kua rite ngā mea katoa ki te tākaro"
-
-#: src/ui/android.rs:164
-msgid "Everything it needs is on this computer already: there's nothing to download."
-msgstr "Kei tēnei rorohiko kē ngā mea katoa e hiahiatia ana: kāore he mea hei tikiake."
 
 #: src/apps.rs:287
 #: src/knownapps_schema.rs:133
@@ -5189,14 +5165,6 @@ msgstr "Ka hangaia e Pogue tāna ake tārua, ka waiho tāu ki te wāhi e noho an
 msgid "Pogue makes a copy when a game has closed and its saves have changed. What is there now is copied before you go back, so nothing is lost."
 msgstr "Ka hanga tārua a Pogue ina kati tētahi kēmu, mēnā kua huri ōna tiakinga. I mua i tō hokinga, ka tāruatia ngā tiakinga o nāianei, nō reira kāore he mea e ngaro."
 
-#: src/ui/consoles.rs:192
-msgid "Pogue needs a small extra part to play {console} games, downloaded once."
-msgstr "E hiahiatia ana e Pogue tētahi atu wāhanga iti hei whakahaere i ngā kēmu {console}. Kotahi noa te wā me tikiake."
-
-#: src/ui/consoles.rs:191
-msgid "Pogue needs an extra part to play {console} games, and the console's own software, which comes from Sony. Both are downloaded once."
-msgstr "Hei whakahaere i ngā kēmu {console}, e hiahiatia ana e Pogue tētahi atu wāhanga, me te pūmanawa ake o te pūrere kēmu, ka ahu mai i a Sony. Kotahi noa te wā me tikiake ēnei e rua."
-
 #: src/ui/family.rs:189
 msgid "Pogue normally compares what games run on with the lists of those who make it. Without the internet it can't do that for these:"
 msgstr "I te nuinga o te wā ka whakatauritea e Pogue te pūnaha o ngā kēmu ki ngā rārangi a ngā kaihanga. Kāore he ipurangi, nō reira kāore e taea tērā mō ēnei:"
@@ -6049,14 +6017,6 @@ msgstr[1] "Kua tukuna ngā kēmu e {n} ki a {name}"
 #: src/ui/dialogs.rs:712
 msgid "Set it up"
 msgstr "Whakaritea"
-
-#: src/ui/consoles.rs:203
-msgid "Set it up and add"
-msgstr "Whakaritea, ka tāpiri ai"
-
-#: src/ui/android.rs:171
-msgid "Set it up and install"
-msgstr "Whakaritea, ka tāuta ai"
 
 #: src/ui/sidebar.rs:281
 msgid "Set up here ({kind})"
@@ -7031,10 +6991,6 @@ msgstr "Te wāhitau o te kēmu"
 msgid "The game's files are still encrypted: Windows keeps GDK games encrypted on the drive and decrypts them only for the game itself, so a copy made with Explorer or from outside Windows (a live Linux system, or the drive opened in Linux) can't run. Copy it on Windows with Bedrock Downloader's gdk-export.ps1, which copies it from inside the game's package: https://github.com/geoffwoollams/bedrock-downloader/blob/main/scripts/gdk-export.ps1"
 msgstr "Kei te whakamunatia tonu ngā kōnae o te kēmu: ka puritia e Windows ngā kēmu GDK kia whakamunatia i te puku, ā, ka wetemunatia mō te kēmu anake, nō reira kāore e taea te whakahaere i tētahi tārua i hangaia mā Explorer, mai i waho rānei i a Windows (he pūnaha Linux ora, te puku rānei i huakina i Linux). Tāruatia i runga i a Windows mā te gdk-export.ps1 o Bedrock Downloader, ka tāruatia e ia mai i roto i te mōkihi o te kēmu: https://github.com/geoffwoollams/bedrock-downloader/blob/main/scripts/gdk-export.ps1"
 
-#: src/ui/consoles.rs:200
-msgid "The game's files stay where they are: keep them there to play it."
-msgstr "Ka noho tonu ngā kōnae o te kēmu ki tō rātou wāhi: waiho ki reira kia taea ai te tākaro."
-
 #: src/ui/windows.rs:1519
 msgid "The game's own icon again"
 msgstr "Te ata ake o te kēmu anō"
@@ -7386,10 +7342,6 @@ msgstr "Ēnei kēmu, ō rātou whakaahua me ō rātou tautuhinga, ki a Pogue i t
 #: src/ui/folders.rs:208
 msgid "These have to be installed before they can be played. The files stay where they are."
 msgstr "Me tāuta ēnei i mua i te tākaro. Ka noho tonu ngā kōnae ki tō rātou wāhi."
-
-#: src/ui/consoles.rs:195
-msgid "They also need the BIOS of a PlayStation 2, which you have to bring. Pogue looks for it in your Downloads folder, and else asks for it."
-msgstr "Me whai hoki ēnei kēmu i te BIOS o tētahi PlayStation 2, ā, māu tērā e homai. Ka rapua e Pogue i roto i tō kōpaki Tikiakenga; ki te kore e kitea, ka tono ia ki a koe."
 
 #: src/standard.rs:51
 msgid "They are looked for over Bluetooth: press 1 and 2 on them once the game has started."
@@ -8764,14 +8716,6 @@ msgstr[1] "E {n} ngā huringa e hiahiatia ana e tō rorohiko, mā tētahi kaiwha
 msgid "Your desktop has no place for its icon. Start Pogue to have its window back, and \"pogue --quit\" quits Pogue."
 msgstr "Kāore he wāhi mō tōna ata i tō papamahi. Whakarewaina a Pogue kia hoki mai ai tōna matapihi; mā \"pogue --quit\" e whakamutu i a Pogue."
 
-#: src/ui/android.rs:153
-msgid "Your first Android game"
-msgstr "Tāu kēmu Android tuatahi"
-
-#: src/ui/consoles.rs:186
-msgid "Your first {console} game"
-msgstr "Tāu kēmu {console} tuatahi"
-
 #: src/ui/tutorial.rs:95
 msgid "Your game"
 msgstr "Tāu kēmu"
@@ -8959,12 +8903,6 @@ msgstr "he tāpaetanga kāore e taea te pānui"
 #: src/net/receive.rs:407
 msgid "an offer this Pogue doesn't understand: update Pogue"
 msgstr "he tāpaetanga kāore e mōhiotia ana e tēnei Pogue: whakahoungia a Pogue"
-
-#: src/ui/android.rs:159
-msgid "and {n} more"
-msgid_plural "and {n} more"
-msgstr[0] "me tētahi atu ({n})"
-msgstr[1] "me ētahi atu e {n}"
 
 #: src/playstation.rs:17
 #: src/xbox.rs:46

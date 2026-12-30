@@ -2756,7 +2756,7 @@ impl eframe::App for Gui {
                 self.failure_notice(&key, &r, &title);
             }
         }
-        // for testing: a console's dialog (POGUE_TEST_DIALOG=bios, first, folders, or remove, several, earlier, export or play for the game selected)
+        // for testing: a console's dialog (POGUE_TEST_DIALOG=bios, folders, or remove, several, earlier, export or play for the game selected)
         if self.frames > 10 && std::env::var_os("POGUE_TEST_SELECT").is_none() {
             if let Ok(which) = std::env::var("POGUE_TEST_DIALOG") {
                 std::env::remove_var("POGUE_TEST_DIALOG");

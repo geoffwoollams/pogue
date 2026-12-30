@@ -694,10 +694,6 @@ msgstr "Android 游戏需要 {list}，但这台电脑上没有。"
 msgid "Android games need {list}, which this computer doesn't have. Install it with: {command}"
 msgstr "Android 游戏需要 {list}，但这台电脑上没有。请用以下命令安装：{command}"
 
-#: src/ui/android.rs:161
-msgid "Android games run on a small Android of their own, made for Pogue. You only ever see the game: Android starts and stops with it. Pogue has to download it once."
-msgstr "Android 游戏在专为 Pogue 制作的小型 Android 系统上运行。你只会看到游戏本身：Android 随游戏启动，也随游戏关闭。Pogue 只需下载它一次。"
-
 #: src/settings.rs:447
 msgid "Android games set up in Pogue"
 msgstr "在 Pogue 中添加的 Android 游戏"
@@ -1133,10 +1129,6 @@ msgstr "检查更新"
 #: src/manifest.rs:202
 msgid "Check its Store licence"
 msgstr "检查其商店许可证"
-
-#: src/runtime.rs:567
-msgid "Checking the download"
-msgstr "正在校验下载"
 
 #: src/ui/dialogs.rs:1266
 #: src/ui/ready.rs:718
@@ -1885,21 +1877,9 @@ msgstr "下载（{size}）"
 msgid "Download a missing file here when the control app doesn't answer"
 msgstr "管理应用没有响应时，在这台电脑上下载缺少的文件"
 
-#: src/ui/android.rs:171
-msgid "Download and install"
-msgstr "下载并安装"
-
 #: src/ui/nearby.rs:529
 msgid "Download and join"
 msgstr "下载并加入"
-
-#: src/ui/consoles.rs:198
-msgid "Download: about {size}."
-msgstr "下载：约 {size}。"
-
-#: src/ui/android.rs:166
-msgid "Download: about {size}. On the disk: about {disk}."
-msgstr "下载：约 {size}。占用磁盘：约 {disk}。"
 
 #: src/ui/mod.rs:1111
 #: src/updates.rs:77
@@ -2091,10 +2071,6 @@ msgstr "除非在此更改，否则全部属于玩家 1。此设置适用于所�
 #: src/ui/ready.rs:524
 msgid "Everything is ready to play"
 msgstr "一切就绪，可以开始玩了"
-
-#: src/ui/android.rs:164
-msgid "Everything it needs is on this computer already: there's nothing to download."
-msgstr "所需的一切已在这台电脑上：无需下载。"
 
 #: src/apps.rs:287
 #: src/knownapps_schema.rs:133
@@ -5172,14 +5148,6 @@ msgstr "Pogue 会制作自己的副本，你的文件保留在原处。一个 BI
 msgid "Pogue makes a copy when a game has closed and its saves have changed. What is there now is copied before you go back, so nothing is lost."
 msgstr "游戏关闭后，如果存档有变化，Pogue 会创建备份。恢复之前也会先备份当前的存档，因此不会丢失任何内容。"
 
-#: src/ui/consoles.rs:192
-msgid "Pogue needs a small extra part to play {console} games, downloaded once."
-msgstr "Pogue 需要一个小型附加组件才能运行 {console} 游戏，只需下载一次。"
-
-#: src/ui/consoles.rs:191
-msgid "Pogue needs an extra part to play {console} games, and the console's own software, which comes from Sony. Both are downloaded once."
-msgstr "Pogue 需要一个附加组件以及来自 Sony 的主机系统软件才能运行 {console} 游戏。两者都只需下载一次。"
-
 #: src/ui/family.rs:189
 msgid "Pogue normally compares what games run on with the lists of those who make it. Without the internet it can't do that for these:"
 msgstr "Pogue 通常会将游戏的运行环境与其制作者发布的列表进行核对。没有互联网，就无法核对以下内容："
@@ -6027,14 +5995,6 @@ msgstr[0] "已向 {name} 发送 {n} 个游戏"
 #: src/ui/dialogs.rs:712
 msgid "Set it up"
 msgstr "开始设置"
-
-#: src/ui/consoles.rs:203
-msgid "Set it up and add"
-msgstr "设置并添加"
-
-#: src/ui/android.rs:171
-msgid "Set it up and install"
-msgstr "设置并安装"
 
 #: src/ui/sidebar.rs:281
 msgid "Set up here ({kind})"
@@ -7007,10 +6967,6 @@ msgstr "游戏的地址"
 msgid "The game's files are still encrypted: Windows keeps GDK games encrypted on the drive and decrypts them only for the game itself, so a copy made with Explorer or from outside Windows (a live Linux system, or the drive opened in Linux) can't run. Copy it on Windows with Bedrock Downloader's gdk-export.ps1, which copies it from inside the game's package: https://github.com/geoffwoollams/bedrock-downloader/blob/main/scripts/gdk-export.ps1"
 msgstr "游戏文件仍处于加密状态：Windows 会在磁盘上加密 GDK 游戏，只为游戏本身解密，所以用资源管理器或在 Windows 之外（Linux live 系统，或在 Linux 中打开该磁盘）复制的副本无法运行。请在 Windows 上用 Bedrock Downloader 的 gdk-export.ps1 复制，它会从游戏的应用包内部复制：https://github.com/geoffwoollams/bedrock-downloader/blob/main/scripts/gdk-export.ps1"
 
-#: src/ui/consoles.rs:200
-msgid "The game's files stay where they are: keep them there to play it."
-msgstr "游戏文件保留在原处：要玩这个游戏，请不要移动它们。"
-
 #: src/ui/windows.rs:1519
 msgid "The game's own icon again"
 msgstr "恢复游戏自己的图标"
@@ -7360,10 +7316,6 @@ msgstr "将这些游戏及其图片和设置发送到此网络中另一台电脑
 #: src/ui/folders.rs:208
 msgid "These have to be installed before they can be played. The files stay where they are."
 msgstr "这些游戏需要先安装才能游玩。文件保留在原处。"
-
-#: src/ui/consoles.rs:195
-msgid "They also need the BIOS of a PlayStation 2, which you have to bring. Pogue looks for it in your Downloads folder, and else asks for it."
-msgstr "它们还需要 PlayStation 2 的 BIOS，必须由你自己提供。Pogue 会在你的“下载”文件夹中查找，找不到时再向你索取。"
 
 #: src/standard.rs:51
 msgid "They are looked for over Bluetooth: press 1 and 2 on them once the game has started."
@@ -8733,14 +8685,6 @@ msgstr[0] "你的电脑需要 {n} 项只有管理员才能进行的更改："
 msgid "Your desktop has no place for its icon. Start Pogue to have its window back, and \"pogue --quit\" quits Pogue."
 msgstr "你的桌面没有放置图标的位置。启动 Pogue 可恢复窗口，“pogue --quit”可结束它。"
 
-#: src/ui/android.rs:153
-msgid "Your first Android game"
-msgstr "你的第一个 Android 游戏"
-
-#: src/ui/consoles.rs:186
-msgid "Your first {console} game"
-msgstr "你的第一个 {console} 游戏"
-
 #: src/ui/tutorial.rs:95
 msgid "Your game"
 msgstr "你的游戏"
@@ -8927,11 +8871,6 @@ msgstr "无法读取的发送请求"
 #: src/net/receive.rs:407
 msgid "an offer this Pogue doesn't understand: update Pogue"
 msgstr "此 Pogue 无法识别的发送请求：请更新 Pogue"
-
-#: src/ui/android.rs:159
-msgid "and {n} more"
-msgid_plural "and {n} more"
-msgstr[0] "以及另外 {n} 个"
 
 #: src/playstation.rs:17
 #: src/xbox.rs:46

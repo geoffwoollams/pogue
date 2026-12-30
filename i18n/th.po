@@ -694,10 +694,6 @@ msgstr "เกม Android ต้องใช้ {list} ซึ่งคอมพ�
 msgid "Android games need {list}, which this computer doesn't have. Install it with: {command}"
 msgstr "เกม Android ต้องใช้ {list} ซึ่งคอมพิวเตอร์นี้ไม่มี ติดตั้งด้วยคำสั่ง: {command}"
 
-#: src/ui/android.rs:161
-msgid "Android games run on a small Android of their own, made for Pogue. You only ever see the game: Android starts and stops with it. Pogue has to download it once."
-msgstr "เกม Android รันบน Android ขนาดเล็กที่สร้างขึ้นสำหรับ Pogue คุณจะเห็นแต่เกม: Android จะเริ่มและหยุดไปพร้อมกับเกม Pogue ต้องดาวน์โหลดหนึ่งครั้ง"
-
 #: src/settings.rs:447
 msgid "Android games set up in Pogue"
 msgstr "เกม Android ที่ตั้งค่าไว้ใน Pogue"
@@ -1133,10 +1129,6 @@ msgstr "ตรวจหาอัปเดต"
 #: src/manifest.rs:202
 msgid "Check its Store licence"
 msgstr "ตรวจสอบใบอนุญาตใน Store"
-
-#: src/runtime.rs:567
-msgid "Checking the download"
-msgstr "กำลังตรวจสอบไฟล์ที่ดาวน์โหลด"
 
 #: src/ui/dialogs.rs:1266
 #: src/ui/ready.rs:718
@@ -1885,21 +1877,9 @@ msgstr "ดาวน์โหลด ({size})"
 msgid "Download a missing file here when the control app doesn't answer"
 msgstr "ดาวน์โหลดไฟล์ที่ขาดที่นี่เมื่อแอปควบคุมไม่ตอบ"
 
-#: src/ui/android.rs:171
-msgid "Download and install"
-msgstr "ดาวน์โหลดและติดตั้ง"
-
 #: src/ui/nearby.rs:529
 msgid "Download and join"
 msgstr "ดาวน์โหลดและเข้าร่วม"
-
-#: src/ui/consoles.rs:198
-msgid "Download: about {size}."
-msgstr "ดาวน์โหลด: ประมาณ {size}"
-
-#: src/ui/android.rs:166
-msgid "Download: about {size}. On the disk: about {disk}."
-msgstr "ดาวน์โหลด: ประมาณ {size} บนดิสก์: ประมาณ {disk}"
 
 #: src/ui/mod.rs:1111
 #: src/updates.rs:77
@@ -2091,10 +2071,6 @@ msgstr "ทุกอย่างเป็นของผู้เล่น 1 เ
 #: src/ui/ready.rs:524
 msgid "Everything is ready to play"
 msgstr "ทุกอย่างพร้อมเล่นแล้ว"
-
-#: src/ui/android.rs:164
-msgid "Everything it needs is on this computer already: there's nothing to download."
-msgstr "ทุกอย่างที่ต้องใช้อยู่ในคอมพิวเตอร์นี้แล้ว: ไม่มีอะไรต้องดาวน์โหลด"
 
 #: src/apps.rs:287
 #: src/knownapps_schema.rs:133
@@ -5172,14 +5148,6 @@ msgstr "Pogue จะทำสำเนาของตัวเอง และ�
 msgid "Pogue makes a copy when a game has closed and its saves have changed. What is there now is copied before you go back, so nothing is lost."
 msgstr "Pogue จะทำสำเนาเมื่อปิดเกมและเซฟมีการเปลี่ยนแปลง สิ่งที่มีอยู่ตอนนี้จะถูกคัดลอกไว้ก่อนที่คุณจะย้อนกลับ จึงไม่มีอะไรหายไป"
 
-#: src/ui/consoles.rs:192
-msgid "Pogue needs a small extra part to play {console} games, downloaded once."
-msgstr "Pogue ต้องใช้ส่วนเพิ่มเติมขนาดเล็กเพื่อเล่นเกม {console} ดาวน์โหลดเพียงครั้งเดียว"
-
-#: src/ui/consoles.rs:191
-msgid "Pogue needs an extra part to play {console} games, and the console's own software, which comes from Sony. Both are downloaded once."
-msgstr "Pogue ต้องใช้ส่วนเพิ่มเติมเพื่อเล่นเกม {console} และซอฟต์แวร์ของคอนโซลเองซึ่งมาจาก Sony ทั้งสองอย่างดาวน์โหลดเพียงครั้งเดียว"
-
 #: src/ui/family.rs:189
 msgid "Pogue normally compares what games run on with the lists of those who make it. Without the internet it can't do that for these:"
 msgstr "ปกติ Pogue จะเทียบสิ่งที่เกมใช้รันกับรายการของผู้สร้าง หากไม่มีอินเทอร์เน็ต จะเทียบรายการต่อไปนี้ไม่ได้:"
@@ -6027,14 +5995,6 @@ msgstr[0] "ส่ง {n} เกมให้ {name} แล้ว"
 #: src/ui/dialogs.rs:712
 msgid "Set it up"
 msgstr "ตั้งค่า"
-
-#: src/ui/consoles.rs:203
-msgid "Set it up and add"
-msgstr "ตั้งค่าและเพิ่ม"
-
-#: src/ui/android.rs:171
-msgid "Set it up and install"
-msgstr "ตั้งค่าและติดตั้ง"
 
 #: src/ui/sidebar.rs:281
 msgid "Set up here ({kind})"
@@ -7007,10 +6967,6 @@ msgstr "ที่อยู่ของเกม"
 msgid "The game's files are still encrypted: Windows keeps GDK games encrypted on the drive and decrypts them only for the game itself, so a copy made with Explorer or from outside Windows (a live Linux system, or the drive opened in Linux) can't run. Copy it on Windows with Bedrock Downloader's gdk-export.ps1, which copies it from inside the game's package: https://github.com/geoffwoollams/bedrock-downloader/blob/main/scripts/gdk-export.ps1"
 msgstr "ไฟล์ของเกมยังเข้ารหัสอยู่: Windows เข้ารหัสเกม GDK ไว้ในไดรฟ์และถอดรหัสให้เฉพาะตัวเกมเอง สำเนาที่ทำด้วย Explorer หรือทำจากนอก Windows (Linux แบบ live หรือไดรฟ์ที่เปิดใน Linux) จึงรันไม่ได้ ให้คัดลอกบน Windows ด้วย gdk-export.ps1 ของ Bedrock Downloader ซึ่งคัดลอกจากภายในแพ็กเกจของเกม: https://github.com/geoffwoollams/bedrock-downloader/blob/main/scripts/gdk-export.ps1"
 
-#: src/ui/consoles.rs:200
-msgid "The game's files stay where they are: keep them there to play it."
-msgstr "ไฟล์ของเกมจะอยู่ที่เดิม: เก็บไว้ที่นั่นเพื่อเล่น"
-
 #: src/ui/windows.rs:1519
 msgid "The game's own icon again"
 msgstr "กลับไปใช้ไอคอนของเกมเอง"
@@ -7360,10 +7316,6 @@ msgstr "เกมเหล่านี้ พร้อมรูปภาพแ�
 #: src/ui/folders.rs:208
 msgid "These have to be installed before they can be played. The files stay where they are."
 msgstr "ต้องติดตั้งเกมเหล่านี้ก่อนจึงจะเล่นได้ ไฟล์จะอยู่ที่เดิม"
-
-#: src/ui/consoles.rs:195
-msgid "They also need the BIOS of a PlayStation 2, which you have to bring. Pogue looks for it in your Downloads folder, and else asks for it."
-msgstr "ต้องใช้ BIOS ของ PlayStation 2 ด้วย ซึ่งคุณต้องหามาเอง Pogue จะค้นหาในโฟลเดอร์ดาวน์โหลดของคุณ หากไม่พบจะถามหา"
 
 #: src/standard.rs:51
 msgid "They are looked for over Bluetooth: press 1 and 2 on them once the game has started."
@@ -8733,14 +8685,6 @@ msgstr[0] "คอมพิวเตอร์ของคุณต้องเป
 msgid "Your desktop has no place for its icon. Start Pogue to have its window back, and \"pogue --quit\" quits Pogue."
 msgstr "เดสก์ท็อปของคุณไม่มีที่สำหรับไอคอน เริ่ม Pogue เพื่อเรียกหน้าต่างกลับมา และใช้ “pogue --quit” เพื่อปิด"
 
-#: src/ui/android.rs:153
-msgid "Your first Android game"
-msgstr "เกม Android เกมแรกของคุณ"
-
-#: src/ui/consoles.rs:186
-msgid "Your first {console} game"
-msgstr "เกม {console} เกมแรกของคุณ"
-
 #: src/ui/tutorial.rs:95
 msgid "Your game"
 msgstr "เกมของคุณ"
@@ -8927,11 +8871,6 @@ msgstr "ข้อเสนอที่อ่านไม่ได้"
 #: src/net/receive.rs:407
 msgid "an offer this Pogue doesn't understand: update Pogue"
 msgstr "ข้อเสนอที่ Pogue นี้ไม่เข้าใจ: อัปเดต Pogue"
-
-#: src/ui/android.rs:159
-msgid "and {n} more"
-msgid_plural "and {n} more"
-msgstr[0] "และอีก {n} เกม"
 
 #: src/playstation.rs:17
 #: src/xbox.rs:46

@@ -256,17 +256,6 @@ pub(crate) fn about_size(name: &str) -> u64 {
     }
 }
 
-/// About how much adding the first Android game downloads (nothing, when the offline installer left it all here).
-pub fn download_size() -> u64 {
-    if offline_list().is_some() {
-        return 0;
-    }
-    needed(translator_guess()).iter().map(|n| about_size(n)).sum()
-}
-
-/// About how much of the disk what is downloaded takes, unpacked.
-pub const DISK_SIZE: u64 = 1_900_000_000;
-
 // ---------------------------------------------------------------------------------------------------------- downloading
 
 /// Android itself, which is unpacked once it is here.

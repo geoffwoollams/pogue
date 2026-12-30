@@ -162,10 +162,10 @@ impl Gui {
         } else if c.installed() {
             ui.places.extend(places);
             self.console_go_on(c);
-        } else if let Some(Dialog::ConsoleFirst { places: p, .. }) = self.dialog.iter_mut().chain(self.asks.iter_mut()).find(|d| matches!(d, Dialog::ConsoleFirst { console, .. } if *console == c)) {
-            p.extend(places);
         } else {
-            self.ask(Dialog::ConsoleFirst { console: c, places, size: c.download_size() });
+            // (what they run on is downloaded first, and they go on by themselves after it)
+            ui.places.extend(places);
+            self.console_set_up(c);
         }
     }
 
@@ -227,33 +227,6 @@ impl Gui {
                 ui.places.clear();
             }
         }
-    }
-
-    pub(super) fn console_first_dialog(&mut self, ui: &mut egui::Ui, c: Console, places: &[PathBuf], size: u64) -> Outcome {
-        ui.heading(t!("Your first {console} game", console = c.name()));
-        for p in places.iter().take(6) {
-            ui.add(egui::Label::new(RichText::new(file_name(p)).bold()).truncate());
-        }
-        ui.label(match c {
-            Console::Ps3 => t!("Pogue needs an extra part to play {console} games, and the console's own software, which comes from Sony. Both are downloaded once.", console = c.name()),
-            _ => t!("Pogue needs a small extra part to play {console} games, downloaded once.", console = c.name()),
-        });
-        if c == Console::Ps2 && crate::ps2::all_bios().is_empty() {
-            ui.label(t!("They also need the BIOS of a PlayStation 2, which you have to bring. Pogue looks for it in your Downloads folder, and else asks for it."));
-        }
-        if size > 0 {
-            ui.label(RichText::new(t!("Download: about {size}.", size = util::human_size(size))).bold());
-        }
-        ui.dim(t!("The game's files stay where they are: keep them there to play it."));
-        ui.add_space(8.0);
-        ui.horizontal(|ui| {
-            if ui.button(RichText::new(t!("Set it up and add")).bold()).clicked() {
-                self.consoles[c as usize].places.extend(places.iter().cloned());
-                self.console_set_up(c);
-                return Outcome::Close;
-            }
-            if ui.button(t!("Cancel")).clicked() { Outcome::Close } else { Outcome::Keep }
-        }).inner
     }
 
     /// Removing a game: with what it installed on the console's hard disk, if the player wants that.
@@ -512,9 +485,7 @@ impl Gui {
                 true => Dialog::Uninstall { boxes: self.boxes_for_test(&app), app },
                 false => Dialog::RemoveOther { boxes: self.boxes_for_test(&app), app },
             }),
-            _ => for c in [Console::Ps2, Console::Ps3] {
-                self.ask(Dialog::ConsoleFirst { console: c, places: vec!["/games/A game.iso".into()], size: c.download_size() });
-            },
+            _ => {}
         }
     }
 

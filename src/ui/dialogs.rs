@@ -46,10 +46,6 @@ pub enum Dialog {
     Without { app: App, asks: crate::play::Asks },
     /// A game's earlier saves, to go back to one (history.rs).
     EarlierSaves(Box<super::history::Earlier>),
-    /// The first Android games: what is downloaded for them (android.rs), and how much.
-    AndroidFirst { files: Vec<PathBuf>, size: u64 },
-    /// The first games of a console: what is downloaded for them (`size` bytes).
-    ConsoleFirst { console: crate::consoles::Console, places: Vec<PathBuf>, size: u64 },
     /// PlayStation 2 games need a BIOS from the player: asked for, and then this game (by its id) starts. `looked`: what
     /// the look in the Downloads folder said ("" for nothing).
     Bios { play: Option<String>, looked: std::sync::Arc<std::sync::Mutex<Option<String>>> },
@@ -446,8 +442,6 @@ impl Gui {
             }
             Dialog::Without { app, asks } => modal(ctx, "without", 520.0, |ui| self.without_dialog(ui, app, asks)),
             Dialog::Unpack { archives } => modal(ctx, "unpack", 520.0, |ui| self.unpack_dialog(ui, archives)),
-            Dialog::AndroidFirst { files, size } => modal(ctx, "androidfirst", 560.0, |ui| self.android_first_dialog(ui, files, *size)),
-            Dialog::ConsoleFirst { console, places, size } => modal(ctx, "consolefirst", 520.0, |ui| self.console_first_dialog(ui, *console, places, *size)),
             Dialog::Several(s) => modal(ctx, "several", 520.0, |ui| self.several_dialog(ui, s)),
             Dialog::Bios { play, looked } => modal(ctx, "bios", 520.0, |ui| self.bios_dialog(ui, play, looked)),
             Dialog::Trust { app } => modal(ctx, "trust", 520.0, |ui| self.trust_dialog(ui, app)),
