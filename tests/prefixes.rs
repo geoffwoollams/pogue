@@ -44,10 +44,15 @@ done
 
 /// The game runs until it is ended, and what it starts beside itself too.
 const WINE: &str = r#"[ -n "$WINEPREFIX" ] || exit 0
+no_dotnet() {
+    [ -e "$HOME/online" ] && exit 0
+    printf 'wine: preparing the app package Toys.Phone (frameworks, components)\nFAILED\tMicrosoft.NETCore.App/x64\thttps://example.org/a.nupkg: <urlopen error [Errno -3] Temporary failure in name resolution>\n'
+    exit 1
+}
 for a; do case "$a" in *.exe) g=$a ;; esac; done
 [ -e "$WINEPREFIX/system.reg" ] || "$(dirname "$0")/wineboot" --init
 mkdir -p "$WINEPREFIX/drive_c/users/$USER"
-case "$g" in *kites*|*marbles*) ;; *) exit 0 ;; esac
+case "$g" in *kites*|*marbles*) ;; *phone*) no_dotnet ;; *) exit 0 ;; esac
 echo "$$" >> "$WINEPREFIX.pids"
 n=$(basename "$g" .exe)
 setsid bash -c 'echo $$ >> "$WINEPREFIX.pids"; echo $$ > "$HOME/'"$n"'.more"; exec -a "C:\\Games\\more.exe" sleep 300' &
@@ -63,6 +68,31 @@ case "$1" in
 -w) for p in $(cat "$WINEPREFIX.pids" 2>/dev/null); do while [ -e "/proc/$p" ] && ! grep -q '^State:.Z' "/proc/$p/status"; do sleep 0.1; done; done ;;
 esac
 exit 0
+"#;
+
+/// The framework packages there are: Toys.Both for x64 and ARM, Toys.Pc for x64 only.
+const TOOL: &str = r#"
+import os, sys
+what, args = sys.argv[1], sys.argv[2:]
+have = lambda store: os.listdir(store) if os.path.isdir(store) else []
+if what == "is-framework": sys.exit(1)
+elif what == "info": print("Toys.Phone\tphone.exe")
+elif what == "family": print("Toys.Phone_abc")
+elif what == "resolve": print(os.path.join(args[0], args[1]))
+elif what == "link-package":
+    for n in os.listdir(args[0]):
+        if not os.path.lexists(os.path.join(args[1], n)): os.symlink(os.path.join(args[0], n), os.path.join(args[1], n))
+elif what == "download-frameworks":
+    for n in ("Toys.Both", "Toys.Pc"):
+        os.makedirs(os.path.join(args[1], n + "_1.0_x64"), exist_ok=True)
+        print("DOWNLOADED\t%s\t1.0" % n)
+elif what == "download-framework":
+    if args[2:] != ["arm"] or args[0] != "Toys.Both": sys.exit("%s: no arm download of %s" % (args[0], args[0]))
+    if not os.path.exists(os.path.expanduser("~/online")): sys.exit("%s: https://example.org/b.appx: no network" % args[0])
+    os.makedirs(os.path.join(args[1], args[0] + "_1.0_arm"))
+elif what == "link-frameworks":
+    for n in ("Toys.Both", "Toys.Pc"):
+        print("LINKED\t%s" % n if n + "_1.0_arm" in have(args[1]) else "MISSING\t%s\t1.0" % n)
 "#;
 
 fn until(what: &str, f: impl Fn() -> bool) {
@@ -84,7 +114,8 @@ impl Home {
         script(&wine.join("bin/wine"), WINE);
         script(&wine.join("bin/wineboot"), BOOT);
         script(&wine.join("bin/wineserver"), SERVER);
-        script(&wine.join("share/wine/uwp/uwptool.py"), "");
+        std::fs::create_dir_all(wine.join("share/wine/uwp")).unwrap();
+        std::fs::write(wine.join("share/wine/uwp/uwptool.py"), TOOL).unwrap();
         std::fs::write(wine.join("share/wine/wine.inf"), "").unwrap();
         for d in ["x86_64", "i386", "arm"] {
             let d = wine.join(format!("lib/wine/{d}-windows"));
@@ -233,4 +264,33 @@ fn stopping_one_of_two_games_in_a_prefix() {
         runs[usize::from(other == second)].wait().unwrap();
         assert!(h.lines("ends") > ends && ![first, second].iter().any(|g| h.runs(&format!("{g}.services"))));
     }
+}
+
+/// An app for a phone, and what adding it says.
+fn phone(h: &Home) -> impl Fn() -> (String, String) + '_ {
+    let package = h.0.join(playable("games/phone"));
+    std::fs::create_dir_all(&package).unwrap();
+    std::fs::write(package.join("phone.exe"), "MZ").unwrap();
+    std::fs::write(package.join("AppxManifest.xml"), r#"<Package><Identity Name="Toys.Phone" Version="1.0.0.0" Publisher="CN=Toys" ProcessorArchitecture="arm"/>
+<Properties><DisplayName>Phone</DisplayName></Properties><Applications><Application Id="App" Executable="phone.exe"/></Applications></Package>"#).unwrap();
+    move || {
+        let o = h.pogue(&["--test-app-add", package.to_str().unwrap(), "download"]).stdout(Stdio::piped()).stderr(Stdio::piped()).output().unwrap();
+        assert!(o.status.success(), "{o:?}");
+        (String::from_utf8_lossy(&o.stdout).to_string(), String::from_utf8_lossy(&o.stderr).to_string())
+    }
+}
+
+/// One that can't begin because its .NET couldn't be downloaded says so.
+#[test]
+fn an_app_without_its_dotnet() {
+    let h = Home::new("dotnet");
+    phone(&h)();
+    let run = || {
+        h.pogue(&["--run", "Toys.Phone"]).stderr(Stdio::null()).status().unwrap();
+        let r: serde_json::Value = serde_json::from_slice(&std::fs::read(h.data("play/Toys.Phone.json")).unwrap()).unwrap();
+        r["last_error"].as_str().map(String::from)
+    };
+    assert_eq!(run().as_deref(), Some("couldn't download .NET: Temporary failure in name resolution"));
+    std::fs::write(h.0.join("online"), "").unwrap();
+    assert_eq!(run(), None);
 }

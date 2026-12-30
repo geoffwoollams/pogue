@@ -596,10 +596,15 @@ fn main() {
             }
             #[cfg(debug_assertions)]
             "--test-app-add" => {
-                // for testing: set a package folder or file up, without downloading what it needs
+                // for testing: set a package folder or file up, without downloading what it needs ("download" after it: with)
                 let Some(path) = args.next() else { std::process::exit(2) };
                 let rt = runtime::Runtime::current(&settings::Settings::load());
-                let how = uwp::Setup { path: path.into(), own_prefix: true, ..Default::default() };
+                let how = uwp::Setup { path: path.into(), own_prefix: true, download: args.next().is_some_and(|a| a == "download"), ..Default::default() };
+                if how.download {
+                    let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
+                    jobs.queue("test", move |ctx| uwp::setup(ctx, &rt, &uwp::Data::main(), &how).map(|s| format!("{s:?}"))); // not translated: a job run in the terminal
+                    std::process::exit(job_in_terminal(jobs));
+                }
                 match uwp::setup(&jobs::Ctx::quiet(), &rt, &uwp::Data::main(), &how) {
                     Ok(s) => println!("{s:?}"),
                     Err(e) => {

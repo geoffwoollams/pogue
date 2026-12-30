@@ -1099,7 +1099,7 @@ pub fn run_game(rt: &Runtime, app: &App, open: Option<&str>) -> Outcome {
         }
     }
     prune_logs(&format!("run-{key}-"));
-    let error = (status != 0 && !stopped).then(|| last_wine_message(&log)).flatten();
+    let error = (status != 0 && !stopped).then(|| no_dotnet(&log).or_else(|| last_wine_message(&log))).flatten();
     session.finish(status, stopped, Some(log), crash, error)
 }
 
@@ -1338,6 +1338,20 @@ fn last_wine_message(log: &std::path::Path) -> Option<String> {
     text.lines().rev()
         .find(|l| l.starts_with("wine: ") && !l.starts_with("wine: preparing"))
         .map(|l| l.trim_start_matches("wine: ").to_string())
+}
+
+/// That the .NET an app can't start without couldn't be downloaded as it began (wine-pogue does that then, and tries it again at
+/// the next start), from its log: "FAILED", what and why, with a tab between them.
+fn no_dotnet(log: &std::path::Path) -> Option<String> {
+    let text = String::from_utf8_lossy(&std::fs::read(log).ok()?).into_owned();
+    let why = text.lines().find_map(|l| {
+        let (what, why) = l.strip_prefix("FAILED\t")?.split_once('\t')?;
+        (what.starts_with("Microsoft.NETCore.App/") || what.starts_with("WinMetadata/")).then_some(why)
+    })?;
+    // "<address>: <urlopen error [Errno -3] Temporary failure in name resolution>"
+    let short = why.split_once("<urlopen error ").and_then(|(_, w)| w.split_once('>')).map_or(why, |(w, _)| w);
+    let short = short.strip_prefix("[Errno ").and_then(|w| w.split_once("] ")).map_or(short, |(_, w)| w);
+    Some(t!("couldn't download {name}: {why}", name = ".NET", why = short.trim().chars().take(200).collect::<String>()))
 }
 
 /// The games running now (or still shutting their prefix down), other than one this process started.
