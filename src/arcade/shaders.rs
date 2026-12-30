@@ -20,13 +20,14 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::ffi::{c_char, c_void, CStr, CString};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
 pub(super) fn folder() -> PathBuf {
     dir().join("shaders")
 }
-fn shades() -> Option<Shades> {
+pub(super) fn shades() -> Option<Shades> {
     Shades::open(&folder()).map_err(|e| eprintln!("pogue: arcade mode: shaders: {e}")).ok()
 }
 
@@ -279,10 +280,25 @@ impl Cards for Station {
     fn games(&self, kind: &Kind) -> Option<Vec<Fitting>> {
         let all: Vec<Fitting> = super::contents::all().into_iter().filter_map(|a| {
             let id = a.id();
-            Some(Fitting { fits: fits_of(&id, kind)?, title: super::contents::title(&a), game: id })
-        }).collect();
+            let title = super::contents::title(&a);
+            let ahead = super::ahead::fits_of(&id).map(|fits| Fitting { fits, title: title.clone(), game: id.clone(), ahead: true });
+            let own = fits_of(&id, kind).map(|fits| Fitting { fits, title, game: id, ahead: false });
+            Some(own.into_iter().chain(ahead))
+        }).flatten().collect();
         *held(&FIT) = Some(all.iter().map(|f| f.fits.clone()).collect());
         Some(all)
+    }
+    fn coming(&self, desk: &str, fits: Vec<String>) {
+        // (what was made ready before a desk wanted it is given now, and not only at the next round)
+        static WANTED: AtomicBool = AtomicBool::new(false);
+        let wanted = shades().is_some_and(|s| s.collects());
+        if WANTED.swap(wanted, Ordering::SeqCst) != wanted && wanted {
+            super::ready::again(false);
+        }
+        super::ahead::coming(desk, &fits);
+    }
+    fn anew(&self, fits: &[String]) {
+        super::ahead::anew(fits);
     }
 }
 /// What fits this computer, as was last seen.
@@ -305,7 +321,10 @@ pub fn look(f: &SharedFile) -> Look {
 
 pub fn take(f: &SharedFile, file: &Path) -> Put {
     let (Some(fits), Some(s)) = (f.name.strip_prefix("shaders/"), shades()) else { return Put::Wrong("no such file".into()) }; // not translated: for the log
-    s.take(fits, &f.sha256, file).map_or_else(Put::Wrong, |()| Put::Done)
+    s.take(fits, &f.sha256, file).map_or_else(Put::Wrong, |()| {
+        super::ready::again(false);
+        Put::Done
+    })
 }
 
 // ------------------------------------------------------------------------------------------------------- in the --run process
@@ -389,7 +408,7 @@ fn own_dirs(c: Console) -> &'static [&'static str] {
 }
 
 /// All files below a folder, by their places in it. Links aren't followed.
-fn below(root: &Path, dir: &Path, all: &mut Vec<(String, PathBuf)>, deep: usize) {
+pub(super) fn below(root: &Path, dir: &Path, all: &mut Vec<(String, PathBuf)>, deep: usize) {
     for f in std::fs::read_dir(dir).into_iter().flatten().flatten() {
         let (Ok(t), path) = (f.file_type(), f.path()) else { continue };
         if t.is_dir() && deep > 0 {

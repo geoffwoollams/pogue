@@ -191,6 +191,7 @@ fn main() {
     }
     match std::env::args().nth(1).as_deref() {
         Some("--arcade-new") => std::process::exit(arcade::updates::supervise()),
+        Some("--make-ready") => std::process::exit(arcade::ahead::run(&std::env::args().nth(2).unwrap_or_default(), &std::env::args().nth(3).unwrap_or_default())),
         Some("--graphics-cards") => std::process::exit(arcade::shaders::print_cards()),
         Some("--test-layer") => std::process::exit(arcade::layer::try_out()),
         Some(a) if a.starts_with("--") && a != "--test-arcade" => {}

@@ -2646,7 +2646,7 @@ msgstr[1] ""
 msgid "Getting Pogue ready for every kind of game"
 msgstr ""
 
-#: src/arcade/files.rs:455
+#: src/arcade/files.rs:461
 msgid "Getting a file from the desk…"
 msgstr ""
 
@@ -3127,7 +3127,7 @@ msgstr ""
 msgid "Installing wine-{version}"
 msgstr ""
 
-#: src/ps3.rs:341
+#: src/ps3.rs:339
 msgid "Installing {name}"
 msgstr ""
 
@@ -3183,7 +3183,7 @@ msgstr ""
 msgid "Inviting…"
 msgstr ""
 
-#: src/arcade.rs:757
+#: src/arcade.rs:761
 msgid "Is anybody there? You will be logged off in {n} second. Press any button to go on."
 msgid_plural "Is anybody there? You will be logged off in {n} seconds. Press any button to go on."
 msgstr[0] ""
@@ -4223,7 +4223,7 @@ msgstr ""
 msgid "No game has this in its name."
 msgstr ""
 
-#: src/main.rs:1061
+#: src/main.rs:1063
 msgid "No game is called {id}"
 msgstr ""
 
@@ -5089,8 +5089,8 @@ msgstr ""
 msgid "Player profile"
 msgstr ""
 
-#: src/consoles.rs:1948
-#: src/instances.rs:699
+#: src/consoles.rs:1949
+#: src/instances.rs:705
 #: src/ui/consoles.rs:686
 #: src/ui/consoles.rs:813
 #: src/ui/consoles.rs:815
@@ -6664,7 +6664,7 @@ msgstr ""
 msgid "Start the game in a window instead of full screen (Alt+Enter switches while playing)"
 msgstr ""
 
-#: src/instances.rs:614
+#: src/instances.rs:620
 msgid "Start this game with Play once first, until its picture is there: it is made ready for this computer, which would take several times as long for several players."
 msgstr ""
 
@@ -7018,7 +7018,7 @@ msgstr ""
 msgid "The first IBM PC and XT: for games from before 1986"
 msgstr ""
 
-#: src/ps3.rs:378
+#: src/ps3.rs:397
 msgid "The first start takes a few minutes: the game is made ready for this computer. Later starts take seconds."
 msgstr ""
 
@@ -7075,7 +7075,7 @@ msgid "The game makes it again when it's next started, and its updates and extra
 msgstr ""
 
 #: src/consoles.rs:612
-#: src/ps3.rs:401
+#: src/ps3.rs:420
 msgid "The game patches can't be downloaded at the moment"
 msgstr ""
 
@@ -7183,7 +7183,7 @@ msgstr ""
 msgid "The last visitor's saves are being kept…"
 msgstr ""
 
-#: src/main.rs:1061
+#: src/main.rs:1063
 msgid "The link names a game Pogue doesn't have (any more). Open Pogue to see your games."
 msgstr ""
 
@@ -7220,7 +7220,7 @@ msgstr ""
 msgid "The new version starts as soon as the other updates finish."
 msgstr ""
 
-#: src/ps3.rs:379
+#: src/ps3.rs:398
 msgid "The next start may take a few minutes again: what the game runs with has changed."
 msgstr ""
 
@@ -7322,7 +7322,7 @@ msgstr ""
 msgid "The session Pogue Arcade is gone from the login screen"
 msgstr ""
 
-#: src/ps3.rs:399
+#: src/ps3.rs:418
 msgid "The settings made for each game can't be downloaded at the moment"
 msgstr ""
 
@@ -8247,7 +8247,7 @@ msgstr ""
 msgid "Visible to other players"
 msgstr ""
 
-#: src/arcade/layer.rs:281
+#: src/arcade/layer.rs:287
 msgid "Visitors can play Windows games now"
 msgstr ""
 
@@ -8493,7 +8493,7 @@ msgstr ""
 msgid "What {console} games run on"
 msgstr ""
 
-#: src/instances.rs:611
+#: src/instances.rs:617
 msgid "What {console} games run on has to be updated first: this version can't keep the players' controllers apart."
 msgstr ""
 
@@ -9182,7 +9182,7 @@ msgstr ""
 msgid "cancelled: what was downloaded is kept, and carries on from there next time"
 msgstr ""
 
-#: src/arcade.rs:254
+#: src/arcade.rs:257
 msgid "choose a code first"
 msgstr ""
 
@@ -9429,8 +9429,8 @@ msgstr ""
 #: src/consoles.rs:644
 #: src/consoles.rs:675
 #: src/consoles.rs:686
-#: src/consoles.rs:1957
-#: src/instances.rs:719
+#: src/consoles.rs:1958
+#: src/instances.rs:725
 #: src/jobs.rs:187
 #: src/runners.rs:336
 msgid "couldn't start {command}: {error}"
@@ -9607,7 +9607,7 @@ msgstr ""
 msgid "it needs a newer Android than Android 13"
 msgstr ""
 
-#: src/arcade/layer.rs:280
+#: src/arcade/layer.rs:286
 msgid "it still isn't allowed: {error}"
 msgstr ""
 
@@ -9882,11 +9882,11 @@ msgstr ""
 msgid "partition {num} isn't described on the disc"
 msgstr ""
 
-#: src/instances.rs:654
+#: src/instances.rs:660
 msgid "player {n}'s controller isn't plugged in"
 msgstr ""
 
-#: src/instances.rs:777
+#: src/instances.rs:783
 msgid "player {n}'s game ended by itself: {why}"
 msgstr ""
 
@@ -9902,7 +9902,7 @@ msgstr ""
 msgid "saves that would go outside the game's places"
 msgstr ""
 
-#: src/instances.rs:646
+#: src/instances.rs:652
 msgid "several players with {console} games are turned off in the settings, under Advanced"
 msgstr ""
 
@@ -10131,11 +10131,11 @@ msgstr ""
 msgid "the version installed is signed by somebody else: uninstall it first"
 msgstr ""
 
-#: src/instances.rs:770
+#: src/instances.rs:776
 msgid "the windows of the players couldn't be opened"
 msgstr ""
 
-#: src/instances.rs:770
+#: src/instances.rs:776
 msgid "the windows of the players couldn't be opened: {e}"
 msgstr ""
 
@@ -10147,7 +10147,7 @@ msgstr ""
 msgid "there are too many files in {file}"
 msgstr ""
 
-#: src/instances.rs:658
+#: src/instances.rs:664
 msgid "there aren't enough controllers for {count} players"
 msgstr ""
 
@@ -10218,8 +10218,8 @@ msgstr ""
 msgid "this computer has to be set up for Android games first: open Pogue and start it from there"
 msgstr ""
 
-#: src/arcade.rs:536
-#: src/arcade.rs:537
+#: src/arcade.rs:539
+#: src/arcade.rs:540
 #: src/play.rs:735
 msgid "this computer is locked"
 msgstr ""
@@ -10273,7 +10273,7 @@ msgstr ""
 msgid "this game can't be played yet"
 msgstr ""
 
-#: src/arcade.rs:525
+#: src/arcade.rs:528
 msgid "this game isn't there in arcade mode"
 msgstr ""
 
@@ -10372,7 +10372,7 @@ msgid "unreadable checksum"
 msgstr ""
 
 #: src/appx.rs:192
-#: src/instances.rs:364
+#: src/instances.rs:370
 msgid "up to {size} is needed and {folder} has {free} free"
 msgstr ""
 
@@ -10416,7 +10416,7 @@ msgstr ""
 msgid "what is there now couldn't be copied first: {e}"
 msgstr ""
 
-#: src/arcade.rs:550
+#: src/arcade.rs:553
 msgid "what you do in this game couldn't be kept apart from the computer's own files: {error}"
 msgstr ""
 
@@ -11304,7 +11304,7 @@ msgid_plural "{n} minutes left"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/arcade.rs:768
+#: src/arcade.rs:772
 msgid "{n} minute left: save now"
 msgid_plural "{n} minutes left: save now"
 msgstr[0] ""

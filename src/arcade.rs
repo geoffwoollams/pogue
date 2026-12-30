@@ -11,6 +11,7 @@
 //! game. The library writes `now.json`: which session it is, and until when it may play. The `--run` process reads it: it
 //! starts nothing without a session, and pauses the game while it is locked and when the time is over, whatever has
 //! become of the library.
+pub mod ahead;
 pub mod contents;
 pub mod cover;
 pub mod desk;

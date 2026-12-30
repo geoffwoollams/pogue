@@ -51,6 +51,11 @@ fn progress() -> MutexGuard<'static, Progress> {
     PROGRESS.lock().unwrap_or_else(|e| e.into_inner())
 }
 
+/// What is done after this module's part (ahead.rs).
+pub fn show(p: Progress) {
+    *progress() = p;
+}
+
 pub fn now() -> Progress {
     progress().clone()
 }
@@ -59,6 +64,7 @@ pub fn now() -> Progress {
 pub fn again(all: bool) {
     if all {
         let _ = std::fs::remove_file(file());
+        super::ahead::again();
     }
     AGAIN.store(true, Ordering::SeqCst);
 }
@@ -181,10 +187,15 @@ pub fn mind(between: &Between, free: &dyn Fn() -> bool, ends: &dyn Fn() -> bool,
         if !quiet() || !AGAIN.load(Ordering::SeqCst) && looked.is_some_and(|t| t.elapsed() < Duration::from_secs(300)) {
             continue;
         }
-        let Some(_work) = work() else { continue };
+        let Some(work) = work() else { continue };
         AGAIN.store(false, Ordering::SeqCst);
         looked = Some(Instant::now());
         if !round(&quiet, changed) {
+            AGAIN.store(true, Ordering::SeqCst);
+        }
+        // (minutes for each game: whoever has something to put in place needn't wait for that)
+        drop(work);
+        if !super::ahead::round(&quiet, changed) {
             AGAIN.store(true, Ordering::SeqCst);
         }
         progress().working = false;

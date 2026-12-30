@@ -195,6 +195,12 @@ pub fn for_a_visitor(c: Console, k: &Known) -> std::io::Result<()> {
     prepare(c, &c.dir().join("data"), &c.data(), k, false)
 }
 
+/// The same in a folder that is thrown away afterwards: where the game is there.
+pub fn aside(c: Console, k: &Known, data: &Path) -> std::io::Result<Known> {
+    prepare(c, &c.data(), data, k, false)?;
+    Ok(inside(c, k, data))
+}
+
 /// Set in a process whose data folders share no file with the first one's.
 static APART: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 

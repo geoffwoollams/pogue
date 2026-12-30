@@ -267,9 +267,7 @@ impl Runner for Ps3Pogue {
     fn played(&self, c: Console, id: &str, said: &str) {
         // (it was closed before it was ready, when the last thing said about that isn't its end)
         if said.lines().filter_map(progress_line).last().is_some_and(|p| p.is_none()) {
-            let mut all: BTreeMap<String, String> = read_json(&ready_file(c));
-            all.insert(id.to_string(), made_ready(c, id));
-            let _ = write_json(&ready_file(c), &all);
+            is_ready(c, id);
         }
     }
 
@@ -369,6 +367,35 @@ fn made_ready(c: Console, id: &str) -> String {
     let o = Options::load(c, id);
     let patches: String = o.patches.iter().map(|p| format!("|{p}{:?}", o.patch_values.get(p).into_iter().flatten().collect::<Vec<_>>())).collect();
     c.version().unwrap_or_default() + &patches
+}
+
+/// When the runner that is here now was put there.
+pub fn installed_at(c: Console) -> Option<std::time::SystemTime> {
+    use std::os::unix::fs::MetadataExt;
+    // (its files say when they were made elsewhere)
+    let t = c.binary().metadata().ok()?.ctime();
+    std::time::UNIX_EPOCH.checked_add(std::time::Duration::from_secs(u64::try_from(t).ok()? + 1))
+}
+
+/// None is ready any more.
+pub fn none_is_ready(c: Console) {
+    let _ = std::fs::remove_file(ready_file(c));
+}
+
+/// A game was made ready for this computer.
+pub fn is_ready(c: Console, id: &str) {
+    let mut all: BTreeMap<String, String> = read_json(&ready_file(c));
+    all.insert(id.to_string(), made_ready(c, id));
+    let _ = write_json(&ready_file(c), &all);
+}
+
+/// All that decides what is made then, but for the computer: another one of these does it again.
+pub fn made_ready_with(c: Console, id: &str, k: &Known) -> Vec<String> {
+    let software = std::fs::read_to_string(c.data().join("rpcs3/dev_flash/vsh/etc/version.txt")).unwrap_or_default();
+    let mut parts: Vec<String> = starting_with(&c.data().join(GAMES), &k.title_id).iter().filter(|_| !k.title_id.is_empty())
+        .map(|f| format!("{} {}", f.file_name().unwrap_or_default().to_string_lossy(), version_of(f))).collect();
+    parts.sort();
+    [made_ready(c, id), advice_for(c, k).unwrap_or_default(), software].into_iter().chain(parts).collect()
 }
 
 /// What to say about a game that isn't ready yet: its next start takes minutes.
