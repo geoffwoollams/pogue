@@ -29,7 +29,7 @@
 </tr>
 </table>
 
-https://github.com/user-attachments/assets/9fccab35-df4f-44b4-8980-c937788eac54
+https://github.com/user-attachments/assets/e8f34756-175e-4736-8488-7d7d598e4ce3
 
 <p align="center"><a href="https://github.com/geoffwoollams/pogue/wiki/Video-credits">Credits for the games in the video</a></p>
 
