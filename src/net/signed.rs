@@ -13,8 +13,9 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
 /// The public halves of the keys that sign it, 64 hex digits each: the one in use, and the next one, so that a key can be
-/// replaced. While both are None there is no such list, and without the internet nothing is taken without a code.
-pub const PUBLIC_KEYS: [Option<&str>; 2] = [None, None];
+/// replaced. Were both None there would be no such list, and without the internet nothing would be taken without a code.
+pub const PUBLIC_KEYS: [Option<&str>; 2] =
+    [Some("1f70c508d0e87ffb744df37ac8182f16de3388d2a42ab447326e86aeeb5f70cd"), Some("83b247bf334045e64d8156fb48e6a9b3a5422c9d952c3d7d0b44224804f5a69b")];
 
 const HEAD: &str = "pogue-signed-list 1";
 const CONTEXT: &[u8] = b"pogue signed list 1\n";
@@ -222,6 +223,13 @@ pub mod tests {
         serde_json::json!({"format": 1, "number": number, "made": 1000, "lists": {"downloads.txt": "x"}, "files": [
             f("pogue", pogue, "x86_64", "a"), f("pogue", "0.1.0", "x86_64", "b"), f("pogue", "99.0", "aarch64", "c"), f("pogue", "98.0", "vax", "d"),
             f("font", "1", "any", "e"), {"name": "x", "version": "1", "arch": "any", "sha256": "../../x"}]}).to_string()
+    }
+
+    /// (one with a wrong letter would be left out without a word)
+    #[test]
+    fn both_keys_can_be_read() {
+        let all: Vec<_> = PUBLIC_KEYS.into_iter().flatten().filter_map(unhex).filter(|k| k.len() == 32).collect();
+        assert!(all.len() == PUBLIC_KEYS.len() && all[0] != all[1]);
     }
 
     #[test]
