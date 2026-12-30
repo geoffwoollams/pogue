@@ -200,14 +200,13 @@ impl Gui {
                     let title = self.title_of(&app);
                     ui.label(t!("This removes the copy of {title} {slot} that wine-pogue unpacked, if there is one.", title, slot));
                     self.removal_boxes(ui, &title, boxes, &t!("Also move the saves and settings of version {slot} to the Trash", slot));
-                    ui.add_space(8.0);
-                    ui.horizontal(|ui| {
+                    theme::buttons(ui, |ui| {
                         if ui.button(RichText::new(t!("Remove")).color(theme::red(ui))).clicked() {
                             self.remove_game(&app, Some(&slot), boxes);
                             return Outcome::Close;
                         }
                         if ui.button(t!("Cancel")).clicked() { Outcome::Close } else { Outcome::Keep }
-                    }).inner
+                    })
                 })
             }
             Dialog::SubmitLog { app, log, note } => {
@@ -221,8 +220,7 @@ impl Gui {
                     ui.label(t!("What happened? (optional)"));
                     ui.add(egui::TextEdit::multiline(note).desired_rows(4).desired_width(f32::INFINITY)
                         .hint_text(t!("e.g. a black screen after the intro; it closes when I press Continue")).roomy());
-                    ui.add_space(8.0);
-                    ui.horizontal(|ui| {
+                    theme::buttons(ui, |ui| {
                         if ui.button(t!("Send")).clicked() {
                             let wine = self.rt.wine_version().unwrap_or_else(|| "?".into());
                             crate::crash_report::submit_with(&app, &wine, &log, crate::crash_report::Kind::Log, note);
@@ -230,7 +228,7 @@ impl Gui {
                             return Outcome::Close;
                         }
                         if ui.button(t!("Cancel")).clicked() { Outcome::Close } else { Outcome::Keep }
-                    }).inner
+                    })
                 })
             }
             Dialog::Export { app, saves, net, appimage } => {
@@ -252,10 +250,9 @@ impl Gui {
                     super::check(ui, saves, t!("Include its saves and settings"))
                         .on_hover_text(t!("The app's data folder (LocalState and the rest). Without it the copy starts as if new."));
                     if let Some(n) = net {
-                        ui.label(t!("Network:")).on_hover_text(t!("What the copy can reach. BLOCK_NET, LOCAL_NET and INTERNET_ONLY in game.conf change it later."));
                         let game = app.id().strip_prefix("win:").and_then(crate::wingames::load);
                         let (here, may) = game.map_or((*n, &Net::ALL[..]), |g| self.export_nets(&g));
-                        ui.indent("net", |ui| for each in may {
+                        theme::choices(ui, t!("Network"), t!("What the copy can reach. BLOCK_NET, LOCAL_NET and INTERNET_ONLY in game.conf change it later."), |ui| for each in may {
                             theme::radio(ui, n, *each, crate::i18n::tr(each.label())).on_hover_text(crate::i18n::tr(each.about()));
                         });
                         if !may.contains(&here) {
@@ -266,14 +263,13 @@ impl Gui {
                         super::check(ui, appimage, t!("Make one AppImage file"))
                             .on_hover_text(t!("One file to run, rather than a folder with start.sh, game.conf and the game's files in the open."));
                     }
-                    ui.add_space(8.0);
-                    ui.horizontal(|ui| {
+                    theme::buttons(ui, |ui| {
                         if ui.button(t!("Choose a folder and export…")).clicked() {
                             self.pick(Pick::ExportFolder { id: app.id(), saves: *saves, net: *net, appimage: *appimage });
                             return Outcome::Close;
                         }
                         if ui.button(t!("Cancel")).clicked() { Outcome::Close } else { Outcome::Keep }
-                    }).inner
+                    })
                 })
             }
             Dialog::GameMenu { app } => {
@@ -315,14 +311,13 @@ impl Gui {
                             }
                         });
                     }
-                    ui.add_space(8.0);
-                    ui.horizontal(|ui| {
+                    theme::buttons(ui, |ui| {
                         if ui.button(t!("Choose where to save it…")).clicked() {
                             self.pick(Pick::ExportAppx { id: app.id(), frameworks: *frameworks, file_name: crate::appx::file_name(&app) });
                             return Outcome::Close;
                         }
                         if ui.button(t!("Cancel")).clicked() { Outcome::Close } else { Outcome::Keep }
-                    }).inner
+                    })
                 })
             }
             Dialog::FileTypes { conflicts } => modal(ctx, "filetypes", 560.0, |ui| self.file_types_dialog(ui, conflicts)),
@@ -348,8 +343,7 @@ impl Gui {
                 modal(ctx, "addver", 460.0, |ui| {
                     ui.heading(t!("Add a version"));
                     ui.label(t!("Choose another version of this app. It is kept beside the others, with saves, settings and logs of its own."));
-                    ui.add_space(8.0);
-                    ui.horizontal(|ui| {
+                    theme::buttons(ui, |ui| {
                         if ui.button(t!("A package file…")).clicked() {
                             self.pick(Pick::AddVersionFile);
                             return Outcome::Close;
@@ -359,7 +353,7 @@ impl Gui {
                             return Outcome::Close;
                         }
                         if ui.button(t!("Cancel")).clicked() { Outcome::Close } else { Outcome::Keep }
-                    }).inner
+                    })
                 })
             }
             Dialog::Rename { name, text } => {
@@ -373,7 +367,7 @@ impl Gui {
                         r.request_focus();
                     }
                     ui.dim(t!("Only the name shown here changes."));
-                    ui.horizontal(|ui| {
+                    theme::buttons(ui, |ui| {
                         let enter = r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
                         if ui.button(t!("Save")).clicked() || enter {
                             let t = text.trim().to_string();
@@ -387,7 +381,7 @@ impl Gui {
                             return Outcome::Close;
                         }
                         if ui.button(t!("Cancel")).clicked() { Outcome::Close } else { Outcome::Keep }
-                    }).inner
+                    })
                 })
             }
             Dialog::Family { page } => {
@@ -422,8 +416,7 @@ impl Gui {
                             ui.add(egui::Label::new(body.as_str()).wrap());
                         }));
                     }
-                    ui.add_space(8.0);
-                    ui.horizontal(|ui| {
+                    theme::buttons(ui, |ui| {
                         if ui.button(RichText::new(t!("Update and restart")).bold()).clicked() {
                             self.update_self(rel.clone());
                             return Outcome::Close;
@@ -437,7 +430,7 @@ impl Gui {
                             return Outcome::Close;
                         }
                         Outcome::Keep
-                    }).inner
+                    })
                 })
             }
             Dialog::Without { app, asks } => modal(ctx, "without", 520.0, |ui| self.without_dialog(ui, app, asks)),
@@ -452,8 +445,7 @@ impl Gui {
                     ui.label(crate::others::not_limited(g, self.settings.games_net));
                 }
                 ui.dim(t!("Your answer counts for this game from now on. Its options change it back."));
-                ui.add_space(8.0);
-                ui.horizontal(|ui| {
+                theme::buttons(ui, |ui| {
                     if ui.button(t!("Start it")).clicked() {
                         self.settings.net_anyway.insert(app.id());
                         self.settings.save();
@@ -461,14 +453,14 @@ impl Gui {
                         return Outcome::Close;
                     }
                     if ui.button(t!("Cancel")).clicked() { Outcome::Close } else { Outcome::Keep }
-                }).inner
+                })
             }),
             Dialog::ConfirmRemoveSelf => modal(ctx, "rmself", 480.0, |ui| {
                 ui.heading(t!("Remove Pogue from this computer?"));
                 ui.label(t!("This removes its menu entry, file associations and its copy in ~/.local/share/pogue/bin. \
                           Your games, their saves and wine-pogue stay; launchers made for games keep needing it, so remove those first if you won't reinstall. \
                           Starting Pogue again installs it again."));
-                ui.horizontal(|ui| {
+                theme::buttons(ui, |ui| {
                     if ui.button(RichText::new(t!("Remove")).color(theme::red(ui))).clicked() {
                         match selfinstall::uninstall() {
                             Ok(()) => self.banner(About::Topic("pogue"), Level::Info, t!("Pogue is no longer in the menu. This window keeps running until you close it.")),
@@ -477,7 +469,7 @@ impl Gui {
                         return Outcome::Close;
                     }
                     if ui.button(t!("Cancel")).clicked() { Outcome::Close } else { Outcome::Keep }
-                }).inner
+                })
             }),
         };
         if !close && self.dialog.is_none() {
@@ -503,7 +495,7 @@ impl Gui {
             Ok(i) => i.clone(),
             Err(e) => {
                 ui.colored_label(theme::red(ui), e);
-                return if ui.button(t!("Close")).clicked() { Outcome::Close } else { Outcome::Keep };
+                return if theme::buttons(ui, |ui| ui.button(t!("Close")).clicked()) { Outcome::Close } else { Outcome::Keep };
             }
         };
         ui.label(RichText::new(&info.display_name).size(theme::TITLE).title());
@@ -533,8 +525,7 @@ impl Gui {
         if existing.is_empty() || matches!(*same, SameName::Replace(i) if existing.get(i).map(|a| a.home.is_none()).unwrap_or(true)) {
             super::check(ui, launcher, t!("Add a launcher to the applications menu and the desktop"));
         }
-        ui.add_space(8.0);
-        ui.horizontal(|ui| {
+        theme::buttons(ui, |ui| {
             if ui.button(RichText::new(t!("Install")).bold()).clicked() {
                 let (slot, home) = self.plan_setup(existing, &info.name, &info.version, Some(*same));
                 self.settings.install_launcher = *launcher;
@@ -544,27 +535,25 @@ impl Gui {
                 return Outcome::Close;
             }
             if ui.button(t!("Cancel")).clicked() { Outcome::Close } else { Outcome::Keep }
-        }).inner
+        })
     }
 
     fn found_dialog(&mut self, ui: &mut egui::Ui, items: &mut [(Found, bool)], launcher: &mut bool) -> Outcome {
         ui.heading(t!("Games found on this PC"));
         ui.label(t!("These aren't set up yet. Their files stay where they are and are only linked."));
-        egui::ScrollArea::vertical().drag_to_scroll(false).max_height(320.0).show(ui, |ui| super::in_view(ui, |ui| {
+        theme::scrolls(ui, 320.0, |ui| {
             for (f, on) in items.iter_mut() {
                 let other = self.apps.iter().find(|a| a.name == f.info.name).map(|a| self.title_of(a));
                 let label = match &other {
                     Some(t) => t!("{name} {version} — another version of {title}", name = f.info.display_name, version = f.info.version, title = t),
                     None => format!("{} {}", f.info.display_name, f.info.version),
                 };
-                super::check(ui, on, label);
-                ui.add(egui::Label::new(RichText::new(f.dir.display().to_string()).color(theme::dim(ui)).size(theme::SMALL)).truncate());
+                theme::with_path(ui, &f.dir, |ui| super::check(ui, on, label));
             }
-        }));
+        });
         ui.dim(t!("Another version of an app that is already set up is added beside it, ready to play, with its own saves."));
         super::check(ui, launcher, t!("Add launchers to the applications menu and the desktop"));
-        ui.add_space(8.0);
-        ui.horizontal(|ui| {
+        theme::buttons(ui, |ui| {
             let n = items.iter().filter(|(_, on)| *on).count();
             if ui.add_enabled(n > 0, egui::Button::new(RichText::new(t!("Add {n}", n)).bold())).clicked() {
                 let mut seen = std::collections::HashSet::new();
@@ -583,7 +572,7 @@ impl Gui {
                 return Outcome::Close;
             }
             if ui.button(t!("Cancel")).clicked() { Outcome::Close } else { Outcome::Keep }
-        }).inner
+        })
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -609,7 +598,7 @@ impl Gui {
         if !insp.installers.is_empty() {
             ui.label(t!("Run its installer, then set up what it installs:"));
             let was = *choice;
-            egui::ComboBox::from_id_salt("exe").width(theme::fits(ui, 440.0))
+            egui::ComboBox::from_id_salt("exe").width(theme::full(ui))
                 .selected_text(insp.installers.get(*choice).and_then(|p| p.strip_prefix(&insp.mount.dir).ok()).map(|p| p.display().to_string()).unwrap_or_default())
                 .list(ui, |ui| {
                     for (i, p) in insp.installers.iter().enumerate() {
@@ -622,16 +611,14 @@ impl Gui {
                     *prefix = super::windows::new_prefix_for(self.settings.own_prefixes, title, e);
                 }
             }
-            ui.horizontal(|ui| {
-                ui.label(t!("Game"));
-                let r = ui.add(egui::TextEdit::singleline(title).desired_width(360.0).roomy());
+            theme::named(ui, t!("Game"), "", |ui| {
+                let r = ui.add(egui::TextEdit::singleline(title).desired_width(f32::INFINITY).roomy());
                 super::text_nav(ui, &r, title);
             });
             super::check(ui, launcher, t!("Add a launcher to the applications menu and the desktop"));
             ui.dim(t!("The installer opens in its own window. Install to its suggested folder; the game is found afterwards."));
         }
-        ui.add_space(8.0);
-        ui.horizontal(|ui| {
+        theme::buttons(ui, |ui| {
             if !insp.installers.is_empty() && ui.button(RichText::new(t!("Run the installer")).bold()).clicked() {
                 let exe = insp.installers[*choice].clone();
                 let rt = self.rt.clone();
@@ -648,7 +635,7 @@ impl Gui {
                 return Outcome::Close;
             }
             if ui.button(t!("Cancel")).clicked() { Outcome::Close } else { Outcome::Keep }
-        }).inner
+        })
     }
 
     fn iso_install_package(&mut self, insp: &iso::Inspection, src: PathBuf, info: PackageInfo, copy: bool, launcher: bool) {
@@ -686,16 +673,13 @@ impl Gui {
             ui.label(t!("Found in the installer's prefix:"));
             let n = inst.candidates.len();
             for (i, c) in inst.candidates.iter().enumerate() {
-                theme::radio(ui, choice, i, t!("{name} {version} (from {how})", name = c.info.display_name, version = c.info.version, how = c.how));
-                ui.add(egui::Label::new(RichText::new(c.dir.display().to_string()).color(theme::dim(ui)).size(theme::SMALL)).truncate());
+                theme::with_path(ui, &c.dir, |ui| theme::radio(ui, choice, i, t!("{name} {version} (from {how})", name = c.info.display_name, version = c.info.version, how = c.how)));
             }
             for (i, p) in inst.programs.iter().enumerate() {
-                theme::radio(ui, choice, n + i, t!("{name} (a Windows game, from {how})", name = p.name, how = p.how));
-                ui.add(egui::Label::new(RichText::new(p.exe.display().to_string()).color(theme::dim(ui)).size(theme::SMALL)).truncate());
+                theme::with_path(ui, &p.exe, |ui| theme::radio(ui, choice, n + i, t!("{name} (a Windows game, from {how})", name = p.name, how = p.how)));
             }
         }
-        ui.add_space(8.0);
-        ui.horizontal(|ui| {
+        theme::buttons(ui, |ui| {
             if let Some(p) = choice.checked_sub(inst.candidates.len()).and_then(|i| inst.programs.get(i)) {
                 if ui.button(RichText::new(t!("Add it")).bold()).clicked() {
                     // the name chosen for the game goes to the likeliest program (the game); another one it installed
@@ -747,7 +731,7 @@ impl Gui {
                 return Outcome::Close;
             }
             Outcome::Keep
-        }).inner
+        })
     }
 
     fn uninstall_dialog(&mut self, ui: &mut egui::Ui, app: &App, boxes: &mut Boxes) -> Outcome {
@@ -793,8 +777,7 @@ impl Gui {
                 super::check(ui, take, what);
             }
         }));
-        ui.add_space(8.0);
-        ui.horizontal(|ui| {
+        theme::buttons(ui, |ui| {
             if ui.button(RichText::new(t!("Apply")).bold()).clicked() {
                 for (c, take) in conflicts.iter() {
                     if *take {
@@ -806,7 +789,7 @@ impl Gui {
                 return Outcome::Close;
             }
             if ui.button(t!("Keep them all as they are")).clicked() { Outcome::Close } else { Outcome::Keep }
-        }).inner
+        })
     }
 
     fn file_types_settings(&mut self, ui: &mut egui::Ui) {
@@ -919,8 +902,10 @@ impl Gui {
         let (rect, _) = ui.allocate_exact_size(egui::vec2(ui.available_width(), height), egui::Sense::hover());
         // (as wide as the longest of their names)
         let font = egui::FontId::new(theme::LARGE, egui::TextStyle::Button.resolve(ui.style()).family);
-        let longest = SECTIONS.iter().map(|(icon, name)| ui.painter().layout_no_wrap(format!("{icon}  {}", crate::i18n::tr(name)), font.clone(), egui::Color32::WHITE).size().x).fold(0.0, f32::max);
-        let list_w = (longest.ceil() + 2.0 * theme::BUTTON_PAD.x + 1.0).clamp(206.0, 270.0);
+        let width_of = |ui: &egui::Ui, text: &str| ui.painter().layout_no_wrap(text.to_string(), font.clone(), egui::Color32::WHITE).size().x;
+        let icons = SECTIONS.iter().map(|(icon, _)| width_of(ui, icon)).fold(0.0, f32::max).ceil();
+        let longest = SECTIONS.iter().map(|(_, name)| width_of(ui, crate::i18n::tr(name))).fold(0.0, f32::max);
+        let list_w = (icons + 10.0 + longest.ceil() + 2.0 * theme::BUTTON_PAD.x + 1.0).clamp(206.0, 270.0);
         let list_rect = egui::Rect::from_min_size(rect.min, egui::vec2(list_w, height));
         // the settings well clear of the line between: 28 points on its right
         let body_rect = egui::Rect::from_min_max(egui::pos2(rect.min.x + list_w + 40.0, rect.min.y), rect.max);
@@ -937,15 +922,21 @@ impl Gui {
         let by_keys = ui.ctx().data(|d| d.get_temp::<bool>(egui::Id::new(super::FOCUS_MOVED))).unwrap_or(false);
         let mut tab = |list: &mut egui::Ui, i: usize| {
             let (icon, name) = SECTIONS[i];
-            let mut text = RichText::new(format!("{icon}  {}", crate::i18n::tr(name))).size(theme::LARGE);
-            if i == chosen {
-                text = text.color(list.visuals().selection.stroke.color);
-            }
             // (as wide without its frame as with it, so that the words stand under each other)
             if i != chosen {
                 list.visuals_mut().widgets.inactive.weak_bg_fill = egui::Color32::TRANSPARENT;
             }
-            let r = list.add(theme::choice(text, i == chosen).min_size(egui::vec2(list_w, high)).truncate());
+            let r = list.add(theme::choice("", i == chosen).min_size(egui::vec2(list_w, high)));
+            // (their pictures aren't all as wide: each in the middle of a column, and the names begin at one line)
+            let name = crate::i18n::tr(name);
+            r.widget_info(|| egui::WidgetInfo::selected(egui::WidgetType::Button, true, i == chosen, name));
+            let color = if i == chosen { list.visuals().selection.stroke.color } else { list.style().interact(&r).text_color() };
+            let (left, middle) = (r.rect.left() + theme::BUTTON_PAD.x, r.rect.center().y);
+            list.painter().text(egui::pos2(left + icons / 2.0, middle), egui::Align2::CENTER_CENTER, icon, font.clone(), color);
+            let mut text = egui::text::LayoutJob::simple_singleline(name.to_string(), font.clone(), color);
+            text.wrap = egui::text::TextWrapping::truncate_at_width(r.rect.right() - left - icons - 10.0 - theme::BUTTON_PAD.x);
+            let text = list.fonts(|f| f.layout_job(text));
+            list.painter().galley(egui::pos2(left + icons + 10.0, middle - text.size().y / 2.0), text, color);
             if focus_section && i == chosen {
                 r.request_focus();
             }
@@ -1237,14 +1228,14 @@ impl Gui {
             ui.label(t!("In arcade mode this computer only looks for updates when you press Check for updates. The control app installs them on every computer at once."));
             ui.add_space(6.0);
         }
-        ui.label(RichText::new("Pogue").bold()); // not translated: product name
+        theme::headline(ui, "Pogue"); // not translated: product name
         super::check(ui, &mut self.settings.auto_update_self, t!("Install new versions of Pogue and restart into them"));
         if !crate::arcade::is_on() {
             ui.dim(t!("Off: you're asked first. Updates are looked for when Pogue (or a game from its launchers) starts, and once a day after that. While Pogue's window is open those are always offered first; while only its icon is there they are installed without a word."));
         }
-        ui.label(RichText::new("wine-pogue").bold()); // not translated: product name
+        theme::headline(ui, "wine-pogue"); // not translated: product name
         if let Some(folder) = crate::runtime::custom_dir(&self.settings) {
-            ui.dim(t!("Your own wine-pogue folder is in use ({folder}): Pogue never updates it.", folder = folder.display()));
+            ui.dim(t!("Pogue uses your own wine-pogue folder and never updates it: {folder}", folder = folder.display()));
             // (not when WINE_UWP_DIR names it: that isn't Pogue's to change)
             if self.settings.custom_runtime.as_ref() == Some(&folder) && ui.button(t!("Use the downloaded wine-pogue instead")).clicked() {
                 self.leave_custom_runtime();

@@ -118,6 +118,10 @@ impl Gui {
             }
             None => { ui.painter().rect_filled(rect, 10.0, color); }
         }
+        if art.is_none() {
+            // (as in the library)
+            super::library::letter(ui, ui.painter(), app, rect);
+        }
         if let Some(p) = art {
             // an icon, square, in the middle (painting stretches an image to its rect)
             let inner = if Some(p) == app.icon.as_ref() {
@@ -259,11 +263,11 @@ impl Gui {
 
         // versions
         if app.home.is_none() && app.versions.len() > 1 {
-            ui.horizontal(|ui| {
-                ui.label(t!("Version"));
+            theme::named(ui, t!("Version"), "", |ui| ui.horizontal(|ui| {
                 let current = app.slot.clone().unwrap_or_default();
                 let mut chosen = current.clone();
-                egui::ComboBox::from_id_salt("versions").selected_text(&current).width(theme::fits(ui, 170.0)).list(ui, |ui| {
+                // (beside it, a button for another)
+                egui::ComboBox::from_id_salt("versions").selected_text(&current).width(theme::full(ui) - 50.0).list(ui, |ui| {
                     for v in &app.versions {
                         let text = if v.available { v.slot.clone() } else { t!("{version} (folder missing)", version = v.slot) };
                         ui.add_enabled_ui(v.available || v.active, |ui| { ui.selectable_value(&mut chosen, v.slot.clone(), text); });
@@ -275,7 +279,7 @@ impl Gui {
                 if ui.button("+").on_hover_text(t!("Add a version (from a package file or folder)")).clicked() {
                     self.dialog = Some(super::dialogs::Dialog::AddVersionChoice);
                 }
-            });
+            }));
             ui.dim(t!("Each version keeps its own saves, settings and logs."));
             let others: Vec<String> = app.versions.iter().filter(|v| !v.active).map(|v| v.slot.clone()).collect();
             if !others.is_empty() {
@@ -638,10 +642,10 @@ impl Gui {
             let exes = crate::reach::soon("programs", &app.app_dir, |d| crate::util::find_exes(d, 4)).unwrap_or_default();
             let (_, opts, _) = self.options_for(app);
             if exes.len() > 1 || opts.exe.is_some() {
-                ui.horizontal(|ui| {
-                    ui.label(t!("Program to start:"));
+                let about = t!("Start another program in the game's package instead of the one its manifest names: a launcher, a tool or a second game beside it");
+                theme::named(ui, t!("Program to start"), about, |ui| {
                     let shown = opts.exe.clone().unwrap_or_else(|| default_exe.clone());
-                    egui::ComboBox::from_id_salt(("exe", &app.settings_file)).selected_text(shown).width(theme::fits(ui, 260.0)).list(ui, |ui| {
+                    egui::ComboBox::from_id_salt(("exe", &app.settings_file)).selected_text(shown).width(theme::full(ui)).list(ui, |ui| {
                         ui.selectable_value(&mut opts.exe, None, default_exe.clone());
                         for e in &exes {
                             // the manifest's own program, whatever the case of its file's name
@@ -649,14 +653,15 @@ impl Gui {
                                 ui.selectable_value(&mut opts.exe, Some(e.clone()), e);
                             }
                         }
-                    }).response.on_hover_text(t!("Start another program in the game's package instead of the one its manifest names: a launcher, a tool or a second game beside it"));
+                    });
                 });
             }
         }
         let (_, opts, _) = self.options_for(app);
-        ui.label(t!("Other environment variables (NAME=value, one per line):"));
-        let r = ui.add(egui::TextEdit::multiline(&mut opts.extra).desired_rows(2).font(egui::TextStyle::Monospace).desired_width(f32::INFINITY).roomy());
-        super::text_nav(ui, &r, &opts.extra);
+        theme::named(ui, t!("Other environment variables (NAME=value, one per line)"), "", |ui| {
+            let r = ui.add(egui::TextEdit::multiline(&mut opts.extra).desired_rows(2).font(egui::TextStyle::Monospace).desired_width(f32::INFINITY).roomy());
+            super::text_nav(ui, &r, &opts.extra);
+        });
         ui.dim(t!("Saved as you change them; used from the next start, by launchers too."));
         self.commit_options();
     }
@@ -750,9 +755,10 @@ impl Gui {
             ui.dim(t!("Also on, from wine-pogue's settings for this game: {addons}",
                        addons = others.iter().map(|e| e.split(':').nth(1).unwrap_or(e)).collect::<Vec<_>>().join(", ")));
         }
-        ui.label(t!("Other add-ons (StoreId:OfferToken:Durable, one per line):"));
-        let r = ui.add(egui::TextEdit::multiline(&mut opts.dlc).desired_rows(1).font(egui::TextStyle::Monospace).desired_width(f32::INFINITY).roomy());
-        super::text_nav(ui, &r, &opts.dlc);
+        theme::named(ui, t!("Other add-ons (StoreId:OfferToken:Durable, one per line)"), "", |ui| {
+            let r = ui.add(egui::TextEdit::multiline(&mut opts.dlc).desired_rows(1).font(egui::TextStyle::Monospace).desired_width(f32::INFINITY).roomy());
+            super::text_nav(ui, &r, &opts.dlc);
+        });
         ui.dim(t!("Turned on and off from the game's next start."));
         if refresh {
             self.dlc.refresh(&rt, &app.name, crate::dlc::Target::for_app(&rt, app), ui.ctx());

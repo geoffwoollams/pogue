@@ -94,6 +94,12 @@ impl Lifted {
     }
 }
 
+/// What stands for a game without a picture.
+pub(super) fn letter(ui: &egui::Ui, p: &egui::Painter, a: &App, rect: Rect) {
+    let letter = a.title().chars().next().unwrap_or('?').to_uppercase().to_string();
+    p.text(rect.center(), egui::Align2::CENTER_CENTER, letter, egui::FontId::new(rect.height() * 0.45, fonts::title_family()), ui.visuals().strong_text_color());
+}
+
 impl Gui {
     pub(super) fn zoom(&self) -> f32 {
         self.settings.grid_zoom.clamp(ZOOMS[0], ZOOMS[ZOOMS.len() - 1])
@@ -179,8 +185,10 @@ impl Gui {
             if apps.is_empty() {
                 if self.apps_loading {
                     ui.centered_and_justified(|ui| super::shade::turning(ui, None));
-                } else {
+                } else if self.apps.is_empty() || !self.looked_for() {
                     self.empty_state(ui);
+                } else {
+                    self.none_found(ui);
                 }
                 return;
             }
@@ -246,37 +254,60 @@ impl Gui {
         });
     }
 
-    fn empty_state(&mut self, ui: &mut egui::Ui) {
+    /// Whether only some of the games are asked for.
+    fn looked_for(&self) -> bool {
+        !self.search.is_empty() || self.settings.filter != Default::default() || self.settings.filter_only.is_some()
+    }
+
+    /// There are games, but none like those that are looked for.
+    fn none_found(&mut self, ui: &mut egui::Ui) {
         ui.vertical_centered(|ui| {
+            ui.add_space(80.0);
+            let text = if self.search.is_empty() { t!("There are no games of this kind here.") } else { t!("No game matches your search.") };
+            ui.label(egui::RichText::new(text).size(theme::SUBTITLE));
+            ui.add_space(8.0);
+            if ui.button(t!("Show all games")).clicked() {
+                self.search.clear();
+                (self.settings.filter, self.settings.filter_only) = Default::default();
+                self.settings.save();
+            }
+        });
+    }
+
+    fn empty_state(&mut self, ui: &mut egui::Ui) {
+        use super::Pick;
+        let scan = t!("Look for UWP games already on this PC");
+        // (each with what is chosen for it)
+        let mut ways = vec![
+            (t!("Choose a folder with games…"), Some(Pick::LibraryFolder)),
+            (t!("Install from a package file (.appx, .msix)…"), Some(Pick::Package)),
+            (t!("Add an unpacked package folder…"), Some(Pick::Folder)),
+            (t!("Install from a disc image…"), Some(Pick::Iso)),
+            (scan, None),
+        ];
+        if self.arcade.is_none() {
+            ways.push((t!("Get games from another computer in your home…"), None));
+        }
+        ways.push((t!("Add a Windows game: run its installer…"), Some(Pick::WinInstaller)));
+        ways.push((t!("Add a Windows game: its installed folder…"), Some(Pick::WinFolder)));
+        let font = egui::TextStyle::Button.resolve(ui.style());
+        let widest = ways.iter().map(|(text, _)| ui.painter().layout_no_wrap(text.to_string(), font.clone(), Color32::WHITE).size().x).fold(0.0, f32::max);
+        let size = egui::vec2((widest.ceil() + 2.0 * theme::BUTTON_PAD.x).max(theme::WIDE), theme::HIGH);
+        ui.vertical_centered(|ui| {
+            ui.set_max_width(ui.available_width().min(640.0));
             ui.add_space(80.0);
             ui.label(egui::RichText::new(t!("No games yet")).size(theme::HEADING).title());
             ui.label(t!("Install a UWP app or game, add a Windows game, or add the UWP games already on this PC. \
                       Games from Steam, Lutris, Heroic and Bottles can show here too: tick them in Settings."));
             ui.add_space(16.0);
-            if ui.add(egui::Button::new(t!("Choose a folder with games…")).min_size(egui::vec2(theme::WIDE, theme::HIGH))).clicked() {
-                self.pick(super::Pick::LibraryFolder);
-            }
-            if ui.add(egui::Button::new(t!("Install from a package file (.appx, .msix)…")).min_size(egui::vec2(theme::WIDE, theme::HIGH))).clicked() {
-                self.pick(super::Pick::Package);
-            }
-            if ui.add(egui::Button::new(t!("Add an unpacked package folder…")).min_size(egui::vec2(theme::WIDE, theme::HIGH))).clicked() {
-                self.pick(super::Pick::Folder);
-            }
-            if ui.add(egui::Button::new(t!("Install from a disc image…")).min_size(egui::vec2(theme::WIDE, theme::HIGH))).clicked() {
-                self.pick(super::Pick::Iso);
-            }
-            if ui.add(egui::Button::new(t!("Look for UWP games already on this PC")).min_size(egui::vec2(theme::WIDE, theme::HIGH))).clicked() {
-                self.scan_existing();
-            }
-            if self.arcade.is_none() && ui.add(egui::Button::new(t!("Get games from another computer in your home…")).min_size(egui::vec2(theme::WIDE, theme::HIGH))).clicked() {
-                self.open_family();
-            }
-            ui.add_space(6.0);
-            if ui.add(egui::Button::new(t!("Add a Windows game: run its installer…")).min_size(egui::vec2(theme::WIDE, theme::HIGH))).clicked() {
-                self.pick(super::Pick::WinInstaller);
-            }
-            if ui.add(egui::Button::new(t!("Add a Windows game: its installed folder…")).min_size(egui::vec2(theme::WIDE, theme::HIGH))).clicked() {
-                self.pick(super::Pick::WinFolder);
+            for (text, pick) in ways {
+                if ui.add(egui::Button::new(text).min_size(size)).clicked() {
+                    match pick {
+                        Some(p) => self.pick(p),
+                        None if text == scan => self.scan_existing(),
+                        None => self.open_family(),
+                    }
+                }
             }
             ui.add_space(10.0);
             ui.dim(t!("You can also drop a package file, a Windows installer or program, a Linux, Android or console game, a folder or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) on this window."));
@@ -298,8 +329,7 @@ impl Gui {
     pub(super) fn paint_icon(&self, ui: &egui::Ui, p: &egui::Painter, a: &App, rect: Rect, rounding: f32) {
         let Some(icon) = &a.icon else {
             p.rect_filled(rect, rounding, Self::tile_color(ui, a));
-            let letter = a.title().chars().next().unwrap_or('?').to_uppercase().to_string();
-            p.text(rect.center(), egui::Align2::CENTER_CENTER, letter, egui::FontId::new(rect.height() * 0.45, fonts::title_family()), ui.visuals().strong_text_color());
+            letter(ui, p, a, rect);
             return;
         };
         let image = egui::Image::new(file_uri(icon)).maintain_aspect_ratio(true);

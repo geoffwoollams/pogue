@@ -109,9 +109,9 @@ impl Gui {
             Some(c) => found.iter().find(|f| f.id == c.id).map_or_else(|| name_away(c), |f| device_name(f, &all)),
         };
         let mut now = before.clone();
-        ui.horizontal(|ui| {
-            ui.label(t!("Controller"));
-            egui::ComboBox::from_id_salt(("controller", &self.pads.key)).width(super::theme::fits(ui, f32::INFINITY)).selected_text(shown).list(ui, |ui| {
+        let about = t!("The one you choose is always for this game, whichever window is in front, and for no other. With Default, a controller is for the game you used last.");
+        super::theme::named(ui, t!("Controller"), about, |ui| {
+            egui::ComboBox::from_id_salt(("controller", &self.pads.key)).width(super::theme::full(ui)).selected_text(shown).list(ui, |ui| {
                 ui.selectable_value(&mut now, None, t!("Default"));
                 for f in &found {
                     if ui.selectable_label(before.as_ref().is_some_and(|c| c.id == f.id), device_name(f, &all)).clicked() {
@@ -122,7 +122,7 @@ impl Gui {
                     ui.selectable_value(&mut now, Some(c.clone()), name_away(c));
                 }
             });
-        }).response.on_hover_text(t!("The one you choose is always for this game, whichever window is in front, and for no other. With Default, a controller is for the game you used last."));
+        });
         if now != before {
             self.pads.now().choice.controller = now;
             self.save_pads();

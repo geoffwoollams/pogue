@@ -536,8 +536,7 @@ impl Gui {
         let all = t!("As for all games ({level})", level = crate::i18n::tr(self.settings.games_net.label()));
         let listed: Vec<On> = On::all().filter(|o| here.contains(o) || self.settings.runner_net(*o).is_some()).collect();
         let mut changed = false;
-        ui.add_space(4.0);
-        ui.label(t!("What games run on"));
+        super::theme::headline(ui, t!("What games run on"));
         egui::Grid::new("runners_net").num_columns(2).spacing([16.0, 8.0]).show(ui, |ui| {
             for on in listed {
                 let was = self.settings.runner_net(on);
@@ -575,7 +574,9 @@ pub(super) fn parts_ui(ui: &mut egui::Ui, from: &str, p: &crate::net::parts::Sif
     if !p.take.is_empty() {
         ui.dim(t!("Comes along, as it is missing here:"));
         for (what, size) in crate::net::parts::shown(&p.take) {
-            ui.dim(if size > 0 { format!("•  {}", t!("{kind}, {size}", kind = what, size = crate::util::human_size(size))) } else { format!("•  {what}") });
+            let text = if size > 0 { t!("{kind}, {size}", kind = what, size = crate::util::human_size(size)).to_string() } else { what.to_string() };
+            let c = super::theme::dim(ui);
+            super::theme::point(ui, RichText::new(text).color(c));
         }
     }
     if !p.unchecked.is_empty() {

@@ -187,9 +187,9 @@ pub(super) fn choice(ui: &mut egui::Ui, runner: &mut Runner, default: Runner, wi
         Runner::Default => t!("Default ({runner})", runner = crate::i18n::tr(default.label())),
         r => crate::i18n::tr(r.label()).to_string(),
     };
-    ui.vertical(|ui| {
-        ui.label(t!("Run it with"));
-        egui::ComboBox::from_id_salt("runner").selected_text(label(*runner)).width(theme::fits(ui, 300.0)).list(ui, |ui| {
+    let tip = t!("wine-pogue's Wine comes with Pogue, and suits most games. Another one can help with a game that doesn't run well on it.");
+    theme::named(ui, t!("Run it with"), tip, |ui| {
+        egui::ComboBox::from_id_salt("runner").selected_text(label(*runner)).width(theme::full(ui)).list(ui, |ui| {
             let mut all = vec![Runner::Default, Runner::WinePogue];
             all.extend(Family::ALL.into_iter().filter(|_| others).map(Runner::Other));
             if umu || *runner == Runner::Umu {
@@ -199,7 +199,7 @@ pub(super) fn choice(ui: &mut egui::Ui, runner: &mut Runner, default: Runner, wi
                 ui.selectable_value(runner, r, label(r));
             }
         });
-    }).response.on_hover_text(t!("wine-pogue's Wine comes with Pogue, and suits most games. Another one can help with a game that doesn't run well on it."));
+    });
     let f = if *runner == Runner::Default { default } else { *runner }.family().filter(|_| others)?;
     ui.dim(limits());
     if f == Family::Wine {

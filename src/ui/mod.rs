@@ -3236,10 +3236,8 @@ impl Gui {
                             Some(j) => {
                                 ui.vertical(|ui| {
                                     ui.spacing_mut().item_spacing.y = 4.0;
-                                    // in the notice's own text colour (strong text is its buttons' dark one); the bar a
-                                    // light fill on a see-through track
+                                    // in the notice's own text colour (strong text is its buttons' dark one)
                                     let text = ui.visuals().widgets.noninteractive.fg_stroke.color;
-                                    ui.visuals_mut().extreme_bg_color = egui::Color32::from_black_alpha(70);
                                     ui.horizontal(|ui| {
                                         shade::turning(ui, Some(text));
                                         ui.add(egui::Label::new(egui::RichText::new(&b.text).color(text).size(theme::LARGE)).truncate().selectable(false));
@@ -3250,9 +3248,6 @@ impl Gui {
                                     };
                                     if !step.is_empty() && step != b.text {
                                         ui.add(egui::Label::new(step).truncate().selectable(false));
-                                    }
-                                    if j.state == JobState::Running {
-                                        ui.add(theme::progress(ui, j.progress.unwrap_or(0.0)).fill(text.gamma_multiply(0.85)));
                                     }
                                     if !j.warnings.is_empty() {
                                         let n = j.warnings.len();
@@ -3266,6 +3261,13 @@ impl Gui {
                         });
                     });
                 });
+                // (as wide as the notice, under its buttons: a light fill on a see-through track)
+                if let Some(j) = job.filter(|j| j.state == JobState::Running) {
+                    let text = ui.visuals().widgets.noninteractive.fg_stroke.color;
+                    ui.visuals_mut().extreme_bg_color = egui::Color32::from_black_alpha(70);
+                    ui.add_space(6.0);
+                    ui.add(theme::progress(ui, j.progress.unwrap_or(0.0)).fill(text.gamma_multiply(0.85)));
+                }
             });
             b.height = ui.cursor().top() - top;
             let area = egui::Rect::from_min_max(egui::pos2(ui.min_rect().left(), top), egui::pos2(ui.max_rect().right(), ui.cursor().top()));
@@ -3352,13 +3354,10 @@ pub fn banner_frame(ui: &mut egui::Ui, level: Level, add: impl FnOnce(&mut egui:
 
 /// The mouse pointer over a game's windows (wine-pogue's WINE_POINTER).
 pub(super) fn pointer_choice(ui: &mut egui::Ui, p: &mut crate::apps::Pointer) {
-    ui.horizontal(|ui| {
-        ui.label(t!("Mouse pointer:")).on_hover_text(t!("Over the game's windows. Hidden until the mouse moves: it shows when you \
-            move or click the mouse, and hides again after a few seconds, so it isn't left over the picture while you \
-            play with a controller."));
-    });
     // radio buttons, not a list: this is in the right-click menu too, which a list's popup would close
-    ui.indent("pointer", |ui| {
+    theme::choices(ui, t!("Mouse pointer"), t!("Over the game's windows. Hidden until the mouse moves: it shows when you \
+            move or click the mouse, and hides again after a few seconds, so it isn't left over the picture while you \
+            play with a controller."), |ui| {
         for c in crate::apps::Pointer::ALL {
             theme::radio(ui, p, c, crate::i18n::tr(c.label()));
         }
@@ -3369,9 +3368,8 @@ pub(super) fn pointer_choice(ui: &mut egui::Ui, p: &mut crate::apps::Pointer) {
 pub(super) fn net_choice(ui: &mut egui::Ui, own: &mut Option<crate::netlimit::Net>, suggested: Option<crate::netlimit::Net>, all: crate::netlimit::Net) -> bool {
     use crate::netlimit::Net;
     let before = *own;
-    ui.label(t!("Network:")).on_hover_text(t!("What the game can reach, from its next start."));
     // (radio buttons for the same reason)
-    ui.indent("net", |ui| {
+    theme::choices(ui, t!("Network"), t!("What the game can reach, from its next start."), |ui| {
         let level = crate::i18n::tr(suggested.unwrap_or(all).label());
         theme::radio(ui, own, None, if suggested.is_some() { t!("As suggested for this game ({level})", level) } else { t!("As in Settings ({level})", level) });
         for n in Net::ALL {

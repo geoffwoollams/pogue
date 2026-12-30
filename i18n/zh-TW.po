@@ -763,8 +763,8 @@ msgid "Arcade mode is on, and you opened Pogue as its owner."
 msgstr "街機模式已開啟，您是以管理者身分開啟 Pogue。"
 
 #: src/ui/windows.rs:1524
-msgid "Arguments:"
-msgstr "引數："
+msgid "Arguments"
+msgstr "引數"
 
 #: src/ui/dialogs.rs:1194
 msgid "Arms:"
@@ -968,13 +968,13 @@ msgid "Buy content"
 msgstr "購買內容"
 
 #: src/ui/windows.rs:909
-msgid "C: drive:"
-msgstr "C: 磁碟機："
+msgid "C: drive"
+msgstr "C: 磁碟機"
 
 #: src/ui/windows.rs:915
 #: src/ui/windows.rs:1538
-msgid "CD image:"
-msgstr "CD 映像檔："
+msgid "CD image"
+msgstr "CD 映像檔"
 
 #: src/ui/mod.rs:1868
 msgid "CD images"
@@ -1824,8 +1824,8 @@ msgid "Disconnect…"
 msgstr "解除連結…"
 
 #: src/ui/windows.rs:909
-msgid "Disk image:"
-msgstr "磁碟映像檔："
+msgid "Disk image"
+msgstr "磁碟映像檔"
 
 #: src/ui/mod.rs:3050
 #: src/ui/ready.rs:520
@@ -2005,8 +2005,8 @@ msgstr "Enter"
 
 #: src/ui/windows.rs:934
 #: src/ui/windows.rs:1527
-msgid "Environment variables (NAME=value, one per line):"
-msgstr "環境變數（名稱=值，每行一個）："
+msgid "Environment variables (NAME=value, one per line)"
+msgstr "環境變數（名稱=值，每行一個）"
 
 #: src/knownapps_schema.rs:201
 msgid "Esc"
@@ -2698,10 +2698,6 @@ msgstr "還原會變更此記憶卡上所有遊戲的存檔。"
 #: src/ui/consoles.rs:534
 msgid "Graphics card"
 msgstr "顯示卡"
-
-#: src/ui/windows.rs:869
-msgid "Graphics card:"
-msgstr "顯示卡："
 
 #: src/standard.rs:164
 msgid "Gray"
@@ -3907,8 +3903,8 @@ msgid "Memory card"
 msgstr "記憶卡"
 
 #: src/ui/windows.rs:811
-msgid "Memory:"
-msgstr "記憶體："
+msgid "Memory"
+msgstr "記憶體"
 
 #: src/standard.rs:140
 msgid "Microphone"
@@ -3975,10 +3971,6 @@ msgstr "滑鼠"
 #: src/standard.rs:206
 msgid "Mouse pointer"
 msgstr "滑鼠指標"
-
-#: src/ui/mod.rs:3226
-msgid "Mouse pointer:"
-msgstr "滑鼠指標："
 
 #: src/ui/mod.rs:1632
 msgid "Moving {name} {slot} to a version of its own"
@@ -4049,13 +4041,8 @@ msgid "Network play"
 msgstr "連線遊戲"
 
 #: src/ui/windows.rs:1213
-msgid "Network play (IPX):"
-msgstr "連線遊戲（IPX）："
-
-#: src/ui/dialogs.rs:262
-#: src/ui/mod.rs:3242
-msgid "Network:"
-msgstr "網路："
+msgid "Network play (IPX)"
+msgstr "連線遊戲（IPX）"
 
 #: src/ui/runners.rs:55
 msgid "New Windows games run with GE-Proton, as set under Advanced, unless you choose another runner in a game's options. Store apps, DOS and Windows 3.x games always run with wine-pogue."
@@ -4702,8 +4689,8 @@ msgid "Other add-ons"
 msgstr "其他附加內容"
 
 #: src/ui/sidebar.rs:707
-msgid "Other add-ons (StoreId:OfferToken:Durable, one per line):"
-msgstr "其他附加內容（StoreId:OfferToken:Durable，每行一個）："
+msgid "Other add-ons (StoreId:OfferToken:Durable, one per line)"
+msgstr "其他附加內容（StoreId:OfferToken:Durable，每行一個）"
 
 #: src/ui/family.rs:374
 msgid "Other computers can't find this one, so nobody can get games from it. To change that, turn on \"Let other Pogues on this network find me\" in Settings, Network."
@@ -4714,8 +4701,8 @@ msgid "Other computers on this network"
 msgstr "此網路上的其他電腦"
 
 #: src/ui/sidebar.rs:611
-msgid "Other environment variables (NAME=value, one per line):"
-msgstr "其他環境變數（名稱=值，每行一個）："
+msgid "Other environment variables (NAME=value, one per line)"
+msgstr "其他環境變數（名稱=值，每行一個）"
 
 #: src/settings.rs:448
 msgid "Other launchers' games: Steam, Lutris, Heroic and Bottles"
@@ -4744,8 +4731,8 @@ msgstr "顯示在遊戲視窗上方。滑鼠移動前會隱藏：移動或按下
 
 #: src/ui/windows.rs:824
 #: src/ui/windows.rs:1159
-msgid "PC speed:"
-msgstr "PC 速度："
+msgid "PC speed"
+msgstr "PC 速度"
 
 #: src/consoles/system.rs:70
 #: src/others.rs:63
@@ -4878,11 +4865,6 @@ msgstr "畫面修補"
 #: src/ps2.rs:25
 msgid "Picture shape"
 msgstr "畫面比例"
-
-#: src/ui/windows.rs:889
-#: src/ui/windows.rs:1188
-msgid "Picture:"
-msgstr "畫面："
 
 #: src/net/parts.rs:110
 #: src/ui/mod.rs:1828
@@ -5259,8 +5241,8 @@ msgstr "程式"
 
 #: src/ui/sidebar.rs:596
 #: src/ui/windows.rs:1490
-msgid "Program to start:"
-msgstr "要啟動的程式："
+msgid "Program to start"
+msgstr "要啟動的程式"
 
 #: src/manifest.rs:223
 msgid "Protect its content from capture"
@@ -5817,8 +5799,8 @@ msgid "Saving {title} as a .pogue bundle"
 msgstr "正在將 {title} 儲存為 .pogue 套件組合"
 
 #: src/ui/windows.rs:1431
-msgid "Scale in full screen:"
-msgstr "全螢幕縮放："
+msgid "Scale in full screen"
+msgstr "全螢幕縮放"
 
 #: src/ui/windows.rs:1422
 msgid "Scale the whole game up when its window is enlarged or full screen, instead of letting it maximise and draw in its top left corner (on by default for Chip's Challenge, JezzBall, Tetravex, TriPeaks and Tut's Tomb)"
@@ -6460,8 +6442,8 @@ msgid "Sound Blaster Pro 2"
 msgstr "Sound Blaster Pro 2"
 
 #: src/ui/windows.rs:877
-msgid "Sound card:"
-msgstr "音效卡："
+msgid "Sound card"
+msgstr "音效卡"
 
 #: src/knownapps_schema.rs:201
 #: src/ui/visitor.rs:143
@@ -7502,8 +7484,8 @@ msgid "Time left: {time}"
 msgstr "剩餘時間：{time}"
 
 #: src/ui/windows.rs:1450
-msgid "Title bar:"
-msgstr "標題列："
+msgid "Title bar"
+msgstr "標題列"
 
 #: src/ui/family.rs:355
 msgid "To connect, open Pogue's window on it, with \"Let other Pogues on this network find me\" on in Settings, Network."
@@ -8473,8 +8455,8 @@ msgid "Windows programs"
 msgstr "Windows 程式"
 
 #: src/ui/windows.rs:1464
-msgid "Windows version:"
-msgstr "Windows 版本："
+msgid "Windows version"
+msgstr "Windows 版本"
 
 #: src/guestsetup.rs:1318
 msgid "Windows' own Sound Blaster driver, and Ad Lib music, from its setup files"
@@ -8737,8 +8719,8 @@ msgid "Your name, your language and your time"
 msgstr "您的名字、語言和時間"
 
 #: src/ui/dialogs.rs:1237
-msgid "Your own wine-pogue folder is in use ({folder}): Pogue never updates it."
-msgstr "正在使用您自己的 wine-pogue 資料夾（{folder}）：Pogue 絕不會更新它。"
+msgid "Pogue uses your own wine-pogue folder and never updates it: {folder}"
+msgstr "Pogue 正在使用您自己的 wine-pogue 資料夾，絕不會更新它：{folder}"
 
 #: src/ui/account.rs:499
 msgid "Your pass runs until {time}"
@@ -11636,3 +11618,9 @@ msgstr "未從 {name} 解壓縮：{files}"
 
 msgid "{name} went to {folder}: it isn't clear what it is for."
 msgstr "{name} 已放入 {folder}：不清楚它是給什麼用的。"
+
+msgid "There are no games of this kind here."
+msgstr "這裡沒有這類遊戲。"
+
+msgid "Show all games"
+msgstr "顯示所有遊戲"

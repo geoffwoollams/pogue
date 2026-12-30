@@ -423,8 +423,7 @@ impl Gui {
         ui.heading(t!("Do you trust this game?"));
         ui.label(t!("{title} is a program for Linux. When it runs, it can do whatever you can do on this computer. Start it only if you know where it comes from.", title = self.title_of(a)));
         ui.dim(t!("Pogue asks this once for each game."));
-        ui.add_space(8.0);
-        ui.horizontal(|ui| {
+        super::theme::buttons(ui, |ui| {
             if ui.button(RichText::new(t!("Start it")).bold()).clicked() {
                 if let Some((c, g)) = console_of(a).zip(a.other.as_ref()) {
                     match c.allow(g.native_id()) {
@@ -435,7 +434,7 @@ impl Gui {
                 return Outcome::Close;
             }
             if ui.button(t!("Not now")).clicked() { Outcome::Close } else { Outcome::Keep }
-        }).inner
+        })
     }
 
     pub(super) fn without_dialog(&mut self, ui: &mut egui::Ui, a: &App, asks: &crate::play::Asks) -> Outcome {
@@ -443,8 +442,7 @@ impl Gui {
         ui.heading(question);
         ui.label(missing);
         ui.label(about);
-        ui.add_space(8.0);
-        ui.horizontal(|ui| {
+        super::theme::buttons(ui, |ui| {
             if ui.button(t!("Start without them")).clicked() {
                 let (app, several, ctx) = (a.clone(), asks.several, self.jobs.ctx());
                 // (its disk may still not answer)
@@ -457,7 +455,7 @@ impl Gui {
                 return Outcome::Close;
             }
             if ui.button(RichText::new(t!("Not now")).bold()).clicked() { Outcome::Close } else { Outcome::Keep }
-        }).inner
+        })
     }
 
     pub(super) fn test_console_dialog(&mut self, which: &str) {
@@ -518,8 +516,7 @@ impl Gui {
         } else {
             ui.dim(t!("There is none in your Downloads folder."));
         });
-        ui.add_space(8.0);
-        ui.horizontal(|ui| {
+        super::theme::buttons(ui, |ui| {
             if ui.button(RichText::new(t!("Choose the file…")).bold()).clicked() {
                 self.pick(super::Pick::ConsoleFile);
             }
@@ -527,7 +524,7 @@ impl Gui {
                 self.pick(super::Pick::ConsoleFolder);
             }
             if ui.button(t!("Not now")).clicked() { Outcome::Close } else { Outcome::Keep }
-        }).inner
+        })
     }
 
     /// The resolution of each console's games, of those that are set up.
@@ -734,8 +731,7 @@ impl Gui {
             c.into_iter().for_each(|c| self.console_set_up(c));
             return Outcome::Close;
         }
-        ui.add_space(8.0);
-        ui.horizontal(|ui| {
+        super::theme::buttons(ui, |ui| {
             let ready = enough && found.is_some() && not_yet == Some(None);
             let play = ui.add_enabled(ready, egui::Button::new(RichText::new(t!("▶  Play")).bold()));
             if ready && !std::mem::replace(&mut s.focused, ready) {
@@ -760,7 +756,7 @@ impl Gui {
                 return Outcome::Close;
             }
             if ui.button(t!("Cancel")).clicked() { Outcome::Close } else { Outcome::Keep }
-        }).inner
+        })
     }
 
     /// Settings' section for what few need.
@@ -810,29 +806,21 @@ impl Gui {
         ui.dim(t!("Everything is player 1's unless you change it here. This counts for every {console} game, from its next start.", console = c.name()));
         let keyboard = Controller { id: KEYBOARD.into(), name: t!("Keyboard").into() };
         let all: Vec<&Controller> = found.iter().flatten().chain([&keyboard]).collect();
-        const CHOICE: f32 = 104.0;
-        let width = (ui.available_width() - CHOICE - 14.0 - 2.0 * super::theme::BUTTON_PAD.x).max(80.0);
-        egui::Grid::new("players").num_columns(2).spacing([14.0, 8.0]).show(ui, |ui| {
-            for d in &all {
-                let name = device_name(d, &all);
-                ui.allocate_ui_with_layout(egui::vec2(width, ui.spacing().interact_size.y), egui::Layout::left_to_right(egui::Align::Center), |ui| {
-                    ui.set_min_width(width);
-                    ui.add(egui::Label::new(&name).truncate()).on_hover_text(&name);
-                });
-                let before = players.of(&d.id);
-                let mut now = before;
-                egui::ComboBox::from_id_salt(("player", &d.id)).width(super::theme::fits(ui, CHOICE)).selected_text(t!("Player {n}", n = now)).list(ui, |ui| {
+        for d in &all {
+            let before = players.of(&d.id);
+            let mut now = before;
+            super::theme::named(ui, device_name(d, &all), "", |ui| {
+                egui::ComboBox::from_id_salt(("player", &d.id)).width(super::theme::full(ui)).selected_text(t!("Player {n}", n = now)).list(ui, |ui| {
                     for n in 1..=c.runner().players() {
                         ui.selectable_value(&mut now, n, t!("Player {n}", n));
                     }
                 });
-                ui.end_row();
-                if now != before {
-                    players.give(&d.id, now);
-                    changed = true;
-                }
+            });
+            if now != before {
+                players.give(&d.id, now);
+                changed = true;
             }
-        });
+        }
         if found.as_ref().is_some_and(|f| f.is_empty()) {
             ui.dim(t!("No controller is plugged in."));
         }
@@ -862,15 +850,14 @@ fn choice_ui(ui: &mut egui::Ui, game: &str, x: &Choice, o: &mut Options) -> bool
             now = x.values.iter().find(|v| ticked(v.0) == on).map_or(before, |v| v.0);
         }
     } else {
-        ui.horizontal(|ui| {
-            ui.label(name);
+        super::theme::named(ui, name, about, |ui| {
             let shown = x.values.iter().find(|v| v.0 == before).map_or("", |v| v.1);
-            egui::ComboBox::from_id_salt((x.set, game)).width(super::theme::fits(ui, 120.0)).selected_text(crate::i18n::tr(shown)).list(ui, |ui| {
+            egui::ComboBox::from_id_salt((x.set, game)).width(super::theme::full(ui)).selected_text(crate::i18n::tr(shown)).list(ui, |ui| {
                 for (v, name) in x.values {
                     ui.selectable_value(&mut now, *v, crate::i18n::tr(name));
                 }
             });
-        }).response.on_hover_text(about);
+        });
     }
     if now != before {
         x.choose(o, now);
@@ -889,17 +876,15 @@ fn size_ui(ui: &mut egui::Ui, c: Console, game: &str, o: &mut Options, setting: 
     let as_setting = t!("As in Settings: {size}", size = size_name(&sizes, setting));
     let before = c.own_size(o);
     let mut now = before;
-    // (on a line of its own, wrapped: its names are long, and the sidebar is narrow)
-    ui.vertical(|ui| {
-        ui.label(t!("Resolution"));
+    super::theme::named(ui, t!("Resolution"), about, |ui| {
         let shown = now.map_or_else(|| as_setting.clone(), |v| size_name(&sizes, v).to_string());
-        egui::ComboBox::from_id_salt(("resolution", game)).width(super::theme::fits(ui, f32::INFINITY)).selected_text(shown).list(ui, |ui| {
+        egui::ComboBox::from_id_salt(("resolution", game)).width(super::theme::full(ui)).selected_text(shown).list(ui, |ui| {
             ui.selectable_value(&mut now, None, as_setting.as_str());
             for (v, _) in &sizes {
                 ui.selectable_value(&mut now, Some(*v), size_name(&sizes, v));
             }
         });
-    }).response.on_hover_text(about);
+    });
     if now != before {
         c.set_own_size(o, now);
     }
@@ -952,8 +937,7 @@ fn patch_checks(ui: &mut egui::Ui, patches: &[&Patch], o: &mut Options) -> bool 
 fn patch_value(ui: &mut egui::Ui, p: &Patch, v: &PatchValue, o: &mut Options) -> bool {
     let chosen = o.patch_values.get(&p.name).and_then(|all| all.get(&v.name)).cloned();
     let mut now = chosen.clone();
-    ui.horizontal(|ui| {
-        ui.label(&v.name);
+    super::theme::named(ui, &v.name, "", |ui| {
         if v.choices.is_empty() {
             let before: f64 = chosen.as_ref().and_then(|c| c.parse().ok()).unwrap_or(v.default);
             let (mut n, whole) = (before, v.whole);
@@ -965,7 +949,7 @@ fn patch_value(ui: &mut egui::Ui, p: &Patch, v: &PatchValue, o: &mut Options) ->
         } else {
             let first = v.choices.iter().find(|c| c.value == v.default).unwrap_or(&v.choices[0]);
             let shown = v.choices.iter().find(|c| Some(&c.name) == chosen.as_ref()).unwrap_or(first);
-            egui::ComboBox::from_id_salt(("value", &p.name, &v.name)).width(super::theme::fits(ui, 120.0)).selected_text(&shown.name).list(ui, |ui| {
+            egui::ComboBox::from_id_salt(("value", &p.name, &v.name)).width(super::theme::full(ui)).selected_text(&shown.name).list(ui, |ui| {
                 for c in &v.choices {
                     if ui.selectable_label(c.name == shown.name, &c.name).clicked() {
                         now = Some(c.name.clone()).filter(|_| c.name != first.name);
