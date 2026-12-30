@@ -772,7 +772,7 @@ pub fn run(c: Console, key: &str, id: &str, k: &Known, o: &Options, more: &[OsSt
     let why = |e: &End| c.why_it_ended(&said(e.instance), e.signal.is_some());
     // (its own trouble, before or while they played: the last line it wrote says more)
     if stopping.is_none() && ends.len() < who.len() {
-        let e = std::fs::read_to_string(&share_log).unwrap_or_default().lines().last().unwrap_or_default().to_string();
+        let e = play::read_log(&share_log).unwrap_or_default().lines().last().unwrap_or_default().to_string();
         return session.failed(status.max(1), if e.is_empty() { t!("the windows of the players couldn't be opened").into() } else { t!("the windows of the players couldn't be opened: {e}", e) }, Some(share_log));
     }
     if stopping.is_none() && bad.len() == who.len() {

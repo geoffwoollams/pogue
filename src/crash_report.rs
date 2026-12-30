@@ -79,8 +79,8 @@ pub fn text(app: &App, wine: &str, log: &Path) -> String {
                         crate::selfinstall::VERSION, diag::os_name(), gpu, session,
                         log.file_name().unwrap_or_default().to_string_lossy(), tail(log, 200));
     let crash = log.with_extension("crash.txt");
-    if crash.exists() {
-        r += &format!("\nCrash backtrace:\n```\n{}\n```\n", backtrace(&String::from_utf8_lossy(&std::fs::read(&crash).unwrap_or_default())));
+    if let Some(t) = crate::play::read_log(&crash) {
+        r += &format!("\nCrash backtrace:\n```\n{}\n```\n", backtrace(&t));
     }
     diag::scrub(&r)
 }

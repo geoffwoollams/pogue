@@ -26,8 +26,18 @@ use std::time::{Duration, Instant};
 const WINES: &str = "downloads.txt";
 pub(crate) const LARGEST_LIST: u64 = 16 << 20;
 
+/// Where this process asks: for a visitor's game in the session, as it can't write anywhere else.
 fn wanted() -> PathBuf {
-    super::dir().join("wanted")
+    let session = std::env::var(super::GAME_VAR).ok().and_then(|s| super::session_dir(&s));
+    session.map(|s| wanted_in(&s)).filter(|w| w.is_dir()).unwrap_or_else(|| super::dir().join("wanted"))
+}
+pub fn wanted_in(session: &Path) -> PathBuf {
+    session.join("wanted")
+}
+/// All the places where somebody may ask now, for the library.
+fn asked_in() -> Vec<PathBuf> {
+    let session = super::session_dir(&super::Now::read().session).map(|s| wanted_in(&s)).filter(|w| w.is_dir());
+    [super::dir().join("wanted")].into_iter().chain(session).collect()
 }
 
 /// Whether what Pogue would download comes from the desk now. Not for an owner who uses Pogue here.
@@ -220,8 +230,7 @@ pub(crate) fn take(f: &SharedFile, file: &Path) -> Put {
         return super::shaders::take(f, file);
     }
     // (what somebody waits for is laid there first: where it belongs is out of the reach of a game's own view)
-    let ask = wanted().join(&f.sha256);
-    if is_fresh(&ask) && is_listed(&f.sha256) {
+    for ask in asked_in().into_iter().map(|w| w.join(&f.sha256)).filter(|a| is_fresh(a) && is_listed(&f.sha256)) {
         let (new, to) = (ask.with_extension("part"), ask.with_extension("file"));
         let _ = std::fs::remove_file(&new);
         let laid = std::fs::hard_link(file, &new).or_else(|_| std::fs::copy(file, &new).map(|_| ())).and_then(|()| std::fs::rename(&new, &to));
@@ -423,8 +432,9 @@ pub fn mind(a: &Arcade, playing: &dyn Fn() -> bool, tell: &dyn Fn(String), ends:
             super::ready::again(false);
         }
         let mut waits = false;
-        asked.retain(|s| wanted().join(s).exists());
-        for f in std::fs::read_dir(wanted()).into_iter().flatten().flatten().map(|f| f.path()) {
+        let places = asked_in();
+        asked.retain(|s| places.iter().any(|w| w.join(s).exists()));
+        for f in places.iter().filter_map(|w| std::fs::read_dir(w).ok()).flatten().flatten().map(|f| f.path()) {
             let Some(sum) = f.file_name().and_then(|n| n.to_str()).filter(|n| github::parse_sha256(n).as_deref() == Some(n)) else {
                 // an answer that nobody waits for any more
                 if laid.entry(f.clone()).or_insert_with(Instant::now).elapsed() > Duration::from_secs(60) && !is_fresh(&f.with_extension("")) {

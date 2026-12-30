@@ -2,16 +2,16 @@
 //!
 //! Before the game starts, its `--run` process moves into a view of the disk of its own (user and mount namespaces, which need
 //! no administrator) with an overlay over the home folder, other disks mounted in it, and the places outside it that the game
-//! uses. The game and Wine see everything where it always is, but what they change is in `sessions/<id>/layers/<game>`. The logs stay
-//! the real ones there, as the library reads them. Other disks can't be written to, nor what arcade mode keeps
-//! beside them; of the session a game has only what is its own. The `--run` process itself still gets at all of it, by a folder that it
-//! opened before (`real`).
+//! uses. The game and Wine see everything where it always is, but what they change is in `sessions/<id>/layers/<game>`. Other disks
+//! can't be written to, nor arcade mode's own files; of the session a game has only what is its own, and what the owner set for arcade
+//! mode isn't there, nor the services of the desktop but for picture, sound and controllers. The `--run` process writes its logs,
+//! markers and records by folders of their own (`real`), and has the rest done outside (keeper.rs).
 //!
 //! The library isn't in that view: what it starts for a running game goes in by `join`.
 use crate::paths;
 use std::ffi::{CStr, CString};
 use std::io;
-use std::os::fd::{AsRawFd, OwnedFd};
+use std::os::fd::{AsRawFd, FromRawFd, OwnedFd};
 use std::os::unix::ffi::OsStrExt;
 use std::os::unix::process::CommandExt;
 use std::path::{Component, Path, PathBuf};
@@ -103,6 +103,18 @@ fn held(fd: &OwnedFd) -> String {
     format!("/proc/self/fd/{}", fd.as_raw_fd())
 }
 
+/// The same for any file, but not for what a link leads to.
+fn hold_file(p: &Path) -> io::Result<OwnedFd> {
+    use std::os::unix::fs::OpenOptionsExt;
+    Ok(std::fs::OpenOptions::new().read(true).custom_flags(libc::O_PATH | libc::O_NOFOLLOW).open(p)?.into())
+}
+/// A folder by itself, whatever is mounted over it later: nothing above it can be reached from there.
+fn hold_only(p: &Path) -> io::Result<OwnedFd> {
+    let fd = unsafe { libc::syscall(libc::SYS_open_tree, libc::AT_FDCWD, c(p)?.as_ptr(), libc::OPEN_TREE_CLONE | libc::OPEN_TREE_CLOEXEC) };
+    ok(fd as libc::c_int)?;
+    Ok(unsafe { OwnedFd::from_raw_fd(fd as libc::c_int) })
+}
+
 /// This process, which has one thread only, gets a view of its own, where it may mount things. Its programs may not.
 pub(crate) fn own_view() -> io::Result<()> {
     let (uid, gid) = unsafe { (libc::geteuid(), libc::getegid()) };
@@ -166,13 +178,29 @@ pub fn uppers(session: &Path, id: &str, needed: &[PathBuf]) -> io::Result<Vec<(P
     Ok(plan_here(needed)?.1.into_iter().map(|o| { let up = layers.join(name_of(&o.to_string_lossy())).join("up"); (o, up) }).collect())
 }
 
-/// Arcade mode's folder by its name, and as it was opened before this process had a view of its own. Its programs don't get it,
-/// and may not look into this process: it could do more in that view than they can.
+/// The folders that this process writes to itself in a game's view, by their names: its markers and records, its note on shaders, and
+/// the logs. Nothing that a game may not know is in them.
 static REAL: OnceLock<Vec<(PathBuf, OwnedFd)>> = OnceLock::new();
 
-/// A file or folder of arcade mode's own for this process itself, also in a game's view. Never for what it starts.
+/// A file or folder in one of those for this process itself. Never for what it starts.
 pub fn real(p: PathBuf) -> PathBuf {
     REAL.get().into_iter().flatten().find_map(|(name, fd)| Some(PathBuf::from(held(fd)).join(p.strip_prefix(name).ok()?))).unwrap_or(p)
+}
+
+/// The processes in a game's view, whatever they are called and whoever started them, but for those that are told by `but`.
+pub fn inside(but: impl Fn(i32) -> bool) -> Vec<i32> {
+    // (what is hidden is so in no other view)
+    let Ok(at) = std::fs::canonicalize(super::config_dir()) else { return Vec::new() };
+    let at = at.strip_prefix("/").unwrap_or(&at).join(HIDDEN);
+    std::fs::read_dir("/proc").into_iter().flatten().flatten().filter_map(|e| e.file_name().to_str()?.parse::<i32>().ok())
+        .filter(|p| Path::new("/proc").join(p.to_string()).join("root").join(&at).symlink_metadata().is_ok() && !but(*p)).collect()
+}
+
+/// The one file in a folder that isn't there for games.
+const HIDDEN: &str = "not-for-games";
+/// Whether this folder is hidden here, as it is for what a game starts, Pogue too.
+pub fn is_hidden(at: &Path) -> bool {
+    at.join(HIDDEN).exists()
 }
 
 /// An empty folder over this one, with `kept` of what was there: each a folder, by its place below it.
@@ -182,6 +210,9 @@ fn hide(at: &Path, kept: &[(PathBuf, OwnedFd)]) -> io::Result<()> {
         let to = at.join(place);
         std::fs::create_dir_all(&to)?;
         mount(Some(&c(held(fd))?), &c(&to)?, None, libc::MS_BIND, None)?;
+    }
+    if kept.is_empty() {
+        std::fs::write(at.join(HIDDEN), "")?;
     }
     read_only(at)
 }
@@ -194,8 +225,9 @@ pub fn enter(session: &Path, id: &str, needed: &[PathBuf], own: &[PathBuf]) -> R
         let layers = dir_of(session, id);
         std::fs::create_dir_all(&layers)?;
         let layers = std::fs::canonicalize(layers)?;
-        let (data, set, logs) = (super::dir(), super::config_dir(), crate::play::own_logs());
-        for o in [&data, &set, &logs].into_iter().chain(own) {
+        let (data, set) = (super::dir(), super::config_dir());
+        let mine = [super::play_dir(), super::log::running(), session.join("notes"), crate::play::own_logs()];
+        for o in [&data, &set].into_iter().chain(&mine).chain(own) {
             std::fs::create_dir_all(o)?;
         }
         let sessions = std::fs::canonicalize(super::sessions())?;
@@ -214,22 +246,24 @@ pub fn enter(session: &Path, id: &str, needed: &[PathBuf], own: &[PathBuf]) -> R
             std::fs::create_dir_all(t)?;
         }
         let here = std::env::current_dir().ok();
-        let opened = vec![(data.clone(), hold(&data)?)];
+        super::keeper::start()?;
         own_view()?;
+        let mine = mine.into_iter().map(|p| { let fd = hold_only(&p)?; Ok((p, fd)) }).collect::<io::Result<Vec<_>>>()?;
+        let services = services();
         let tmp = tmp.map(|t| hold(&t)).transpose()?;
         // (opened in the new view, where they can be mounted; by name they can't be reached once the home folder is covered)
-        let real = [&data, &set, &logs].into_iter().map(|o| Ok((hold(o)?, std::fs::canonicalize(o)?))).collect::<io::Result<Vec<_>>>()?;
+        let real = (hold(&data)?, std::fs::canonicalize(&data)?);
         let own = own.into_iter().map(|(o, place)| Ok((place, hold(&o)?))).collect::<io::Result<Vec<_>>>()?;
+        let set = std::fs::canonicalize(set)?;
         let lower = over.iter().map(|o| hold(o)).collect::<io::Result<Vec<_>>>()?;
         let uppers = uppers.iter().map(|u| hold(u)).collect::<io::Result<Vec<_>>>()?;
         for ((o, l), u) in over.iter().zip(&lower).zip(&uppers) {
             cover(l, o, Path::new(&held(u))).map_err(|e| io::Error::new(e.kind(), format!("{}: {e}", o.display())))?;
         }
-        for (fd, at) in &real {
-            mount(Some(&c(held(fd))?), &c(at)?, None, libc::MS_BIND | libc::MS_REC, None)?;
-        }
-        read_only(&std::fs::canonicalize(&data)?)?;
+        mount(Some(&c(held(&real.0))?), &c(&real.1)?, None, libc::MS_BIND | libc::MS_REC, None)?;
+        read_only(&real.1)?;
         hide(&sessions, &own)?;
+        hide(&set, &[])?;
         for s in &shut {
             // (one that this account can't even look into is no matter)
             match read_only(s) {
@@ -240,12 +274,65 @@ pub fn enter(session: &Path, id: &str, needed: &[PathBuf], own: &[PathBuf]) -> R
         if let Some(t) = &tmp {
             own_tmp(t)?;
         }
+        for (at, kept) in &services {
+            only(at, kept)?;
+        }
+        // (a path where nothing is: without one, some programs start a bus of their own)
+        std::env::set_var("DBUS_SESSION_BUS_ADDRESS", "unix:path=/nonexistent");
         // (the folder it was started in is the uncovered one)
         let _ = std::env::set_current_dir(here.unwrap_or(home));
-        let _ = REAL.set(opened);
+        let _ = REAL.set(mine);
         Ok(())
     };
     go().map_err(|e| e.to_string())
+}
+
+/// What a game needs of the folder with the sockets of this account's programs: the screen, sound and controllers. Not the session's
+/// bus, nor the system's manager of services and others: what those start for a game would run outside its view.
+const NEEDED: [&str; 10] = ["wayland-", "gamescope-", "pipewire-", "pulse", "pogue-controllers", "xauth", ".mutter-Xwaylandauth", "ICEauthority", "iceauth", "discord-ipc-"];
+
+/// That folder (there may be two), with what stays of it.
+fn services() -> Vec<(PathBuf, Vec<(PathBuf, OwnedFd)>)> {
+    let set = std::env::var_os("XDG_RUNTIME_DIR").map(PathBuf::from).filter(|p| p.is_absolute());
+    // (what the others say about controllers is in there, once one has said something)
+    if let Some(d) = &set {
+        let _ = std::os::unix::fs::DirBuilderExt::mode(&mut std::fs::DirBuilder::new(), 0o700).create(d.join("pogue-controllers"));
+    }
+    let mut all: Vec<PathBuf> = set.into_iter().chain([PathBuf::from(format!("/run/user/{}", unsafe { libc::getuid() }))])
+        .filter_map(|p| std::fs::canonicalize(p).ok()).filter(|p| p.is_dir()).collect();
+    all.dedup();
+    let named: Vec<PathBuf> = ["WAYLAND_DISPLAY", "GAMESCOPE_WAYLAND_DISPLAY", "XAUTHORITY", "ICEAUTHORITY"].iter().filter_map(std::env::var_os).map(PathBuf::from).collect();
+    all.into_iter().map(|at| {
+        let kept = std::fs::read_dir(&at).into_iter().flatten().flatten().filter(|f| {
+            let name = f.file_name();
+            let name = name.to_string_lossy();
+            let needed = NEEDED.iter().any(|n| name.starts_with(n)) && !name.contains("-manager");
+            needed || named.iter().any(|n| *n == f.path() || n.as_os_str() == f.file_name().as_os_str())
+        }).filter_map(|f| Some((f.file_name().into(), hold_file(&f.path()).ok()?))).collect();
+        (at, kept)
+    }).collect()
+}
+
+/// An empty folder over this one that the game can write to, with only these files, sockets and folders of what was there.
+fn only(at: &Path, kept: &[(PathBuf, OwnedFd)]) -> io::Result<()> {
+    if !at.is_dir() {
+        return Ok(());
+    }
+    mount(Some(c"tmpfs"), &c(at)?, Some(c"tmpfs"), libc::MS_NOSUID | libc::MS_NODEV, Some(c"mode=0700,size=64m"))?;
+    for (name, fd) in kept {
+        let (to, from) = (at.join(name), PathBuf::from(held(fd)));
+        let kind = from.metadata()?.file_type();
+        if kind.is_symlink() {
+            continue;
+        }
+        if kind.is_dir() {
+            std::fs::create_dir(&to)?;
+        } else {
+            std::fs::write(&to, "")?;
+        }
+        mount(Some(&c(&from)?), &c(&to)?, None, libc::MS_BIND, None)?;
+    }
+    Ok(())
 }
 
 /// A /tmp of its own, but for what leads to the screen.

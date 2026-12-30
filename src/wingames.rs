@@ -1609,12 +1609,7 @@ fn run_os(rt: &Runtime, g: &WinGame, key: &str, session: play::Session) -> play:
     }
     let (log, file) = play::new_log(key);
     let note = |lines: &[String]| {
-        use std::io::Write;
-        if let Ok(mut f) = std::fs::OpenOptions::new().append(true).open(&log) {
-            for l in lines {
-                let _ = writeln!(f, "pogue: {l}");
-            }
-        }
+        play::add_to_log(&log, &lines.iter().map(|l| format!("pogue: {l}")).collect::<Vec<_>>());
     };
     // Windows/386 in 386 mode: MS-DOS and its folder on a hard disk image made now, copied back when it ends
     let dos386 = match os.dos.as_ref().filter(|_| crate::dosboot::is_win386(os)) {
@@ -1628,7 +1623,9 @@ fn run_os(rt: &Runtime, g: &WinGame, key: &str, session: play::Session) -> play:
         None => None,
     };
     let stop = stop_file(key);
-    let _ = std::fs::remove_file(crate::arcade::layer::real(stop.clone()));
+    // (the same file for this process, which can't write to it by its name in a visitor's view)
+    let to_stop = crate::arcade::layer::real(stop.clone());
+    let _ = std::fs::remove_file(&to_stop);
     if !crate::uwp::ready_prefix(rt, &g.prefix) {
         return session.finish(-1, true, Some(log), None, None);
     }
@@ -1662,7 +1659,7 @@ fn run_os(rt: &Runtime, g: &WinGame, key: &str, session: play::Session) -> play:
         let stops = play::stop_count();
         if stops != asked {
             asked = stops;
-            let _ = std::fs::write(&stop, "shutdown");
+            let _ = std::fs::write(&to_stop, "shutdown");
             session.shutting_down();
         }
         match child.try_wait() {
@@ -1671,7 +1668,7 @@ fn run_os(rt: &Runtime, g: &WinGame, key: &str, session: play::Session) -> play:
             Err(_) => break -1,
         }
     };
-    let _ = std::fs::remove_file(&stop);
+    let _ = std::fs::remove_file(&to_stop);
     let stopped = asked > 0;
     if let Some(image) = &dos386 {
         match crate::dosboot::sync_back(image, &os.disk) {
@@ -1686,15 +1683,7 @@ fn run_os(rt: &Runtime, g: &WinGame, key: &str, session: play::Session) -> play:
     if installing {
         // installed now: tuned, with its drivers (written to its log)
         if let Some(mut fresh) = load(&g.id) {
-            let done = finish_install(&mut fresh);
-            if !done.is_empty() {
-                use std::io::Write;
-                if let Ok(mut f) = std::fs::OpenOptions::new().append(true).open(&log) {
-                    for d in done {
-                        let _ = writeln!(f, "pogue: {d}");
-                    }
-                }
-            }
+            note(&finish_install(&mut fresh));
         }
     }
     let error = (status != 0).then(|| last_error(&log)).flatten();
@@ -1781,7 +1770,7 @@ pub fn run(rt: &Runtime, g: &WinGame, key: &str) -> play::Outcome {
     let wrap = || {
         let mut wrap: Vec<String> = Vec::new();
         if g.mangohud && util::have("mangohud") { wrap.push("mangohud".into()) }
-        if g.gamemode && util::have("gamemoderun") { wrap.push("gamemoderun".into()) }
+        if g.gamemode && !crate::arcade::keeper::instead(true) && util::have("gamemoderun") { wrap.push("gamemoderun".into()) }
         wrap
     };
     let mut cmd = match runner {
@@ -2061,7 +2050,7 @@ pub(crate) fn cd_drive(rt: &Runtime, prefix: &Path) {
 
 /// The likeliest reason in a Wine log for a game that didn't start.
 fn last_error(log: &Path) -> Option<String> {
-    let text = String::from_utf8_lossy(&std::fs::read(log).ok()?).into_owned();
+    let text = play::read_log(log)?;
     text.lines().rev().map(str::trim).find(|l| {
         let l = l.to_lowercase();
         l.contains("could not load") || l.contains("not found") || l.contains("cannot find") || l.starts_with("err:")

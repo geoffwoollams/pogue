@@ -2646,7 +2646,7 @@ msgstr[1] ""
 msgid "Getting Pogue ready for every kind of game"
 msgstr ""
 
-#: src/arcade/files.rs:461
+#: src/arcade/files.rs:471
 msgid "Getting a file from the desk…"
 msgstr ""
 
@@ -3183,7 +3183,7 @@ msgstr ""
 msgid "Inviting…"
 msgstr ""
 
-#: src/arcade.rs:761
+#: src/arcade.rs:780
 msgid "Is anybody there? You will be logged off in {n} second. Press any button to go on."
 msgid_plural "Is anybody there? You will be logged off in {n} seconds. Press any button to go on."
 msgstr[0] ""
@@ -7018,7 +7018,7 @@ msgstr ""
 msgid "The first IBM PC and XT: for games from before 1986"
 msgstr ""
 
-#: src/ps3.rs:397
+#: src/ps3.rs:405
 msgid "The first start takes a few minutes: the game is made ready for this computer. Later starts take seconds."
 msgstr ""
 
@@ -7075,7 +7075,7 @@ msgid "The game makes it again when it's next started, and its updates and extra
 msgstr ""
 
 #: src/consoles.rs:612
-#: src/ps3.rs:420
+#: src/ps3.rs:428
 msgid "The game patches can't be downloaded at the moment"
 msgstr ""
 
@@ -7220,7 +7220,7 @@ msgstr ""
 msgid "The new version starts as soon as the other updates finish."
 msgstr ""
 
-#: src/ps3.rs:398
+#: src/ps3.rs:406
 msgid "The next start may take a few minutes again: what the game runs with has changed."
 msgstr ""
 
@@ -7322,7 +7322,7 @@ msgstr ""
 msgid "The session Pogue Arcade is gone from the login screen"
 msgstr ""
 
-#: src/ps3.rs:418
+#: src/ps3.rs:426
 msgid "The settings made for each game can't be downloaded at the moment"
 msgstr ""
 
@@ -8247,7 +8247,7 @@ msgstr ""
 msgid "Visible to other players"
 msgstr ""
 
-#: src/arcade/layer.rs:287
+#: src/arcade/layer.rs:402
 msgid "Visitors can play Windows games now"
 msgstr ""
 
@@ -9182,7 +9182,7 @@ msgstr ""
 msgid "cancelled: what was downloaded is kept, and carries on from there next time"
 msgstr ""
 
-#: src/arcade.rs:257
+#: src/arcade.rs:272
 msgid "choose a code first"
 msgstr ""
 
@@ -9263,11 +9263,11 @@ msgid "couldn't download the framework package {n}: {detail}"
 msgstr ""
 
 #: src/downloads.rs:238
-#: src/play.rs:1458
+#: src/play.rs:1511
 msgid "couldn't download {name}: {why}"
 msgstr ""
 
-#: src/play.rs:629
+#: src/play.rs:631
 msgid "couldn't find Pogue's own program file"
 msgstr ""
 
@@ -9379,7 +9379,7 @@ msgstr ""
 msgid "couldn't run Wine: {e}"
 msgstr ""
 
-#: src/play.rs:1329
+#: src/play.rs:1379
 msgid "couldn't run bash: {e}"
 msgstr ""
 
@@ -9412,12 +9412,12 @@ msgstr ""
 msgid "couldn't set the Direct3D DLL overrides in the prefix"
 msgstr ""
 
-#: src/play.rs:1139
+#: src/play.rs:1188
 #: src/runners/prefix.rs:160
 #: src/wingames.rs:701
 #: src/wingames.rs:704
-#: src/wingames.rs:1654
-#: src/wingames.rs:1877
+#: src/wingames.rs:1653
+#: src/wingames.rs:1868
 msgid "couldn't start Wine: {e}"
 msgstr ""
 
@@ -9440,7 +9440,7 @@ msgstr ""
 msgid "couldn't start {launcher}: {e}"
 msgstr ""
 
-#: src/play.rs:658
+#: src/play.rs:660
 msgid "couldn't start {title}: {e}"
 msgstr ""
 
@@ -9607,7 +9607,7 @@ msgstr ""
 msgid "it needs a newer Android than Android 13"
 msgstr ""
 
-#: src/arcade/layer.rs:286
+#: src/arcade/layer.rs:401
 msgid "it still isn't allowed: {error}"
 msgstr ""
 
@@ -9786,7 +9786,7 @@ msgstr ""
 msgid "no Steam user found (only the native Steam is supported, not the Flatpak)"
 msgstr ""
 
-#: src/play.rs:1266
+#: src/play.rs:1316
 msgid "no Wine in {folder}"
 msgstr ""
 
@@ -10210,7 +10210,7 @@ msgstr ""
 msgid "this Pogue can't update itself (a build of your own, or a folder it can't write to)"
 msgstr ""
 
-#: src/arcade/files.rs:40
+#: src/arcade/files.rs:50
 msgid "this comes from the owner's desk here"
 msgstr ""
 
@@ -10218,9 +10218,9 @@ msgstr ""
 msgid "this computer has to be set up for Android games first: open Pogue and start it from there"
 msgstr ""
 
-#: src/arcade.rs:539
-#: src/arcade.rs:540
-#: src/play.rs:735
+#: src/arcade.rs:554
+#: src/arcade.rs:555
+#: src/play.rs:737
 msgid "this computer is locked"
 msgstr ""
 
@@ -10273,7 +10273,7 @@ msgstr ""
 msgid "this game can't be played yet"
 msgstr ""
 
-#: src/arcade.rs:528
+#: src/arcade.rs:543
 msgid "this game isn't there in arcade mode"
 msgstr ""
 
@@ -10341,11 +10341,11 @@ msgstr ""
 msgid "umu-run isn't installed"
 msgstr ""
 
-#: src/wingames.rs:1810
+#: src/wingames.rs:1801
 msgid "umu-run isn't installed (it comes with Lutris, or as the umu-launcher package)"
 msgstr ""
 
-#: src/wingames.rs:1865
+#: src/wingames.rs:1856
 msgid "umu-run still has to download what it runs games in. Start the game once with \"Internet\" as its network setting, then limit it."
 msgstr ""
 
@@ -10416,7 +10416,7 @@ msgstr ""
 msgid "what is there now couldn't be copied first: {e}"
 msgstr ""
 
-#: src/arcade.rs:553
+#: src/arcade.rs:573
 msgid "what you do in this game couldn't be kept apart from the computer's own files: {error}"
 msgstr ""
 
@@ -10484,13 +10484,13 @@ msgstr ""
 msgid "wine-pogue isn't installed yet: open Pogue once to set it up."
 msgstr ""
 
-#: src/wingames.rs:1590
-#: src/wingames.rs:1721
-#: src/wingames.rs:1788
+#: src/wingames.rs:1592
+#: src/wingames.rs:1712
+#: src/wingames.rs:1779
 msgid "wine-pogue isn't installed: open Pogue once to set it up"
 msgstr ""
 
-#: src/play.rs:1262
+#: src/play.rs:1312
 msgid "wine-pogue isn't installed: open Pogue once, it downloads the runner"
 msgstr ""
 
@@ -10634,7 +10634,7 @@ msgstr ""
 msgid "{file} grew past 4 GB when compressed"
 msgstr ""
 
-#: src/play.rs:1334
+#: src/play.rs:1384
 msgid "{file} has an error: {e}"
 msgstr ""
 
@@ -10735,13 +10735,13 @@ msgid "{file} isn't an MS-DOS boot floppy: it has no IO.SYS, MSDOS.SYS and COMMA
 msgstr ""
 
 #: src/export/games.rs:176
-#: src/wingames.rs:1603
+#: src/wingames.rs:1605
 msgid "{file} isn't there any more: was it moved?"
 msgstr ""
 
 #: src/export/games.rs:139
 #: src/export/games.rs:190
-#: src/wingames.rs:1741
+#: src/wingames.rs:1732
 msgid "{file} isn't there any more: was the game moved or uninstalled?"
 msgstr ""
 
@@ -11046,7 +11046,7 @@ msgstr ""
 msgid "{name} is not set up"
 msgstr ""
 
-#: src/play.rs:1269
+#: src/play.rs:1319
 msgid "{name} is not set up in {folder}"
 msgstr ""
 
@@ -11304,7 +11304,7 @@ msgid_plural "{n} minutes left"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/arcade.rs:772
+#: src/arcade.rs:791
 msgid "{n} minute left: save now"
 msgid_plural "{n} minutes left: save now"
 msgstr[0] ""
@@ -11378,7 +11378,7 @@ msgstr ""
 msgid "{program} is a 32-bit program, and this wine-pogue ({version}) can't run 32-bit programs: wine-uwp 11.22-uwp7 and later can. Update wine-pogue (Settings) and try again."
 msgstr ""
 
-#: src/play.rs:1279
+#: src/play.rs:1329
 msgid "{program}, chosen in {title}'s Options to start instead of {exe}, isn't in its package any more"
 msgstr ""
 
@@ -11449,7 +11449,7 @@ msgstr ""
 msgid "{title} belongs to {launcher}: it's uninstalled there, and leaves this library by itself once it is."
 msgstr ""
 
-#: src/wingames.rs:1606
+#: src/wingames.rs:1608
 msgid "{title} boots from a hard disk image only"
 msgstr ""
 
@@ -11512,7 +11512,7 @@ msgstr ""
 msgid "{title} is 32-bit, and this wine-pogue runs 64-bit programs only"
 msgstr ""
 
-#: src/play.rs:1272
+#: src/play.rs:1322
 msgid "{title} is a 32-bit game and the 64-bit-only runner can't run it. It needs wine-pogue: check for updates in Settings."
 msgstr ""
 
@@ -11524,11 +11524,11 @@ msgstr ""
 msgid "{title} is a whole Windows installation: only Pogue Manager can take it, for your own computers."
 msgstr ""
 
-#: src/play.rs:717
+#: src/play.rs:719
 msgid "{title} is already running (process {pid})"
 msgstr ""
 
-#: src/play.rs:713
+#: src/play.rs:715
 msgid "{title} is being removed"
 msgstr ""
 
@@ -11631,7 +11631,7 @@ msgstr ""
 #: src/wingames.rs:1410
 #: src/wingames.rs:1486
 #: src/wingames.rs:1502
-#: src/wingames.rs:1588
+#: src/wingames.rs:1590
 msgid "{title} isn't a Windows installation"
 msgstr ""
 

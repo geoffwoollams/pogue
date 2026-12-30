@@ -408,7 +408,7 @@ fn plain_options(all: &str) -> String {
 /// The first `head` and the last `tail` bytes of a file (all of them in the first when it is no longer than both), and its size.
 pub fn read_ends(p: &Path, head: usize, tail: usize) -> std::io::Result<(Vec<u8>, Option<Vec<u8>>, u64)> {
     use std::io::{Read, Seek, SeekFrom};
-    let mut f = std::fs::File::open(p)?;
+    let mut f = crate::play::open_log(p)?;
     let size = f.metadata()?.len();
     let most = (head + tail) as u64;
     let mut a = Vec::new();

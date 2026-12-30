@@ -33,7 +33,7 @@ pub fn tell(what: What) {
     if !super::has_desk() {
         return;
     }
-    if let Err(e) = events::keep(&station_dir(), what) {
+    if let Err(e) = super::keeper::event(what) {
         eprintln!("pogue: arcade mode: {e}");
     }
 }
@@ -71,11 +71,11 @@ fn mine() -> MutexGuard<'static, Option<(Game, Option<String>, bool)>> {
     MINE.lock().unwrap_or_else(|e| e.into_inner())
 }
 
-fn running() -> PathBuf {
-    super::layer::real(dir().join("running"))
+pub(super) fn running() -> PathBuf {
+    dir().join("running")
 }
 fn file(key: &str) -> PathBuf {
-    running().join(format!("{key}.json"))
+    super::layer::real(running()).join(format!("{key}.json"))
 }
 
 impl Game {
@@ -109,7 +109,7 @@ pub fn started(key: &str) {
     let Some((g, k @ None, _)) = m.as_mut() else { return };
     *k = Some(key.into());
     (g.start, g.boot) = (util::now(), boot());
-    let _ = std::fs::create_dir_all(running());
+    let _ = std::fs::create_dir_all(super::layer::real(running()));
     let _ = write_json(&file(key), g);
     let key = key.to_string();
     std::thread::spawn(move || {

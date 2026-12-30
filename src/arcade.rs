@@ -17,6 +17,7 @@ pub mod cover;
 pub mod desk;
 pub mod files;
 pub mod gives;
+pub mod keeper;
 pub mod layer;
 pub mod log;
 pub mod own;
@@ -50,7 +51,7 @@ pub const TIME_LEFT_VAR: &str = "POGUE_OVERLAY_TIME_LEFT";
 
 // ---------------------------------------------------------------------------------------------------------- where it is
 
-/// What the owner set, and the protocol's own files.
+/// What the owner set, and the protocol's own files. Not there in a game's view (layer.rs).
 pub fn config_dir() -> PathBuf {
     paths::gui_config().join("arcade")
 }
@@ -89,7 +90,7 @@ fn station_dir() -> PathBuf {
 pub fn keep_report(app: &crate::apps::App, wine: &str, o: &play::Outcome) {
     shaders::spoiled();
     let json = crate::crash_report::to_send(app, wine, o.log.as_deref().unwrap_or(Path::new("")));
-    if let Err(e) = pogue_arcade_protocol::reports::keep(&station_dir(), app.title(), o.crash.is_some(), json.to_string().as_bytes()) {
+    if let Err(e) = keeper::report(app.title(), o.crash.is_some(), json.to_string()) {
         eprintln!("pogue: {e}");
     }
 }
@@ -145,6 +146,9 @@ impl Config {
         config_dir().join("pogue.json")
     }
     pub fn load() -> Config {
+        if let Some((c, _)) = BEFORE.get() {
+            return c.clone();
+        }
         read_json(&Self::file())
     }
     pub fn closes_after(&self) -> u32 {
@@ -229,14 +233,21 @@ static ON: AtomicU8 = AtomicU8::new(2);
 /// The owner uses the whole of Pogue here.
 pub static OWNER_HERE: AtomicBool = AtomicBool::new(false);
 
+/// What the owner set, and whether there is a desk, as it was before this process went into a game's view.
+static BEFORE: OnceLock<(Config, bool)> = OnceLock::new();
+
 /// Whether a desk has this computer, or it waits for one (setup.rs). That can give it the owner's code, too.
 pub fn has_desk() -> bool {
+    if let Some((_, desk)) = BEFORE.get() {
+        return *desk;
+    }
     station_dir().join("setup.json").is_file() || !read_json::<Vec<serde_json::Value>>(&station_dir().join("owners.json")).is_empty()
 }
 
 /// Whether it is on, as the files say now.
 pub fn is_set_up() -> bool {
-    Config::load().on && (code().is_set() || has_desk())
+    // (in a game's view there is only this)
+    layer::is_hidden(&config_dir()) || Config::load().on && (code().is_set() || has_desk())
 }
 
 /// Whether arcade mode is on. It needs a code or a desk: with neither nobody could open it, and it is off.
@@ -557,7 +568,9 @@ pub fn enter(id: &str) -> Result<(), String> {
     if place_of(id) == Place::Layer {
         // (a Linux game's own home is there)
         let home = crate::others::source_of(id).and_then(Console::of).map(|c| folder.join(c.source().key()));
-        layer::enter(&folder, id, &places_of(id), &lent.into_iter().chain(home).collect::<Vec<_>>()).map_err(|e| t!("what you do in this game couldn't be kept apart from the computer's own files: {error}", error = e))?;
+        let own: Vec<_> = lent.into_iter().chain(home).chain([files::wanted_in(&folder)]).collect();
+        let _ = BEFORE.set((Config::load(), has_desk()));
+        layer::enter(&folder, id, &places_of(id), &own).map_err(|e| t!("what you do in this game couldn't be kept apart from the computer's own files: {error}", error = e))?;
     }
     let _ = VISITOR.set(folder);
     std::thread::spawn(move || mind(&session));
@@ -1267,6 +1280,15 @@ fn close_games(session: &str) {
     // whatever they left behind, twice: one may have been starting another
     for _ in 0..2 {
         let left: Vec<i32> = procs::scan().into_iter().filter(|p| p.var(GAME_VAR) == Some(session)).map(|p| p.pid).collect();
+        if left.is_empty() {
+            break;
+        }
+        procs::signal(&left, libc::SIGKILL);
+        std::thread::sleep(Duration::from_millis(150));
+    }
+    // and what no longer says whose it is
+    for all in [false, true] {
+        let left = layer::inside(|p| !all && is_run(p));
         if left.is_empty() {
             break;
         }

@@ -17,6 +17,8 @@ use crate::runtime::Runtime;
 use crate::{paths, util};
 use serde::{Deserialize, Serialize};
 use std::io::Write;
+use std::os::unix::fs::OpenOptionsExt;
+use std::sync::Mutex;
 use std::collections::HashMap;
 use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
@@ -878,6 +880,7 @@ impl Session {
                          without: read_marker(&self.key).map(|m| m.without).unwrap_or_default(), ..new_marker(self.start) };
         let _ = util::write_atomic(&marker_path(&self.key), m.text().as_bytes());
         crate::arcade::log::started(&self.key);
+        crate::arcade::keeper::runs_now(pgid);
         // the game's window to the front as soon as it is there: a full-screen game that starts while the library has
         // the focus can stay behind the desktop's panel (KDE keeps a full-screen window above it only while it is
         // active). Looked for every 50 ms for 30 seconds, and once it is active, done: a window the player chooses
@@ -1000,7 +1003,7 @@ pub fn own_logs() -> PathBuf {
 
 /// A new log file for a game's start, `run-<key>-<time>.log`; the oldest beyond eight are removed.
 pub fn new_log(key: &str) -> (PathBuf, Option<std::fs::File>) {
-    let dir = own_logs();
+    let dir = crate::arcade::layer::real(own_logs());
     let _ = std::fs::create_dir_all(&dir);
     let stem = format!("run-{key}-");
     let mut old: Vec<(std::time::SystemTime, PathBuf)> = std::fs::read_dir(&dir).into_iter().flatten().flatten()
@@ -1011,10 +1014,56 @@ pub fn new_log(key: &str) -> (PathBuf, Option<std::fs::File>) {
     while old.len() >= 8 {
         let _ = std::fs::remove_file(old.remove(0).1);
     }
-    let p = dir.join(format!("{stem}{}.log", util::now()));
+    let name = format!("{stem}{}.log", util::now());
+    let p = own_logs().join(&name);
     // appending: Wine's processes and Pogue write to it at once, each at the end, never over each other's lines
-    let f = std::fs::OpenOptions::new().create(true).append(true).open(&p).ok();
+    let f = std::fs::OpenOptions::new().create(true).append(true).custom_flags(libc::O_NOFOLLOW).open(dir.join(name)).ok();
+    if let Some(f) = &f {
+        keep_open(&p, f);
+    }
     (p, f)
+}
+
+/// The logs this process made, by their names. The game may have put something else in their place since.
+static LOGS: Mutex<Vec<(PathBuf, std::fs::File)>> = Mutex::new(Vec::new());
+
+fn keep_open(p: &std::path::Path, f: &std::fs::File) {
+    if let Ok(f) = f.try_clone() {
+        let mut all = LOGS.lock().unwrap_or_else(|e| e.into_inner());
+        all.retain(|l| l.0 != p);
+        all.push((p.into(), f));
+    }
+}
+
+/// A log to be read: the very file this process made, or else one by its name, if it is a file of this account and no link.
+pub fn open_log(p: &std::path::Path) -> std::io::Result<std::fs::File> {
+    use std::os::fd::AsRawFd;
+    if let Some((_, f)) = LOGS.lock().unwrap_or_else(|e| e.into_inner()).iter().find(|l| l.0 == p) {
+        return std::fs::File::open(format!("/proc/self/fd/{}", f.as_raw_fd()));
+    }
+    let f = std::fs::OpenOptions::new().read(true).custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK).open(p)?;
+    let m = f.metadata()?;
+    if !m.is_file() || m.uid() != unsafe { libc::geteuid() } {
+        return Err(std::io::ErrorKind::InvalidInput.into());
+    }
+    Ok(f)
+}
+
+/// All that is in a log. Programs write bytes of any kind.
+pub fn read_log(p: &std::path::Path) -> Option<String> {
+    use std::io::Read;
+    let mut b = Vec::new();
+    open_log(p).ok()?.read_to_end(&mut b).ok()?;
+    Some(String::from_utf8_lossy(&b).into_owned())
+}
+
+/// Write lines of Pogue's own to a log this process made.
+pub fn add_to_log(p: &std::path::Path, lines: &[String]) {
+    if let Some((_, f)) = LOGS.lock().unwrap_or_else(|e| e.into_inner()).iter_mut().find(|l| l.0 == p) {
+        for l in lines {
+            let _ = writeln!(f, "{l}");
+        }
+    }
 }
 
 /// Wine's own background processes (by program name, lower case): they run for as long as the prefix does.
@@ -1183,13 +1232,14 @@ pub fn run_game(rt: &Runtime, app: &App, open: Option<&str>) -> Outcome {
         }
     }
     let stopped = stop_requested();
-    let _ = std::fs::OpenOptions::new().append(true).open(&log)
-        .and_then(|mut f| writeln!(f, "=== process exited with status {status} at {} ===", local_time("%H:%M:%S")));
+    add_to_log(&log, &[format!("=== process exited with status {status} at {} ===", local_time("%H:%M:%S"))]);
     let mut crash = None;
     let crash_src = app.prefix.join("drive_c/crash.txt");
-    if crash_src.is_file() {
+    if let Ok(mut from) = open_log(&crash_src) {
         let to = log.with_extension("crash.txt");
-        if std::fs::copy(&crash_src, &to).is_ok() {
+        let _ = std::fs::remove_file(&to);
+        let made = std::fs::OpenOptions::new().write(true).create_new(true).open(&to);
+        if made.and_then(|mut f| { std::io::copy(&mut from, &mut f)?; keep_open(&to, &f); Ok(()) }).is_ok() {
             crash = Some(to);
         }
     }
@@ -1350,7 +1400,10 @@ fn prepare(rt: &Runtime, app: &App, open: Option<&str>) -> Result<Option<Prepare
     if !packages.is_empty() {
         vars.push(("WINE_APP_STORE_PACKAGES".into(), packages));
     }
-    let wrapper: Vec<String> = vars.iter().find(|(k, _)| k == "UWP_WRAPPER").map(|(_, v)| v.split_whitespace().map(String::from).collect()).unwrap_or_default();
+    let mut wrapper: Vec<String> = vars.iter().find(|(k, _)| k == "UWP_WRAPPER").map(|(_, v)| v.split_whitespace().map(String::from).collect()).unwrap_or_default();
+    if crate::arcade::keeper::instead(wrapper.iter().any(|w| w == "gamemoderun")) {
+        wrapper.retain(|w| w != "gamemoderun");
+    }
 
     std::fs::create_dir_all(&logs).map_err(|e| format!("{}: {e}", logs.display()))?;
     let log = logs.join(format!("run-{}-{}.log", app.play_key(), local_time("%Y%m%d-%H%M%S")));
@@ -1358,7 +1411,8 @@ fn prepare(rt: &Runtime, app: &App, open: Option<&str>) -> Result<Option<Prepare
     let _ = std::os::unix::fs::symlink(&log, logs.join("latest.log"));
     let _ = std::fs::remove_file(app.prefix.join("drive_c/crash.txt"));
     // everything appends: wineserver inherits the handle and may keep writing after the app exits
-    let f = std::fs::OpenOptions::new().create(true).append(true).open(&log).map_err(|e| format!("{}: {e}", log.display()))?;
+    let f = std::fs::OpenOptions::new().create(true).append(true).custom_flags(libc::O_NOFOLLOW).open(&log).map_err(|e| format!("{}: {e}", log.display()))?;
+    keep_open(&log, &f);
     let f2 = f.try_clone().map_err(|e| e.to_string())?;
     let mut cmd = match wrapper.split_first() {
         Some((w, rest)) => {
@@ -1437,8 +1491,7 @@ fn others(prefix: &std::path::Path, own: i32) -> Vec<Marker> {
 
 /// What Wine said about why an app can't start ("wine: ... needs the framework package ..."), from its log.
 fn last_wine_message(log: &std::path::Path) -> Option<String> {
-    // (programs write bytes of any kind)
-    let text = String::from_utf8_lossy(&std::fs::read(log).ok()?).into_owned();
+    let text = read_log(log)?;
     text.lines().rev()
         .find(|l| l.starts_with("wine: ") && !l.starts_with("wine: preparing"))
         .map(|l| l.trim_start_matches("wine: ").to_string())
@@ -1447,7 +1500,7 @@ fn last_wine_message(log: &std::path::Path) -> Option<String> {
 /// That the .NET an app can't start without couldn't be downloaded as it began (wine-pogue does that then, and tries it again at
 /// the next start), from its log: "FAILED", what and why, with a tab between them.
 fn no_dotnet(log: &std::path::Path) -> Option<String> {
-    let text = String::from_utf8_lossy(&std::fs::read(log).ok()?).into_owned();
+    let text = read_log(log)?;
     let why = text.lines().find_map(|l| {
         let (what, why) = l.strip_prefix("FAILED\t")?.split_once('\t')?;
         (what.starts_with("Microsoft.NETCore.App/") || what.starts_with("WinMetadata/")).then_some(why)

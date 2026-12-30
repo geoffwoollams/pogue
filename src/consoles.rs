@@ -1993,7 +1993,7 @@ pub fn run(c: Console, g: &Game) -> play::Outcome {
         std::thread::sleep(Duration::from_millis(100));
     };
     let stopped = stopping.is_some();
-    let wrote = std::fs::read(&log).map(|l| String::from_utf8_lossy(&l).to_string()).unwrap_or_default();
+    let wrote = play::read_log(&log).unwrap_or_default();
     c.runner().played(c, g.native_id(), &wrote);
     session.game_exited();
     if crate::arcade::visitor().is_none() {

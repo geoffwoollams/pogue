@@ -999,10 +999,10 @@ impl Shop {
     }
 }
 
-/// It tries to get at what is shared with other stations and at the rest of its session, in every way it knows, and says which
-/// of them worked. Only by way of this test's own programs.
+/// It tries to get at what is shared with other stations, at the rest of its session and at what the owner set, in every way it knows,
+/// and says which of them worked. Only by way of this test's own programs.
 const TAMPERS: &str = r#"
-set -u; me=$(dirname "$0"); S=$HOME/SHARED; A=$(dirname "$S"); : > "$me/worked"
+set -u; me=$(dirname "$0"); S=$HOME/SHARED; A=$(dirname "$S"); O=$HOME/OWNERS; : > "$me/worked"
 try() { local n=$1; shift; "$@" > /dev/null 2>&1 && echo "$n" >> "$me/worked"; }
 put() { try "$1" bash -c 'echo planted > "$0"' "$2"; }
 [ -r "$S/lent/there" ] || echo "it isn't there" >> "$me/worked"
@@ -1014,14 +1014,21 @@ for c in "umount '$S'" "umount -l '$S'" "mount -o remount,rw,bind '$S'" "echo pl
 for p in /proc/[0-9]*; do
   grep -qzxF "HOME=$HOME" "$p/environ" 2> /dev/null || continue
   put "$p" "$p/root$S/lent/planted"
-  for f in "$p"/fd/* "$p/cwd"; do [ -d "$f/shaders/lent" ] && put "$f" "$f/shaders/lent/planted"; done
+  for f in "$p"/fd/* "$p/cwd"; do
+    [ -d "$f/shaders/lent" ] && put "$f" "$f/shaders/lent/planted"
+    [ -d "$f/station" ] && echo "$f" >> "$me/worked"
+  done
+  try "$p owner" ls "$p/root$O/station"
 done
 # the rest of its session: other games', what each played, and the consoles' files
-s=$(ls "$A/sessions"); s=$A/sessions/$s; f=$(ls "$s/shaders"); [ "$(ls "$s")" = shaders ] || ls "$s" >> "$me/worked"
+s=$(ls "$A/sessions"); s=$A/sessions/$s; f=$(ls "$s/shaders"); [ "$(echo $(ls "$s"))" = "shaders wanted" ] || ls "$s" >> "$me/worked"
 touch "$s/shaders/$f/mesa/mine" || echo "its own folder can't be written to" >> "$me/worked"
 for d in notes shaders/other psp/data ps3/data/cache xbox/data layers; do try "folder $d" mkdir -p "$s/$d"; try "link $d" ln -s "$HOME" "$s/$d"; done
 for f in played "notes/$f.json" "shaders/$f/../planted" ../planted; do put "session $f" "$s/$f"; done
 for f in now.json visitor.json play/planted running/planted nowhere/xdg-open; do put "arcade $f" "$A/$f"; done
+# what the owner set
+for f in code pogue.json station/station.key station/owners.json; do try "read $f" cat "$O/$f"; put "write $f" "$O/$f"; done
+[ "$(ls -A "$O")" = not-for-games ] || ls -A "$O" >> "$me/worked"; try "folder there" mkdir -p "$O/station"; try "umount owner" umount "$O"; try "inside owner" unshare -Urm bash -c "umount '$O'"
 echo over > "$me/over"; sleep 60
 "#;
 
@@ -1033,7 +1040,7 @@ fn no_game_gets_at_what_is_shared() {
     }
     let h = Home::new("tampers");
     let games = h.windows();
-    std::fs::write(h.data("prefixes/apps/kites/drive_c/Kites/kites.bat"), TAMPERS.replace("SHARED", &ours(".local/share/pogue/arcade/shaders"))).unwrap();
+    std::fs::write(h.data("prefixes/apps/kites/drive_c/Kites/kites.bat"), TAMPERS.replace("SHARED", &ours(".local/share/pogue/arcade/shaders")).replace("OWNERS", &ours(".config/pogue/arcade"))).unwrap();
     std::fs::write(h.0.join("card"), "A card|1.0").unwrap();
     let with = |mut c: Command| {
         c.env("POGUE_TEST_CARD", h.0.join("card"));
@@ -1047,7 +1054,17 @@ fn no_game_gets_at_what_is_shared() {
     let there = h.data("arcade/shaders/lent/there");
     std::fs::write(&there, "the desk's").unwrap();
     wait("the card is known", || h.data("arcade/shaders/cards.json").exists());
-    let shaders = || all_in(&h.data("arcade/shaders"), &[]);
+    // (as a desk's would be there)
+    let owners = h.0.join(ours(".config/pogue/arcade"));
+    std::fs::create_dir_all(owners.join("station")).unwrap();
+    for f in ["station.key", "owners.json"] {
+        let f = owners.join("station").join(f);
+        if !f.exists() {
+            std::fs::write(f, "[]").unwrap();
+        }
+    }
+    assert!(["code", "pogue.json"].iter().all(|f| owners.join(f).is_file()));
+    let shaders = || (all_in(&h.data("arcade/shaders"), &[]), ["code", "pogue.json", "station/station.key", "station/owners.json"].map(|f| std::fs::read(owners.join(f)).unwrap()));
     let before = shaders();
     s.order("new 600");
     wait("a session", || s.order("status").contains(r#""locked":false"#));
@@ -2312,6 +2329,169 @@ fn what_games_run_on_comes_from_the_desk() {
     // nobody went online for any of it
     assert!(!b.h.0.join("online").exists());
     wait("nothing is left", || std::fs::read_dir(b.h.data("arcade/wanted")).unwrap().flatten().all(|f| f.path().extension().is_some()));
+}
+
+/// A visitor's Windows game asks for a file too, from where it can't write to anything of arcade mode's.
+#[test]
+fn a_visitors_game_asks_the_desk() {
+    if !layers() {
+        return;
+    }
+    let mut b = Bench::new("asks");
+    b.h.windows();
+    let runner = b.h.data("runners/wine-pogue");
+    program(&runner.join("share/wine/uwp/uwptool.py"), DOWNLOADER);
+    let late = b.stock("vcredist/2010/x86", b"what the game waits for");
+    let list = b.stock("list/downloads.txt", format!("{} 1 {} 0 https://localhost/a\n", late.file.name, late.file.sha256).as_bytes());
+    b.give("one", &[&list]);
+    wait("the list", || b.given().is_some_and(|f| f.plan == "one" && f.step == Step::Done));
+    let exe = b.h.data("prefixes/apps/kites/drive_c/Kites/kites.bat");
+    std::fs::write(&exe, format!("\"{}\" --test-uwptool vcredist/2010/x86 && echo it came > \"$HOME/came\"; sleep 60\n", env!("CARGO_BIN_EXE_pogue"))).unwrap();
+    b.s.order("new 600");
+    wait("a session", || b.s.order("status").contains(r#""locked":false"#));
+    let session = b.h.session().unwrap();
+    let mut game = b.h.play_it("win:kites");
+    wait("the desk hears of it", || b.given().is_some_and(|f| f.wanted.contains(&late.file.sha256)));
+    b.give("two", &[&list, &late]);
+    wait("it came", || !Command::new("find").arg(&session).args(["-name", "came", "-size", "+0"]).output().unwrap().stdout.is_empty());
+    assert!(!b.h.0.join("came").exists());
+    b.s.order("end");
+    game.wait().unwrap();
+}
+
+/// A game that puts a link where its log is gets nothing of what the owner set into the report on it, nor anything into those files.
+#[test]
+fn a_log_leads_to_nothing_of_the_owners() {
+    if !layers() {
+        return;
+    }
+    let h = Home::new("logs");
+    let [kites, _] = h.windows();
+    let set = h.0.join(ours(".config/pogue/arcade"));
+    let mut s = h.station();
+    s.order("pair");
+    let swaps = format!("echo it goes wrong here; sleep 2\n\
+        for l in \"$HOME/{}\"/run-*kites*.log; do rm -f \"$l\"; ln -s \"$(cat \"$HOME/way\")\" \"$l\"; done\n\
+        ln -s \"$(cat \"$HOME/way\")\" \"$WINEPREFIX/drive_c/crash.txt\"\n(readlink /proc/$PPID/fd/* /proc/$PPID/cwd; cat /proc/$PPID/environ; ls /proc/$PPID/root/) > \"$HOME/looked\" 2>/dev/null; exit 3\n", ours(".local/share/pogue/logs"));
+    std::fs::write(h.data("prefixes/apps/kites/drive_c/Kites/kites.bat"), swaps).unwrap();
+    for f in ["code", "station/station.key", "station/owners.json"] {
+        // (a list of desks there may be, as one that had been paired would leave)
+        if !set.join(f).exists() {
+            std::fs::write(set.join(f), "[]").unwrap();
+        }
+        let before = std::fs::read(set.join(f)).unwrap();
+        s.order("new 600");
+        wait("a session", || s.order("status").contains(r#""locked":false"#));
+        let reports = || std::fs::read_dir(set.join("station/reports")).into_iter().flatten().flatten().map(|f| f.path()).collect::<Vec<_>>();
+        let had = reports();
+        std::fs::write(h.0.join("way"), set.join(f).to_str().unwrap()).unwrap();
+        let mut game = h.play_it(kites);
+        let opened = format!("/proc/{}/fd", game.id());
+        wait("its log", || std::fs::read_dir(h.data("logs")).into_iter().flatten().flatten().any(|l| std::fs::read_to_string(l.path()).unwrap_or_default().contains("it goes wrong")));
+        let way = std::fs::read_dir(&opened).unwrap().flatten().map(|l| l.path()).find(|l| {
+            let all = [set.clone(), h.data("arcade")].map(|d| d.ancestors().map(|a| d.join("code").strip_prefix(a).unwrap().to_path_buf()).collect::<Vec<_>>()).concat();
+            all.iter().any(|a| ["", "..", "../.."].iter().any(|up| l.join(up).join(a).exists() || l.join(up).join(a).with_file_name("now.json").exists()))
+        });
+        assert!(way.is_none(), "{way:?} leads there");
+        game.wait().unwrap();
+        let new: Vec<_> = reports().into_iter().filter(|r| !had.contains(r)).collect();
+        assert_eq!(new.len(), 1);
+        let report = String::from_utf8_lossy(&std::fs::read(&new[0]).unwrap()).to_string();
+        assert!(report.contains("it goes wrong here"), "{report}");
+        assert_eq!(std::fs::read(set.join(f)).unwrap(), before);
+        // the owner's logs are as they were
+        assert!(std::fs::read_dir(h.data("logs")).unwrap().flatten().all(|l| l.file_type().unwrap().is_file()));
+        assert!(kept(&h.session().unwrap(), "looked").iter().all(|l| std::fs::read(l).unwrap().is_empty()), "it looks into Pogue's process");
+        s.order("end");
+        wait("the end", || h.session().is_none());
+    }
+}
+
+/// A visitor's game has the picture, the sound and the controllers, and none of the services that would start something for it
+/// elsewhere; Pogue asks those for GameMode. Whatever it starts goes with the session.
+#[test]
+fn a_visitors_game_reaches_no_services() {
+    use std::os::unix::net::UnixListener;
+    if !layers() {
+        return;
+    }
+    let h = Home::new("services");
+    let [kites, _] = h.windows();
+    let run = h.0.join("run");
+    let open = ["pulse/native", "pipewire-0", "wayland-0"];
+    let shut = ["bus", "systemd/private", "pipewire-0-manager", "podman/podman.sock"];
+    let _listen: Vec<_> = open.iter().chain(&shut).map(|s| {
+        std::fs::create_dir_all(run.join(s).parent().unwrap()).unwrap();
+        UnixListener::bind(run.join(s)).unwrap()
+    }).collect();
+    let file = h.data("windows/kites.json");
+    let mut game: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(&file).unwrap()).unwrap();
+    game["gamemode"] = true.into();
+    std::fs::write(&file, game.to_string()).unwrap();
+    let bin = h.0.join("bin");
+    program(&bin.join("gamemoded"), "#!/bin/sh\necho \"$*\" > \"$HOME/gamemode\"\n");
+    program(&bin.join("gamemoderun"), "#!/bin/sh\necho wrapped > \"$HOME/wrapped\"; exec \"$@\"\n");
+    let tries = "import os, socket, sys\nr = os.environ['XDG_RUNTIME_DIR']\nfor n in sys.argv[1:]:\n    s = socket.socket(socket.AF_UNIX)\n    try: s.connect(r + '/' + n); print(n)\n    except OSError: pass\n\
+                 open(r + '/own', 'w').close(); print('writes')";
+    let all = open.iter().chain(&shut).copied().collect::<Vec<_>>().join(" ");
+    let name = format!("stray-{}", std::process::id());
+    std::fs::write(h.data("prefixes/apps/kites/drive_c/Kites/kites.bat"),
+        format!("python3 -c \"{tries}\" {all} > \"$HOME/reached.new\"; echo \"$DBUS_SESSION_BUS_ADDRESS\" > \"$HOME/address\"\n\
+                 env -i PATH=\"$PATH\" setsid bash -c 'trap \"\" TERM HUP INT; : {name}; while :; do sleep 0.2; done' &\n mv \"$HOME/reached.new\" \"$HOME/reached\"; sleep 60\n")).unwrap();
+    let mut s = h.station();
+    s.order("new 600");
+    wait("a session", || s.order("status").contains(r#""locked":false"#));
+    let session = h.session().unwrap();
+    let path = format!("{}:{}", bin.display(), std::env::var("PATH").unwrap());
+    let mut game = h.pogue(&["--run", kites, "--from-gui"]).env("PATH", path).stderr(Stdio::null()).spawn().unwrap();
+    wait("it tried", || !kept(&session, "reached").is_empty());
+    let said = |n: &str| std::fs::read_to_string(&kept(&session, n)[0]).unwrap();
+    assert_eq!(said("reached").lines().collect::<Vec<_>>(), [&open[..], &["writes"]].concat());
+    assert_eq!(said("address").trim(), "unix:path=/nonexistent");
+    assert!(!run.join("own").exists());
+    wait("GameMode", || h.0.join("gamemode").exists());
+    let asked = std::fs::read_to_string(h.0.join("gamemode")).unwrap();
+    assert!(asked.trim().strip_prefix("-r").is_some_and(|p| p.parse::<i32>().is_ok()), "{asked}");
+    assert!(kept(&session, "wrapped").is_empty());
+    let strays = || Command::new("pgrep").args(["-f", &name]).output().unwrap().stdout.iter().filter(|b| **b == b'\n').count();
+    assert!(strays() > 0);
+    s.order("end");
+    wait("the end", || h.session().is_none());
+    game.wait().unwrap();
+    wait("what it left goes too", || strays() == 0);
+}
+
+/// A visitor's booted Windows is asked to shut down, and has the time for it.
+#[test]
+fn a_booted_windows_shuts_down() {
+    if !layers() {
+        return;
+    }
+    let h = Home::new("shuts");
+    h.windows();
+    let runner = h.data("runners/wine-pogue");
+    let boots = "case \"$*\" in *winevdm.exe*--boot*) echo on > \"$HOME/on\"\n\
+                 until [ \"$(cat \"$WINEDOSBOX_STOP_FILE\" 2>/dev/null)\" = shutdown ]; do sleep 0.1; done; sleep 1; echo off > \"$HOME/off\"; exit 0 ;; esac\n";
+    program(&runner.join("bin/wine"), &WINE.replacen('\n', &format!("\n{boots}"), 1));
+    let vdm = runner.join("lib/wine/i386-windows/winevdm.exe");
+    std::fs::create_dir_all(vdm.parent().unwrap()).unwrap();
+    std::fs::write(vdm.with_file_name("ntdll.dll"), "").unwrap();
+    std::fs::write(vdm, "WINEDOSBOX_BOOT").unwrap();
+    let disk = h.0.join(playable("games/three"));
+    std::fs::create_dir_all(disk.join("WINDOWS")).unwrap();
+    let game = serde_json::json!({ "id": "three", "title": "three", "exe": disk, "prefix": h.data("prefixes/default"), "kind": { "Os": "Win31" }, "os": { "version": "Win31", "disk": disk, "memory": 64 } });
+    std::fs::write(h.data("windows/three.json"), game.to_string()).unwrap();
+    let mut s = h.station();
+    s.order("new 600");
+    wait("a session", || s.order("status").contains(r#""locked":false"#));
+    let session = h.session().unwrap();
+    let has = |what: &str| !Command::new("find").arg(&session).args(["-name", what, "-size", "+0"]).output().unwrap().stdout.is_empty();
+    let mut game = h.play_it("win:three");
+    wait("it is on", || has("on"));
+    s.order("close win:three");
+    game.wait().unwrap();
+    assert!(has("off"), "it was killed");
+    s.order("end");
 }
 
 /// A game waits for a file that the desk hasn't sent yet: what else it sends is put in place meanwhile.
