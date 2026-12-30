@@ -23,6 +23,7 @@ case "$1" in
           trap 'echo last >> "$D/saves/id/end"; exit 0' TERM
           [ -e "$HOME/stuck" ] && { trap '' TERM
             setsid env -i HOME="$HOME" bash -c 'trap "" TERM HUP; echo $$ > "$HOME/child"; while :; do echo x >> "$HOME/beats"; sleep 0.05; done' & }
+          [ -e "$HOME/lingers" ] && { rm "$HOME/lingers"; (trap '' TERM; sleep 5; :) & }
           mkdir -p "$D/saves/id"; find "$D" -type f -exec sh -c 'echo changed >> "$1"' _ {} \; 2>/dev/null
           [ -n "$ESCAPE" ] && ln -s "$ESCAPE" "$D/way-out"
           command -v xdg-open > "$D/opener"
@@ -1498,6 +1499,27 @@ fn games_are_made_ready_before_a_visitor_comes() {
     assert!(tried >= 2 && updates(&h)[5..].contains(&"default".to_string()), "{:?}", updates(&h));
 }
 
+/// An AppImage of a visitor's has its home folder in the session.
+#[test]
+fn an_appimage_keeps_out_of_the_owners_home() {
+    let h = Home::new("appimage");
+    let game = h.0.join("games/kites.AppImage");
+    program(&game, "");
+    program(&h.data("linux/runtime/linux-pogue"), FAKE);
+    std::fs::write(h.data("linux/installed.json"), format!(r#"{{"parts":{{"runtime":{{"version":"v1","sha256":"{}"}}}},"ready":true}}"#, "a".repeat(64))).unwrap();
+    let k = serde_json::json!({ "kites": { "path": game, "name": "Kites", "title_id": "kites", "system": "linux", "kind": "appimage", "executable": true } });
+    std::fs::write(h.data("linux/games.json"), k.to_string()).unwrap();
+    let mut s = h.station();
+    s.order("new 600");
+    wait("a session", || s.order("status").contains(r#""locked":false"#));
+    let session = h.session().unwrap();
+    let mut game = h.play_it("linux:kites");
+    wait("it plays", || h.count(&session.join("linux/data")) > 3);
+    assert!(std::fs::read_to_string(h.0.join("args")).unwrap().contains("--set home=own"));
+    s.order("end");
+    game.wait().unwrap();
+}
+
 /// The same with a real runner's Wine, POGUE_TEST_RUNNER being its folder: the registry too, and how long a start takes.
 #[test]
 #[ignore]
@@ -2459,6 +2481,26 @@ fn a_visitors_game_reaches_no_services() {
     wait("the end", || h.session().is_none());
     game.wait().unwrap();
     wait("what it left goes too", || strays() == 0);
+}
+
+/// Closed, and started again while something of it still ends: only what was closed goes.
+#[test]
+fn a_closed_game_can_be_started_again() {
+    let h = Home::new("again");
+    let mut s = h.station();
+    s.order("new 600");
+    wait("a session", || s.order("status").contains(r#""locked":false"#));
+    std::fs::write(h.0.join("lingers"), "").unwrap();
+    let data = h.session().unwrap().join("nds/data");
+    let mut first = h.play_it("nds:id-1");
+    wait("it plays", || h.count(&data) > 3);
+    s.order("close nds:id-1");
+    first.wait().unwrap();
+    let mut second = h.play_it("nds:id-1");
+    std::thread::sleep(Duration::from_secs(13));
+    assert!(second.try_wait().unwrap().is_none(), "it was closed too");
+    s.order("end");
+    second.wait().unwrap();
 }
 
 /// A visitor's booted Windows is asked to shut down, and has the time for it.

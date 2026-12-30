@@ -134,7 +134,10 @@ fn end(session: &str, id: &str) -> Closed {
     let _ = std::fs::create_dir_all(dir().join("closing"));
     let _ = std::fs::write(note(id), "");
     its.look(session, id);
-    if let Some(pid) = play::alive_pid(id) {
+    let first = play::alive_pid(id);
+    // (the visitor started it anew while something of it was still ending: that one stays)
+    let again = || play::alive_pid(id).is_some_and(|p| Some(p) != first);
+    if let Some(pid) = first {
         unsafe { libc::kill(pid, libc::SIGTERM) };
         let until = Instant::now() + play::asked_for(id);
         while Instant::now() < until {
@@ -142,7 +145,7 @@ fn end(session: &str, id: &str) -> Closed {
             its.signal(libc::SIGCONT);
             std::thread::sleep(Duration::from_millis(200));
             its.look(session, id);
-            if its.0.is_empty() && play::alive_pid(id).is_none() {
+            if again() || its.0.is_empty() && play::alive_pid(id).is_none() {
                 return Closed::Itself;
             }
         }
@@ -160,7 +163,7 @@ fn end(session: &str, id: &str) -> Closed {
         its.signal(libc::SIGKILL);
         std::thread::sleep(Duration::from_millis(150));
         its.look(session, id);
-        if its.0.is_empty() && play::alive_pid(id).is_none() {
+        if again() || its.0.is_empty() && play::alive_pid(id).is_none() {
             log::killed(id);
             super::shaders::hung(session, id);
             return Closed::Force;

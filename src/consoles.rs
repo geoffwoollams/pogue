@@ -1908,6 +1908,10 @@ pub fn run(c: Console, g: &Game) -> play::Outcome {
         if let Err(e) = crate::instances::for_a_visitor(c, &k) {
             return session.failed(1, t!("its files couldn't be made ready: {error}", error = e), None);
         }
+        if c == Console::Linux && crate::arcade::place_of(&g.id) == crate::arcade::Place::Own {
+            // (whatever the owner chose for it)
+            more.extend(["--set".into(), "home=own".into()]);
+        }
         crate::arcade::shaders::lend_own(c);
     } else {
         c.all_data().iter().for_each(|d| crate::history::ready(d));
