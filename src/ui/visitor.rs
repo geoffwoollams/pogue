@@ -123,32 +123,35 @@ impl Gui {
         let so_far = v.typed.clone().unwrap_or_default();
         let large = so_far.is_empty() || so_far.ends_with(' ');
         let mut press = None;
-        ui.spacing_mut().item_spacing = Vec2::splat(6.0);
-        ui.spacing_mut().button_padding = Vec2::splat(2.0);
-        for row in rows() {
-            let n = row.chars().count() as f32;
-            ui.horizontal(|ui| {
-                ui.add_space(((ui.available_width() - n * (side + 6.0)) / 2.0).max(0.0));
-                // (a keyboard goes from left to right in Arabic too)
-                let keys: Vec<char> = if super::mirror::on() { row.chars().rev().collect() } else { row.chars().collect() };
-                for c in keys {
-                    let c = if large { c.to_uppercase().next().unwrap_or(c) } else { c };
-                    if ui.add(egui::Button::new(RichText::new(c.to_string()).size(super::theme::SUBTITLE)).min_size(key)).clicked() {
-                        press = Some(c);
+        // (close together, and only they)
+        ui.scope(|ui| {
+            ui.spacing_mut().item_spacing = Vec2::splat(6.0);
+            ui.spacing_mut().button_padding = Vec2::splat(2.0);
+            for row in rows() {
+                let n = row.chars().count() as f32;
+                ui.horizontal(|ui| {
+                    ui.add_space(((ui.available_width() - n * (side + 6.0)) / 2.0).max(0.0));
+                    // (a keyboard goes from left to right in Arabic too)
+                    let keys: Vec<char> = if super::mirror::on() { row.chars().rev().collect() } else { row.chars().collect() };
+                    for c in keys {
+                        let c = if large { c.to_uppercase().next().unwrap_or(c) } else { c };
+                        if ui.add(egui::Button::new(RichText::new(c.to_string()).size(super::theme::SUBTITLE)).min_size(key)).clicked() {
+                            press = Some(c);
+                        }
                     }
+                });
+            }
+            ui.horizontal(|ui| {
+                ui.add_space(((ui.available_width() - 280.0) / 2.0).max(0.0));
+                if ui.add(egui::Button::new(t!("Space")).min_size(Vec2::new(130.0, key.y))).clicked() {
+                    press = Some(' ');
+                }
+                if ui.add(egui::Button::new(t!("Backspace")).min_size(Vec2::new(130.0, key.y))).clicked() {
+                    let mut t = v.typed.take().unwrap_or_default();
+                    t.pop();
+                    v.typed = Some(t);
                 }
             });
-        }
-        ui.horizontal(|ui| {
-            ui.add_space(((ui.available_width() - 280.0) / 2.0).max(0.0));
-            if ui.add(egui::Button::new(t!("Space")).min_size(Vec2::new(130.0, key.y))).clicked() {
-                press = Some(' ');
-            }
-            if ui.add(egui::Button::new(t!("Backspace")).min_size(Vec2::new(130.0, key.y))).clicked() {
-                let mut t = v.typed.take().unwrap_or_default();
-                t.pop();
-                v.typed = Some(t);
-            }
         });
         if let Some(c) = press {
             let mut t = so_far;

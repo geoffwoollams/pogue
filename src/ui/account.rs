@@ -141,8 +141,7 @@ impl Gui {
             let all: Vec<(Ask, &str)> = [(Ask::LogIn, t!("Log in")), (Ask::Code, t!("I have a code")), (Ask::Join, t!("Create an account"))].into_iter().filter(|b| b.0 != Ask::Join || rules.join).collect();
             // (one below the other where they don't fit)
             if ui.available_width() > all.len() as f32 * 230.0 * k {
-                ui.horizontal(|ui| {
-                    ui.add_space(((ui.available_width() - all.len() as f32 * (200.0 * k + ui.spacing().item_spacing.x)) / 2.0).max(0.0));
+                super::theme::middle(ui, |ui| {
                     for (what, text) in &all {
                         let b = button(ui, text);
                         if *what == Ask::LogIn {
@@ -263,22 +262,24 @@ impl Gui {
         };
         let side = ((ui.available_width() - 60.0) / 10.0).clamp(24.0, 44.0);
         ui.add_space(8.0);
-        ui.spacing_mut().item_spacing = Vec2::splat(6.0);
-        ui.spacing_mut().button_padding = Vec2::splat(2.0);
-        for row in rows {
-            ui.horizontal(|ui| {
-                ui.add_space(((ui.available_width() - row.len() as f32 * (side + 6.0)) / 2.0).max(0.0));
-                // (a keyboard goes from left to right in Arabic too)
-                let keys: Vec<char> = if super::mirror::on() { row.chars().rev().collect() } else { row.chars().collect() };
-                for c in keys {
-                    if ui.add(egui::Button::new(RichText::new(c.to_string()).size(super::theme::SUBTITLE)).min_size(Vec2::new(side, side.min(40.0)))).clicked() && text.chars().count() < most {
-                        text.push(c);
+        ui.scope(|ui| {
+            ui.spacing_mut().item_spacing = Vec2::splat(6.0);
+            ui.spacing_mut().button_padding = Vec2::splat(2.0);
+            for row in rows {
+                ui.horizontal(|ui| {
+                    ui.add_space(((ui.available_width() - row.len() as f32 * (side + 6.0)) / 2.0).max(0.0));
+                    // (a keyboard goes from left to right in Arabic too)
+                    let keys: Vec<char> = if super::mirror::on() { row.chars().rev().collect() } else { row.chars().collect() };
+                    for c in keys {
+                        if ui.add(egui::Button::new(RichText::new(c.to_string()).size(super::theme::SUBTITLE)).min_size(Vec2::new(side, side.min(40.0)))).clicked() && text.chars().count() < most {
+                            text.push(c);
+                        }
                     }
-                }
+                });
+            }
+            ui.vertical_centered(|ui| if ui.add(egui::Button::new(t!("Backspace")).min_size(Vec2::new(130.0, side.min(40.0)))).clicked() {
+                text.pop();
             });
-        }
-        ui.vertical_centered(|ui| if ui.add(egui::Button::new(t!("Backspace")).min_size(Vec2::new(130.0, side.min(40.0)))).clicked() {
-            text.pop();
         });
     }
 

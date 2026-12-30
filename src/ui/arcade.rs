@@ -240,8 +240,7 @@ impl Gui {
     /// What tells the owner that the rest is as visitors see it.
     fn owner_bar(&mut self, ctx: &egui::Context) {
         let mut leave = false;
-        egui::TopBottomPanel::bottom("arcade-owner").show(ctx, |ui| {
-            ui.add_space(4.0);
+        egui::TopBottomPanel::bottom("arcade-owner").frame(egui::Frame::side_top_panel(&ctx.style()).inner_margin(super::theme::BAR_PAD)).show(ctx, |ui| {
             ui.horizontal_wrapped(|ui| {
                 ui.label(t!("Arcade mode is on, and you opened Pogue as its owner."));
                 leave = ui.button(t!("Back to arcade mode")).clicked();
@@ -250,7 +249,6 @@ impl Gui {
                     ctx.send_viewport_cmd(egui::ViewportCommand::Close);
                 }
             });
-            ui.add_space(4.0);
         });
         if leave {
             self.owner_leaves();
@@ -427,7 +425,11 @@ impl Gui {
         let r = ui.max_rect();
         let mut foot = ui.new_child(egui::UiBuilder::new().max_rect(egui::Rect::from_min_max(r.left_bottom() - egui::vec2(0.0, super::theme::HIGH + 14.0), r.right_bottom() - egui::vec2(14.0, 14.0)))
             .layout(egui::Layout::right_to_left(egui::Align::Center)));
-        if foot.button(t!("For the owner…")).clicked() {
+        self.owner_asks(&mut foot);
+    }
+
+    fn owner_asks(&mut self, ui: &mut egui::Ui) {
+        if ui.button(t!("For the owner…")).clicked() {
             self.arcade_ui.asking = Some(String::new());
         }
     }
@@ -460,8 +462,7 @@ impl Gui {
             if let Checking::Wrong(why) = &state {
                 ui.colored_label(super::theme::red(ui), why);
             }
-            ui.add_space(8.0);
-            ui.horizontal(|ui| {
+            super::theme::buttons(ui, |ui| {
                 go |= ui.add_enabled(state != Checking::Busy && !typed.is_empty(), egui::Button::new(t!("Open Pogue"))).clicked();
                 close = ui.button(t!("Cancel")).clicked();
             });
@@ -571,6 +572,10 @@ impl Gui {
         let games = self.offered(played);
         let together = self.visitors_together();
         let (mut play, mut lobby) = (None, None);
+        // (a strip of its own: no game is ever under it)
+        egui::TopBottomPanel::bottom("arcade-foot").frame(egui::Frame::side_top_panel(&ctx.style()).inner_margin(super::theme::BAR_PAD)).show(ctx, |ui| {
+            ui.horizontal(|ui| ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| self.owner_asks(ui)));
+        });
         egui::CentralPanel::default().show(ctx, |ui| {
             if games.is_empty() {
                 ui.centered_and_justified(|ui| ui.label(if self.arcade_ui.search.is_empty() { t!("There are no games here yet.") } else { t!("No game has this in its name.") }));
@@ -592,9 +597,7 @@ impl Gui {
                         }
                     });
                 }
-                ui.add_space(48.0);
             });
-            self.owner_button(ui);
         });
         if let Some(a) = play {
             // (it isn't the lobby's game that starts)
@@ -950,22 +953,20 @@ impl Gui {
         games.sort_by_key(|g| g.0.to_lowercase());
         let asks: std::collections::HashSet<String> = self.apps.iter().filter(|a| a.other.as_ref().and_then(|g| Some((crate::consoles::Console::of(g.source)?, g))).is_some_and(|(c, g)| c.asks_first(g.native_id()))).map(|a| a.id()).collect();
         let mut changed = false;
-        egui::ScrollArea::vertical().id_salt("arcade-games").max_height(260.0).min_scrolled_height(260.0).auto_shrink([false, true]).show(ui, |ui| {
-            for (title, id, _) in games {
-                let mut on = c.offers(&id);
-                let waits = asks.contains(&id);
-                if super::check(ui, &mut on, title).changed() {
-                    c.hidden.retain(|h| *h != id);
-                    if !on {
-                        c.hidden.push(id);
-                    }
-                    changed = true;
+        for (title, id, _) in games {
+            let mut on = c.offers(&id);
+            let waits = asks.contains(&id);
+            if super::check(ui, &mut on, title).changed() {
+                c.hidden.retain(|h| *h != id);
+                if !on {
+                    c.hidden.push(id);
                 }
-                if waits && on {
-                    ui.dim(t!("Start it once yourself first: Pogue asks whether you trust it."));
-                }
+                changed = true;
             }
-        });
+            if waits && on {
+                ui.dim(t!("Start it once yourself first: Pogue asks whether you trust it."));
+            }
+        }
         if changed {
             self.arcade_ui.said = c.save().err().map(Err);
         }

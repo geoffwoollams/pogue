@@ -400,10 +400,9 @@ impl Gui {
                 }
             }
         }
-        let max = (super::theme::room(ui.ctx()).y - 150.0).max(200.0);
         let lobby = self.hub.hosting().is_some() || self.hub.visiting().is_some();
         ui.heading(t!("Playing nearby"));
-        egui::ScrollArea::vertical().drag_to_scroll(false).max_height(max).auto_shrink([false, true]).show(ui, |ui| super::in_view(ui, |ui| {
+        super::theme::scrolls(ui, f32::INFINITY, |ui| {
             self.invites_ui(ui);
             if let Some(h) = self.hub.hosting() {
                 self.host_ui(ui, h);
@@ -411,7 +410,7 @@ impl Gui {
                 self.visit_ui(ui, v);
             }
             self.others_ui(ui);
-        }));
+        });
         ui.separator();
         ui.horizontal_wrapped(|ui| {
             let mut seen = true;
@@ -467,10 +466,9 @@ impl Gui {
     /// A visitor's window on the others in arcade mode. True: close it.
     pub(super) fn together_dialog(&mut self, ui: &mut egui::Ui) -> bool {
         ui.ctx().request_repaint_after(Duration::from_millis(500));
-        let max = (super::theme::room(ui.ctx()).y - 150.0).max(200.0);
         let (host, visit) = (self.hub.hosting(), self.hub.visiting());
         ui.heading(t!("Playing nearby"));
-        egui::ScrollArea::vertical().drag_to_scroll(false).max_height(max).auto_shrink([false, true]).show(ui, |ui| super::in_view(ui, |ui| {
+        super::theme::scrolls(ui, f32::INFINITY, |ui| {
             self.visitors_name(ui);
             self.invites_ui(ui);
             if let Some(h) = host {
@@ -479,7 +477,7 @@ impl Gui {
                 self.visit_ui(ui, v);
             }
             self.others_ui(ui);
-        }));
+        });
         ui.separator();
         let lobby = self.hub.hosting().is_some() || self.hub.visiting().is_some();
         let close = ui.button(t!("Close"));
@@ -626,25 +624,27 @@ impl Gui {
         self.seats_ui(ui, &seats, true, &coming);
         // those invited who aren't in it (yet)
         for i in h.invited.iter().filter(|i| !seats.iter().any(|s| s.id == i.id)) {
-            ui.horizontal(|ui| {
-                self.face(ui, &i.id, &i.name, 28.0);
-                ui.label(&i.name);
-                let (text, open) = match &i.answer {
-                    Answer::Sending => (t!("Inviting…").to_string(), true),
-                    Answer::Waiting | Answer::Joined => (t!("Invited").to_string(), true),
-                    Answer::Declined => (t!("Not now, they say").to_string(), false),
-                    Answer::Over => (t!("The invite was taken back").to_string(), false),
-                    Answer::Failed(e) => (e.clone(), false),
-                };
-                ui.dim(text);
-                if let Some(d) = i.download.filter(|_| open) {
-                    let percent = (d * 100.0) as u32;
-                    ui.dim(if i.doing.is_empty() { t!("Downloading the game: {percent}%", percent) } else { t!("{step}: {percent}%", step = i.doing, percent) });
-                }
-                if open && ui.button(t!("Take back")).clicked() {
-                    self.hub.uninvite(&i.id);
-                }
-            });
+            let (text, open) = match &i.answer {
+                Answer::Sending => (t!("Inviting…").to_string(), true),
+                Answer::Waiting | Answer::Joined => (t!("Invited").to_string(), true),
+                Answer::Declined => (t!("Not now, they say").to_string(), false),
+                Answer::Over => (t!("The invite was taken back").to_string(), false),
+                Answer::Failed(e) => (e.clone(), false),
+            };
+            ui.push_id(&i.id, |ui| ui.horizontal_top(|ui| {
+                self.face(ui, &i.id, &i.name, 40.0);
+                let hub = self.hub.clone();
+                super::theme::row(ui, |ui| if open && ui.button(t!("Take back")).clicked() {
+                    hub.uninvite(&i.id);
+                }, |ui| {
+                    ui.label(RichText::new(&i.name).bold());
+                    ui.dim(match i.download.filter(|_| open).map(|d| (d * 100.0) as u32) {
+                        Some(percent) if i.doing.is_empty() => t!("Downloading the game: {percent}%", percent).to_string(),
+                        Some(percent) => t!("{step}: {percent}%", step = i.doing, percent).to_string(),
+                        None => text,
+                    });
+                });
+            }));
         }
         match &h.files {
             Files::Looking => {}
@@ -662,13 +662,13 @@ impl Gui {
                     self.play_together(&a, h.players);
                 }
             }
-            if ready > 0 && ready < guests.len() {
-                ui.dim(t!("It starts only for those who are ready."));
-            }
             if ui.button(t!("Close the lobby")).clicked() {
                 self.hub.close();
             }
         });
+        if ready > 0 && ready < guests.len() {
+            ui.dim(t!("It starts only for those who are ready."));
+        }
     }
 
     /// The lobby of somebody else.
@@ -741,10 +741,12 @@ impl Gui {
         let mut fine = seats.len() > 1;
         for (n, s) in seats.iter().enumerate() {
             let mine = s.id == me;
-            ui.push_id(&s.id, |ui| ui.horizontal(|ui| {
+            ui.push_id(&s.id, |ui| ui.horizontal_top(|ui| {
                 self.face(ui, &s.id, &s.name, 40.0);
-                ui.vertical(|ui| {
-                    ui.spacing_mut().item_spacing.y = 4.0;
+                let hub = self.hub.clone();
+                super::theme::row(ui, |ui| if hosting && n > 0 && ui.button(t!("Send away")).clicked() {
+                    hub.send_away(&s.id);
+                }, |ui| {
                     ui.horizontal(|ui| {
                         ui.label(RichText::new(&s.name).bold());
                         if n == 0 {
@@ -759,9 +761,6 @@ impl Gui {
                         }
                         if n > 0 && s.delay > 0 {
                             ui.dim(t!("{ms} ms", ms = s.delay)).on_hover_text(t!("How long a message to the host and back takes. Under 30 is good."));
-                        }
-                        if hosting && n > 0 && ui.button(t!("Send away")).clicked() {
-                            self.hub.send_away(&s.id);
                         }
                     });
                     if let Some(d) = coming.get(&s.id) {
@@ -812,10 +811,21 @@ impl Gui {
         }
         super::theme::headline(ui, t!("Players on your network"));
         for (p, s) in rest {
-            ui.push_id(&p.id, |ui| ui.horizontal(|ui| {
+            ui.push_id(&p.id, |ui| ui.horizontal_top(|ui| {
                 self.face(ui, &p.id, &s.card.name, 40.0);
-                ui.vertical(|ui| {
-                    ui.spacing_mut().item_spacing.y = 4.0;
+                super::theme::row(ui, |ui| {
+                    if let Some(h) = &host {
+                        let out = h.invited.iter().any(|i| i.id == p.id && matches!(i.answer, Answer::Sending | Answer::Waiting | Answer::Joined));
+                        if ui.add_enabled(!out, egui::Button::new(if out { t!("Invited") } else { t!("Invite") })).clicked() {
+                            self.hub.invite(&p.id);
+                        }
+                    } else if let Some((room, g)) = &s.card.room {
+                        let here = self.hub.mine(g).is_some();
+                        if ui.add_enabled(here, egui::Button::new(t!("Join"))).on_disabled_hover_text(if self.arcade.is_some() { t!("This computer doesn't have this game.").to_string() } else { t!("The game isn't in your library. Ask {name} to invite you: the invite may bring it.", name = s.card.name).to_string() }).clicked() {
+                            self.hub.join(&p.id, room, g);
+                        }
+                    }
+                }, |ui| {
                     ui.horizontal(|ui| {
                         ui.label(RichText::new(&s.card.name).bold());
                         // (two may have the same name: which computer it is)
@@ -829,19 +839,6 @@ impl Gui {
                         _ => t!("Isn't playing at the moment").to_string(),
                     };
                     ui.dim(doing);
-                });
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if let Some(h) = &host {
-                        let out = h.invited.iter().any(|i| i.id == p.id && matches!(i.answer, Answer::Sending | Answer::Waiting | Answer::Joined));
-                        if ui.add_enabled(!out, egui::Button::new(if out { t!("Invited") } else { t!("Invite") })).clicked() {
-                            self.hub.invite(&p.id);
-                        }
-                    } else if let Some((room, g)) = &s.card.room {
-                        let here = self.hub.mine(g).is_some();
-                        if ui.add_enabled(here, egui::Button::new(t!("Join"))).on_disabled_hover_text(if self.arcade.is_some() { t!("This computer doesn't have this game.").to_string() } else { t!("The game isn't in your library. Ask {name} to invite you: the invite may bring it.", name = s.card.name).to_string() }).clicked() {
-                            self.hub.join(&p.id, room, g);
-                        }
-                    }
                 });
             }));
         }
