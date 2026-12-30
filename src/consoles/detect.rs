@@ -36,8 +36,28 @@ const BY_PROGRAM: [(&str, &[u8], Console); 2] = [("default.xex", b"XEX", Console
 /// In a folder, only files with one of these names are opened as disc images.
 const IMAGES: [&str; 14] = ["iso", "xiso", "cci", "chd", "cue", "bin", "img", "mds", "mdf", "m3u", "pbp", "cso", "zso", "pkg"];
 /// How deep, and at how many files and folders, a folder is looked through.
-const DEEPEST: u32 = 8;
-const MOST_FILES: u32 = 50_000;
+pub const DEEPEST: u32 = 12;
+pub const MOST_FILES: u32 = 50_000;
+/// Below this many folders, how many are looked at has a limit of its own: something very deep keeps no game from being found
+/// that isn't.
+const DEEP: u32 = 8;
+const MOST_DEEP: u32 = 10_000;
+
+/// How many more files and folders are looked at: those that aren't deep, and those that are.
+pub struct Left([u32; 2]);
+
+impl Left {
+    pub fn all() -> Left {
+        Left([MOST_FILES, MOST_DEEP])
+    }
+    /// One more in a folder with `depth` more below it, unless that was all.
+    pub fn take(&mut self, depth: u32) -> bool {
+        let left = &mut self.0[usize::from(DEEPEST - depth > DEEP)];
+        let some = *left > 0;
+        *left = left.saturating_sub(1);
+        some
+    }
+}
 /// How many files of a folder are looked at for a BIOS, and how large one is.
 const MOST_BIOS: u32 = 200;
 const BIOS_SIZE: std::ops::RangeInclusive<u64> = 1 << 20..=16 << 20;
@@ -54,7 +74,7 @@ pub fn look(p: &Path) -> Seen {
     // (a package's own data, in a folder beside it, isn't a game)
     let mut found = Vec::new();
     if !is_package_data(p) {
-        folder(p, DEEPEST, &mut MOST_FILES.clone(), &mut found);
+        folder(p, DEEPEST, &mut Left::all(), &mut found);
     }
     if !found.is_empty() {
         Seen::Games(found)
@@ -344,18 +364,16 @@ fn is_package_data(p: &Path) -> bool {
     p.extension().is_some_and(|e| e.eq_ignore_ascii_case("data"))
 }
 
-/// `left`: how many more files and folders are looked at.
-fn folder(dir: &Path, depth: u32, left: &mut u32, found: &mut Vec<Console>) {
+fn folder(dir: &Path, depth: u32, left: &mut Left, found: &mut Vec<Console>) {
     if is_ps3_folder(dir) {
         add(found, Console::Ps3);
         return;
     }
     let (mut folders, mut files): (Vec<PathBuf>, Vec<PathBuf>) = Default::default();
     for e in std::fs::read_dir(dir).into_iter().flatten().flatten() {
-        if *left == 0 {
+        if !left.take(depth) {
             break;
         }
-        *left -= 1;
         match e.file_type() {
             Ok(t) if t.is_dir() => folders.push(e.path()),
             Ok(_) => files.push(e.path()),
@@ -380,7 +398,7 @@ fn folder(dir: &Path, depth: u32, left: &mut u32, found: &mut Vec<Console>) {
         }
     }
     for f in folders.iter().filter(|f| depth > 0 && !is_package_data(f)) {
-        if found.len() == Console::ALL.len() || *left == 0 {
+        if found.len() == Console::ALL.len() || left.0[0] == 0 {
             return;
         }
         folder(f, depth - 1, left, found);
@@ -752,6 +770,23 @@ mod tests {
 
     fn games(all: &[Console]) -> Seen {
         Seen::Games(all.to_vec())
+    }
+
+    #[test]
+    fn what_is_deep_keeps_nothing_from_being_found() {
+        let d = std::env::temp_dir().join(format!("pogue-detect-deep-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        let deep = d.join("a/2/3/4/5/6/7/8/9");
+        std::fs::create_dir_all(&deep).unwrap();
+        (0..20).for_each(|i| std::fs::write(deep.join(format!("{i}.txt")), "").unwrap());
+        std::fs::write(d.join("a/2/3/4/5/6/7/8/game.chd"), include_bytes!("../testdata/psx.chd")).unwrap();
+        // (eight folders, the ninth and the game)
+        for (left, seen) in [([10, 5], vec![Console::Psx]), ([10, 0], vec![Console::Psx]), ([7, 50], vec![])] {
+            let mut found = Vec::new();
+            folder(&d, DEEPEST, &mut Left(left), &mut found);
+            assert_eq!(found, seen, "{left:?}");
+        }
+        std::fs::remove_dir_all(&d).unwrap();
     }
 
     #[test]

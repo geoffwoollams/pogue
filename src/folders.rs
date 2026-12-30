@@ -25,8 +25,8 @@ use std::sync::Mutex;
 use std::time::{Duration, Instant, SystemTime};
 
 /// How deep, and at how many files and folders, a folder is looked through.
-const DEEPEST: u32 = 8;
-pub const MOST: u32 = 50_000;
+const DEEPEST: u32 = detect::DEEPEST;
+pub const MOST: u32 = detect::MOST_FILES;
 /// A file whose date is older than this isn't being written any more. A newer one is left until two looks, `AGAIN` apart,
 /// find it the same.
 const SETTLED: i64 = 60;
@@ -417,7 +417,7 @@ struct Walk<'a> {
     now: i64,
     places: BTreeMap<PathBuf, Place>,
     dirs: Vec<PathBuf>,
-    left: u32,
+    left: detect::Left,
     more: bool,
     /// Something may still be being written: look again after so many seconds.
     again: Option<i64>,
@@ -536,11 +536,10 @@ impl Walk<'_> {
         self.dirs.push(dir.to_path_buf());
         let (mut folders, mut files): (Vec<PathBuf>, Vec<PathBuf>) = Default::default();
         for e in list.flatten() {
-            if self.left == 0 {
+            if !self.left.take(depth) {
                 self.more = true;
                 break;
             }
-            self.left -= 1;
             // (hidden ones, and what systems and copying programs keep beside files)
             let name = e.file_name().to_string_lossy().to_string();
             if name.starts_with(['.', '$']) || ["system volume information", "lost+found"].contains(&name.to_lowercase().as_str()) {
@@ -710,7 +709,7 @@ fn look(mem: &mut Memory, root: &Path, now: i64, scope: &Scope, judge: &mut dyn 
         mem.edition = edition();
     }
     let own = [paths::gui_data(), paths::uwp_data()].iter().filter_map(|p| p.canonicalize().ok()).collect();
-    let mut w = Walk { old: mem, judge, scope, now, places: BTreeMap::new(), dirs: Vec::new(), left: MOST, more: false, again: None, arriving: BTreeMap::new(),
+    let mut w = Walk { old: mem, judge, scope, now, places: BTreeMap::new(), dirs: Vec::new(), left: detect::Left::all(), more: false, again: None, arriving: BTreeMap::new(),
                        whole: BTreeMap::new(), beside: Vec::new(), many: true, console: None, asks: edition() & 3 != 0, own };
     let below = w.folder(&real, DEEPEST, true);
     let (places, dirs, again, more, arriving, whole) = (w.places, w.dirs, w.again, w.more, w.arriving, w.whole);
@@ -1530,13 +1529,20 @@ mod tests {
         std::os::unix::fs::symlink(&d.0, d.0.join("again")).unwrap();
         std::os::unix::fs::symlink("/nowhere/x.iso", d.0.join("gone.iso")).unwrap();
         let mut deep = d.0.clone();
-        for _ in 0..12 {
+        for _ in 0..DEEPEST {
             deep.push("d");
         }
         std::fs::create_dir_all(&deep).unwrap();
+        std::fs::write(deep.join("b.chd"), PS1).unwrap();
         let mut m = Memory::default();
         looked(&mut m, &d.0, 1000).ok().unwrap();
-        assert!(games(&m).len() == 1 && m.more);
+        assert!(games(&m).len() == 2 && !m.more);
+        assert_eq!(detect::look(&d.0.join("d")), detect::Seen::Games(vec![Console::Psx]));
+        // (one folder more is too deep)
+        std::fs::create_dir(deep.join("d")).unwrap();
+        std::fs::write(deep.join("d/c.chd"), PS1).unwrap();
+        looked(&mut m, &d.0, 2000).ok().unwrap();
+        assert!(games(&m).len() == 2 && m.more);
     }
 
     #[test]
