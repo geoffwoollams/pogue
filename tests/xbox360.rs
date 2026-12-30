@@ -13,6 +13,10 @@ D=$XENIA_POGUE_DATA; mkdir -p "$D"; echo "$*" >> "$D/calls"
 case "$1" in
   info) printf '['; s=; for f in "$2" "$2"/*; do case "$f" in *.iso) ;; *) continue;; esac; [ -f "$f" ] || continue
           n=$(basename "$f" .iso); printf '%s{"path":"%s","name":"%s","title_id":"%s","media_id":"1","hash":"%s","icon":null,"discs":[]}' "$s" "$f" "${n%% disc*}" "$(tail -c 8 "$f")" "$n"; s=,; done; echo ']' ;;
+  content) [ -f "$3" ] && grep -q "^EXTRA" "$3" || { [ "$2" = list ] && echo '[]'; exit 0; }
+          grep -q broken "$3" && [ "$2" = install ] && { echo "xenia-pogue: the file is damaged or incomplete: $3" >&2; exit 1; }
+          [ "$2" = install ] && echo '{"progress": {"done": 1, "total": 2}}' && echo '{"progress": null}'
+          printf '[{"kind":"dlc","title_id":"%s","name":"More","game":"Its Game","installed":true}]' "$(sed -n 2p "$3")" ;;
   settings) cat "$D/knows" 2> /dev/null || echo '[]' ;;
   controllers) echo '[{"id":"0300","name":"Pad"}]' ;;
   launch) case "$2" in *Broken*) echo "xenia-pogue: disc 2 of the game is missing" >&2; exit 1;; esac
@@ -278,4 +282,27 @@ fn updates_and_extra_content_go_along() {
     assert_eq!(go.map(there), ["was there", "sent", "sent"]);
     let all = String::from_utf8(run(Command::new("find").arg(&content).args(["-type", "f"])).stdout).unwrap();
     assert_eq!(all.lines().count(), 3, "{all}");
+}
+
+#[test]
+fn extra_content_is_installed_for_its_game() {
+    let h = Home::new("extra");
+    run(&mut h.pogue(&["--test-xbox360-setup"]));
+    let file = |name: &str, text: &str| {
+        let f = h.0.join("games").join(name);
+        std::fs::write(&f, text).unwrap();
+        f.display().to_string()
+    };
+    let (extra, broken) = (file("extra", "EXTRA\n425307DB\n"), file("broken", "EXTRA broken\n425307DB\n"));
+    // without its game, then with it: it is never a game of its own
+    let said = text(&run(&mut h.pogue(&["--test-xbox360-add", &extra])));
+    assert!(said.contains("More is installed, but its game isn't in your library yet: Its Game"), "{said}");
+    assert!(!h.games().contains("xbox360:"), "{}", h.games());
+    run(&mut h.pogue(&["--test-xbox360-add", &h.iso("Wet", "425307DB")]));
+    let said = text(&run(&mut h.pogue(&["--test-xbox360-add", &extra])));
+    assert!(said.contains("More is added to Wet"), "{said}");
+    assert_eq!(h.games().matches("xbox360:").count(), 1);
+    assert!(h.calls().contains(&format!("content install {extra} --progress")), "{}", h.calls());
+    let o = h.pogue(&["--test-xbox360-add", &broken]).output().unwrap();
+    assert!(!o.status.success() && text(&o).contains("its files are damaged or incomplete"), "{}", text(&o));
 }

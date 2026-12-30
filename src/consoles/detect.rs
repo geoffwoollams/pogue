@@ -102,7 +102,7 @@ fn file(p: &Path) -> Seen {
     let got = f.by_ref().take(start.len() as u64).read(&mut start).unwrap_or(0);
     match &start {
         // a package of the Xbox 360's own, signed by a console, by Xbox Live or by Microsoft (they have no extension)
-        s if [&b"CON "[..], b"LIVE", b"PIRS"].contains(&&s[..4]) && p.extension().is_none() => Seen::Games(vec![Console::Xbox360]),
+        s if [&b"CON "[..], b"LIVE", b"PIRS"].contains(&&s[..4]) && (p.extension().is_none() || is_extra(&mut f)) => Seen::Games(vec![Console::Xbox360]),
         // a compressed image only the original Xbox has: its header's size, the size of its sectors and its version
         s if s.starts_with(b"CCIM") && u32_at(s, 4) == Some(32) && u32_at(s, 24) == Some(2048) && s[28] == 1 => Seen::Games(vec![Console::Xbox]),
         // (the library that unpacks these gives up on some damaged ones with a panic)
@@ -377,6 +377,13 @@ fn add(found: &mut Vec<Console>, c: Console) {
 }
 
 // ------------------------------------------------------------------------------------------------- what is on a disc
+
+/// Whether a package of the Xbox 360's is extra content or an update, by the type in its header: an update's name can have
+/// a dot in it.
+fn is_extra(f: &mut File) -> bool {
+    let mut kind = [0u8; 4];
+    f.seek(SeekFrom::Start(0x344)).and_then(|_| f.read_exact(&mut kind)).is_ok() && [2, 0xB0000].contains(&u32::from_be_bytes(kind))
+}
 
 fn u32_at(b: &[u8], at: usize) -> Option<u32> {
     Some(u32::from_le_bytes(b.get(at..at + 4)?.try_into().ok()?))
@@ -813,6 +820,12 @@ mod tests {
         d.write("WET/425307DB/00007000/F5D5", b"LIVE and the rest");
         assert_eq!((look(&d.0.join("WET")), look(&god.join("F5D5")), look(&god.join("F5D5.data"))), (games(&[Console::Xbox360]), games(&[Console::Xbox360]), Seen::Other));
         assert_eq!(look(&d.write("LIVE.txt", b"LIVE and the rest")), Seen::Other);
+        // an update, whose name has a dot in it
+        let mut update = b"LIVE".to_vec();
+        update.resize(0x344, 0);
+        assert_eq!(look(&d.write("short.00000001", &update)), Seen::Other);
+        update.extend([0, 0xB, 0, 0]);
+        assert_eq!(look(&d.write("TU_1.00000001", &update)), games(&[Console::Xbox360]));
         // a folder of images of both, and one that is neither's
         for (n, f) in [("a.iso", "default.xbe"), ("b.ISO", "default.xex")] {
             d.write(&format!("images/{n}"), &disc(&[f]));
