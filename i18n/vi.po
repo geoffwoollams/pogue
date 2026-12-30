@@ -4205,6 +4205,10 @@ msgstr "Không chơi qua mạng"
 msgid "No network: Windows 3.0's setup finds one in DOSBox-X that isn't there, and warns about it at each start"
 msgstr "Không có mạng: trình cài đặt Windows 3.0 tưởng DOSBox-X có mạng dù không có, và cảnh báo về việc đó mỗi lần khởi động"
 
+#: src/consoles/extras.rs:357
+msgid "No newer than the game, and not used: {names}"
+msgstr "Không mới hơn game nên không được dùng: {names}"
+
 #: src/ui/mod.rs:1375
 msgid "No other UWP games found in ~/Games or Lutris's prefixes."
 msgstr "Không tìm thấy game UWP nào khác trong ~/Games hoặc các prefix của Lutris."
@@ -7768,6 +7772,10 @@ msgstr "Lên"
 msgid "Update"
 msgstr "Cập nhật"
 
+#: src/consoles/extras.rs:58
+msgid "Update ({title})"
+msgstr "Bản cập nhật ({title})"
+
 #: src/ui/dialogs.rs:1283
 msgid "Update Pogue to {version}"
 msgstr "Cập nhật Pogue lên {version}"
@@ -10791,6 +10799,10 @@ msgstr "{name} đang sao chép {title} từ máy tính này ({percent}%)"
 #: src/net/family.rs:484
 msgid "{name} is in arcade mode, where libraries aren't shared."
 msgstr "{name} đang ở chế độ arcade, chế độ này không chia sẻ thư viện."
+
+#: src/consoles/extras.rs:75
+msgid "{name} is no newer than {title}: the game starts without it"
+msgstr "{name} không mới hơn {title}: game khởi động mà không có nó"
 
 #: src/uwp.rs:683
 msgid "{name} is not set up"

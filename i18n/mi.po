@@ -4222,6 +4222,10 @@ msgstr "Kāore he tākaro ā-whatunga"
 msgid "No network: Windows 3.0's setup finds one in DOSBox-X that isn't there, and warns about it at each start"
 msgstr "Kāore he whatunga: ka kitea e te Setup o Windows 3.0 he whatunga kāore nei i roto i a DOSBox-X, ā, ka whakatūpato mai a Windows mōna i ia tīmatanga"
 
+#: src/consoles/extras.rs:357
+msgid "No newer than the game, and not used: {names}"
+msgstr "Kāore i te hou ake i te kēmu, kāore e whakamahia ana: {names}"
+
 #: src/ui/mod.rs:1375
 msgid "No other UWP games found in ~/Games or Lutris's prefixes."
 msgstr "Kāore i kitea ētahi atu kēmu UWP i ~/Games, i ngā kuhimua o Lutris rānei."
@@ -7797,6 +7801,10 @@ msgstr "Runga"
 msgid "Update"
 msgstr "Whakahou"
 
+#: src/consoles/extras.rs:58
+msgid "Update ({title})"
+msgstr "Whakahoutanga ({title})"
+
 #: src/ui/dialogs.rs:1283
 msgid "Update Pogue to {version}"
 msgstr "Whakahoungia a Pogue ki {version}"
@@ -10825,6 +10833,10 @@ msgstr "Kei te tārua a {name} i a {title} i tēnei rorohiko ({percent}%)"
 #: src/net/family.rs:484
 msgid "{name} is in arcade mode, where libraries aren't shared."
 msgstr "Kei te aratau ārakeiti a {name}, kāore ngā puna e tiria i reira."
+
+#: src/consoles/extras.rs:75
+msgid "{name} is no newer than {title}: the game starts without it"
+msgstr "Kāore a {name} i te hou ake i a {title}: ka tīmata te kēmu me te kore e whakamahi i tērā"
 
 #: src/uwp.rs:683
 msgid "{name} is not set up"

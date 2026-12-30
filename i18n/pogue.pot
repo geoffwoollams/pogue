@@ -913,7 +913,7 @@ msgstr ""
 #: src/ui/windows.rs:1431
 #: src/ui/windows.rs:1518
 #: src/xbox.rs:88
-#: src/xbox360.rs:134
+#: src/xbox360.rs:102
 msgid "Automatic"
 msgstr ""
 
@@ -1549,7 +1549,7 @@ msgid "Console's own, 480p (fastest)"
 msgstr ""
 
 #: src/ps3.rs:30
-#: src/xbox360.rs:134
+#: src/xbox360.rs:102
 msgid "Console's own, 720p (fastest)"
 msgstr ""
 
@@ -1669,7 +1669,7 @@ msgstr ""
 msgid "Couldn't read the library: {e}"
 msgstr ""
 
-#: src/removal.rs:827
+#: src/removal.rs:838
 msgid "Couldn't remove {title}: {e}"
 msgstr ""
 
@@ -1911,7 +1911,7 @@ msgid "Downloading"
 msgstr ""
 
 #: src/android.rs:312
-#: src/consoles.rs:577
+#: src/consoles.rs:576
 #: src/runners.rs:283
 msgid "Downloading ({size})"
 msgstr ""
@@ -1939,7 +1939,7 @@ msgstr ""
 msgid "Downloading the game: {percent}%"
 msgstr ""
 
-#: src/consoles.rs:577
+#: src/consoles.rs:576
 msgid "Downloading the {console}'s own software from Sony ({size})"
 msgstr ""
 
@@ -3139,7 +3139,7 @@ msgstr ""
 msgid "Installer running: finish it in its own window ({program})"
 msgstr ""
 
-#: src/consoles.rs:586
+#: src/consoles.rs:585
 #: src/ps3.rs:213
 msgid "Installing the {console}'s own software"
 msgstr ""
@@ -3820,7 +3820,7 @@ msgstr ""
 msgid "Looking at what is there…"
 msgstr ""
 
-#: src/consoles.rs:986
+#: src/consoles.rs:985
 msgid "Looking at {name}"
 msgstr ""
 
@@ -3869,7 +3869,7 @@ msgid "Looking for what it installed"
 msgstr ""
 
 #: src/android.rs:279
-#: src/consoles.rs:539
+#: src/consoles.rs:538
 #: src/runners.rs:261
 msgid "Looking for what to download"
 msgstr ""
@@ -3898,7 +3898,7 @@ msgstr ""
 msgid "Made by {who}."
 msgstr ""
 
-#: src/consoles/extras.rs:294
+#: src/consoles/extras.rs:445
 msgid "Made for another edition of the game, and not used: {names}"
 msgstr ""
 
@@ -4066,7 +4066,7 @@ msgstr ""
 msgid "Mouse pointer:"
 msgstr ""
 
-#: src/removal.rs:867
+#: src/removal.rs:878
 msgid "Moving {folder} to the Trash"
 msgstr ""
 
@@ -4276,6 +4276,10 @@ msgstr ""
 msgid "No network: Windows 3.0's setup finds one in DOSBox-X that isn't there, and warns about it at each start"
 msgstr ""
 
+#: src/consoles/extras.rs:448
+msgid "No newer than the game, and not used: {names}"
+msgstr ""
+
 #: src/ui/mod.rs:1484
 msgid "No other UWP games found in ~/Games or Lutris's prefixes."
 msgstr ""
@@ -4434,11 +4438,11 @@ msgstr ""
 msgid "Nothing to remove"
 msgstr ""
 
-#: src/removal.rs:762
+#: src/removal.rs:766
 msgid "Nothing was removed. {why}"
 msgstr ""
 
-#: src/removal.rs:796
+#: src/removal.rs:800
 msgid "Nothing was removed: the game's folders have changed since you were asked. Try it again."
 msgstr ""
 
@@ -5099,7 +5103,7 @@ msgstr ""
 msgid "Player profile"
 msgstr ""
 
-#: src/consoles.rs:1906
+#: src/consoles.rs:1911
 #: src/instances.rs:693
 #: src/ui/consoles.rs:713
 #: src/ui/consoles.rs:848
@@ -5675,7 +5679,7 @@ msgstr ""
 msgid "Remove…"
 msgstr ""
 
-#: src/removal.rs:956
+#: src/removal.rs:967
 msgid "Removing its prefix"
 msgstr ""
 
@@ -5715,9 +5719,9 @@ msgid "Removing {runner}"
 msgstr ""
 
 #: src/android.rs:1198
-#: src/removal.rs:820
-#: src/removal.rs:833
-#: src/removal.rs:991
+#: src/removal.rs:831
+#: src/removal.rs:844
+#: src/removal.rs:1002
 #: src/ui/android.rs:241
 #: src/ui/removal.rs:147
 msgid "Removing {title}"
@@ -6534,7 +6538,7 @@ msgstr ""
 msgid "Some games only play at the right web address, and others only without one. Change it if this one says that it can't be played here, or waits forever."
 msgstr ""
 
-#: src/consoles.rs:1072
+#: src/consoles.rs:1071
 msgid "Some games were added, but not all: {why}"
 msgstr ""
 
@@ -7083,7 +7087,7 @@ msgstr ""
 msgid "The game makes it again when it's next started, and its updates and extra content have to be installed again. A few games keep their progress there."
 msgstr ""
 
-#: src/consoles.rs:599
+#: src/consoles.rs:598
 #: src/ps3.rs:401
 msgid "The game patches can't be downloaded at the moment"
 msgstr ""
@@ -7475,7 +7479,7 @@ msgstr ""
 msgid "These aren't set up yet. Their files stay where they are and are only linked."
 msgstr ""
 
-#: src/consoles/extras.rs:289
+#: src/consoles/extras.rs:440
 msgid "These aren't where they were, and the game starts without them: {names}"
 msgstr ""
 
@@ -7858,7 +7862,7 @@ msgstr ""
 msgid "Uninstall…"
 msgstr ""
 
-#: src/extras.rs:31
+#: src/extras.rs:37
 msgid "Unknown game ({id})"
 msgstr ""
 
@@ -7945,6 +7949,10 @@ msgstr ""
 msgid "Update"
 msgstr ""
 
+#: src/consoles/extras.rs:75
+msgid "Update ({title})"
+msgstr ""
+
 #: src/ui/dialogs.rs:1298
 msgid "Update Pogue to {version}"
 msgstr ""
@@ -7993,7 +8001,7 @@ msgstr ""
 msgid "Updates"
 msgstr ""
 
-#: src/consoles/extras.rs:286
+#: src/consoles/extras.rs:437
 msgid "Updates and extra content: {names}"
 msgstr ""
 
@@ -8492,7 +8500,7 @@ msgstr ""
 msgid "What {console} games run on has to be updated first: this version can't keep the players' controllers apart."
 msgstr ""
 
-#: src/consoles.rs:556
+#: src/consoles.rs:555
 msgid "What {console} games run on is up to date"
 msgstr ""
 
@@ -8583,7 +8591,7 @@ msgstr ""
 msgid "Wii game"
 msgstr ""
 
-#: src/standard.rs:362
+#: src/standard.rs:367
 msgid "Wii games can't be played yet"
 msgstr ""
 
@@ -9022,7 +9030,7 @@ msgstr ""
 msgid "a file entry's allocation descriptors run past it"
 msgstr ""
 
-#: src/standard.rs:347
+#: src/standard.rs:352
 msgid "a file is missing that this game needs: its log says which"
 msgstr ""
 
@@ -9030,7 +9038,7 @@ msgstr ""
 #: src/archives.rs:380
 #: src/bundle.rs:907
 #: src/bundle.rs:962
-#: src/consoles.rs:1310
+#: src/consoles.rs:1315
 #: src/net/receive.rs:530
 #: src/net/receive.rs:541
 msgid "a file that can't be put anywhere safe: {file}"
@@ -9260,7 +9268,7 @@ msgstr ""
 msgid "couldn't create {folder}: {e}"
 msgstr ""
 
-#: src/removal.rs:959
+#: src/removal.rs:970
 #: src/runtime.rs:965
 #: src/util.rs:184
 msgid "couldn't delete {folder}: {e}"
@@ -9284,7 +9292,7 @@ msgid "couldn't finish the package: {e}"
 msgstr ""
 
 #: src/android.rs:288
-#: src/consoles.rs:548
+#: src/consoles.rs:547
 msgid "couldn't get the list of downloads: {e}"
 msgstr ""
 
@@ -9438,10 +9446,10 @@ msgstr ""
 #: src/android.rs:699
 #: src/android.rs:929
 #: src/android.rs:1579
-#: src/consoles.rs:632
-#: src/consoles.rs:667
-#: src/consoles.rs:678
-#: src/consoles.rs:1915
+#: src/consoles.rs:631
+#: src/consoles.rs:666
+#: src/consoles.rs:677
+#: src/consoles.rs:1920
 #: src/instances.rs:713
 #: src/jobs.rs:187
 #: src/runners.rs:337
@@ -9458,7 +9466,7 @@ msgstr ""
 
 #: src/android.rs:477
 #: src/android.rs:510
-#: src/consoles.rs:634
+#: src/consoles.rs:633
 #: src/runners.rs:309
 #: src/runners.rs:323
 msgid "couldn't unpack {file}: {e}"
@@ -9529,7 +9537,7 @@ msgstr ""
 msgid "in your Steam library"
 msgstr ""
 
-#: src/xbox360.rs:72
+#: src/xbox360.rs:46
 msgid "it asks for disc {n}, which isn't in the library: add it to this game by dropping it on Pogue"
 msgstr ""
 
@@ -9537,7 +9545,7 @@ msgstr ""
 msgid "it couldn't be installed: it may be damaged, or the disk full"
 msgstr ""
 
-#: src/standard.rs:354
+#: src/standard.rs:359
 msgid "it couldn't be unpacked: is the disk full?"
 msgstr ""
 
@@ -9568,7 +9576,7 @@ msgid "it ended at the start ({status})"
 msgstr ""
 
 #: src/android.rs:679
-#: src/consoles.rs:657
+#: src/consoles.rs:656
 msgid "it gave no reason"
 msgstr ""
 
@@ -9591,11 +9599,11 @@ msgstr ""
 msgid "it holds neither a UDF nor an ISO 9660 file system"
 msgstr ""
 
-#: src/standard.rs:349
+#: src/standard.rs:354
 msgid "it is a 32-bit game, and this Linux doesn't have what those need: install its 32-bit libraries"
 msgstr ""
 
-#: src/standard.rs:351
+#: src/standard.rs:356
 msgid "it is a Windows program: drop it on Pogue to add it as one"
 msgstr ""
 
@@ -9603,7 +9611,7 @@ msgstr ""
 msgid "it is for other computers"
 msgstr ""
 
-#: src/consoles.rs:1816
+#: src/consoles.rs:1821
 msgid "it isn't in the library any more"
 msgstr ""
 
@@ -9611,7 +9619,7 @@ msgstr ""
 msgid "it isn't made for this kind of processor"
 msgstr ""
 
-#: src/standard.rs:350
+#: src/standard.rs:355
 msgid "it needs a library that isn't on this computer: its log says which"
 msgstr ""
 
@@ -9627,11 +9635,11 @@ msgstr ""
 msgid "it was bought in the console's shop, and its licence file isn't beside it"
 msgstr ""
 
-#: src/standard.rs:348
+#: src/standard.rs:353
 msgid "it was made for another kind of processor than this computer's"
 msgstr ""
 
-#: src/standard.rs:343
+#: src/standard.rs:348
 msgid "it was made for the Nintendo DSi alone, whose games can't be played"
 msgstr ""
 
@@ -9668,7 +9676,7 @@ msgstr ""
 msgid "its disc {file} can't be taken along: the copy has no CD drive"
 msgstr ""
 
-#: src/standard.rs:353
+#: src/standard.rs:358
 msgid "its file can't be marked as a program where it is: move the game to another disk or folder"
 msgstr ""
 
@@ -9676,27 +9684,27 @@ msgstr ""
 msgid "its file set descriptor isn't where the volume says"
 msgstr ""
 
-#: src/consoles/extras.rs:262
+#: src/consoles/extras.rs:395
 #: src/consoles/updates.rs:83
 #: src/playstation.rs:14
 #: src/ps3.rs:233
-#: src/standard.rs:358
+#: src/standard.rs:363
 #: src/xbox.rs:45
 msgid "its files are damaged or incomplete"
 msgstr ""
 
 #: src/playstation.rs:12
-#: src/standard.rs:357
+#: src/standard.rs:362
 #: src/xbox.rs:42
-#: src/xbox360.rs:77
+#: src/xbox360.rs:51
 msgid "its files aren't where they were"
 msgstr ""
 
-#: src/consoles.rs:1825
+#: src/consoles.rs:1830
 msgid "its files aren't where they were: {path}"
 msgstr ""
 
-#: src/standard.rs:355
+#: src/standard.rs:360
 msgid "its files can't be read"
 msgstr ""
 
@@ -9704,7 +9712,7 @@ msgstr ""
 msgid "its files can't be read: check their permissions"
 msgstr ""
 
-#: src/consoles.rs:1867
+#: src/consoles.rs:1872
 #: src/copies.rs:37
 msgid "its files couldn't be made ready: {error}"
 msgstr ""
@@ -9721,15 +9729,15 @@ msgstr ""
 msgid "its partition maps run past their descriptor"
 msgstr ""
 
-#: src/standard.rs:352
+#: src/standard.rs:357
 msgid "its program isn't allowed to run yet: start it from Pogue's library, which asks you"
 msgstr ""
 
-#: src/standard.rs:364
+#: src/standard.rs:369
 msgid "its save couldn't be written: is the disk full?"
 msgstr ""
 
-#: src/standard.rs:363
+#: src/standard.rs:368
 msgid "its save is there but can't be read, so it isn't started"
 msgstr ""
 
@@ -9823,13 +9831,13 @@ msgid "no one answered"
 msgstr ""
 
 #: src/consoles/updates.rs:86
-#: src/consoles.rs:1020
-#: src/consoles.rs:1089
-#: src/consoles.rs:1135
+#: src/consoles.rs:1019
+#: src/consoles.rs:1088
+#: src/consoles.rs:1136
 #: src/playstation.rs:13
-#: src/standard.rs:342
+#: src/standard.rs:347
 #: src/xbox.rs:44
-#: src/xbox360.rs:78
+#: src/xbox360.rs:52
 msgid "no {console} game was found in it"
 msgstr ""
 
@@ -9989,23 +9997,23 @@ msgstr ""
 msgid "the folder you chose"
 msgstr ""
 
-#: src/standard.rs:365
+#: src/standard.rs:370
 msgid "the game can't go on: its log says why"
 msgstr ""
 
 #: src/playstation.rs:23
-#: src/standard.rs:359
+#: src/standard.rs:364
 msgid "the game couldn't be started, or stopped by itself: its log says more"
 msgstr ""
 
-#: src/xbox360.rs:76
+#: src/xbox360.rs:50
 msgid "the game couldn't be started: its files may be damaged or incomplete"
 msgstr ""
 
-#: src/consoles.rs:662
+#: src/consoles.rs:661
 #: src/playstation.rs:24
 #: src/xbox.rs:52
-#: src/xbox360.rs:75
+#: src/xbox360.rs:49
 msgid "the game crashed"
 msgstr ""
 
@@ -10013,7 +10021,7 @@ msgstr ""
 msgid "the game stopped responding"
 msgstr ""
 
-#: src/standard.rs:361
+#: src/standard.rs:366
 msgid "the game wanted more memory than it may have"
 msgstr ""
 
@@ -10022,12 +10030,12 @@ msgid "the game's program isn't in its package"
 msgstr ""
 
 #: src/xbox.rs:49
-#: src/xbox360.rs:79
+#: src/xbox360.rs:53
 msgid "the graphics card can't run it: {console} games need Vulkan"
 msgstr ""
 
 #: src/playstation.rs:20
-#: src/standard.rs:360
+#: src/standard.rs:365
 msgid "the graphics card or its driver is too old for {console} games"
 msgstr ""
 
@@ -10192,7 +10200,7 @@ msgstr ""
 msgid "there isn't enough room in {folder}: it needs {size}"
 msgstr ""
 
-#: src/consoles.rs:542
+#: src/consoles.rs:541
 msgid "there isn't enough room in {folder}: {console} games need {size} free to set up"
 msgstr ""
 
@@ -10236,7 +10244,7 @@ msgstr ""
 msgid "this computer is locked"
 msgstr ""
 
-#: src/standard.rs:356
+#: src/standard.rs:361
 msgid "this computer's Linux is too old to keep such games away from your files, so it isn't started"
 msgstr ""
 
@@ -10260,7 +10268,7 @@ msgstr ""
 msgid "this disc image is damaged or incomplete"
 msgstr ""
 
-#: src/folders.rs:1194
+#: src/folders.rs:1201
 msgid "this disc image is damaged or incomplete, or has no game"
 msgstr ""
 
@@ -10280,8 +10288,8 @@ msgstr ""
 msgid "this file is only a part of the game: use its .xapk, .apks or .apkm"
 msgstr ""
 
-#: src/standard.rs:344
-#: src/standard.rs:413
+#: src/standard.rs:349
+#: src/standard.rs:439
 msgid "this game can't be played yet"
 msgstr ""
 
@@ -10293,11 +10301,11 @@ msgstr ""
 msgid "this game needs newer software of the {console}'s"
 msgstr ""
 
-#: src/standard.rs:345
+#: src/standard.rs:350
 msgid "this game needs the console's own BIOS"
 msgstr ""
 
-#: src/standard.rs:346
+#: src/standard.rs:351
 msgid "this game needs the program of a chip that was in its cartridge"
 msgstr ""
 
@@ -10396,7 +10404,7 @@ msgstr ""
 msgid "uwptool.py {what} failed: {message}"
 msgstr ""
 
-#: src/removal.rs:895
+#: src/removal.rs:906
 msgid "version {slot} is removed"
 msgstr ""
 
@@ -10432,11 +10440,11 @@ msgstr ""
 msgid "what you do in this game couldn't be kept apart from the computer's own files: {error}"
 msgstr ""
 
-#: src/consoles.rs:549
+#: src/consoles.rs:548
 msgid "what {console} games run on can't be downloaded at the moment: try again later"
 msgstr ""
 
-#: src/consoles/extras.rs:257
+#: src/consoles/extras.rs:177
 #: src/consoles/updates.rs:80
 msgid "what {console} games run on has to be updated first: add it again after that"
 msgstr ""
@@ -10445,7 +10453,7 @@ msgstr ""
 msgid "what {console} games run on isn't here"
 msgstr ""
 
-#: src/consoles.rs:1822
+#: src/consoles.rs:1827
 msgid "what {console} games run on isn't here: open Pogue and start it from there"
 msgstr ""
 
@@ -10573,11 +10581,11 @@ msgstr ""
 msgid "{capability}: a restricted capability, which Windows only grants apps the Store allows"
 msgstr ""
 
-#: src/consoles.rs:556
+#: src/consoles.rs:555
 msgid "{console} games are ready to be added"
 msgstr ""
 
-#: src/consoles.rs:391
+#: src/consoles.rs:390
 msgid "{console} games can't be played on this computer yet: what they run on isn't made for {arch} processors."
 msgstr ""
 
@@ -10776,7 +10784,7 @@ msgid "{folder} already exists: choose another folder, or move it away first"
 msgstr ""
 
 #: src/android.rs:1232
-#: src/removal.rs:936
+#: src/removal.rs:947
 msgid "{folder} couldn't be moved to the Trash and stays: {e}"
 msgstr ""
 
@@ -11017,11 +11025,11 @@ msgstr ""
 msgid "{name} is a framework package (a runtime apps depend on), not an app: importing it, so the apps that need it find it."
 msgstr ""
 
-#: src/consoles/extras.rs:75
+#: src/consoles/extras.rs:94
 msgid "{name} is added to {title}"
 msgstr ""
 
-#: src/consoles/extras.rs:76
+#: src/consoles/extras.rs:95
 msgid "{name} is added, but its game isn't in your library yet: {title}"
 msgstr ""
 
@@ -11044,6 +11052,10 @@ msgstr ""
 
 #: src/net/family.rs:523
 msgid "{name} is in arcade mode, where libraries aren't shared."
+msgstr ""
+
+#: src/consoles/extras.rs:92
+msgid "{name} is no newer than {title}: the game starts without it"
 msgstr ""
 
 #: src/uwp.rs:736
@@ -11098,7 +11110,7 @@ msgstr ""
 msgid "{name} wants to send you saves for games you have."
 msgstr ""
 
-#: src/consoles/extras.rs:74
+#: src/consoles/extras.rs:93
 msgid "{name} was made for another edition of {title}: the game starts without it"
 msgstr ""
 
@@ -11139,13 +11151,13 @@ msgid "{name}'s lobby for {title}"
 msgstr ""
 
 #: src/android.rs:954
-#: src/consoles/extras.rs:257
-#: src/consoles/extras.rs:262
+#: src/consoles/extras.rs:390
+#: src/consoles/extras.rs:395
 #: src/consoles/updates.rs:60
-#: src/consoles.rs:1003
-#: src/consoles.rs:1011
-#: src/consoles.rs:1020
-#: src/consoles.rs:1034
+#: src/consoles.rs:1002
+#: src/consoles.rs:1010
+#: src/consoles.rs:1019
+#: src/consoles.rs:1033
 #: src/ui/consoles.rs:98
 #: src/ui/consoles.rs:99
 #: src/ui/folders.rs:93
@@ -11241,7 +11253,7 @@ msgid_plural "{n} games are in the library: {titles}"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/consoles.rs:1075
+#: src/consoles.rs:1074
 msgid "{n} game is in your library"
 msgid_plural "{n} games are in your library"
 msgstr[0] ""
@@ -11344,7 +11356,7 @@ msgid_plural "{n} programs"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/consoles/extras.rs:113
+#: src/consoles/extras.rs:132
 msgid "{n} update or extra content file was added"
 msgid_plural "{n} updates and extra content files were added"
 msgstr[0] ""
@@ -11552,11 +11564,11 @@ msgstr ""
 msgid "{title} is in the library: start it to install Windows"
 msgstr ""
 
-#: src/consoles.rs:1074
+#: src/consoles.rs:1073
 msgid "{title} is in your library"
 msgstr ""
 
-#: src/consoles.rs:1033
+#: src/consoles.rs:1032
 msgid "{title} is installed"
 msgstr ""
 
@@ -11569,13 +11581,13 @@ msgid "{title} is installed."
 msgstr ""
 
 #: src/android.rs:1217
-#: src/removal.rs:861
-#: src/removal.rs:896
+#: src/removal.rs:872
+#: src/removal.rs:907
 msgid "{title} is removed"
 msgstr ""
 
-#: src/removal.rs:861
-#: src/removal.rs:892
+#: src/removal.rs:872
+#: src/removal.rs:903
 msgid "{title} is removed, but not all of its files: {why}"
 msgstr ""
 
@@ -11585,8 +11597,8 @@ msgstr ""
 
 #: src/export/games.rs:28
 #: src/export.rs:156
-#: src/removal.rs:759
-#: src/removal.rs:800
+#: src/removal.rs:763
+#: src/removal.rs:804
 msgid "{title} is running: close it first"
 msgstr ""
 
@@ -11616,7 +11628,7 @@ msgstr ""
 msgid "{title} is still being installed: finish that first"
 msgstr ""
 
-#: src/removal.rs:804
+#: src/removal.rs:808
 #: src/ui/android.rs:244
 msgid "{title} is still in Steam: {e}"
 msgstr ""
@@ -11639,7 +11651,7 @@ msgid "{title} isn't installed yet"
 msgstr ""
 
 #: src/bundle.rs:529
-#: src/removal.rs:834
+#: src/removal.rs:845
 msgid "{title} isn't set up any more"
 msgstr ""
 

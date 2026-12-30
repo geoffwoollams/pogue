@@ -3,7 +3,7 @@
 //!
 //! `downloads_xbox.txt` in xbox-pogue's repository lists the program. Its patches come with it, and it takes the ones
 //! a player puts into `data/patches/` too.
-use crate::consoles::{error_code, last_line, title_key, Console, Known, Options, Part, Runner, RUNTIME};
+use crate::consoles::{error_code, extras, last_line, title_key, Console, Extra, Known, Options, Part, Runner, RUNTIME};
 use std::collections::BTreeMap;
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
@@ -100,6 +100,28 @@ impl Runner for XboxPogue {
     }
     fn copied(&self) -> &'static [&'static str] {
         &["shaders"]
+    }
+
+    fn extras(&self, c: Console, place: &Path) -> Result<Vec<Extra>, String> {
+        extras::anywhere(c, place)
+    }
+    fn takes_update(&self, c: Console, k: &Known, e: &Extra) -> Option<extras::Takes> {
+        extras::fits(c, k, e)
+    }
+    fn start_with(&self, c: Console, k: &Known, _: &Options) -> Result<Vec<OsString>, String> {
+        Ok(extras::given(c, k))
+    }
+    fn takes_in(&self, place: &Path) -> bool {
+        extras::is_dlc(place)
+    }
+    fn is_place_of(&self, place: &Path, id: &str) -> bool {
+        extras::is_dlc_of(place, id)
+    }
+    fn take_in(&self, c: Console, from: &Path, files: &[PathBuf], data: &Path) -> Result<(), String> {
+        extras::take_in(c, from, files, data)
+    }
+    fn installed(&self, data: &Path, k: &Known) -> Vec<PathBuf> {
+        extras::came_with(data, k)
     }
 
     fn kept(&self, _: Console, data: &Path, k: &Known) -> Vec<String> {

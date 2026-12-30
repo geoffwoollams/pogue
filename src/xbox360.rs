@@ -3,8 +3,7 @@
 //!
 //! `downloads_xenia.txt` in xenia-pogue's repository lists the program and `patches`: the game patches xenia's community
 //! keeps (a higher frame rate, no motion blur ...), from their own repository.
-use crate::consoles::{last_line, title_key, Console, Extra, Known, Options, Part, Runner, RUNTIME};
-use serde::Deserialize;
+use crate::consoles::{extras, last_line, title_key, Console, Extra, Known, Options, Part, Runner, RUNTIME};
 use std::collections::BTreeMap;
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
@@ -16,31 +15,6 @@ const EVERYBODYS: &str = "content/0000000000000000";
 const SAVE: &str = "00000001";
 const EXTRA: &str = "00000002";
 const UPDATE: &str = "000B0000";
-
-/// Extra content or an update, as the runner describes it.
-#[derive(Deserialize, Default)]
-#[serde(default)]
-struct Content {
-    kind: String,
-    title_id: String,
-    name: String,
-    game: String,
-    path: PathBuf,
-    file: String,
-    whole: bool,
-    fits: String,
-    exact: bool,
-}
-
-/// What is at a place, and whether it fits the game that is at another. (An older runner doesn't know the command.)
-fn content(c: Console, place: &Path, game: Option<&Path>) -> Result<Vec<Content>, String> {
-    let mut cmd = c.command();
-    cmd.args(["content", "list"]).arg(place);
-    if let Some(g) = game {
-        cmd.arg("--game").arg(g);
-    }
-    c.ask(&mut cmd)
-}
 
 impl Runner for XeniaPogue {
     fn program(&self) -> &'static str {
@@ -83,26 +57,20 @@ impl Runner for XeniaPogue {
 
     fn extras(&self, c: Console, place: &Path) -> Result<Vec<Extra>, String> {
         use std::os::unix::fs::MetadataExt;
-        Ok(content(c, place, None)?.into_iter().map(|x| {
+        Ok(extras::content(c, place, None)?.into_iter().map(|x| {
             let kind = if x.kind == "update" { UPDATE } else { EXTRA };
             let known = x.whole && !x.file.is_empty();
             Extra { place: if known { format!("{EVERYBODYS}/{}/{kind}/{}", x.title_id, x.file) } else { String::new() },
                     disk: x.path.metadata().map_or(0, |m| m.dev()), path: x.path, kind: x.kind, title_id: x.title_id, name: x.name, game: x.game, ..Default::default() }
         }).collect())
     }
-    fn takes_update(&self, c: Console, k: &Known, e: &Extra) -> Option<(bool, bool)> {
-        let all = content(c, &e.path, Some(&k.path)).ok()?;
-        let x = all.first()?;
-        match x.fits.as_str() {
-            "yes" => Some((true, x.exact)),
-            "no" => Some((false, false)),
-            _ => None,
-        }
+    fn takes_update(&self, c: Console, k: &Known, e: &Extra) -> Option<extras::Takes> {
+        extras::fits(c, k, e)
     }
 
     /// Its extra content and updates, from where they are.
     fn start_with(&self, c: Console, k: &Known, _: &Options) -> Result<Vec<OsString>, String> {
-        Ok(c.extras_to_start(k).into_iter().flat_map(|e| ["--content".into(), e.path.into()]).collect())
+        Ok(extras::given(c, k))
     }
 
     /// The discs of one game, dropped one by one, are one game.

@@ -4222,6 +4222,10 @@ msgstr "Ağ üzerinden oyun yok"
 msgid "No network: Windows 3.0's setup finds one in DOSBox-X that isn't there, and warns about it at each start"
 msgstr "Ağ yok: Windows 3.0 kurulumu DOSBox-X'te olmayan bir ağ bulur ve her başlangıçta bununla ilgili uyarır"
 
+#: src/consoles/extras.rs:357
+msgid "No newer than the game, and not used: {names}"
+msgstr "Oyundan daha yeni değil, kullanılmıyor: {names}"
+
 #: src/ui/mod.rs:1375
 msgid "No other UWP games found in ~/Games or Lutris's prefixes."
 msgstr "~/Games veya Lutris'in prefix'lerinde başka UWP oyunu bulunamadı."
@@ -7797,6 +7801,10 @@ msgstr "Yukarı"
 msgid "Update"
 msgstr "Güncelle"
 
+#: src/consoles/extras.rs:58
+msgid "Update ({title})"
+msgstr "Güncelleme ({title})"
+
 #: src/ui/dialogs.rs:1283
 msgid "Update Pogue to {version}"
 msgstr "Pogue'u {version} sürümüne güncelle"
@@ -10825,6 +10833,10 @@ msgstr "{name} bilgisayarı bu bilgisayardan kopyalıyor: {title} (%{percent})"
 #: src/net/family.rs:484
 msgid "{name} is in arcade mode, where libraries aren't shared."
 msgstr "{name} bilgisayarı, kütüphanelerin paylaşılmadığı arcade modunda."
+
+#: src/consoles/extras.rs:75
+msgid "{name} is no newer than {title}: the game starts without it"
+msgstr "{name}, {title} oyunundan daha yeni değil: oyun onsuz başlar"
 
 #: src/uwp.rs:683
 msgid "{name} is not set up"

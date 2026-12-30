@@ -379,8 +379,8 @@ fn offer_in(w: &World, app: &App, slot: Option<&str>) -> Offer {
     }
     if let (Some(c), Some(e)) = (Console::of(g.source), g.extras.first()) {
         let none = || Choice { hidden: true, ..Default::default() };
-        let saves = if c.saves_of_title(&e.title_id).is_empty() { none() } else { Choice::default() };
-        return Offer { files: none(), saves, extras: extra_files(w, &g.title, &g.extras).0, ..Default::default() };
+        let saves = if c.saves_of_title(e.game_id()).is_empty() { none() } else { Choice::default() };
+        return Offer { files: none(), saves, extras: extra_files(w, &g.title, &g.extras, &[]).0, ..Default::default() };
     }
     match bundle::console_game(app) {
         Some((c, k)) => console(w, c, g.native_id(), &k),
@@ -391,7 +391,8 @@ fn offer_in(w: &World, app: &App, slot: Option<&str>) -> Offer {
 
 /// The box for a game's updates and extra content that are used from where they are: not for those another game here has too. All
 /// that doesn't go with this box stays, also in a folder that goes. And whether it can't be told of some whether it is there.
-fn extra_files(w: &World, title: &str, all: &[Extra]) -> (Choice, bool) {
+/// `game`: the files of the game itself.
+fn extra_files(w: &World, title: &str, all: &[Extra], game: &[PathBuf]) -> (Choice, bool) {
     let gone = [std::io::ErrorKind::NotFound, std::io::ErrorKind::NotADirectory];
     let is_here = move |p: &Path| p.symlink_metadata().map_or_else(|e| gone.contains(&e.kind()).then_some(false), |_| Some(true));
     let mut here = BTreeMap::new();
@@ -409,8 +410,8 @@ fn extra_files(w: &World, title: &str, all: &[Extra]) -> (Choice, bool) {
             }
             _ => return (Choice::no(Why::Unsure), true),
         }
-        let own = Own { title: title.into(), files: [trail(&e.path).1].into(), ..Default::default() };
-        let one = choice(w, &own, [e.path.clone()], &|d| own.proof(d));
+        let own = Own { title: title.into(), files: game.iter().map(|p| trail(p).1).collect(), ..Default::default() };
+        let one = choice(w, &own, [e.path.clone()], &|d| own.proof_of_extra(d));
         if one.why == Some(Why::Unsure) {
             return (Choice::no(Why::Unsure), true);
         }
@@ -609,9 +610,12 @@ fn console(w: &World, c: Console, id: &str, k: &Known) -> Offer {
             Err(why) => Choice::no(why),
         }
     };
-    let its: Vec<Extra> = c.known_extras().into_iter().filter(|e| e.is_for(k)).collect();
+    // (what came with it from another computer is in the console's own folder, and has the box for what is installed)
+    let own_data = c.own_data();
+    let its: Vec<Extra> = c.known_extras().into_iter().filter(|e| e.is_for(k) && !e.path.starts_with(&own_data)).collect();
+    let game: Vec<PathBuf> = std::iter::once(&k.path).chain(&k.discs).cloned().collect();
     let unsure;
-    (o.extras, unsure) = extra_files(w, &k.name, &its);
+    (o.extras, unsure) = extra_files(w, &k.name, &its, &game);
     if unsure && !o.files.hidden {
         // (some of it may be among them)
         o.files = Choice::no(Why::Unsure);
@@ -809,7 +813,14 @@ fn remove(ctx: &Ctx, rt: &Runtime, app: &App, slot: Option<&str>, title: &str, t
     let id = app.id();
     let mut program = None;
     let mut left = Vec::new();
-    let emptied: BTreeSet<PathBuf> = go.iter().filter(|t| t.link || !t.path.is_dir()).filter_map(|t| t.path.parent().map(Path::to_path_buf)).collect();
+    let mut emptied: BTreeSet<PathBuf> = go.iter().filter(|t| t.link || !t.path.is_dir()).filter_map(|t| t.path.parent().map(Path::to_path_buf)).collect();
+    // (extra content can be a folder, in some that are only about that: TDATA/54530010/$c)
+    for t in shown.extras.go.iter().filter(|t| ticked.extras && !t.link && t.path.is_dir()) {
+        let about = |d: &&Path| d.file_name().and_then(|n| n.to_str()).is_some_and(|n| n.starts_with('$') || n.eq_ignore_ascii_case("TDATA") || n.len() == 8 && n.chars().all(|c| c.is_ascii_hexdigit()));
+        let up: Vec<&Path> = t.path.ancestors().skip(1).collect();
+        let n = up.iter().take_while(|d| about(d)).count().max(1);
+        emptied.extend(up.into_iter().take(n).map(Path::to_path_buf));
+    }
     // (what is in the folders Pogue has for the games' own things: a console's saves, a Store app's)
     let trash = |p: &Path| -> Result<(), String> {
         let bad = |e: String| cant(p, &e);
@@ -819,9 +830,9 @@ fn remove(ctx: &Ctx, rt: &Runtime, app: &App, slot: Option<&str>, title: &str, t
     if let Some(c) = console {
         ctx.step(t!("Removing {title}", title));
         let native = app.other.as_ref().map(|g| g.native_id().to_string()).unwrap_or_default();
-        if let Some(e) = app.other.as_ref().and_then(|g| g.extras.first()) {
-            crate::extras::put_out(c, &native);
-            left.extend(c.saves_of_title(&e.title_id).iter().filter(|_| ticked.saves).filter_map(|f| trash(f).err()));
+        if let Some((g, e)) = app.other.as_ref().and_then(|g| Some((g, g.extras.first()?))) {
+            crate::extras::put_out(c, &native, &g.extras);
+            left.extend(c.saves_of_title(e.game_id()).iter().filter(|_| ticked.saves).filter_map(|f| trash(f).err()));
         } else {
             let r = c.remove(&native, ticked.saves, ticked.installed, &trash);
             left = r.map_err(|e| t!("Couldn't remove {title}: {e}", title, e))?;
@@ -877,7 +888,7 @@ fn remove(ctx: &Ctx, rt: &Runtime, app: &App, slot: Option<&str>, title: &str, t
         crate::consoles::updates::tidy(c, emptied.iter());
     }
     // (an empty folder a file was in goes too, unless it is more than the game's)
-    for d in emptied {
+    for d in emptied.into_iter().rev() {
         if w.keeps(&d, What::Any).is_none() && !is_link(&d) {
             let _ = std::fs::remove_dir(&d);
         }

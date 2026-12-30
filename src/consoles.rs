@@ -262,9 +262,8 @@ pub trait Runner: Sync {
     fn extras(&self, _: Console, _place: &Path) -> Result<Vec<Extra>, String> {
         Ok(Vec::new())
     }
-    /// Whether this copy of a game takes an update, and whether it was made for its very edition: others can fit too, and give
-    /// way to that one. None: that can't be told.
-    fn takes_update(&self, _: Console, _: &Known, _: &Extra) -> Option<(bool, bool)> {
+    /// Whether this copy of a game takes an update. None: that can't be told.
+    fn takes_update(&self, _: Console, _: &Known, _: &Extra) -> Option<extras::Takes> {
         None
     }
     /// A game that was found, before it is kept: installed first, if it has to be. None: it isn't one of its own.
@@ -1089,6 +1088,8 @@ impl Console {
             Err(e) if e == t!("no {console} game was found in it", console = self.name()) => Vec::new(),
             all => all?,
         };
+        // (an older runner may take extra content for a game)
+        all.retain(|k| detect::content_of(&k.path).or_else(|| detect::content_of(&k.path.join("default.xbe"))).is_none());
         if self == Console::Adventure {
             // (the versions a folder may be, the likeliest first)
             let mut seen = std::collections::HashSet::new();
@@ -1194,7 +1195,8 @@ impl Console {
         };
         let old = all[&id].clone();
         // (`there` knows of a game's first file only)
-        let is_here = |f: &PathBuf| if *f == old.path { there(&id, f) } else { f.exists() };
+        // (nor is extra content a game, as an earlier Pogue thought)
+        let is_here = |f: &PathBuf| if *f == old.path { there(&id, f) && detect::content_of(f).is_none() } else { f.exists() };
         let (here, gone): (Vec<PathBuf>, Vec<PathBuf>) = files(&old).into_iter().partition(is_here);
         if here.is_empty() {
             k.icon = k.icon.or(old.icon);
@@ -1292,7 +1294,10 @@ impl Console {
         // (those that are files of the player's are installed there)
         for e in self.extras_to_start(k) {
             if self.takes_in(Path::new(&e.place)) && !all.iter().any(|a| a.1.eq_ignore_ascii_case(&e.place)) {
-                all.push((e.path, e.place));
+                match e.path.is_dir() {
+                    true => all.extend(crate::bundle::files_in(&e.path).into_iter().map(|(p, r)| (p, format!("{}/{r}", e.place)))),
+                    false => all.push((e.path, e.place)),
+                }
             }
         }
         all
@@ -1356,7 +1361,7 @@ impl Console {
         write_json(&self.games_file(), &all)?;
         drop(one);
         let mut left = Vec::new();
-        crate::extras::put_out(self, &self.base(&k));
+        crate::extras::put_out(self, &self.base(&k), &self.known_extras().into_iter().filter(|e| e.is_for(&k)).collect::<Vec<_>>());
         // (a library folder that has it doesn't bring it back)
         let settings = crate::settings::Settings::load();
         if settings.watch_games_folder || !settings.library_folders.is_empty() {

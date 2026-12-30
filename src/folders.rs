@@ -50,7 +50,7 @@ const SELDOM: Duration = Duration::from_secs(1800);
 const QUIET: Duration = Duration::from_secs(2);
 /// What is remembered is from another way of telling games apart: looked at again. Raise it with every kind of game that
 /// is recognised newly.
-const EDITION: u32 = 4;
+const EDITION: u32 = 5;
 
 /// ... and by what is here to be asked.
 fn edition() -> u32 {
@@ -167,7 +167,7 @@ fn judge(p: &Path, console: Option<&str>) -> What {
     }
     match detect::one(p) {
         // (these are unpacked to the console's hard disk: gigabytes, which is the player's to say)
-        detect::Seen::Games(_) if has_ext(p, "pkg") => What::Install,
+        detect::Seen::Games(all) if has_ext(p, "pkg") && !all.contains(&Console::Psp) => What::Install,
         detect::Seen::Games(all) => all.first().map_or(What::Nothing, |c| What::Game(c.source().key().into())),
         detect::Seen::Bios => What::Bios,
         detect::Seen::Damaged | detect::Seen::Empty => What::Damaged,
@@ -479,6 +479,9 @@ impl Walk<'_> {
         if detect::is_program_name(&name(p)) {
             return tree(p.parent().unwrap_or(p));
         }
+        if detect::is_of_folder(&name(p)) {
+            return tree(p.parent().unwrap_or(p));
+        }
         let mine = kin(&name(p));
         self.beside.iter().filter(|b| b.as_path() == p || !self.many || kin(&name(b)) == mine).cloned().collect()
     }
@@ -542,7 +545,9 @@ impl Walk<'_> {
             }
             // (hidden ones, and what systems and copying programs keep beside files)
             let name = e.file_name().to_string_lossy().to_string();
-            if name.starts_with(['.', '$']) || ["system volume information", "lost+found"].contains(&name.to_lowercase().as_str()) {
+            // (an original Xbox keeps a game's extra content and updates in folders with these names)
+            let content = ["$c", "$u"].iter().any(|n| name.eq_ignore_ascii_case(n));
+            if name.starts_with(['.', '$']) && !content || ["system volume information", "lost+found"].contains(&name.to_lowercase().as_str()) {
                 continue;
             }
             match e.file_type() {
@@ -705,7 +710,9 @@ fn look(mem: &mut Memory, root: &Path, now: i64, scope: &Scope, judge: &mut dyn 
     }
     if mem.edition != edition() {
         // (what the library did with them stays known)
-        mem.places.values_mut().filter(|p| !p.done).for_each(|p| p.what = What::Fresh);
+        // (except for extra content that was taken for a game, and the game it may have been taken for)
+        let wrong: HashSet<String> = mem.places.iter().filter(|(at, p)| p.done && !p.ids.is_empty() && detect::content_of(at).is_some()).flat_map(|(_, p)| p.ids.clone()).collect();
+        mem.places.values_mut().filter(|p| !p.done || p.ids.iter().any(|id| wrong.contains(id))).for_each(|p| p.what = What::Fresh);
         mem.edition = edition();
     }
     let own = [paths::gui_data(), paths::uwp_data()].iter().filter_map(|p| p.canonicalize().ok()).collect();

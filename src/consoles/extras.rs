@@ -5,6 +5,7 @@ use crate::jobs::Ctx;
 use crate::reach::{self, How, Not};
 use crate::util;
 use serde::{Deserialize, Serialize};
+use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
@@ -17,10 +18,13 @@ pub struct Extra {
     pub kind: String,
     /// The game it is for.
     pub title_id: String,
+    /// How the ids of the games start that it is for, when that isn't `title_id`.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub games: Vec<String>,
     pub name: String,
     /// That game's name, when it says that.
     pub game: String,
-    /// Where a runner puts it on the console's hard disk: a path in the data folder.
+    /// Where a runner has it when it isn't the player's own file or folder: a path in the data folder.
     pub place: String,
     /// The disk it is on.
     pub disk: u64,
@@ -32,6 +36,9 @@ pub struct Extra {
     /// It was made for that very edition of the game.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub exact: bool,
+    /// That is because it is no newer than the game. (Otherwise it was made for another edition.)
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub older: bool,
     /// The game was started without it, since it is away: the player knows.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub without: bool,
@@ -51,17 +58,28 @@ pub struct Extra {
 
 impl Extra {
     pub fn is_for(&self, k: &Known) -> bool {
-        self.title_id.eq_ignore_ascii_case(&k.title_id)
+        if self.games.is_empty() {
+            return self.title_id.eq_ignore_ascii_case(&k.title_id);
+        }
+        self.games.iter().any(|g| starts_as(&k.title_id, g))
+    }
+    /// The id that its game goes by as long as that isn't here. (A Wii's content has an id of its own; of several games, the first.)
+    pub fn game_id(&self) -> &str {
+        self.games.first().unwrap_or(&self.title_id)
     }
     pub fn is_update(&self) -> bool {
         self.kind == "update"
     }
-    pub fn title(&self) -> &str {
-        [&self.name, &self.title_id].into_iter().find(|n| !n.trim().is_empty()).map_or("", |n| n.trim())
+    pub fn title(&self) -> String {
+        match self.name.trim() {
+            "" if self.is_update() => t!("Update ({title})", title = self.game_title()),
+            "" => self.title_id.clone(),
+            name => name.into(),
+        }
     }
     /// Its game's name, as far as it says one.
     pub fn game_title(&self) -> &str {
-        [&self.game, &self.title_id].into_iter().find(|n| !n.trim().is_empty()).map_or("", |n| n.trim())
+        [self.game.as_str(), self.game_id()].into_iter().find(|n| !n.trim().is_empty()).map_or("", |n| n.trim())
     }
     /// This copy of the game doesn't take it.
     pub fn is_refused_by(&self, k: &Known) -> bool {
@@ -71,6 +89,7 @@ impl Extra {
     fn added(&self, all: &[Known]) -> String {
         let name = self.title();
         match all.iter().find(|k| self.is_for(k)) {
+            Some(k) if self.is_refused_by(k) && self.older => t!("{name} is no newer than {title}: the game starts without it", name, title = k.name),
             Some(k) if self.is_refused_by(k) => t!("{name} was made for another edition of {title}: the game starts without it", name, title = k.name),
             Some(k) => t!("{name} is added to {title}", name, title = k.name),
             None => t!("{name} is added, but its game isn't in your library yet: {title}", name, title = self.game_title()),
@@ -122,6 +141,119 @@ fn settle(all: &mut [Extra], k: &Known) {
     if all.iter().any(|e| its(e) && e.exact && !e.gone) {
         all.iter_mut().filter(|e| its(e) && !e.exact).for_each(|e| e.gives_way = true);
     }
+}
+
+/// Extra content or an update, as a runner describes it.
+#[derive(Deserialize, Default)]
+#[serde(default)]
+pub struct Content {
+    pub kind: String,
+    pub title_id: String,
+    pub games: Vec<String>,
+    pub name: String,
+    pub game: String,
+    pub path: PathBuf,
+    pub file: String,
+    pub size: u64,
+    pub whole: bool,
+    pub fits: String,
+    /// Made for that very edition of the game, when the runner says so.
+    pub exact: bool,
+    pub why: String,
+}
+
+/// What is at a place, and whether it fits the game that is at another. (An older runner doesn't know the command.)
+pub fn content(c: Console, place: &Path, game: Option<&Path>) -> Result<Vec<Content>, String> {
+    let mut cmd = c.command();
+    cmd.args(["content", "list"]).arg(place);
+    if let Some(g) = game {
+        cmd.arg("--game").arg(g);
+    }
+    c.ask(&mut cmd)
+}
+
+/// The runner that is here doesn't know of extra content.
+fn too_old(c: Console) -> String {
+    t!("what {console} games run on has to be updated first: add it again after that", console = c.name())
+}
+
+/// Whether a game takes an update.
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum Takes {
+    /// It was made for its very edition: others that fit give way to it.
+    Exact,
+    Yes,
+    /// The game is as new.
+    NotNewer,
+    /// It was made for another edition.
+    No,
+}
+
+pub fn fits(c: Console, k: &Known, e: &Extra) -> Option<Takes> {
+    let all = content(c, &e.path, Some(&k.path)).ok()?;
+    let x = all.first()?;
+    match x.fits.as_str() {
+        "yes" if x.exact => Some(Takes::Exact),
+        "yes" => Some(Takes::Yes),
+        "no" if x.why == "not-newer" => Some(Takes::NotNewer),
+        "no" => Some(Takes::No),
+        _ => None,
+    }
+}
+
+/// What a game is started with: each from where it is.
+pub fn given(c: Console, k: &Known) -> Vec<OsString> {
+    c.extras_to_start(k).into_iter().flat_map(|e| ["--content".into(), e.path.into()]).collect()
+}
+
+// Consoles whose runners use them from anywhere, and have no place of their own for them: what comes with a game from
+// another computer is in `dlc/<the game>/` of the data folder, as the player's own are elsewhere.
+const DLC: &str = "dlc";
+
+/// Those at a place.
+pub fn anywhere(c: Console, place: &Path) -> Result<Vec<Extra>, String> {
+    use std::os::unix::fs::MetadataExt;
+    let plain = |s: &str| !s.is_empty() && !s.starts_with('.') && !s.contains('/');
+    Ok(content(c, place, None)?.into_iter().map(|x| {
+        let of = if x.games.is_empty() { x.title_id.clone() } else { x.games.join("-") };
+        let known = x.whole && plain(&x.file) && plain(&of);
+        // (two with the same name are two, unless they are the same)
+        Extra { place: if known { format!("{DLC}/{of}/{}-{}/{}", x.kind, x.size, x.file) } else { String::new() },
+                disk: x.path.metadata().map_or(0, |m| m.dev()), path: x.path, kind: x.kind, title_id: x.title_id, games: x.games, name: x.name, game: x.game, ..Default::default() }
+    }).collect())
+}
+
+/// Whether a place in the data folder is one of theirs, and this game's.
+pub fn is_dlc(place: &Path) -> bool {
+    place.strip_prefix(DLC).is_ok_and(|r| r.components().count() >= 3)
+}
+pub fn is_dlc_of(place: &Path, id: &str) -> bool {
+    let of = place.strip_prefix(DLC).ok().and_then(|r| r.iter().next()?.to_str());
+    of.is_some_and(|all| all.split('-').any(|g| g.eq_ignore_ascii_case(id) || g.len() == 4 && starts_as(id, g)))
+}
+
+/// Put what came with a game there, and keep it for the game.
+pub fn take_in(c: Console, from: &Path, files: &[PathBuf], data: &Path) -> Result<(), String> {
+    files.iter().filter(|f| data.join(f).symlink_metadata().is_err()).try_for_each(|f| super::move_in(&from.join(f), &data.join(f)))?;
+    let mut places: Vec<PathBuf> = files.iter().map(|f| f.iter().take(3).collect()).collect();
+    places.dedup();
+    for p in places {
+        // (they stay there: the same again, with a newer runner, is all it takes)
+        let found = anywhere(c, &data.join(p)).map_err(|_| too_old(c))?;
+        c.keep_extras(&found.into_iter().filter(|e| !e.place.is_empty()).collect::<Vec<_>>())?;
+    }
+    Ok(())
+}
+
+/// What came with this game and no other, to go with it when the player wants that.
+pub fn came_with(data: &Path, k: &Known) -> Vec<PathBuf> {
+    let all = std::fs::read_dir(data.join(DLC)).into_iter().flatten().flatten().map(|e| e.path());
+    all.filter(|p| !file_name(p).contains('-') && is_dlc_of(&Path::new(DLC).join(file_name(p)), &k.title_id)).collect()
+}
+
+/// (an id, or how it starts)
+fn starts_as(id: &str, start: &str) -> bool {
+    !start.is_empty() && id.get(..start.len()).is_some_and(|i| i.eq_ignore_ascii_case(start))
 }
 
 impl Console {
@@ -178,8 +310,8 @@ impl Console {
         if all.iter().any(|e| e.there && e.without) {
             self.change_extras(k, |a| if all.iter().any(|e| e.there && e.path == a.path) { a.without = false });
         }
-        let there = |e: &Extra| all.iter().any(|o| o.there && o.place.eq_ignore_ascii_case(&e.place)) || self.own_data().join(&e.place).is_file();
-        let mut names: Vec<String> = all.iter().filter(|e| !e.there && !e.without && !there(e)).map(|e| e.title().to_string()).collect();
+        let there = |e: &Extra| all.iter().any(|o| o.there && o.place.eq_ignore_ascii_case(&e.place)) || self.own_data().join(&e.place).exists();
+        let mut names: Vec<String> = all.iter().filter(|e| !e.there && !e.without && !there(e)).map(|e| e.title()).collect();
         names.dedup();
         names
     }
@@ -224,7 +356,7 @@ impl Console {
         let before = all.clone();
         for e in found {
             match all.iter_mut().find(|a| a.path == e.path) {
-                Some(a) if a.place == e.place => *a = Extra { asked: a.asked.take(), unfit: a.unfit, exact: a.exact, ..e.clone() },
+                Some(a) if a.place == e.place => *a = Extra { asked: a.asked.take(), unfit: a.unfit, exact: a.exact, older: a.older, ..e.clone() },
                 Some(a) => *a = e.clone(),
                 None => all.push(e.clone()),
             }
@@ -240,11 +372,12 @@ impl Console {
         // (a runner that is asked about a disk that doesn't answer never ends)
         for e in self.all_extras().into_iter().filter(|e| e.there) {
             let Some(k) = games.values().find(|k| e.is_for(k)).filter(|k| waits(&e, k)) else { continue };
-            let Some((takes, exact)) = self.runner().takes_update(self, k, &e) else { continue };
+            let Some(takes) = self.runner().takes_update(self, k, &e) else { continue };
             let _one = lock_games();
             let Ok(mut all) = util::json_to_change::<Vec<Extra>>(&self.extras_file()) else { return };
             if let Some(a) = all.iter_mut().find(|a| a.path == e.path) {
-                (a.asked, a.unfit, a.exact) = (Some(k.path.clone()), !takes, exact);
+                (a.asked, a.unfit) = (Some(k.path.clone()), matches!(takes, Takes::No | Takes::NotNewer));
+                (a.exact, a.older) = (takes == Takes::Exact, takes == Takes::NotNewer);
                 let _ = write_json(&self.extras_file(), &all);
             }
         }
@@ -253,8 +386,8 @@ impl Console {
     /// Those at a place, kept. `alone`: there is no game with them.
     pub(super) fn take_extras(self, ctx: &Ctx, place: &Path, alone: bool, failed: &mut Vec<String>) -> Vec<Extra> {
         let all = self.runner().extras(self, place).unwrap_or_else(|_| {
-            if alone && detect::has_extras(place) {
-                failed.push(t!("{name}: {message}", name = file_name(place), message = t!("what {console} games run on has to be updated first: add it again after that", console = self.name())));
+            if alone && detect::has_extras(self, place) {
+                failed.push(t!("{name}: {message}", name = file_name(place), message = too_old(self)));
             }
             Vec::new()
         });
@@ -265,18 +398,36 @@ impl Console {
             failed.push(e);
             return Vec::new();
         }
+        self.are_no_games(&good);
         good
+    }
+
+    /// An earlier Pogue took some of them for games.
+    fn are_no_games(self, extras: &[Extra]) {
+        let _one = lock_games();
+        let Ok(mut all) = self.games_to_change() else { return };
+        let before = all.len();
+        all.retain(|id, k| {
+            let is = extras.iter().any(|e| k.path == e.path || k.path.parent() == Some(&e.path) && detect::content_of(&k.path).is_some());
+            if is {
+                crate::others::remove_launcher(&format!("{}:{id}", self.source().key()));
+            }
+            !is
+        });
+        if all.len() != before {
+            let _ = write_json(&self.games_file(), &all);
+        }
     }
 
     /// What the player should know about a game's.
     pub fn extra_notes(self, k: &Known) -> Vec<String> {
-        let (mut used, mut away, mut unfit) = (Vec::new(), Vec::new(), Vec::new());
+        let (mut used, mut away, mut unfit, mut older) = (Vec::new(), Vec::new(), Vec::new(), Vec::new());
         let all = self.extras_of(k);
         // (what is there in another place isn't missing)
         let there = |e: &Extra| e.there || e.unsure || all.iter().any(|o| o.there && o.place.eq_ignore_ascii_case(&e.place));
         for e in &all {
-            let to = if e.is_refused_by(k) { &mut unfit } else if there(e) { &mut used } else { &mut away };
-            let name = e.title().to_string();
+            let to = if e.is_refused_by(k) { if e.older { &mut older } else { &mut unfit } } else if there(e) { &mut used } else { &mut away };
+            let name = e.title();
             if !to.contains(&name) {
                 to.push(name);
             }
@@ -289,9 +440,12 @@ impl Console {
             notes.push(t!("These aren't where they were, and the game starts without them: {names}", names = away.join(", ")));
         }
         // (editions of the one that is used have its name)
-        unfit.retain(|n| !used.contains(n));
+        [&mut unfit, &mut older].into_iter().for_each(|all| all.retain(|n| !used.contains(n)));
         if !unfit.is_empty() {
             notes.push(t!("Made for another edition of the game, and not used: {names}", names = unfit.join(", ")));
+        }
+        if !older.is_empty() {
+            notes.push(t!("No newer than the game, and not used: {names}", names = older.join(", ")));
         }
         notes
     }

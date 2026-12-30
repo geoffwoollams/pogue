@@ -539,7 +539,7 @@ impl World {
                     self.uses_listed(&title, p);
                 }
                 for e in extras.iter().filter(|e| e.is_for(k)) {
-                    self.uses(&title, &e.path, false);
+                    self.uses(&title, &e.path, e.path.is_dir());
                 }
                 for p in console_files(c, k).unwrap_or_default().iter().chain(&k.within) {
                     self.uses(&title, p, p.is_dir());

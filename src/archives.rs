@@ -162,8 +162,8 @@ fn any_game(all: &[Entry], console: Option<&str>) -> bool {
     let files = || all.iter().filter(|e| !e.folder && !e.link).map(|e| Path::new(&e.name));
     // these say by their name what they are
     let sure = |f: &Path| ["iso", "chd", "cue", "gdi", "cdi", "rvz", "wbfs", "gcz", "gcm", "wia", "ciso", "cso", "pbp", "ccd", "mds", "nes", "sfc", "smc", "z64", "n64", "v64", "gb",
-                           "gbc", "gba", "nds", "sms", "smd", "swf", "dcr", "apk", "xapk", "appimage"].contains(&ext(f).as_str())
-        || f.file_name().is_some_and(|n| detect::is_program_name(&n.to_string_lossy()) || detect::is_package_name(&n.to_string_lossy()))
+                           "gbc", "gba", "nds", "sms", "smd", "swf", "dcr", "apk", "xapk", "appimage", "edat"].contains(&ext(f).as_str())
+        || f.file_name().is_some_and(|n| detect::is_program_name(&n.to_string_lossy()) || detect::is_package_name(&n.to_string_lossy()) || detect::is_of_folder(&n.to_string_lossy()))
         // the folders an Xbox 360 keeps its packages in, by their kind
         || f.parent().and_then(|d| d.file_name()).is_some_and(|d| ["00000002", "00007000", "000b0000", "000d0000"].iter().any(|k| d.eq_ignore_ascii_case(k)));
     let program = |f: &Path| ["exe", "com", "bat", "msi"].contains(&ext(f).as_str()) && (!wingames::is_helper(f) || wingames::looks_like_installer(f));

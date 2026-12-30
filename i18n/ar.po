@@ -4290,6 +4290,10 @@ msgstr "من دون لعب عبر الشبكة"
 msgid "No network: Windows 3.0's setup finds one in DOSBox-X that isn't there, and warns about it at each start"
 msgstr "من دون شبكة: يعثر إعداد Windows 3.0 في DOSBox-X على شبكة غير موجودة، ويحذّر منها عند كل بدء"
 
+#: src/consoles/extras.rs:357
+msgid "No newer than the game, and not used: {names}"
+msgstr "ليست أحدث من اللعبة، ولا تُستخدم: {names}"
+
 #: src/ui/mod.rs:1375
 msgid "No other UWP games found in ~/Games or Lutris's prefixes."
 msgstr "لم يُعثر على ألعاب UWP أخرى في ~/Games أو بادئات Lutris."
@@ -7913,6 +7917,10 @@ msgstr "سهم لأعلى"
 msgid "Update"
 msgstr "تحديث"
 
+#: src/consoles/extras.rs:58
+msgid "Update ({title})"
+msgstr "تحديث ({title})"
+
 #: src/ui/dialogs.rs:1283
 msgid "Update Pogue to {version}"
 msgstr "تحديث Pogue إلى {version}"
@@ -10961,6 +10969,10 @@ msgstr "ينسخ الكمبيوتر {name} لعبة {title} من هذا الكم
 #: src/net/family.rs:484
 msgid "{name} is in arcade mode, where libraries aren't shared."
 msgstr "الكمبيوتر {name} في وضع الصالة، حيث لا تُشارك المكتبات."
+
+#: src/consoles/extras.rs:75
+msgid "{name} is no newer than {title}: the game starts without it"
+msgstr "{name} ليس أحدث من {title}: ستبدأ اللعبة من دونه"
 
 #: src/uwp.rs:683
 msgid "{name} is not set up"

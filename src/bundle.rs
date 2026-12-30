@@ -363,7 +363,7 @@ fn portable(g: &WinGame, root: &Path) -> WinGame {
 }
 
 /// Every file under a folder (links to files followed, links to folders left out), with its path in the folder.
-fn files_in(dir: &Path) -> Vec<(PathBuf, String)> {
+pub(crate) fn files_in(dir: &Path) -> Vec<(PathBuf, String)> {
     let mut out = Vec::new();
     fn walk(dir: &Path, rel: &str, out: &mut Vec<(PathBuf, String)>) {
         let Ok(rd) = std::fs::read_dir(dir) else { return };

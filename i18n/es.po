@@ -4223,6 +4223,10 @@ msgstr "Sin juego en red"
 msgid "No network: Windows 3.0's setup finds one in DOSBox-X that isn't there, and warns about it at each start"
 msgstr "Sin red: el instalador de Windows 3.0 encuentra una en DOSBox-X que no existe, y avisa de ella en cada inicio"
 
+#: src/consoles/extras.rs:357
+msgid "No newer than the game, and not used: {names}"
+msgstr "No son más recientes que el juego, y no se usan: {names}"
+
 #: src/ui/mod.rs:1375
 msgid "No other UWP games found in ~/Games or Lutris's prefixes."
 msgstr "No se encontraron otros juegos UWP en ~/Games ni en los prefijos de Lutris."
@@ -7798,6 +7802,10 @@ msgstr "Arriba"
 msgid "Update"
 msgstr "Actualizar"
 
+#: src/consoles/extras.rs:58
+msgid "Update ({title})"
+msgstr "Actualización ({title})"
+
 #: src/ui/dialogs.rs:1283
 msgid "Update Pogue to {version}"
 msgstr "Actualizar Pogue a {version}"
@@ -10826,6 +10834,10 @@ msgstr "{name} está copiando {title} de este equipo ({percent} %)"
 #: src/net/family.rs:484
 msgid "{name} is in arcade mode, where libraries aren't shared."
 msgstr "{name} está en modo arcade, donde las bibliotecas no se comparten."
+
+#: src/consoles/extras.rs:75
+msgid "{name} is no newer than {title}: the game starts without it"
+msgstr "{name} no es más reciente que {title}: el juego se inicia sin él"
 
 #: src/uwp.rs:683
 msgid "{name} is not set up"

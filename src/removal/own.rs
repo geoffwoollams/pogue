@@ -324,6 +324,19 @@ impl Own {
         Ok(Proof { also: more, ..Default::default() })
     }
 
+    /// The same for a folder that is extra content or an update, as its runner says: it goes whole, but not with a game in it.
+    pub fn proof_of_extra(&self, d: &Path) -> Result<Proof, Why> {
+        let all = walk(d, &self.not).ok_or(Why::Unsure)?;
+        let strange = all.iter().skip(1).any(|(p, is_dir)| *is_dir && is_no_part(&name_of(p)));
+        let files: Vec<&PathBuf> = all.iter().filter(|x| !x.1).map(|x| &x.0).collect();
+        // (which end like the PSP's games)
+        let is_psps = |p: &Path| ["PBOOT.PBP", "PARAM.PBP"].iter().any(|n| name_of(p).eq_ignore_ascii_case(n));
+        if strange || files.iter().any(|p| self.files.contains(*p)) || !self.others(d, files.into_iter().filter(|p| !is_psps(p)), false).is_empty() {
+            return Err(Why::General);
+        }
+        Ok(Proof::default())
+    }
+
     /// Whether a folder has its program's name.
     fn is_named(&self, d: &Path) -> bool {
         let name = name_of(d);

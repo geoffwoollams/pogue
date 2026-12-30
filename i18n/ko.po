@@ -4205,6 +4205,10 @@ msgstr "네트워크 플레이 없음"
 msgid "No network: Windows 3.0's setup finds one in DOSBox-X that isn't there, and warns about it at each start"
 msgstr "네트워크 없음: Windows 3.0 설치 프로그램이 DOSBox-X에서 실제로 없는 네트워크를 찾아내 시작할 때마다 경고합니다"
 
+#: src/consoles/extras.rs:357
+msgid "No newer than the game, and not used: {names}"
+msgstr "게임보다 새롭지 않아 사용하지 않음: {names}"
+
 #: src/ui/mod.rs:1375
 msgid "No other UWP games found in ~/Games or Lutris's prefixes."
 msgstr "~/Games나 Lutris 프리픽스에서 다른 UWP 게임을 찾지 못했습니다."
@@ -7768,6 +7772,10 @@ msgstr "위"
 msgid "Update"
 msgstr "업데이트"
 
+#: src/consoles/extras.rs:58
+msgid "Update ({title})"
+msgstr "업데이트({title})"
+
 #: src/ui/dialogs.rs:1283
 msgid "Update Pogue to {version}"
 msgstr "Pogue를 {version}(으)로 업데이트"
@@ -10791,6 +10799,10 @@ msgstr "{name}에서 이 컴퓨터의 {title}을(를) 복사하는 중({percent}
 #: src/net/family.rs:484
 msgid "{name} is in arcade mode, where libraries aren't shared."
 msgstr "{name}은(는) 아케이드 모드입니다. 이 모드에서는 라이브러리를 공유하지 않습니다."
+
+#: src/consoles/extras.rs:75
+msgid "{name} is no newer than {title}: the game starts without it"
+msgstr "{name}은(는) {title}보다 새롭지 않습니다. 게임은 이것 없이 시작됩니다"
 
 #: src/uwp.rs:683
 msgid "{name} is not set up"

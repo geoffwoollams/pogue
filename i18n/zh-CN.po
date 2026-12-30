@@ -4205,6 +4205,10 @@ msgstr "不联机"
 msgid "No network: Windows 3.0's setup finds one in DOSBox-X that isn't there, and warns about it at each start"
 msgstr "不使用网络：Windows 3.0 的安装程序会误以为 DOSBox-X 中有网络，并在每次启动时发出警告"
 
+#: src/consoles/extras.rs:357
+msgid "No newer than the game, and not used: {names}"
+msgstr "不比游戏新，未使用：{names}"
+
 #: src/ui/mod.rs:1375
 msgid "No other UWP games found in ~/Games or Lutris's prefixes."
 msgstr "在 ~/Games 或 Lutris 的前缀中未找到其他 UWP 游戏。"
@@ -7768,6 +7772,10 @@ msgstr "上"
 msgid "Update"
 msgstr "更新"
 
+#: src/consoles/extras.rs:58
+msgid "Update ({title})"
+msgstr "更新（{title}）"
+
 #: src/ui/dialogs.rs:1283
 msgid "Update Pogue to {version}"
 msgstr "将 Pogue 更新到 {version}"
@@ -10791,6 +10799,10 @@ msgstr "{name} 正在从这台电脑复制 {title}（{percent}%）"
 #: src/net/family.rs:484
 msgid "{name} is in arcade mode, where libraries aren't shared."
 msgstr "{name} 处于街机模式，此模式下不共享游戏库。"
+
+#: src/consoles/extras.rs:75
+msgid "{name} is no newer than {title}: the game starts without it"
+msgstr "{name} 不比 {title} 新：游戏启动时不会使用它"
 
 #: src/uwp.rs:683
 msgid "{name} is not set up"

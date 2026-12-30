@@ -4222,6 +4222,10 @@ msgstr "नेटवर्क पर खेलना बंद"
 msgid "No network: Windows 3.0's setup finds one in DOSBox-X that isn't there, and warns about it at each start"
 msgstr "नेटवर्क बंद: Windows 3.0 के सेटअप को DOSBox-X में ऐसा नेटवर्क मिलता है जो है ही नहीं, और वह हर बार शुरू होने पर इसकी चेतावनी देता है"
 
+#: src/consoles/extras.rs:357
+msgid "No newer than the game, and not used: {names}"
+msgstr "गेम से नए नहीं हैं, इसलिए इस्तेमाल नहीं होते: {names}"
+
 #: src/ui/mod.rs:1375
 msgid "No other UWP games found in ~/Games or Lutris's prefixes."
 msgstr "~/Games या Lutris के प्रीफ़िक्स में कोई और UWP गेम नहीं मिला."
@@ -7797,6 +7801,10 @@ msgstr "ऊपर"
 msgid "Update"
 msgstr "अपडेट करें"
 
+#: src/consoles/extras.rs:58
+msgid "Update ({title})"
+msgstr "अपडेट ({title})"
+
 #: src/ui/dialogs.rs:1283
 msgid "Update Pogue to {version}"
 msgstr "Pogue को {version} पर अपडेट करें"
@@ -10825,6 +10833,10 @@ msgstr "{title} को {name} पर इस कंप्यूटर से क�
 #: src/net/family.rs:484
 msgid "{name} is in arcade mode, where libraries aren't shared."
 msgstr "{name} आर्केड मोड में है, जहाँ लाइब्रेरी शेयर नहीं होतीं."
+
+#: src/consoles/extras.rs:75
+msgid "{name} is no newer than {title}: the game starts without it"
+msgstr "{name} {title} से नया नहीं है: गेम इसके बिना शुरू होता है"
 
 #: src/uwp.rs:683
 msgid "{name} is not set up"

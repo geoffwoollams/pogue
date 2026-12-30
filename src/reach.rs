@@ -69,7 +69,7 @@ pub struct At {
 
 fn at(p: &Path) -> At {
     if let Ok(m) = p.metadata() {
-        return At { here: m.is_file(), disk: m.dev(), beside: false };
+        return At { here: m.is_file() || m.is_dir(), disk: m.dev(), beside: false };
     }
     let disk = p.ancestors().skip(1).find_map(|a| { beat(); a.metadata().ok() }).map_or(0, |m| m.dev());
     beat();

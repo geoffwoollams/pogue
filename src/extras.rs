@@ -9,28 +9,34 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 use std::sync::Mutex;
 
-/// What the game of one is called by, as when it is there itself.
+/// What the game of one is called by, as when it is there itself. (All that a Wii's says is how the game's id starts.)
 fn game_of(c: Console, e: &Extra) -> String {
-    c.base(&Known { title_id: e.title_id.clone(), name: e.game.clone(), ..Default::default() })
+    c.base(&Known { title_id: e.game_id().into(), name: e.game.clone(), ..Default::default() })
 }
 
 /// The games' entries for these, without the games that were taken out of the library.
 fn entries(c: Console, all: &[Extra], out: &BTreeSet<(String, String)>) -> Vec<Game> {
     let mut games: BTreeMap<String, Vec<Extra>> = BTreeMap::new();
     // (one that doesn't say whose it is belongs to nothing)
-    for e in all.iter().filter(|e| !e.title_id.trim().is_empty()) {
-        let of = games.entry(game_of(c, e)).or_default();
+    let key = c.source().key();
+    let mut all: Vec<(String, &Extra)> = all.iter().filter(|e| !e.title_id.trim().is_empty()).map(|e| (game_of(c, e), e)).filter(|(id, _)| !out.contains(&(key.to_string(), id.clone()))).collect();
+    // (what several games share is in one entry, and that is another's of theirs if there is one)
+    all.sort_by_key(|(_, e)| e.games.len());
+    for (id, e) in all {
+        let its = e.games.iter().map(|g| game_of(c, &Extra { games: vec![g.clone()], ..e.clone() })).find(|g| games.contains_key(g));
+        let of = games.entry(its.unwrap_or(id)).or_default();
         if !of.iter().any(|o| o.path == e.path) {
             of.push(e.clone());
         }
     }
-    let key = c.source().key();
-    games.into_iter().filter(|(id, _)| !out.contains(&(key.to_string(), id.clone()))).map(|(id, mut extras)| {
+    // (the only ones of these with such are the Wii's)
+    let system = if c == Console::Nintendo { "wii" } else { "" };
+    games.into_iter().map(|(id, mut extras)| {
         extras.sort_by_cached_key(|e| (e.title().to_lowercase(), e.path.clone()));
         let name = extras.iter().map(|e| e.game.trim()).find(|n| !n.is_empty());
-        let title = name.map_or_else(|| t!("Unknown game ({id})", id = extras[0].title_id), str::to_string);
+        let title = name.map_or_else(|| t!("Unknown game ({id})", id = extras[0].game_id()), str::to_string);
         let dir = extras[0].path.parent().map(PathBuf::from);
-        Game { extras, dir, ..c.to_game(&id, &Known { name: title, ..Default::default() }) }
+        Game { extras, dir, ..c.to_game(&id, &Known { name: title, system: system.into(), ..Default::default() }) }
     }).collect()
 }
 
@@ -67,9 +73,14 @@ fn file() -> PathBuf {
     paths::gui_data().join("folders").join("extras.json")
 }
 
-/// The player took this game, or its entry, out of the library.
-pub fn put_out(c: Console, base: &str) {
-    Out::change(|all| all.insert((c.source().key().into(), base.into())));
+/// The player took this game, or its entry, out of the library, and these are its extra content and updates.
+pub fn put_out(c: Console, base: &str, its: &[Extra]) {
+    let ids: BTreeSet<String> = its.iter().map(|e| game_of(c, e)).chain([base.to_string()]).collect();
+    Out::change(|all| {
+        let before = all.len();
+        all.extend(ids.into_iter().map(|id| (c.source().key().to_string(), id)));
+        all.len() != before
+    });
 }
 
 /// The player lets all come back.
@@ -112,6 +123,18 @@ mod tests {
         let game = Known { title_id: "425307DB".into(), name: "Paper Boats".into(), ..Default::default() };
         assert_eq!(c.base(&game), "425307db");
         assert_eq!(entries(c, &all, &[("xbox360".into(), c.base(&game))].into()).len(), 1);
+        // a Wii's says how the game's id starts; what is for several is in the entry that one of them has
+        let c = Console::Nintendo;
+        let of = |path: &str, games: &[&str]| Extra { games: games.iter().map(|g| g.to_string()).collect(), ..extra(path, "sZAE", path, "") };
+        let all = [of("/g/a", &["SZAE", "SZBE"]), of("/g/b", &["SZBE"]), of("/g/c", &["WTSP"])];
+        let is = |out: &[(&str, &str)]| {
+            let out = out.iter().map(|(a, b)| (a.to_string(), b.to_string())).collect();
+            entries(c, &all, &out).iter().map(|g| (g.id.clone(), g.title.clone(), g.extras.len())).collect::<Vec<_>>()
+        };
+        let one = |id: &str, name: &str, n| (format!("gamecube:{id}"), format!("Unknown game ({name})"), n);
+        assert_eq!(is(&[]), [one("szbe", "SZAE", 2), one("wtsp", "WTSP", 1)]);
+        assert_eq!(is(&[("gamecube", "szae"), ("gamecube", "szbe")]), [one("wtsp", "WTSP", 1)]);
+        assert_eq!(is(&[("gamecube", "szbe")])[0], one("szae", "SZAE", 1));
         // and it can't be played
         let apps: Vec<crate::apps::App> = got.iter().map(crate::others::to_app).collect();
         assert!(apps.iter().all(|a| crate::playable::why(a) == Some(crate::playable::Why::Extras)));

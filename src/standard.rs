@@ -1,7 +1,7 @@
 //! The runners that all speak alike: Nintendo's and Sega's consoles, the PlayStation's handheld, classic adventures, Flash
 //! and Linux games. What each has is a table here; what is the same for every console is in consoles.rs, and what a file
 //! was made for in consoles/system.rs.
-use crate::consoles::{chosen, error_code, Choice, Console, Known, Options, Part, Runner, When, OFF, ON, RUNTIME};
+use crate::consoles::{chosen, error_code, extras, Choice, Console, Extra, Known, Options, Part, Runner, When, OFF, ON, RUNTIME};
 use crate::playstation::{self as ps, MEMORY_CARDS, RESOLUTION, RUMBLE, SHOW_FPS, SIZES, FAST_LOADING};
 use serde::Deserialize;
 use std::collections::BTreeMap;
@@ -267,6 +267,11 @@ impl Standard {
         !matches!(self.console, Console::Nintendo | Console::Linux)
     }
 
+    /// Its games have updates or extra content in files of their own.
+    fn has_extras(&self) -> bool {
+        matches!(self.console, Console::Nintendo | Console::Psp)
+    }
+
     /// What a Linux game saves in its own folder, `top`, whatever home it has.
     pub fn beside(&self, k: &Known, top: &Path) -> Vec<PathBuf> {
         let mut cmd = self.console.command();
@@ -400,6 +405,27 @@ impl Runner for Standard {
     }
     fn kept(&self, _: Console, data: &Path, k: &Known) -> Vec<String> {
         self.known_saves(data, k)
+    }
+    fn extras(&self, c: Console, place: &Path) -> Result<Vec<Extra>, String> {
+        if self.has_extras() { extras::anywhere(c, place) } else { Ok(Vec::new()) }
+    }
+    fn takes_update(&self, c: Console, k: &Known, e: &Extra) -> Option<extras::Takes> {
+        extras::fits(c, k, e)
+    }
+    fn start_with(&self, c: Console, k: &Known, _: &Options) -> Result<Vec<OsString>, String> {
+        Ok(extras::given(c, k))
+    }
+    fn takes_in(&self, place: &Path) -> bool {
+        self.has_extras() && extras::is_dlc(place)
+    }
+    fn is_place_of(&self, place: &Path, id: &str) -> bool {
+        extras::is_dlc_of(place, id)
+    }
+    fn take_in(&self, c: Console, from: &Path, files: &[PathBuf], data: &Path) -> Result<(), String> {
+        extras::take_in(c, from, files, data)
+    }
+    fn installed(&self, data: &Path, k: &Known) -> Vec<PathBuf> {
+        extras::came_with(data, k)
     }
     fn shared(&self) -> &'static [&'static str] {
         self.shared

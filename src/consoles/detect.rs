@@ -34,7 +34,7 @@ pub enum Seen {
 const BY_PROGRAM: [(&str, &[u8], Console); 2] = [("default.xex", b"XEX", Console::Xbox360), ("default.xbe", b"XBEH", Console::Xbox)];
 
 /// In a folder, only files with one of these names are opened as disc images.
-const IMAGES: [&str; 14] = ["iso", "xiso", "cci", "chd", "cue", "bin", "img", "mds", "mdf", "m3u", "pbp", "cso", "zso", "pkg"];
+const IMAGES: [&str; 16] = ["iso", "xiso", "cci", "chd", "cue", "bin", "img", "mds", "mdf", "m3u", "pbp", "cso", "zso", "pkg", "edat", "xbx"];
 /// How deep, and at how many files and folders, a folder is looked through.
 pub const DEEPEST: u32 = 12;
 pub const MOST_FILES: u32 = 50_000;
@@ -114,6 +114,9 @@ fn file(p: &Path) -> Seen {
         return File::open(&t.file).map_or(Seen::Other, |mut f| playstation_disc(&mut f, &[(t.start, t.stride, t.offset)]));
     }
     if let Some(c) = program(p) {
+        return Seen::Games(vec![c]);
+    }
+    if let Some(c) = content_of(p) {
         return Seen::Games(vec![c]);
     }
     let Ok(mut f) = File::open(p) else { return Seen::Other };
@@ -420,9 +423,81 @@ fn is_extra(f: &mut File) -> bool {
     f.seek(SeekFrom::Start(0x344)).and_then(|_| f.read_exact(&mut kind)).is_ok() && [2, 0xB0000].contains(&u32::from_be_bytes(kind))
 }
 
-/// Whether this is extra content or an update, or a folder that has only packages of the Xbox 360's.
-pub fn has_extras(p: &Path) -> bool {
+/// Whether this is extra content or an update for a console's games, or a folder with some. (A folder of the Xbox 360's has
+/// only packages.)
+pub fn has_extras(c: Console, p: &Path) -> bool {
+    if c != Console::Xbox360 {
+        return if p.is_dir() { crate::bundle::files_in(p).iter().any(|(f, _)| content_of(f) == Some(c)) } else { content_of(p) == Some(c) };
+    }
     p.is_dir() || File::open(p).is_ok_and(|mut f| is_extra(&mut f))
+}
+
+/// The console for whose games this file is extra content or an update, or the part of a folder with some that says so: the
+/// original Xbox's, the PlayStation handheld's and the Wii's. (The Xbox 360's have no name to go by.)
+pub fn content_of(p: &Path) -> Option<Console> {
+    let name = p.file_name()?.to_string_lossy().to_lowercase();
+    let starts = |at: u64, magic: &[u8]| {
+        let mut b = vec![0u8; magic.len()];
+        p.is_file() && File::open(p).ok().and_then(|mut f| Disc::read(&mut f, at, &mut b)).is_some() && b == magic
+    };
+    match name.rsplit_once('.')?.1 {
+        "xbx" => (name == ABOUT_CONTENT && starts(0x14, b"XCSF")).then_some(Console::Xbox),
+        // (an update has the name of a game's program)
+        "xbe" => (name == "default.xbe" && p.parent().and_then(|d| d.file_name()).is_some_and(|d| d.eq_ignore_ascii_case("$u")) && starts(0, b"XBEH")).then_some(Console::Xbox),
+        "pbp" => (["pboot.pbp", "param.pbp"].contains(&name.as_str()) && starts(0, b"\0PBP")).then_some(Console::Psp),
+        "edat" => starts(0, b"\0PSPEDAT").then_some(Console::Psp),
+        "pkg" => is_psp_package(p).then_some(Console::Psp),
+        "wad" => (wad_kind(p) == Some(0x10005)).then_some(Console::Nintendo),
+        _ => None,
+    }
+}
+
+/// What describes extra content of the original Xbox's, in its folder.
+const ABOUT_CONTENT: &str = "contentmeta.xbx";
+
+/// Whether a file with this name says what the whole folder is that it is in.
+pub fn is_of_folder(name: &str) -> bool {
+    [ABOUT_CONTENT, "pboot.pbp", "param.pbp"].iter().any(|n| name.eq_ignore_ascii_case(n))
+}
+
+/// A package for the PlayStation's handheld: there are others with this start, for other consoles.
+fn is_psp_package(p: &Path) -> bool {
+    let look = || {
+        let mut f = File::open(p).ok().filter(|_| p.is_file())?;
+        let mut head = [0u8; 0xE8];
+        Disc::read(&mut f, 0, &mut head)?;
+        let be = |b: &[u8]| u32::from_be_bytes([b[0], b[1], b[2], b[3]]);
+        if !head.starts_with(b"\x7fPKG") || head[6..8] != [0, 2] || head[0xE7] & 7 != 1 {
+            return None;
+        }
+        // (a list of what is said about it: a number, a size and that many bytes)
+        let mut at = u64::from(be(&head[8..]));
+        for _ in 0..be(&head[12..]).min(64) {
+            let mut one = [0u8; 12];
+            Disc::read(&mut f, at, &mut one)?;
+            if be(&one) == 2 {
+                return Some(be(&one[8..]) == 7);
+            }
+            at += 8 + u64::from(be(&one[4..]));
+        }
+        None
+    };
+    look() == Some(true)
+}
+
+/// What kind of thing a Wii's .wad is: the first half of its title's number.
+fn wad_kind(p: &Path) -> Option<u32> {
+    let mut f = File::open(p).ok().filter(|_| p.is_file())?;
+    let mut head = [0u8; 32];
+    Disc::read(&mut f, 0, &mut head)?;
+    let be = |at: usize| u32::from_be_bytes([head[at], head[at + 1], head[at + 2], head[at + 3]]);
+    if be(0) != 32 || !(head[4..].starts_with(b"Is") || head[4..].starts_with(b"ib")) {
+        return None;
+    }
+    let before: u64 = [8, 12, 16].iter().map(|at| u64::from(be(*at)).next_multiple_of(64)).sum();
+    let mut kind = [0u8; 4];
+    Disc::read(&mut f, 64 + before + 0x18C, &mut kind)?;
+    Some(u32::from_be_bytes(kind))
 }
 
 fn u32_at(b: &[u8], at: usize) -> Option<u32> {
