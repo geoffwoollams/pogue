@@ -47,18 +47,20 @@ struct Item {
     path: PathBuf,
     size: u64,
     ino: u64,
+    /// (a file system may give a new file the number of the one that was deleted just before)
+    changed: Option<SystemTime>,
 }
 
 impl Item {
     fn of(path: &Path) -> Option<Item> {
         let m = std::fs::symlink_metadata(path).ok().filter(|m| m.is_file() && m.len() > 0)?;
-        Some(Item { path: path.into(), size: m.len(), ino: m.ino() })
+        Some(Item { path: path.into(), size: m.len(), ino: m.ino(), changed: m.modified().ok() })
     }
     /// Opened, if it is still that file: never through a link, and nothing that blocks.
     fn open(&self) -> Option<std::fs::File> {
         let f = std::fs::File::options().read(true).custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK).open(&self.path).ok()?;
         let m = f.metadata().ok().filter(|m| m.is_file())?;
-        (m.len() == self.size && m.ino() == self.ino).then_some(f)
+        (m.len() == self.size && m.ino() == self.ino && m.modified().ok() == self.changed).then_some(f)
     }
 }
 
