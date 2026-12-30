@@ -11,7 +11,7 @@ use crate::{
 use emath::{NumExt as _, OrderedFloat};
 
 #[cfg(feature = "default_fonts")]
-use epaint_default_fonts::{EMOJI_ICON, HACK_REGULAR, NOTO_EMOJI_REGULAR, UBUNTU_LIGHT};
+use epaint_default_fonts::{EMOJI_ICON, HACK_REGULAR, NOTO_EMOJI_REGULAR};
 
 // ----------------------------------------------------------------------------
 
@@ -332,11 +332,6 @@ impl Default for FontDefinitions {
             })),
         );
 
-        font_data.insert(
-            "Ubuntu-Light".to_owned(),
-            Arc::new(FontData::from_static(UBUNTU_LIGHT)),
-        );
-
         // Bigger emojis, and more. <http://jslegers.github.io/emoji-icon-font/>:
         font_data.insert(
             "emoji-icon-font".to_owned(),
@@ -350,7 +345,6 @@ impl Default for FontDefinitions {
             FontFamily::Monospace,
             vec![
                 "Hack".to_owned(),
-                "Ubuntu-Light".to_owned(), // fallback for √ etc
                 "NotoEmoji-Regular".to_owned(),
                 "emoji-icon-font".to_owned(),
             ],
@@ -358,7 +352,6 @@ impl Default for FontDefinitions {
         families.insert(
             FontFamily::Proportional,
             vec![
-                "Ubuntu-Light".to_owned(),
                 "NotoEmoji-Regular".to_owned(),
                 "emoji-icon-font".to_owned(),
             ],
@@ -388,7 +381,6 @@ impl FontDefinitions {
     #[cfg(feature = "default_fonts")]
     pub fn builtin_font_names() -> &'static [&'static str] {
         &[
-            "Ubuntu-Light",
             "NotoEmoji-Regular",
             "emoji-icon-font",
             "Hack",

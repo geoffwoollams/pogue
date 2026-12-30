@@ -497,8 +497,8 @@ mod glyph_tests {
     /// Every badge glyph is in the fonts Pogue draws with, so none shows as an empty box.
     #[test]
     fn badge_glyphs_exist() {
-        use eframe::egui::{FontDefinitions, FontId};
-        let f = eframe::egui::epaint::text::Fonts::new(1.0, 2048, FontDefinitions::default());
+        use eframe::egui::FontId;
+        let f = eframe::egui::epaint::text::Fonts::new(1.0, 2048, crate::ui::plain_fonts());
         for v in ["activity", "alarm", "alert", "attention", "available", "away", "busy", "error",
                   "newMessage", "paused", "playing", "unavailable"] {
             let (g, _) = super::badge_text(v).unwrap();

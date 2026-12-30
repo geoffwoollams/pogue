@@ -273,7 +273,10 @@ fn definitions() -> egui::FontDefinitions {
         let weight = if name == body.0 { "regular" } else { "bold" };
         let mut chain = vec![name.to_string(), format!("{}-{weight}", NAMES.0)];
         chain.extend(fallback.iter().cloned());
-        fonts.families.insert(family, with_noto(chain, weight));
+        let mut chain = with_noto(chain, weight);
+        // (it has √ and other signs that none of them has)
+        chain.push("Hack".into());
+        fonts.families.insert(family, chain);
     }
     // egui's monospace stays
     let mut mono = fonts.families.get(&FontFamily::Monospace).cloned().unwrap_or_default();
@@ -347,6 +350,24 @@ mod tests {
         assert!(WAITING.lock().unwrap().is_empty());
         for_names(&ctx, ["\u{17d}ofie"]);
         assert!(WAITING.lock().unwrap().is_empty());
+    }
+
+    /// scripts/crate-licenses.py goes by this too.
+    #[test]
+    fn ubuntu_light_is_left_out() {
+        let fonts = definitions();
+        assert!(!fonts.font_data.keys().chain(fonts.families.values().flatten()).any(|n| n.contains("Ubuntu")));
+        // the first of each has the letters, and every font named is there
+        for (family, names) in &fonts.families {
+            assert!(names.iter().all(|n| fonts.font_data.contains_key(n)), "{family:?}");
+            let first = ab_glyph::FontRef::try_from_slice(&fonts.font_data[&names[0]].font).unwrap();
+            assert!(ab_glyph::Font::glyph_id(&first, 'a').0 != 0, "{family:?}");
+            // names and titles may have any of these
+            for c in "∂∆∏∑∕∙√∫µ¬†‡₹Ωλ".chars() {
+                let has = |n: &String| ab_glyph::Font::glyph_id(&ab_glyph::FontRef::try_from_slice(&fonts.font_data[n].font).unwrap(), c).0 != 0;
+                assert!(names.iter().any(has), "{c} {family:?}");
+            }
+        }
     }
 
     #[test]

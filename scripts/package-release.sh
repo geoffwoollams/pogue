@@ -27,6 +27,7 @@ VERSION="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
 [ -z "$(git status --porcelain)" ] || die "commit your changes first"
 [ -x vendor/pogue-update/release_deltas.py ] || die "vendor/pogue-update has no release_deltas.py: it is in pogue-overlay's update/"
 vendor/pogue-update/release_deltas.py --check || exit 1
+scripts/crate-licenses.py --check || exit 1
 arm64() { [[ "$ARCHES" = *aarch64* ]]; }
 if arm64 && [ -z "${ARM64_ROOT:-}" ]; then
     for ARM64_ROOT in "$HOME/src/wine-uwp/build/arm64/tc/root" /usr/aarch64-linux-gnu; do

@@ -55,6 +55,7 @@ mod knownapps;
 mod knownapps_schema;
 mod known_art;
 mod crash_report;
+mod licenses;
 mod links;
 mod lnk;
 mod migrate;
@@ -167,6 +168,7 @@ Usage:
                                2: the file or CHECK is wrong; 3: the computer has another owner; 4: it couldn't be saved
   pogue --arcade-reset         turn arcade mode off and forget its code and the desks it is paired with (for an owner who
                                forgot the code)
+  pogue licenses               print the licences of Pogue and of everything in it
   pogue --version
 ";
 
@@ -177,6 +179,9 @@ fn main() {
         if std::env::args().nth(1).as_deref() == Some("--dev") {
             std::process::exit(dev::main(std::env::args().skip(2).collect()));
         }
+    }
+    if std::env::args().skip(1).eq(["licenses"]) {
+        std::process::exit(licenses::show());
     }
     ipc::take_over();
     let mut first = std::env::args().skip(1);
