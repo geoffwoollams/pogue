@@ -433,6 +433,26 @@ mod tests {
         std::fs::remove_dir_all(&out).unwrap();
     }
 
+    /// Games that start together with the same disc.
+    #[test]
+    fn a_disc_is_unpacked_once() {
+        let dir = temp("one-disc");
+        std::fs::write(dir.join("a.iso"), iso9660::tests::tiny_iso()).unwrap();
+        let out = dir.join("out");
+        for _ in 0..40 {
+            std::thread::scope(|s| {
+                let all: Vec<_> = (0..8).map(|_| s.spawn(|| crate::iso::unpack_once(&Ctx::quiet(), &dir.join("a.iso"), &out))).collect();
+                all.into_iter().for_each(|r| assert_eq!(r.join().unwrap(), Ok(())));
+            });
+            for (name, size) in [("ReadMe.txt", 5), ("Games/Setup Program.exe", 3), ("big.dat", SECTOR + 2)] {
+                assert_eq!(out.join(name).metadata().map(|m| m.len()).ok(), Some(size), "{name}");
+            }
+            assert!(!out.with_extension("part").exists());
+            std::fs::remove_dir_all(&out).unwrap();
+        }
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
     #[test]
     fn image_formats() {
         let dir = temp("formats");

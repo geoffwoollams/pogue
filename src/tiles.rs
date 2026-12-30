@@ -540,10 +540,7 @@ fn fetch_picture(url: &str, file: &Path) -> Option<PathBuf> {
     let mut data = Vec::new();
     r.into_reader().take(MAX_PICTURE).read_to_end(&mut data).ok()?;
     image::guess_format(&data).ok()?;
-    std::fs::create_dir_all(file.parent()?).ok()?;
-    let tmp = file.with_extension("part");
-    std::fs::write(&tmp, &data).ok()?;
-    std::fs::rename(&tmp, file).ok()?;
+    crate::util::write_atomic(file, &data).ok()?;
     Some(file.to_path_buf())
 }
 

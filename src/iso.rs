@@ -197,6 +197,24 @@ impl Drop for GameDisc {
     }
 }
 
+/// Unpack a disc image, unless it is already. Games that start together (a game with several players, two games of one disc) wait
+/// for the first one's.
+pub fn unpack_once(ctx: &Ctx, image: &Path, dir: &Path) -> Result<(), String> {
+    if dir.join(DISC_DONE).is_file() {
+        return Ok(());
+    }
+    let _one = util::alone(&format!("disc-{}", dir.file_name().unwrap_or_default().to_string_lossy()));
+    if dir.join(DISC_DONE).is_file() {
+        return Ok(());
+    }
+    let part = dir.with_extension("part");
+    let _ = std::fs::remove_dir_all(&part);
+    let _ = std::fs::remove_dir_all(dir);
+    crate::disc::unpack(ctx, image, &part).map_err(|e| { let _ = std::fs::remove_dir_all(&part); t!("couldn't read its disc: {e}", e) })?;
+    let _ = std::fs::write(part.join(DISC_DONE), "");
+    std::fs::rename(&part, dir).map_err(|e| e.to_string())
+}
+
 /// Put a game's disc in its prefix's CD drive (D:): unpacked the first time (a .cue/.bin), or mounted (an .iso). The
 /// drive is the prefix's, so another game of the prefix playing with its own disc keeps it: that one is named.
 pub fn insert_disc(prefix: &Path, image: &Path, title: &str) -> Result<GameDisc, String> {
@@ -220,14 +238,7 @@ pub fn insert_disc(prefix: &Path, image: &Path, title: &str) -> Result<GameDisc,
     let ctx = Ctx::quiet();
     let (dir, mount) = if crate::disc::read_by_pogue(image) {
         let dir = disc_dir(image);
-        if !dir.join(DISC_DONE).is_file() {
-            let part = dir.with_extension("part");
-            let _ = std::fs::remove_dir_all(&part);
-            let _ = std::fs::remove_dir_all(&dir);
-            crate::disc::unpack(&ctx, image, &part).map_err(|e| { let _ = std::fs::remove_dir_all(&part); t!("couldn't read its disc: {e}", e) })?;
-            let _ = std::fs::write(part.join(DISC_DONE), "");
-            std::fs::rename(&part, &dir).map_err(|e| e.to_string())?;
-        }
+        unpack_once(&ctx, image, &dir)?;
         (dir, None)
     } else {
         let m = mount(&ctx, image)?;

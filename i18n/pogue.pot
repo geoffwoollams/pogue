@@ -723,7 +723,7 @@ msgstr ""
 msgid "Another copy of Pogue is updating wine-pogue"
 msgstr ""
 
-#: src/iso.rs:210
+#: src/iso.rs:228
 msgid "Another game"
 msgstr ""
 
@@ -1699,7 +1699,7 @@ msgstr ""
 msgid "Creating the Wine prefix in {folder}"
 msgstr ""
 
-#: src/iso.rs:636
+#: src/iso.rs:647
 msgid "Creating the Wine prefix {folder}"
 msgstr ""
 
@@ -3124,7 +3124,7 @@ msgstr ""
 msgid "Installer running: finish it in its own window ({file})"
 msgstr ""
 
-#: src/iso.rs:682
+#: src/iso.rs:693
 msgid "Installer running: finish it in its own window ({program})"
 msgstr ""
 
@@ -3801,7 +3801,7 @@ msgstr ""
 msgid "Looking at what is needed"
 msgstr ""
 
-#: src/iso.rs:294
+#: src/iso.rs:305
 msgid "Looking at what is on the disc"
 msgstr ""
 
@@ -3852,7 +3852,7 @@ msgstr ""
 msgid "Looking for other players…"
 msgstr ""
 
-#: src/iso.rs:692
+#: src/iso.rs:703
 #: src/wingames.rs:1141
 msgid "Looking for what it installed"
 msgstr ""
@@ -7114,7 +7114,7 @@ msgstr ""
 msgid "The in-game menu"
 msgstr ""
 
-#: src/iso.rs:735
+#: src/iso.rs:746
 #: src/ui/windows.rs:275
 msgid "The installer finished"
 msgstr ""
@@ -7131,15 +7131,15 @@ msgstr ""
 msgid "The installer finished, but nothing it installed was found in its prefix: no UWP package (a folder with AppxManifest.xml), no new shortcut. Choose its folder."
 msgstr ""
 
-#: src/iso.rs:733
+#: src/iso.rs:744
 msgid "The installer finished, but nothing to set up was found: choose its folder"
 msgstr ""
 
-#: src/iso.rs:734
+#: src/iso.rs:745
 msgid "The installer finished: it installed a Windows game"
 msgstr ""
 
-#: src/iso.rs:736
+#: src/iso.rs:747
 msgid "The installer finished: {n} package found"
 msgid_plural "The installer finished: {n} packages found"
 msgstr[0] ""
@@ -7852,7 +7852,7 @@ msgstr ""
 msgid "Unlock the device for development"
 msgstr ""
 
-#: src/iso.rs:716
+#: src/iso.rs:727
 msgid "Unmounting the disc"
 msgstr ""
 
@@ -8263,7 +8263,7 @@ msgstr ""
 msgid "Waiting for the code to be typed on {name}"
 msgstr ""
 
-#: src/iso.rs:687
+#: src/iso.rs:698
 #: src/wingames.rs:1130
 msgid "Waiting for the installer's programs to finish"
 msgstr ""
@@ -9025,7 +9025,7 @@ msgstr ""
 msgid "a game that would go among Windows' own files"
 msgstr ""
 
-#: src/iso.rs:526
+#: src/iso.rs:537
 msgid "a new package folder"
 msgstr ""
 
@@ -9261,7 +9261,7 @@ msgstr ""
 msgid "couldn't get the list of downloads: {e}"
 msgstr ""
 
-#: src/iso.rs:667
+#: src/iso.rs:678
 msgid "couldn't make drive D: for the disc: {e}"
 msgstr ""
 
@@ -9270,7 +9270,7 @@ msgstr ""
 msgid "couldn't make the AppImage: {e}"
 msgstr ""
 
-#: src/iso.rs:241
+#: src/iso.rs:252
 msgid "couldn't make the CD drive D: {e}"
 msgstr ""
 
@@ -9330,7 +9330,7 @@ msgid "couldn't reach GitHub ({repo}): {e}"
 msgstr ""
 
 #: src/export/games.rs:381
-#: src/iso.rs:227
+#: src/iso.rs:213
 msgid "couldn't read its disc: {e}"
 msgstr ""
 
@@ -9633,7 +9633,7 @@ msgid "its WMAppManifest.xml names no app"
 msgstr ""
 
 #: src/export/games.rs:226
-#: src/iso.rs:204
+#: src/iso.rs:222
 msgid "its disc image {file} isn't there any more"
 msgstr ""
 
@@ -10020,12 +10020,12 @@ msgstr ""
 msgid "the image {file} describes isn't beside it"
 msgstr ""
 
-#: src/iso.rs:702
+#: src/iso.rs:713
 #: src/wingames.rs:1147
 msgid "the installer didn't run to the end (exit status {rc}); its notice's Output button shows what it said"
 msgstr ""
 
-#: src/iso.rs:704
+#: src/iso.rs:715
 #: src/wingames.rs:1150
 msgid "the installer exited with status {rc}"
 msgstr ""
@@ -10053,7 +10053,7 @@ msgstr ""
 msgid "the new folder {folder}"
 msgstr ""
 
-#: src/iso.rs:550
+#: src/iso.rs:561
 msgid "the new folder {name}"
 msgstr ""
 
@@ -10099,7 +10099,7 @@ msgstr ""
 msgid "the saves as they were last seen"
 msgstr ""
 
-#: src/iso.rs:539
+#: src/iso.rs:550
 #: src/wingames.rs:1007
 msgid "the shortcut \"{name}\""
 msgstr ""
@@ -10148,7 +10148,7 @@ msgstr ""
 msgid "there is no Trash on its drive"
 msgstr ""
 
-#: src/iso.rs:325
+#: src/iso.rs:336
 msgid "there is no package and no installer program on this disc"
 msgstr ""
 
@@ -11329,7 +11329,7 @@ msgid_plural "{on} of {n} free add-ons on"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/iso.rs:213
+#: src/iso.rs:231
 msgid "{other} is using the CD drive: close it first"
 msgstr ""
 
@@ -11347,7 +11347,7 @@ msgstr ""
 msgid "{product} on GitHub"
 msgstr ""
 
-#: src/iso.rs:631
+#: src/iso.rs:642
 msgid "{program} is a 32-bit program, and this wine-pogue ({version}) can't run 32-bit programs: wine-uwp 11.22-uwp7 and later can. Update wine-pogue (Settings) and try again."
 msgstr ""
 
