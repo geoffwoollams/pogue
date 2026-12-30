@@ -257,4 +257,6 @@ Text in Chinese, Japanese, Korean, Hindi, Thai, Arabic and Greek is drawn with p
 
 `vendor/pogue-controllers` is from [pogue-overlay](https://github.com/geoffwoollams/pogue-overlay), © Geoff Woollams, under the GNU Lesser General Public License, version 3 or later ([COPYING.LIB](vendor/pogue-controllers/COPYING.LIB)), with the attribution in its [NOTICE](vendor/pogue-controllers/NOTICE).
 
+`vendor/pogue-update` is from pogue-overlay, © Geoff Woollams, under the GNU Lesser General Public License, version 3 or later, and has Zstandard's decoder, © Meta, under the BSD licence.
+
 OpenH264 Video Codec provided by Cisco Systems, Inc.
