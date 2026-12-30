@@ -183,9 +183,8 @@ impl Gui {
         self.family.unchecked.retain(|u| u.3.strong_count() > 0);
         let Some((name, what, reply, _)) = self.family.unchecked.first() else { return };
         let mut said = None;
-        egui::Window::new(t!("Take these from {name} unchecked?", name)).id(egui::Id::new("family-unchecked")).collapsible(false).resizable(false)
-            .order(egui::Order::Foreground).pivot(egui::Align2::CENTER_CENTER).default_pos(ctx.screen_rect().center())
-            .show(ctx, |ui| super::theme::words(ui, 500.0, |ui| {
+        super::theme::asking(ctx, "family-unchecked", 500.0, egui::Vec2::ZERO, |ui| {
+                ui.heading(t!("Take these from {name} unchecked?", name));
                 ui.label(t!("Pogue normally compares what games run on with the lists of those who make it. Without the internet it can't do that for these:"));
                 ui.label(RichText::new(what).bold());
                 ui.label(t!("Take them from {name} anyway? They are programs, so say yes only if you trust that computer. If you say yes, Pogue won't ask again for that computer.", name));
@@ -197,7 +196,7 @@ impl Gui {
                         said = Some(false);
                     }
                 });
-            }));
+            });
         if let Some(yes) = said {
             // (its job may have been stopped)
             let _ = reply.send(yes);
@@ -209,29 +208,25 @@ impl Gui {
     fn ask_window(&mut self, ctx: &egui::Context, a: &mut Ask) -> bool {
         let mut keep = true;
         let name = a.asked.name.clone();
-        egui::Window::new(t!("Connect with {name}?", name)).id(egui::Id::new(("family-ask", &a.asked.key))).collapsible(false).resizable(false)
-            .order(egui::Order::Foreground).pivot(egui::Align2::CENTER_CENTER).default_pos(ctx.screen_rect().center())
-            .show(ctx, |ui| super::theme::words(ui, 500.0, |ui| {
+        let id = ("family-ask", a.asked.key.clone());
+        super::theme::asking(ctx, id, if a.code.is_some() { 420.0 } else { 520.0 }, egui::Vec2::ZERO, |ui| {
                 if let Some((code, job, wrong)) = &a.code {
-                    ui.heading(t!("Type this code on {name}", name));
-                    ui.label(RichText::new(crate::net::pair::show(code)).monospace().size(super::theme::CODE).strong());
-                    ui.label(t!("Once it's typed there, the two computers are connected."));
-                    if let Some(left) = wrong {
-                        ui.colored_label(super::theme::warn(ui), tn!(*left as usize, "The code typed there was wrong: {n} try left.",
-                                                                     "The code typed there was wrong: {n} tries left."));
-                    }
-                    if ui.button(t!("Cancel")).clicked() {
+                    if super::theme::code_shown(ui, &name, code, t!("Once it's typed there, the two computers are connected.").as_ref(), wrong.map(|n| n as usize)) {
                         self.jobs.cancel(*job);
                         keep = false;
                     }
                     return;
                 }
-                ui.label(t!("{name} wants to connect with this computer, so you can share your games.", name));
+                ui.vertical_centered(|ui| {
+                    ui.heading(t!("Connect with {name}?", name));
+                    ui.label(t!("{name} wants to connect with this computer, so you can share your games.", name));
+                });
+                ui.add_space(4.0);
                 self.what_it_means(ui, &name);
                 ui.dim(t!("The other computer's ID is {id}. Once you say yes, you'll get a code to type on it, so you know it's the computer you think.",
                           id = crate::net::identity::short(&a.asked.id)));
-                ui.add_space(4.0);
-                ui.horizontal(|ui| {
+                ui.add_space(8.0);
+                super::theme::middle(ui, |ui| {
                     if ui.button(RichText::new(t!("Yes, connect")).bold()).clicked() {
                         // (it may have gone at this moment)
                         let Some(session) = a.asked.session.lock().unwrap().take() else { keep = false; return };
@@ -250,7 +245,7 @@ impl Gui {
                         keep = false;
                     }
                 });
-            }));
+            });
         keep
     }
 
@@ -763,6 +758,7 @@ impl Gui {
                 });
                 self.family.asks.push(Ask { asked: Asked { key: "0".into(), name: name.into(), id: "ab".repeat(32), session: Default::default() }, code });
             }
+            "family-type" => self.net_codes_test(name),
             "family-unchecked" => {
                 let what = [t!("What Windows games run on").to_string(), t!("What {console} games run on", console = "PlayStation 2")].join(", ");
                 // (nobody waits for the answer)

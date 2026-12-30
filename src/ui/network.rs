@@ -141,6 +141,11 @@ impl Gui {
         self.net_offers.push(OfferView { inc: Box::new(inc), rows: vec![(Want::All, "Kites".into())], base: crate::paths::games_dir(), icons: vec![None], ..placeholder() });
     }
 
+    #[cfg(debug_assertions)]
+    pub(super) fn net_codes_test(&mut self, peer: &str) {
+        self.net_codes.push(CodeAsk { transfer: "0".into(), peer: peer.into(), tries: 3, wrong: false, reply: std::sync::mpsc::channel().0, text: String::new(), focus: true });
+    }
+
     /// Start receiving: a job that can be cancelled.
     fn net_receive(&mut self, inc: Incoming, choice: Choice, code: Option<String>, title: String) -> Option<usize> {
         let session = inc.session.lock().unwrap().take()?;
@@ -209,23 +214,16 @@ impl Gui {
     fn offer_window(&mut self, ctx: &egui::Context, o: &mut OfferView, n: usize) -> bool {
         let mut keep = true;
         let title = if o.inc.offer.what == "saves" { t!("Saves from {name}", name = o.inc.name) } else { t!("Games from {name}", name = o.inc.name) };
-        egui::Window::new(title).id(egui::Id::new(("net-offer", &o.inc.transfer))).collapsible(false).resizable(false).order(egui::Order::Foreground)
-            .pivot(egui::Align2::CENTER_CENTER).default_pos(ctx.screen_rect().center() + egui::vec2(20.0 * n as f32, 20.0 * n as f32))
-            .show(ctx, |ui| super::theme::words(ui, 600.0, |ui| {
+        let id = ("net-offer", o.inc.transfer.clone());
+        super::theme::asking(ctx, id, if o.code.is_some() { 420.0 } else { 600.0 }, egui::Vec2::splat(20.0 * n as f32), |ui| {
                 if let Some((code, _, wrong)) = &o.code {
-                    ui.heading(t!("Type this code on {name}", name = o.inc.name));
-                    ui.label(RichText::new(crate::net::pair::show(code)).monospace().size(super::theme::CODE).strong());
-                    ui.label(t!("Once it's typed there, the games come. This code is for this transfer only."));
-                    if let Some(left) = wrong {
-                        ui.colored_label(super::theme::warn(ui), tn!(*left as usize, "The code typed there was wrong: {n} try left.",
-                                                                     "The code typed there was wrong: {n} tries left."));
-                    }
-                    if ui.button(t!("Cancel")).clicked() {
+                    if super::theme::code_shown(ui, &o.inc.name, code, t!("Once it's typed there, the games come. This code is for this transfer only.").as_ref(), wrong.map(|n| n as usize)) {
                         self.jobs.cancel(o.code.as_ref().unwrap().1);
                         keep = false;
                     }
                     return;
                 }
+                ui.heading(title);
                 ui.label(if o.inc.offer.what == "saves" { // not translated: the words are below
                     t!("{name} wants to send you saves for games you have.", name = o.inc.name)
                 } else {
@@ -362,7 +360,7 @@ impl Gui {
                         keep = false;
                     }
                 });
-            }));
+            });
         keep
     }
 
@@ -370,21 +368,27 @@ impl Gui {
     fn code_window(&mut self, ctx: &egui::Context, i: usize) -> bool {
         let mut keep = true;
         let c = &mut self.net_codes[i];
-        egui::Window::new(t!("Pair with {name}", name = c.peer)).id(egui::Id::new(("net-code", &c.transfer))).collapsible(false).resizable(false)
-            .order(egui::Order::Foreground)
-            .pivot(egui::Align2::CENTER_CENTER).default_pos(ctx.screen_rect().center())
-            .show(ctx, |ui| super::theme::words(ui, 460.0, |ui| {
-                ui.label(t!("{name} accepted. Type the code it shows, so it knows this is your computer.", name = c.peer));
-                if c.wrong {
-                    ui.colored_label(super::theme::warn(ui), tn!(c.tries as usize, "That code was wrong: {n} try left.", "That code was wrong: {n} tries left."));
-                }
-                let r = ui.add(egui::TextEdit::singleline(&mut c.text).font(egui::TextStyle::Monospace).desired_width(160.0).hint_text("123 456").roomy());
+        let id = ("net-code", c.transfer.clone());
+        super::theme::asking(ctx, id, 420.0, egui::Vec2::ZERO, |ui| {
+                let r = ui.vertical_centered(|ui| {
+                    ui.add_space(4.0);
+                    ui.heading(t!("Pair with {name}", name = c.peer));
+                    ui.label(t!("{name} accepted. Type the code it shows, so it knows this is your computer.", name = c.peer));
+                    if c.wrong {
+                        ui.colored_label(super::theme::warn(ui), tn!(c.tries as usize, "That code was wrong: {n} try left.", "That code was wrong: {n} tries left."));
+                    }
+                    ui.add_space(8.0);
+                    let r = ui.add(egui::TextEdit::singleline(&mut c.text).font(egui::FontId::monospace(28.0)).horizontal_align(egui::Align::Center)
+                        .desired_width(200.0).hint_text("123 456").roomy());
+                    ui.add_space(8.0);
+                    r
+                }).inner;
                 if std::mem::take(&mut c.focus) {
                     r.request_focus();
                 }
                 let digits = crate::net::pair::clean(&c.text);
                 let enter = r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
-                ui.horizontal(|ui| {
+                super::theme::middle(ui, |ui| {
                     if (ui.add_enabled(digits.len() == 6, egui::Button::new(RichText::new(t!("Pair")).bold())).clicked() || enter) && digits.len() == 6 {
                         let _ = c.reply.send(Some(digits.clone()));
                         keep = false;
@@ -394,7 +398,7 @@ impl Gui {
                         keep = false;
                     }
                 });
-            }));
+            });
         keep
     }
 

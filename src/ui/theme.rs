@@ -343,16 +343,6 @@ pub fn choice<'a>(text: impl Into<WidgetText>, on: bool) -> egui::Button<'a> {
     if on { b.corner_radius(ROUND).stroke(Stroke::NONE) } else { b }
 }
 
-/// The words in one of egui's own windows (`width` wide at most): they scroll when the screen is too low for them.
-pub fn words<R>(ui: &mut Ui, width: f32, add: impl FnOnce(&mut Ui) -> R) -> R {
-    let room = room(ui.ctx());
-    ui.set_width(width.min(room.x));
-    // (under its title)
-    let high = room.y - HEADING - 30.0;
-    egui::ScrollArea::vertical().id_salt("words").drag_to_scroll(false).max_height(high).min_scrolled_height(high)
-        .show(ui, |ui| super::in_view(ui, add)).inner
-}
-
 /// A small window of its own: around everything in it.
 pub fn page(ctx: &egui::Context) -> egui::Frame {
     egui::Frame::central_panel(&ctx.style()).inner_margin(DIALOG_PAD)
@@ -381,6 +371,58 @@ pub fn modal<R>(ctx: &egui::Context, id: impl std::hash::Hash, width: f32, add: 
             add(ui)
         })).inner
     })
+}
+
+/// A window with a question that came by itself, in front of the others, which can still be used. It can be moved; `at`: how far
+/// from the middle it opens.
+pub fn asking(ctx: &egui::Context, id: impl std::hash::Hash, width: f32, at: egui::Vec2, add: impl FnOnce(&mut Ui)) {
+    let room = room(ctx);
+    egui::Window::new("").id(egui::Id::new(id)).title_bar(false).resizable(false).order(egui::Order::Foreground)
+        .frame(egui::Frame::window(&ctx.style()).inner_margin(DIALOG_PAD))
+        .pivot(egui::Align2::CENTER_CENTER).default_pos(ctx.screen_rect().center() + at)
+        .show(ctx, |ui| {
+            ui.set_width(width.min(room.x));
+            egui::ScrollArea::vertical().id_salt("whole").drag_to_scroll(false).max_height(room.y).min_scrolled_height(room.y)
+                .show(ui, |ui| super::in_view(ui, |ui| {
+                    ui.set_width(ui.available_width());
+                    ui.spacing_mut().item_spacing.y = lines(ui.ctx());
+                    add(ui)
+                }))
+        });
+}
+
+/// Things beside each other, in the middle of the width.
+pub fn middle<R>(ui: &mut Ui, add: impl FnOnce(&mut Ui) -> R) -> R {
+    let id = ui.next_auto_id().with("middle");
+    let was = ui.data(|d| d.get_temp::<f32>(id));
+    ui.horizontal(|ui| {
+        ui.add_space(((ui.available_width() - was.unwrap_or(0.0)) / 2.0).max(0.0));
+        let r = ui.scope(add);
+        let wide = r.response.rect.width();
+        if was.is_none_or(|w| (w - wide).abs() > 0.5) {
+            // (how wide they are is known only now)
+            ui.data_mut(|d| d.insert_temp(id, wide));
+            ui.ctx().request_discard("things in the middle");
+        }
+        r.inner
+    }).inner
+}
+
+/// A code to type on another computer, `then`: what happens once it is. Whether it was cancelled.
+pub fn code_shown(ui: &mut Ui, name: &str, code: &str, then: &str, tries_left: Option<usize>) -> bool {
+    ui.vertical_centered(|ui| {
+        ui.add_space(4.0);
+        ui.heading(t!("Type this code on {name}", name));
+        ui.add_space(12.0);
+        ui.label(RichText::new(crate::net::pair::show(code)).monospace().size(CODE).strong());
+        ui.add_space(12.0);
+        ui.label(then);
+        if let Some(left) = tries_left {
+            ui.colored_label(warn(ui), tn!(left, "The code typed there was wrong: {n} try left.", "The code typed there was wrong: {n} tries left."));
+        }
+        ui.add_space(12.0);
+        ui.button(t!("Cancel")).clicked()
+    }).inner
 }
 
 /// What the options under it are about, in a window: some room above it, unless it comes first.
