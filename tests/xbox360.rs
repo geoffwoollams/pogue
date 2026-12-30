@@ -11,12 +11,13 @@ const FAKE: &str = r#"#!/bin/bash
 # what xenia-pogue does, without a console: a game is any .iso, named as its file, and `launch` runs until it is stopped
 D=$XENIA_POGUE_DATA; mkdir -p "$D"; echo "$*" >> "$D/calls"
 case "$1" in
-  info) printf '['; s=; for f in "$2" "$2"/*; do case "$f" in *.iso) ;; *) continue;; esac; [ -f "$f" ] || continue
+  info) [ -z "$(find "$2" -maxdepth 1 -name '*.iso' -type f)" ] && { echo "xenia-pogue: no Xbox 360 game was found there" >&2; exit 1; }
+        printf '['; s=; for f in "$2" "$2"/*; do case "$f" in *.iso) ;; *) continue;; esac; [ -f "$f" ] || continue
           n=$(basename "$f" .iso); printf '%s{"path":"%s","name":"%s","title_id":"%s","media_id":"1","hash":"%s","icon":null,"discs":[]}' "$s" "$f" "${n%% disc*}" "$(tail -c 8 "$f")" "$n"; s=,; done; echo ']' ;;
-  content) [ -f "$3" ] && grep -q "^EXTRA" "$3" || { [ "$2" = list ] && echo '[]'; exit 0; }
-          grep -q broken "$3" && [ "$2" = install ] && { echo "xenia-pogue: the file is damaged or incomplete: $3" >&2; exit 1; }
-          [ "$2" = install ] && echo '{"progress": {"done": 1, "total": 2}}' && echo '{"progress": null}'
-          printf '[{"kind":"dlc","title_id":"%s","name":"More","game":"Its Game","installed":true}]' "$(sed -n 2p "$3")" ;;
+  content) printf '['; s=; for f in "$3" "$3"/* "$3"/*/*; do [ -f "$f" ] && grep -q "^EXTRA" "$f" 2> /dev/null || continue
+          w=true; grep -q broken "$f" && w=false; k=dlc; grep -q UPDATE "$f" && k=update
+          fits=unknown; [ "$4" = --game ] && { fits=no; grep -q "$(basename "$5")" "$f" && fits=yes; }
+          printf '%s{"kind":"%s","title_id":"%s","name":"%s","game":"Its Game","path":"%s","file":"%s","whole":%s,"fits":"%s"}' "$s" $k "$(sed -n 2p "$f")" "$(basename "$f")" "$f" "$(sha1sum < "$f" | head -c 40)" $w $fits; s=,; done; echo ']' ;;
   settings) cat "$D/knows" 2> /dev/null || echo '[]' ;;
   controllers) echo '[{"id":"0300","name":"Pad"}]' ;;
   launch) case "$2" in *Broken*) echo "xenia-pogue: disc 2 of the game is missing" >&2; exit 1;; esac
@@ -284,25 +285,80 @@ fn updates_and_extra_content_go_along() {
     assert_eq!(all.lines().count(), 3, "{all}");
 }
 
+/// Extra content and updates stay where they are, and their game is started with them.
 #[test]
-fn extra_content_is_installed_for_its_game() {
+fn extra_content_is_used_from_where_it_is() {
     let h = Home::new("extra");
     run(&mut h.pogue(&["--test-xbox360-setup"]));
     let file = |name: &str, text: &str| {
         let f = h.0.join("games").join(name);
+        std::fs::create_dir_all(f.parent().unwrap()).unwrap();
         std::fs::write(&f, text).unwrap();
         f.display().to_string()
     };
-    let (extra, broken) = (file("extra", "EXTRA\n425307DB\n"), file("broken", "EXTRA broken\n425307DB\n"));
-    // without its game, then with it: it is never a game of its own
-    let said = text(&run(&mut h.pogue(&["--test-xbox360-add", &extra])));
-    assert!(said.contains("More is installed, but its game isn't in your library yet: Its Game"), "{said}");
+    let add = |p: &str| text(&run(&mut h.pogue(&["--test-xbox360-add", p])));
+    // the end of the last start's line: what it was given besides the game's options
+    let given = || {
+        let mut game = h.pogue(&["--run", "xbox360:425307db", "--from-gui"]).spawn().unwrap();
+        let end = Instant::now() + Duration::from_secs(20);
+        while !h.data("xbox360/data/running").is_file() && Instant::now() < end {
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        run(&mut h.pogue(&["--stop", "xbox360:425307db"]));
+        game.wait().unwrap();
+        let calls = h.calls();
+        let last = calls.lines().rfind(|l| l.starts_with("launch")).unwrap().to_string();
+        last.split(" --content ").skip(1).map(|p| p.split(" --").next().unwrap().to_string()).collect::<Vec<_>>()
+    };
+    // without its game: it is never a game of its own
+    let extra = file("Pack", "EXTRA\n425307DB\n");
+    let said = add(&extra);
+    assert!(said.contains("Pack is added, but its game isn't in your library yet: Its Game"), "{said}");
     assert!(!h.games().contains("xbox360:"), "{}", h.games());
-    run(&mut h.pogue(&["--test-xbox360-add", &h.iso("Wet", "425307DB")]));
-    let said = text(&run(&mut h.pogue(&["--test-xbox360-add", &extra])));
-    assert!(said.contains("More is added to Wet"), "{said}");
+    // a folder with the game, content for it and for another, and updates: one the game takes, and one it doesn't
+    std::fs::create_dir_all(h.0.join("games/all")).unwrap();
+    h.iso("all/Wet", "425307DB");
+    let (more, good) = (file("all/dlc/More", "EXTRA\n425307DB\n2\n"), file("all/TU_1.00000000000G1", "EXTRA UPDATE Wet.iso\n425307DB\n"));
+    file("all/TU_1.00000000000G2", "EXTRA UPDATE Other.iso\n425307DB\n");
+    file("all/dlc/Else", "EXTRA\n4D530001\n");
+    file("all/dlc/Bad", "EXTRA broken\n425307DB\n");
+    let said = add(&h.0.join("games/all").display().to_string());
+    for line in ["More is added to Wet", "TU_1.00000000000G1 is added to Wet", "TU_1.00000000000G2 was made for another edition of Wet", "Else is added, but its game",
+                 "Bad: its files are damaged or incomplete"] {
+        assert!(said.contains(line), "{line}: {said}");
+    }
     assert_eq!(h.games().matches("xbox360:").count(), 1);
-    assert!(h.calls().contains(&format!("content install {extra} --progress")), "{}", h.calls());
-    let o = h.pogue(&["--test-xbox360-add", &broken]).output().unwrap();
+    let mut got = given();
+    got.sort();
+    let mut all = vec![extra.clone(), more.clone(), good.clone()];
+    all.sort();
+    assert_eq!(got, all);
+    // nothing was copied, and the same again changes nothing
+    assert!(!h.data("xbox360/data/content").exists() && !h.calls().contains("content install"));
+    add(&extra);
+    assert_eq!(given().len(), 3);
+    // the same content in another place, after the first was moved, is there once
+    let moved = h.0.join("games/moved").display().to_string();
+    std::fs::rename(&more, &moved).unwrap();
+    assert_eq!(given().len(), 2);
+    add(&moved);
+    let got = given();
+    assert!(got.len() == 3 && got.contains(&moved), "{got:?}");
+    // two copies of the same count once
+    std::fs::copy(&moved, &more).unwrap();
+    add(&more);
+    assert_eq!(given().len(), 3);
+    std::fs::remove_file(&more).unwrap();
+    // one alone that is damaged
+    let bad = file("broken", "EXTRA broken\n425307DB\n");
+    let o = h.pogue(&["--test-xbox360-add", &bad]).output().unwrap();
     assert!(!o.status.success() && text(&o).contains("its files are damaged or incomplete"), "{}", text(&o));
+    // it goes along to another computer, and is installed there
+    let to = Home::new("extra-to");
+    run(&mut to.pogue(&["--test-xbox360-setup"]));
+    let bundle = h.0.join("a.pogue").display().to_string();
+    run(&mut h.pogue(&["--bundle", &bundle, "xbox360:425307db"]));
+    run(&mut to.pogue(&["--test-unbundle", &bundle]));
+    let there = to.data("xbox360/data/content/0000000000000000/425307DB");
+    assert_eq!((std::fs::read_dir(there.join("00000002")).unwrap().count(), std::fs::read_dir(there.join("000B0000")).unwrap().count()), (2, 1));
 }

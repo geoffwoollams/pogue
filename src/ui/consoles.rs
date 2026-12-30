@@ -85,8 +85,13 @@ impl Gui {
             .filter(|p| matches!(look(p), Seen::Games(_))).flat_map(|p| cue_files(p)).collect();
         paths.retain(|p| !parts.contains(p));
         paths.retain(|p| {
-            match look(p) {
-                Seen::Games(all) => found.push((p.clone(), all)),
+            match self.looked.iter().find(|l| l.0 == *p).map_or_else(|| look(p), |l| l.1.clone()) {
+                Seen::Games(all) => {
+                    if p.is_dir() {
+                        self.look_beside(p.clone());
+                    }
+                    found.push((p.clone(), all));
+                }
                 Seen::Damaged => self.banner(About::File(p.clone()), Level::Error, t!("{name}: {message}", name = file_name(p), message = t!("this disc image is damaged or incomplete"))),
                 Seen::Empty => self.banner(About::File(p.clone()), Level::Error, t!("{name}: {message}", name = file_name(p), message = t!("no game was found on this disc"))),
                 Seen::Bios => found.push((p.clone(), vec![Console::Ps2])),
@@ -101,6 +106,27 @@ impl Gui {
                 self.add_console(c, places);
             }
         }
+    }
+
+    /// Look for what else such a folder has, for Windows, Android and others.
+    fn look_beside(&self, dir: PathBuf) {
+        let ctx = self.jobs.ctx();
+        std::thread::spawn(move || {
+            let (more, asked) = crate::folders::beside_consoles(&dir);
+            if !more.is_empty() || !asked.is_empty() {
+                ctx.ui(crate::jobs::UiEvent::Beside { more, asked });
+            }
+        });
+    }
+
+    pub(super) fn beside_consoles(&mut self, more: Vec<PathBuf>, asked: Vec<(Console, PathBuf)>) {
+        for c in Console::ALL {
+            let places: Vec<PathBuf> = asked.iter().filter(|a| a.0 == c).map(|a| a.1.clone()).collect();
+            if !places.is_empty() {
+                self.add_console(c, places);
+            }
+        }
+        self.open_paths(more);
     }
 
     /// What nothing in it says: those that play such games are asked, and it is opened with the answer.
@@ -226,8 +252,14 @@ impl Gui {
         ui.label(t!("Takes it out of the library, with its menu launcher and Steam shortcut."));
         self.removal_boxes(ui, &title, boxes, t!("Also move its saves to the Trash"));
         if let Some(size) = app.other.as_ref().and_then(|g| self.console_facts(c, g.native_id()).1) {
-            super::check(ui, &mut boxes.ticked.installed, t!("Also move what the game installed to the Trash ({size})", size = util::human_size(size)))
-                .on_hover_text(t!("The game makes it again when it's next started, and its updates and extra content have to be installed again. A few games keep their progress there."));
+            let (what, about) = match c {
+                // (the player installed them, and no game writes there)
+                Console::Xbox360 => (t!("Also move its updates and extra content to the Trash ({size})", size = util::human_size(size)),
+                                     t!("To play with them again, you have to install them again.")),
+                _ => (t!("Also move what the game installed to the Trash ({size})", size = util::human_size(size)),
+                      t!("The game makes it again when it's next started, and its updates and extra content have to be installed again. A few games keep their progress there.")),
+            };
+            super::check(ui, &mut boxes.ticked.installed, what).on_hover_text(about);
         }
         ui.add_space(8.0);
         self.remove_buttons(ui, app, boxes, t!("Remove"))
@@ -427,6 +459,7 @@ impl Gui {
             ("trust", Some(app)) => self.ask(Dialog::Trust { app }),
             ("several", Some(app)) => self.ask_several(&app),
             ("earlier", Some(app)) => self.earlier_saves(&app),
+            ("unpack", _) => self.ask(Dialog::Unpack { archives: vec![("/games/A game.zip".into(), 3 << 30)] }),
             ("folders", _) => self.ask(Dialog::FromFolders { hidden: false }),
             ("export", Some(app)) => {
                 let net = self.export_net(&app);

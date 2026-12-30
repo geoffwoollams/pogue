@@ -38,6 +38,12 @@ pub enum UiEvent {
     /// PlayStation 2 games were added, and there is no BIOS for them (ps2.rs).
     NeedsBios,
     /// An archive from the player's folders is unpacked, and what is in it has to be chosen from (None: it couldn't be).
+    /// What was opened, and what was seen in the folders of it.
+    Looked { paths: Vec<std::path::PathBuf>, seen: Vec<(std::path::PathBuf, crate::consoles::detect::Seen)> },
+    /// What a folder with consoles' games had besides them.
+    Beside { more: Vec<std::path::PathBuf>, asked: Vec<(crate::consoles::Console, std::path::PathBuf)> },
+    /// An archive that was opened: how much room it takes unpacked, if there is a game in it.
+    Archive { archive: std::path::PathBuf, size: Option<u64> },
     Unpacked { archive: std::path::PathBuf, dir: Option<std::path::PathBuf> },
     Exported(std::path::PathBuf),
     ExportedAppx(std::path::PathBuf),
@@ -325,6 +331,11 @@ impl Jobs {
         self.spawn_with(title, None, work)
     }
 
+    /// For what isn't a job, and only tells the window something.
+    pub fn ctx(&self) -> Ctx {
+        Ctx { id: usize::MAX, tx: self.tx.clone(), wake: self.wake.clone(), cancel: None }
+    }
+
     /// As spawn, for a job the player can cancel: it looks at Ctx::cancelled.
     pub fn spawn_cancellable(&mut self, title: impl Into<String>, work: impl FnOnce(&Ctx) -> Result<String, String> + Send + 'static) -> usize {
         self.spawn_with(title, Some(Arc::new(AtomicBool::new(false))), work)
@@ -368,7 +379,13 @@ impl Jobs {
         let mut ui = Vec::new();
         let mut finished = Vec::new();
         while let Ok((id, e)) = self.rx.try_recv() {
-            let Some(job) = self.list.iter_mut().find(|j| j.id == id) else { continue };
+            let Some(job) = self.list.iter_mut().find(|j| j.id == id) else {
+                // (of what isn't a job: `ctx`)
+                if let Event::Ui(u) = e {
+                    ui.push((id, u));
+                }
+                continue;
+            };
             if job.state == JobState::Queued {
                 job.state = JobState::Running;
             }

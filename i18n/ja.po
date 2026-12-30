@@ -1749,6 +1749,14 @@ msgstr "win32 ゲームは既定で GE-Proton ランナーを使う"
 msgid "Delete"
 msgstr "Delete"
 
+#: src/ui/consoles.rs
+msgid "Also move its updates and extra content to the Trash ({size})"
+msgstr "アップデートと追加コンテンツもゴミ箱に移動する（{size}）"
+
+#: src/ui/consoles.rs
+msgid "To play with them again, you have to install them again."
+msgstr "もう一度使って遊ぶには、再インストールが必要です。"
+
 #: src/ui/consoles.rs:226
 msgid "Also move what the game installed to the Trash ({size})"
 msgstr "ゲームがインストールしたデータもゴミ箱に移動する（{size}）"
@@ -11567,5 +11575,37 @@ msgstr "他の Pogue がこの Pogue を見つけられない間は、何も共�
 msgid "{name} is added to {title}"
 msgstr "{name} を {title} に追加しました"
 
-msgid "{name} is installed, but its game isn't in your library yet: {title}"
-msgstr "{name} をインストールしましたが、対応するゲームがまだライブラリにありません: {title}"
+msgid "{name} is added, but its game isn't in your library yet: {title}"
+msgstr "{name} を追加しましたが、対応するゲームがまだライブラリにありません：{title}"
+
+msgid "{name} was made for another edition of {title}: the game starts without it"
+msgstr "{name} は {title} の別の版用です。ゲームはこれを使わずに起動します"
+
+msgid "Made for another edition of the game, and not used: {names}"
+msgstr "ゲームの別の版用のため、使われません：{names}"
+
+msgid "Pogue unpacks it into a folder beside it, and adds the games, updates and extra content it finds there. The file itself stays."
+msgstr "Pogue が同じ場所のフォルダーに展開し、そこで見つかったゲーム、アップデート、追加コンテンツを追加します。ファイル自体は残ります。"
+
+msgid "These aren't where they were, and the game starts without them: {names}"
+msgstr "元の場所に見つからないため、ゲームはこれらを使わずに起動します：{names}"
+
+msgid "Updates and extra content: {names}"
+msgstr "アップデートと追加コンテンツ：{names}"
+
+msgid "what {console} games run on has to be updated first: add it again after that"
+msgstr "先に {console} のゲームを動かすプログラムの更新が必要です。更新後にもう一度追加してください"
+
+msgid "Unpack and add"
+msgstr "展開して追加"
+
+msgid "Unpack this file?"
+msgid_plural "Unpack these files?"
+msgstr[0] "ファイルを展開しますか？"
+
+msgid "Unpacked, it takes about {size}."
+msgstr "展開すると約 {size} になります。"
+
+msgid "{n} update or extra content file was added"
+msgid_plural "{n} updates and extra content files were added"
+msgstr[0] "アップデートと追加コンテンツのファイルを {n} 個追加しました"

@@ -1758,6 +1758,14 @@ msgstr "Default win32 games to use GE-Proton runner"
 msgid "Delete"
 msgstr "Delete"
 
+#: src/ui/consoles.rs
+msgid "Also move its updates and extra content to the Trash ({size})"
+msgstr "Also move its updates an' extra content to the Trash ({size})"
+
+#: src/ui/consoles.rs
+msgid "To play with them again, you have to install them again."
+msgstr "To play with 'em again, ye have to install 'em again."
+
 #: src/ui/consoles.rs:226
 msgid "Also move what the game installed to the Trash ({size})"
 msgstr "Also move what the game installed to the Trash ({size})"
@@ -11631,5 +11639,39 @@ msgstr "Nothin' be shared while other Pogues can't find this one."
 msgid "{name} is added to {title}"
 msgstr "{name} be stowed aboard {title}"
 
-msgid "{name} is installed, but its game isn't in your library yet: {title}"
-msgstr "{name} be installed, but its game ain't in yer library yet: {title}"
+msgid "{name} is added, but its game isn't in your library yet: {title}"
+msgstr "{name} be stowed aboard, but its game ain't in yer library yet: {title}"
+
+msgid "{name} was made for another edition of {title}: the game starts without it"
+msgstr "{name} be made fer another edition o' {title}: the game sets sail without it"
+
+msgid "Made for another edition of the game, and not used: {names}"
+msgstr "Made fer another edition o' the game, an' not used: {names}"
+
+msgid "Pogue unpacks it into a folder beside it, and adds the games, updates and extra content it finds there. The file itself stays."
+msgstr "Pogue unpacks it into a folder beside it, an' stows the games, updates an' extra content it finds there. The file itself stays."
+
+msgid "These aren't where they were, and the game starts without them: {names}"
+msgstr "These ain't where they were, an' the game sets sail without 'em: {names}"
+
+msgid "Updates and extra content: {names}"
+msgstr "Updates an' extra content: {names}"
+
+msgid "what {console} games run on has to be updated first: add it again after that"
+msgstr "what {console} games run on has to be updated first: bring it aboard again after that"
+
+msgid "Unpack and add"
+msgstr "Unpack an' stow"
+
+msgid "Unpack this file?"
+msgid_plural "Unpack these files?"
+msgstr[0] "Unpack this here file?"
+msgstr[1] "Unpack these here files?"
+
+msgid "Unpacked, it takes about {size}."
+msgstr "Unpacked, it takes about {size}."
+
+msgid "{n} update or extra content file was added"
+msgid_plural "{n} updates and extra content files were added"
+msgstr[0] "{n} update or extra content file be stowed aboard"
+msgstr[1] "{n} updates an' extra content files be stowed aboard"

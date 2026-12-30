@@ -1767,6 +1767,14 @@ msgstr "Domyślnie uruchamiaj gry win32 przez runner GE-Proton"
 msgid "Delete"
 msgstr "Usuń"
 
+#: src/ui/consoles.rs
+msgid "Also move its updates and extra content to the Trash ({size})"
+msgstr "Przenieś do kosza także jej aktualizacje i dodatkową zawartość ({size})"
+
+#: src/ui/consoles.rs
+msgid "To play with them again, you have to install them again."
+msgstr "Aby znów z nimi grać, trzeba je zainstalować od nowa."
+
 #: src/ui/consoles.rs:226
 msgid "Also move what the game installed to the Trash ({size})"
 msgstr "Przenieś do kosza także to, co zainstalowała gra ({size})"
@@ -11695,5 +11703,41 @@ msgstr "Nic nie jest udostępniane, dopóki inne Pogue nie mogą znaleźć tego 
 msgid "{name} is added to {title}"
 msgstr "Dodano {name} do {title}"
 
-msgid "{name} is installed, but its game isn't in your library yet: {title}"
-msgstr "Zainstalowano {name}, ale gry, do której należy, nie ma jeszcze w twojej bibliotece: {title}"
+msgid "{name} is added, but its game isn't in your library yet: {title}"
+msgstr "Dodano {name}, ale gry, do której należy, nie ma jeszcze w twojej bibliotece: {title}"
+
+msgid "{name} was made for another edition of {title}: the game starts without it"
+msgstr "{name} jest do innego wydania {title}: gra uruchamia się bez tego"
+
+msgid "Made for another edition of the game, and not used: {names}"
+msgstr "Do innego wydania gry i nieużywane: {names}"
+
+msgid "Pogue unpacks it into a folder beside it, and adds the games, updates and extra content it finds there. The file itself stays."
+msgstr "Pogue rozpakuje go do folderu obok i doda znalezione tam gry, aktualizacje i dodatkową zawartość. Sam plik zostaje."
+
+msgid "These aren't where they were, and the game starts without them: {names}"
+msgstr "Nie ma ich tam, gdzie były, i gra uruchamia się bez nich: {names}"
+
+msgid "Updates and extra content: {names}"
+msgstr "Aktualizacje i dodatkowa zawartość: {names}"
+
+msgid "what {console} games run on has to be updated first: add it again after that"
+msgstr "najpierw trzeba zaktualizować to, na czym działają gry {console}: potem dodaj to jeszcze raz"
+
+msgid "Unpack and add"
+msgstr "Rozpakuj i dodaj"
+
+msgid "Unpack this file?"
+msgid_plural "Unpack these files?"
+msgstr[0] "Rozpakować ten plik?"
+msgstr[1] "Rozpakować te pliki?"
+msgstr[2] "Rozpakować te pliki?"
+
+msgid "Unpacked, it takes about {size}."
+msgstr "Po rozpakowaniu zajmie to około {size}."
+
+msgid "{n} update or extra content file was added"
+msgid_plural "{n} updates and extra content files were added"
+msgstr[0] "Dodano {n} plik z aktualizacją lub dodatkową zawartością"
+msgstr[1] "Dodano {n} pliki z aktualizacjami i dodatkową zawartością"
+msgstr[2] "Dodano {n} plików z aktualizacjami i dodatkową zawartością"

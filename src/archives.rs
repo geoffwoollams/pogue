@@ -138,12 +138,24 @@ fn of_unrar(text: &str) -> Vec<Entry> {
 /// Whether there is a game in it, as far as the names in it say. `console`: the console's folder the archive is in ("" for
 /// one directly in the folder of games, None anywhere else).
 pub fn has_game(p: &Path, console: Option<&str>) -> bool {
-    let Ok((_, all)) = list(p) else { return false };
+    list(p).is_ok_and(|(_, all)| any_game(&all, console))
+}
+
+/// The same for one that was opened, wherever it is: how much room it takes unpacked.
+pub fn size_with_game(p: &Path) -> Option<u64> {
+    let (_, all) = list(p).ok()?;
+    // (what is in the folder of any console, or of Windows, could be one here)
+    ["", "any console's"].iter().any(|c| any_game(&all, Some(c))).then(|| all.iter().fold(0u64, |n, e| n.saturating_add(e.size)))
+}
+
+fn any_game(all: &[Entry], console: Option<&str>) -> bool {
     let files = || all.iter().filter(|e| !e.folder && !e.link).map(|e| Path::new(&e.name));
     // these say by their name what they are
     let sure = |f: &Path| ["iso", "chd", "cue", "gdi", "cdi", "rvz", "wbfs", "gcz", "gcm", "wia", "ciso", "cso", "pbp", "ccd", "mds", "nes", "sfc", "smc", "z64", "n64", "v64", "gb",
                            "gbc", "gba", "nds", "sms", "smd", "swf", "dcr", "apk", "xapk", "appimage"].contains(&ext(f).as_str())
-        || f.file_name().is_some_and(|n| detect::is_program_name(&n.to_string_lossy()));
+        || f.file_name().is_some_and(|n| detect::is_program_name(&n.to_string_lossy()) || detect::is_package_name(&n.to_string_lossy()))
+        // the folders an Xbox 360 keeps its packages in, by their kind
+        || f.parent().and_then(|d| d.file_name()).is_some_and(|d| ["00000002", "00007000", "000b0000", "000d0000"].iter().any(|k| d.eq_ignore_ascii_case(k)));
     let program = |f: &Path| ["exe", "com", "bat", "msi"].contains(&ext(f).as_str()) && (!wingames::is_helper(f) || wingames::looks_like_installer(f));
     let any = |is: &dyn Fn(&Path) -> bool| files().any(is);
     any(&sure) || match console {

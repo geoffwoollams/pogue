@@ -1767,6 +1767,14 @@ msgstr "Типово запускати ігри win32 через раннер G
 msgid "Delete"
 msgstr "Delete"
 
+#: src/ui/consoles.rs
+msgid "Also move its updates and extra content to the Trash ({size})"
+msgstr "Перемістити до смітника й її оновлення та доповнення ({size})"
+
+#: src/ui/consoles.rs
+msgid "To play with them again, you have to install them again."
+msgstr "Щоб знову грати з ними, їх доведеться встановити заново."
+
 #: src/ui/consoles.rs:226
 msgid "Also move what the game installed to the Trash ({size})"
 msgstr "Перемістити до смітника й те, що встановила гра ({size})"
@@ -11693,7 +11701,43 @@ msgid "Nothing is shared while other Pogues can't find this one."
 msgstr "Поки інші Pogue не можуть знайти цей, нічого не передається."
 
 msgid "{name} is added to {title}"
-msgstr "{name}: додано до {title}"
+msgstr "{name}: додано до гри {title}"
 
-msgid "{name} is installed, but its game isn't in your library yet: {title}"
-msgstr "{name}: встановлено, але самої гри ще немає у вашій бібліотеці: {title}"
+msgid "{name} is added, but its game isn't in your library yet: {title}"
+msgstr "{name}: додано, але самої гри ще немає у вашій бібліотеці: {title}"
+
+msgid "{name} was made for another edition of {title}: the game starts without it"
+msgstr "{name}: для іншого видання гри {title}, гра запуститься без цього"
+
+msgid "Made for another edition of the game, and not used: {names}"
+msgstr "Для іншого видання гри, не використовуються: {names}"
+
+msgid "Pogue unpacks it into a folder beside it, and adds the games, updates and extra content it finds there. The file itself stays."
+msgstr "Pogue розпакує його в теку поруч і додасть знайдені там ігри, оновлення та доповнення. Сам файл залишиться."
+
+msgid "These aren't where they were, and the game starts without them: {names}"
+msgstr "Їх немає на попередньому місці, і гра запуститься без них: {names}"
+
+msgid "Updates and extra content: {names}"
+msgstr "Оновлення та доповнення: {names}"
+
+msgid "what {console} games run on has to be updated first: add it again after that"
+msgstr "спершу потрібно оновити те, на чому працюють ігри {console}: після цього додайте ще раз"
+
+msgid "Unpack and add"
+msgstr "Розпакувати й додати"
+
+msgid "Unpack this file?"
+msgid_plural "Unpack these files?"
+msgstr[0] "Розпакувати цей файл?"
+msgstr[1] "Розпакувати ці файли?"
+msgstr[2] "Розпакувати ці файли?"
+
+msgid "Unpacked, it takes about {size}."
+msgstr "У розпакованому вигляді це займе приблизно {size}."
+
+msgid "{n} update or extra content file was added"
+msgid_plural "{n} updates and extra content files were added"
+msgstr[0] "Додано {n} файл оновлень і доповнень"
+msgstr[1] "Додано {n} файли оновлень і доповнень"
+msgstr[2] "Додано {n} файлів оновлень і доповнень"

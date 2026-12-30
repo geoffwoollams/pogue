@@ -36,8 +36,8 @@ const BY_PROGRAM: [(&str, &[u8], Console); 2] = [("default.xex", b"XEX", Console
 /// In a folder, only files with one of these names are opened as disc images.
 const IMAGES: [&str; 14] = ["iso", "xiso", "cci", "chd", "cue", "bin", "img", "mds", "mdf", "m3u", "pbp", "cso", "zso", "pkg"];
 /// How deep, and at how many files and folders, a folder is looked through.
-const DEEPEST: u32 = 6;
-const MOST_FILES: u32 = 4000;
+const DEEPEST: u32 = 8;
+const MOST_FILES: u32 = 50_000;
 /// How many files of a folder are looked at for a BIOS, and how large one is.
 const MOST_BIOS: u32 = 200;
 const BIOS_SIZE: std::ops::RangeInclusive<u64> = 1 << 20..=16 << 20;
@@ -205,7 +205,17 @@ pub fn one(p: &Path) -> Seen {
 
 /// Whether a file with this name can be a game of a console's, as far as its name says.
 pub fn worth_opening(name: &str) -> bool {
-    Path::new(name).extension().is_none_or(|e| IMAGES.iter().chain(&system::FILES).any(|i| e.eq_ignore_ascii_case(i)))
+    Path::new(name).extension().is_none_or(|e| IMAGES.iter().chain(&system::FILES).any(|i| e.eq_ignore_ascii_case(i))) || is_package_name(name)
+}
+
+/// Whether a file is called what the Xbox 360 calls its packages: updates (TU_1AB2345_0000004000000.0000000000081), and the
+/// others by a long number. Many have a dot in them that starts no extension.
+pub fn is_package_name(name: &str) -> bool {
+    let name = Path::new(name).file_name().unwrap_or_default().to_string_lossy().to_lowercase();
+    let (stem, ext) = name.rsplit_once('.').unwrap_or((&name, ""));
+    let numbers = |s: &str, least: usize| s.len() >= least && s.chars().all(|c| c.is_ascii_alphanumeric()) && s.chars().filter(|c| c.is_ascii_digit()).count() * 2 >= s.len();
+    let update = name.strip_prefix("tu").is_some_and(|r| r.starts_with(|c: char| c == '_' || c.is_ascii_digit()));
+    update && (ext.is_empty() || numbers(ext, 8)) || ext.is_empty() && stem.len() >= 20 && stem.chars().all(|c| c.is_ascii_hexdigit())
 }
 
 /// The names of the programs that make a folder a game's.
@@ -383,6 +393,11 @@ fn add(found: &mut Vec<Console>, c: Console) {
 fn is_extra(f: &mut File) -> bool {
     let mut kind = [0u8; 4];
     f.seek(SeekFrom::Start(0x344)).and_then(|_| f.read_exact(&mut kind)).is_ok() && [2, 0xB0000].contains(&u32::from_be_bytes(kind))
+}
+
+/// Whether this is extra content or an update, or a folder that has only packages of the Xbox 360's.
+pub fn has_extras(p: &Path) -> bool {
+    p.is_dir() || File::open(p).is_ok_and(|mut f| is_extra(&mut f))
 }
 
 fn u32_at(b: &[u8], at: usize) -> Option<u32> {
@@ -826,6 +841,8 @@ mod tests {
         assert_eq!(look(&d.write("short.00000001", &update)), Seen::Other);
         update.extend([0, 0xB, 0, 0]);
         assert_eq!(look(&d.write("TU_1.00000001", &update)), games(&[Console::Xbox360]));
+        assert!(["TU_1AL621R_0000004000000.0000000000081", "tu00000001_00000000", "F5D5A1B2C3D4E5F6A7B8C9D0E1F2A3B4C5D6E7F842", "a/TU_1AL621R_0000008000000.00000000000G2"].iter().all(|n| is_package_name(n)));
+        assert!(!["Tunic.exe", "tu_readme.txt", "notes", "deadbeef", "Tulips"].iter().any(|n| is_package_name(n)));
         // a folder of images of both, and one that is neither's
         for (n, f) in [("a.iso", "default.xbe"), ("b.ISO", "default.xex")] {
             d.write(&format!("images/{n}"), &disc(&[f]));

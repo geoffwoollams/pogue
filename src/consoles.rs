@@ -6,6 +6,7 @@
 //! unpacked into `runtime/` in the console's folder, and for some more.
 //!
 //! Games stay where they are: Pogue keeps a list of them (`games.json`), with the name and picture the game itself has.
+pub use extras::Extra;
 use crate::arch::Arch;
 use crate::downloads::{entry, fetch, free_space, parse, Entry, Installed};
 use crate::jobs::Ctx;
@@ -22,6 +23,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 pub mod detect;
+pub mod extras;
 pub mod system;
 pub use system::System;
 
@@ -252,6 +254,15 @@ pub trait Runner: Sync {
     }
     /// A place given to `add` that isn't a game but something the console needs: what to say once it was taken.
     fn take(&self, _: &Ctx, _: Console, _place: &Path) -> Option<Result<String, String>> {
+        None
+    }
+    /// The extra content and updates at a place, for games that are elsewhere. A damaged one has no `place`. An error: the
+    /// runner that is here is too old to know them.
+    fn extras(&self, _: Console, _place: &Path) -> Result<Vec<Extra>, String> {
+        Ok(Vec::new())
+    }
+    /// Whether this copy of a game takes an update. None: that can't be told.
+    fn takes_update(&self, _: Console, _: &Known, _: &Extra) -> Option<bool> {
         None
     }
     /// A game that was found, before it is kept: installed first, if it has to be. None: it isn't one of its own.
@@ -957,7 +968,11 @@ impl Console {
     /// Add the games at these places (each a file, or a folder with some in it) to the library.
     pub fn add(self, ctx: &Ctx, places: &[PathBuf], launcher: bool) -> Result<String, String> {
         let (mut added, mut failed, mut taken): (Vec<Game>, Vec<String>, Vec<String>) = Default::default();
+        let mut extras: Vec<Extra> = Vec::new();
         for (i, p) in places.iter().enumerate() {
+            if i > 0 && ctx.cancelled() {
+                break;
+            }
             let name = p.file_name().unwrap_or_default().to_string_lossy().to_string();
             ctx.step(t!("Looking at {name}", name));
             ctx.progress((places.len() > 1).then(|| i as f32 / places.len() as f32));
@@ -988,9 +1003,12 @@ impl Console {
                     continue;
                 }
             };
-            if found.is_empty() {
+            let wrong = failed.len();
+            let more = self.take_extras(ctx, &place, found.is_empty(), &mut failed);
+            if found.is_empty() && more.is_empty() && failed.len() == wrong {
                 failed.push(t!("{name}: {message}", name, message = t!("no {console} game was found in it", console = self.name())));
             }
+            extras.extend(more);
             let mut some = Vec::new();
             let alone = found.len() == 1 && self == Console::Linux && place.is_dir();
             for mut k in found {
@@ -1017,9 +1035,6 @@ impl Console {
             }
             write_json(&self.games_file(), &all)?;
             drop(one);
-            if ctx.cancelled() {
-                break;
-            }
         }
         for g in added.iter().filter(|_| launcher) {
             if let Err(e) = crate::others::write_launcher(&g.id, &g.title, g.icon.as_deref()) {
@@ -1032,12 +1047,15 @@ impl Console {
         if !added.is_empty() {
             taken.extend(self.runner().after_adding(ctx, self, places));
         }
+        self.ask_about_updates();
+        taken.extend(extras::added(self, &extras));
         for what in &taken {
             ctx.line(what.clone());
         }
         let done = match (added.as_slice(), failed.is_empty()) {
             ([], true) if !taken.is_empty() => return Ok(taken.join("\n")),
-            ([], _) => Err(failed.join("\n")),
+            // (with what was taken all the same)
+            ([], _) => Err(failed.iter().chain(&taken).cloned().collect::<Vec<_>>().join("\n")),
             (_, false) => {
                 ctx.warning(failed.join("\n"));
                 Ok(t!("Some games were added, but not all: {why}", why = failed.join("; ")))
@@ -1055,7 +1073,11 @@ impl Console {
         if self.runner().has_icons() {
             cmd.arg("--icons").arg(self.dir().join("icons"));
         }
-        let mut all: Vec<Known> = self.ask(&mut cmd)?;
+        let mut all: Vec<Known> = match self.ask(&mut cmd) {
+            // (most say so as an error: what else is there may still be of use)
+            Err(e) if e == t!("no {console} game was found in it", console = self.name()) => Vec::new(),
+            all => all?,
+        };
         if self == Console::Adventure {
             // (the versions a folder may be, the likeliest first)
             let mut seen = std::collections::HashSet::new();
@@ -1091,7 +1113,13 @@ impl Console {
                 }
             };
             let found = self.info(&place);
-            if found.as_ref().is_ok_and(|f| f.is_empty()) {
+            // (a game's own folder may have some beside its program)
+            let of_folder = place.parent().filter(|_| place.file_name().is_some_and(|n| detect::is_program_name(&n.to_string_lossy())));
+            let mut wrong = Vec::new();
+            let extras = self.take_extras(&Ctx::quiet(), of_folder.unwrap_or(&place), found.as_ref().is_ok_and(|f| f.is_empty()), &mut wrong);
+            if found.as_ref().is_ok_and(|f| f.is_empty()) && !wrong.is_empty() {
+                failed = Some(wrong.remove(0));
+            } else if found.as_ref().is_ok_and(|f| f.is_empty()) && extras.is_empty() {
                 failed = Some(t!("no {console} game was found in it", console = self.name()).to_string());
             }
             let found = found.unwrap_or_else(|e| {
@@ -1137,6 +1165,7 @@ impl Console {
             }
             each(crate::folders::Took { place: p.clone(), ids, failed }, new);
         }
+        self.ask_about_updates();
     }
 
     /// Put a game that was found among those there are. Its id, and whether it is new. `there`: whether a game's file is.
@@ -1239,12 +1268,19 @@ impl Console {
             return Vec::new();
         }
         let real = data.canonicalize().unwrap_or_default();
-        self.runner().goes_along(&data, k).into_iter().filter(|p| self.takes_in(p)).filter_map(|p| {
+        let mut all: Vec<(PathBuf, String)> = self.runner().goes_along(&data, k).into_iter().filter(|p| self.takes_in(p)).filter_map(|p| {
             let f = data.join(&p);
             // (no link, and in no folder that is one)
             let its_own = f.canonicalize().is_ok_and(|f| f == real.join(&p) && f.is_file());
             its_own.then(|| Some((f, p.to_str()?.to_string())))?
-        }).collect()
+        }).collect();
+        // (those that are files of the player's are installed there)
+        for e in self.extras_to_start(k) {
+            if self.takes_in(Path::new(&e.place)) && !all.iter().any(|a| a.1.eq_ignore_ascii_case(&e.place)) {
+                all.push((e.path, e.place));
+            }
+        }
+        all
     }
 
     /// Whether a game's file may go to, or come from, another computer at this place in the data folder.
@@ -1283,7 +1319,7 @@ impl Console {
     }
 
     pub fn notes(self, id: &str) -> Vec<String> {
-        self.known(id).map(|k| self.runner().notes(self, id, &k)).unwrap_or_default()
+        self.known(id).map(|k| self.runner().notes(self, id, &k).into_iter().chain(self.extra_notes(&k)).collect()).unwrap_or_default()
     }
 
     /// Take a game out of the library. Its files stay; its saves, and what it installed, go if the player wants them to, in the

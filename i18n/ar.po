@@ -1794,6 +1794,14 @@ msgstr "استخدام مشغّل GE-Proton افتراضياً لألعاب win3
 msgid "Delete"
 msgstr "Delete"
 
+#: src/ui/consoles.rs
+msgid "Also move its updates and extra content to the Trash ({size})"
+msgstr "نقل تحديثاتها ومحتواها الإضافي أيضاً إلى سلة المهملات ({size})"
+
+#: src/ui/consoles.rs
+msgid "To play with them again, you have to install them again."
+msgstr "لاستخدام التحديثات والمحتوى الإضافي مرة أخرى، يجب تثبيتها من جديد."
+
 #: src/ui/consoles.rs:226
 msgid "Also move what the game installed to the Trash ({size})"
 msgstr "نقل ما ثبّتته اللعبة أيضاً إلى سلة المهملات ({size})"
@@ -11887,5 +11895,47 @@ msgstr "لا يُشارك أي شيء ما دامت نسخ Pogue الأخرى ل
 msgid "{name} is added to {title}"
 msgstr "تمت إضافة {name} إلى {title}"
 
-msgid "{name} is installed, but its game isn't in your library yet: {title}"
-msgstr "تم تثبيت {name}، لكن لعبته ليست في مكتبتك بعد: {title}"
+msgid "{name} is added, but its game isn't in your library yet: {title}"
+msgstr "تمت إضافة {name}، لكن لعبته ليست في مكتبتك بعد: {title}"
+
+msgid "{name} was made for another edition of {title}: the game starts without it"
+msgstr "{name} مخصص لإصدار آخر من {title}: ستبدأ اللعبة من دونه"
+
+msgid "Made for another edition of the game, and not used: {names}"
+msgstr "مخصصة لإصدار آخر من اللعبة، ولا تُستخدم: {names}"
+
+msgid "Pogue unpacks it into a folder beside it, and adds the games, updates and extra content it finds there. The file itself stays."
+msgstr "يفك Pogue ضغطه في مجلد بجانبه، ويضيف ما يجده فيه من ألعاب وتحديثات ومحتوى إضافي. يبقى الملف نفسه كما هو."
+
+msgid "These aren't where they were, and the game starts without them: {names}"
+msgstr "لم تعد هذه في مكانها، وستبدأ اللعبة من دونها: {names}"
+
+msgid "Updates and extra content: {names}"
+msgstr "التحديثات والمحتوى الإضافي: {names}"
+
+msgid "what {console} games run on has to be updated first: add it again after that"
+msgstr "يجب أولاً تحديث ما تعمل عليه ألعاب {console}: أضفه مرة أخرى بعد ذلك"
+
+msgid "Unpack and add"
+msgstr "فك الضغط والإضافة"
+
+msgid "Unpack this file?"
+msgid_plural "Unpack these files?"
+msgstr[0] "فك ضغط هذه الملفات؟"
+msgstr[1] "فك ضغط هذا الملف؟"
+msgstr[2] "فك ضغط هذين الملفين؟"
+msgstr[3] "فك ضغط هذه الملفات؟"
+msgstr[4] "فك ضغط هذه الملفات؟"
+msgstr[5] "فك ضغط هذه الملفات؟"
+
+msgid "Unpacked, it takes about {size}."
+msgstr "يشغل بعد فك ضغطه نحو {size}."
+
+msgid "{n} update or extra content file was added"
+msgid_plural "{n} updates and extra content files were added"
+msgstr[0] "لم تتم إضافة أي ملف تحديث أو محتوى إضافي ({n})"
+msgstr[1] "تمت إضافة ملف تحديث أو محتوى إضافي واحد ({n})"
+msgstr[2] "تمت إضافة ملفي تحديث أو محتوى إضافي ({n})"
+msgstr[3] "تمت إضافة {n} ملفات تحديث ومحتوى إضافي"
+msgstr[4] "تمت إضافة {n} ملف تحديث ومحتوى إضافي"
+msgstr[5] "تمت إضافة {n} ملف تحديث ومحتوى إضافي"

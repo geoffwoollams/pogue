@@ -1749,6 +1749,14 @@ msgstr "win32 遊戲預設使用 GE-Proton 執行器"
 msgid "Delete"
 msgstr "Delete"
 
+#: src/ui/consoles.rs
+msgid "Also move its updates and extra content to the Trash ({size})"
+msgstr "同時將它的更新和額外內容移到垃圾桶（{size}）"
+
+#: src/ui/consoles.rs
+msgid "To play with them again, you have to install them again."
+msgstr "想再次使用它們遊玩，必須重新安裝。"
+
 #: src/ui/consoles.rs:226
 msgid "Also move what the game installed to the Trash ({size})"
 msgstr "同時將遊戲安裝的內容移到垃圾桶（{size}）"
@@ -11567,5 +11575,37 @@ msgstr "其他 Pogue 找不到此 Pogue 時，不會共享任何內容。"
 msgid "{name} is added to {title}"
 msgstr "已將 {name} 加入 {title}"
 
-msgid "{name} is installed, but its game isn't in your library yet: {title}"
-msgstr "已安裝 {name}，但其對應的遊戲尚未在您的遊戲庫中：{title}"
+msgid "{name} is added, but its game isn't in your library yet: {title}"
+msgstr "已加入 {name}，但其對應的遊戲尚未在您的遊戲庫中：{title}"
+
+msgid "{name} was made for another edition of {title}: the game starts without it"
+msgstr "{name} 適用於 {title} 的其他版本：遊戲啟動時不會使用它"
+
+msgid "Made for another edition of the game, and not used: {names}"
+msgstr "適用於遊戲的其他版本，未使用：{names}"
+
+msgid "Pogue unpacks it into a folder beside it, and adds the games, updates and extra content it finds there. The file itself stays."
+msgstr "Pogue 會將它解壓縮到旁邊的資料夾，並加入在其中找到的遊戲、更新和額外內容。檔案本身會保留。"
+
+msgid "These aren't where they were, and the game starts without them: {names}"
+msgstr "這些內容已不在原來的位置，遊戲啟動時不會使用它們：{names}"
+
+msgid "Updates and extra content: {names}"
+msgstr "更新和額外內容：{names}"
+
+msgid "what {console} games run on has to be updated first: add it again after that"
+msgstr "必須先更新執行 {console} 遊戲的程式：之後請再加入一次"
+
+msgid "Unpack and add"
+msgstr "解壓縮並加入"
+
+msgid "Unpack this file?"
+msgid_plural "Unpack these files?"
+msgstr[0] "要解壓縮檔案嗎？"
+
+msgid "Unpacked, it takes about {size}."
+msgstr "解壓縮後約占 {size}。"
+
+msgid "{n} update or extra content file was added"
+msgid_plural "{n} updates and extra content files were added"
+msgstr[0] "已加入 {n} 個更新和額外內容檔案"

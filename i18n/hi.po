@@ -1758,6 +1758,14 @@ msgstr "win32 गेमों के लिए GE-Proton रनर को डि
 msgid "Delete"
 msgstr "Delete"
 
+#: src/ui/consoles.rs
+msgid "Also move its updates and extra content to the Trash ({size})"
+msgstr "इसके अपडेट और अतिरिक्त कॉन्टेंट भी ट्रैश में डालें ({size})"
+
+#: src/ui/consoles.rs
+msgid "To play with them again, you have to install them again."
+msgstr "इनके साथ फिर से खेलने के लिए इन्हें दोबारा इंस्टॉल करना होगा."
+
 #: src/ui/consoles.rs:226
 msgid "Also move what the game installed to the Trash ({size})"
 msgstr "गेम ने जो इंस्टॉल किया, वह भी ट्रैश में डालें ({size})"
@@ -11631,5 +11639,39 @@ msgstr "जब तक दूसरे Pogue इस Pogue को नहीं ढ
 msgid "{name} is added to {title}"
 msgstr "{name} को {title} में जोड़ दिया गया है"
 
-msgid "{name} is installed, but its game isn't in your library yet: {title}"
-msgstr "{name} इंस्टॉल हो गया, लेकिन इसका गेम अभी आपकी लाइब्रेरी में नहीं है: {title}"
+msgid "{name} is added, but its game isn't in your library yet: {title}"
+msgstr "{name} जोड़ दिया गया है, लेकिन इसका गेम अभी आपकी लाइब्रेरी में नहीं है: {title}"
+
+msgid "{name} was made for another edition of {title}: the game starts without it"
+msgstr "{name} {title} के किसी दूसरे संस्करण के लिए है: गेम इसके बिना शुरू होता है"
+
+msgid "Made for another edition of the game, and not used: {names}"
+msgstr "गेम के किसी दूसरे संस्करण के लिए हैं, इसलिए इस्तेमाल नहीं होते: {names}"
+
+msgid "Pogue unpacks it into a folder beside it, and adds the games, updates and extra content it finds there. The file itself stays."
+msgstr "Pogue इसे इसके बगल के एक फ़ोल्डर में अनपैक करता है, और वहाँ मिले गेम, अपडेट और अतिरिक्त कॉन्टेंट जोड़ता है. फ़ाइल खुद बनी रहती है."
+
+msgid "These aren't where they were, and the game starts without them: {names}"
+msgstr "ये अपनी जगह पर नहीं हैं, और गेम इनके बिना शुरू होता है: {names}"
+
+msgid "Updates and extra content: {names}"
+msgstr "अपडेट और अतिरिक्त कॉन्टेंट: {names}"
+
+msgid "what {console} games run on has to be updated first: add it again after that"
+msgstr "{console} के गेम जिस पर चलते हैं, उसे पहले अपडेट करना होगा: उसके बाद इसे फिर से जोड़ें"
+
+msgid "Unpack and add"
+msgstr "अनपैक करें और जोड़ें"
+
+msgid "Unpack this file?"
+msgid_plural "Unpack these files?"
+msgstr[0] "यह फ़ाइल अनपैक करें?"
+msgstr[1] "ये फ़ाइलें अनपैक करें?"
+
+msgid "Unpacked, it takes about {size}."
+msgstr "अनपैक होने पर इसे लगभग {size} चाहिए."
+
+msgid "{n} update or extra content file was added"
+msgid_plural "{n} updates and extra content files were added"
+msgstr[0] "अपडेट या अतिरिक्त कॉन्टेंट की {n} फ़ाइल जोड़ी गई"
+msgstr[1] "अपडेट और अतिरिक्त कॉन्टेंट की {n} फ़ाइलें जोड़ी गईं"

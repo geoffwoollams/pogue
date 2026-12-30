@@ -1749,6 +1749,14 @@ msgstr "Jadikan runner GE-Proton default untuk game win32"
 msgid "Delete"
 msgstr "Delete"
 
+#: src/ui/consoles.rs
+msgid "Also move its updates and extra content to the Trash ({size})"
+msgstr "Pindahkan juga pembaruan dan konten tambahannya ke Tong Sampah ({size})"
+
+#: src/ui/consoles.rs
+msgid "To play with them again, you have to install them again."
+msgstr "Untuk bermain dengan pembaruan dan konten itu lagi, Anda harus menginstalnya lagi."
+
 #: src/ui/consoles.rs:226
 msgid "Also move what the game installed to the Trash ({size})"
 msgstr "Pindahkan juga yang diinstal game ke Tong Sampah ({size})"
@@ -11567,5 +11575,37 @@ msgstr "Tidak ada yang dibagikan selama Pogue lain tidak bisa menemukan Pogue in
 msgid "{name} is added to {title}"
 msgstr "{name} telah ditambahkan ke {title}"
 
-msgid "{name} is installed, but its game isn't in your library yet: {title}"
-msgstr "{name} telah diinstal, tetapi gamenya belum ada di perpustakaan Anda: {title}"
+msgid "{name} is added, but its game isn't in your library yet: {title}"
+msgstr "{name} telah ditambahkan, tetapi gamenya belum ada di perpustakaan Anda: {title}"
+
+msgid "{name} was made for another edition of {title}: the game starts without it"
+msgstr "{name} dibuat untuk edisi lain dari {title}: game dimulai tanpanya"
+
+msgid "Made for another edition of the game, and not used: {names}"
+msgstr "Dibuat untuk edisi lain dari game ini, dan tidak digunakan: {names}"
+
+msgid "Pogue unpacks it into a folder beside it, and adds the games, updates and extra content it finds there. The file itself stays."
+msgstr "Pogue mengekstraknya ke folder di sebelahnya, lalu menambahkan game, pembaruan, dan konten tambahan yang ditemukan di sana. File itu sendiri tetap ada."
+
+msgid "These aren't where they were, and the game starts without them: {names}"
+msgstr "Ini tidak ada lagi di tempatnya, dan game dimulai tanpanya: {names}"
+
+msgid "Updates and extra content: {names}"
+msgstr "Pembaruan dan konten tambahan: {names}"
+
+msgid "what {console} games run on has to be updated first: add it again after that"
+msgstr "yang menjalankan game {console} harus diperbarui dulu: tambahkan lagi setelah itu"
+
+msgid "Unpack and add"
+msgstr "Ekstrak dan tambahkan"
+
+msgid "Unpack this file?"
+msgid_plural "Unpack these files?"
+msgstr[0] "Ekstrak file ini?"
+
+msgid "Unpacked, it takes about {size}."
+msgstr "Setelah diekstrak, dibutuhkan sekitar {size}."
+
+msgid "{n} update or extra content file was added"
+msgid_plural "{n} updates and extra content files were added"
+msgstr[0] "{n} file pembaruan dan konten tambahan telah ditambahkan"

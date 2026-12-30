@@ -1758,6 +1758,14 @@ msgstr "Avvia i giochi win32 con il runner GE-Proton per impostazione predefinit
 msgid "Delete"
 msgstr "Canc"
 
+#: src/ui/consoles.rs
+msgid "Also move its updates and extra content to the Trash ({size})"
+msgstr "Sposta nel cestino anche i suoi aggiornamenti e contenuti aggiuntivi ({size})"
+
+#: src/ui/consoles.rs
+msgid "To play with them again, you have to install them again."
+msgstr "Per usarli di nuovo nel gioco, dovrai reinstallarli."
+
 #: src/ui/consoles.rs:226
 msgid "Also move what the game installed to the Trash ({size})"
 msgstr "Sposta nel cestino anche ciò che il gioco ha installato ({size})"
@@ -11631,5 +11639,39 @@ msgstr "Non viene condiviso nulla finché gli altri Pogue non possono trovare qu
 msgid "{name} is added to {title}"
 msgstr "{name} è stato aggiunto a {title}"
 
-msgid "{name} is installed, but its game isn't in your library yet: {title}"
-msgstr "{name} è installato, ma il suo gioco non è ancora nella tua libreria: {title}"
+msgid "{name} is added, but its game isn't in your library yet: {title}"
+msgstr "{name} è stato aggiunto, ma il suo gioco non è ancora nella tua libreria: {title}"
+
+msgid "{name} was made for another edition of {title}: the game starts without it"
+msgstr "{name} è per un'altra edizione di {title}: il gioco si avvia senza"
+
+msgid "Made for another edition of the game, and not used: {names}"
+msgstr "Per un'altra edizione del gioco, e non usati: {names}"
+
+msgid "Pogue unpacks it into a folder beside it, and adds the games, updates and extra content it finds there. The file itself stays."
+msgstr "Pogue lo estrae in una cartella accanto e aggiunge i giochi, gli aggiornamenti e i contenuti aggiuntivi che vi trova. Il file stesso resta."
+
+msgid "These aren't where they were, and the game starts without them: {names}"
+msgstr "Questi non sono più dov'erano, e il gioco si avvia senza: {names}"
+
+msgid "Updates and extra content: {names}"
+msgstr "Aggiornamenti e contenuti aggiuntivi: {names}"
+
+msgid "what {console} games run on has to be updated first: add it again after that"
+msgstr "prima va aggiornato ciò su cui girano i giochi {console}: dopo, aggiungilo di nuovo"
+
+msgid "Unpack and add"
+msgstr "Estrai e aggiungi"
+
+msgid "Unpack this file?"
+msgid_plural "Unpack these files?"
+msgstr[0] "Estrarre questo file?"
+msgstr[1] "Estrarre questi file?"
+
+msgid "Unpacked, it takes about {size}."
+msgstr "Dopo l'estrazione servono circa {size}."
+
+msgid "{n} update or extra content file was added"
+msgid_plural "{n} updates and extra content files were added"
+msgstr[0] "È stato aggiunto {n} file di aggiornamento o contenuto aggiuntivo"
+msgstr[1] "Sono stati aggiunti {n} file di aggiornamenti e contenuti aggiuntivi"

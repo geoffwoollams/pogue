@@ -40,6 +40,8 @@ pub enum Dialog {
     ConfirmRemoveSelf,
     /// What the library folders have to install, or (`hidden`) what was put away of it.
     FromFolders { hidden: bool },
+    /// Archives that were opened, and how much room each takes unpacked.
+    Unpack { archives: Vec<(PathBuf, u64)> },
     /// A game's earlier saves, to go back to one (history.rs).
     EarlierSaves(Box<super::history::Earlier>),
     /// The first Android games: what is downloaded for them (android.rs), and how much.
@@ -435,6 +437,7 @@ impl Gui {
                     }).inner
                 })
             }
+            Dialog::Unpack { archives } => modal(ctx, "unpack", 520.0, |ui| self.unpack_dialog(ui, archives)),
             Dialog::AndroidFirst { files, size } => modal(ctx, "androidfirst", 560.0, |ui| self.android_first_dialog(ui, files, *size)),
             Dialog::ConsoleFirst { console, places, size } => modal(ctx, "consolefirst", 520.0, |ui| self.console_first_dialog(ui, *console, places, *size)),
             Dialog::Several(s) => modal(ctx, "several", 520.0, |ui| self.several_dialog(ui, s)),

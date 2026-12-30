@@ -1749,6 +1749,14 @@ msgstr "Mặc định dùng trình chạy GE-Proton cho game win32"
 msgid "Delete"
 msgstr "Delete"
 
+#: src/ui/consoles.rs
+msgid "Also move its updates and extra content to the Trash ({size})"
+msgstr "Chuyển cả bản cập nhật và nội dung thêm của game vào thùng rác ({size})"
+
+#: src/ui/consoles.rs
+msgid "To play with them again, you have to install them again."
+msgstr "Để chơi cùng chúng lần nữa, bạn phải cài đặt lại."
+
 #: src/ui/consoles.rs:226
 msgid "Also move what the game installed to the Trash ({size})"
 msgstr "Chuyển cả những gì game đã cài đặt vào thùng rác ({size})"
@@ -11567,5 +11575,37 @@ msgstr "Không có gì được chia sẻ khi các Pogue khác không thể tìm
 msgid "{name} is added to {title}"
 msgstr "Đã thêm {name} vào {title}"
 
-msgid "{name} is installed, but its game isn't in your library yet: {title}"
-msgstr "Đã cài đặt {name}, nhưng trò chơi của nó chưa có trong thư viện của bạn: {title}"
+msgid "{name} is added, but its game isn't in your library yet: {title}"
+msgstr "Đã thêm {name}, nhưng game của nó chưa có trong thư viện của bạn: {title}"
+
+msgid "{name} was made for another edition of {title}: the game starts without it"
+msgstr "{name} dành cho một ấn bản khác của {title}: game khởi động mà không có nó"
+
+msgid "Made for another edition of the game, and not used: {names}"
+msgstr "Dành cho một ấn bản khác của game nên không được dùng: {names}"
+
+msgid "Pogue unpacks it into a folder beside it, and adds the games, updates and extra content it finds there. The file itself stays."
+msgstr "Pogue giải nén tệp vào một thư mục bên cạnh, rồi thêm các game, bản cập nhật và nội dung thêm tìm thấy ở đó. Bản thân tệp vẫn còn."
+
+msgid "These aren't where they were, and the game starts without them: {names}"
+msgstr "Những mục này không còn ở chỗ cũ, và game khởi động mà không có chúng: {names}"
+
+msgid "Updates and extra content: {names}"
+msgstr "Bản cập nhật và nội dung thêm: {names}"
+
+msgid "what {console} games run on has to be updated first: add it again after that"
+msgstr "phải cập nhật thứ dùng để chạy game {console} trước: sau đó hãy thêm lại"
+
+msgid "Unpack and add"
+msgstr "Giải nén và thêm"
+
+msgid "Unpack this file?"
+msgid_plural "Unpack these files?"
+msgstr[0] "Giải nén tệp này?"
+
+msgid "Unpacked, it takes about {size}."
+msgstr "Sau khi giải nén cần khoảng {size}."
+
+msgid "{n} update or extra content file was added"
+msgid_plural "{n} updates and extra content files were added"
+msgstr[0] "Đã thêm {n} tệp cập nhật và nội dung thêm"

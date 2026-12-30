@@ -3,8 +3,7 @@
 //!
 //! `downloads_xenia.txt` in xenia-pogue's repository lists the program and `patches`: the game patches xenia's community
 //! keeps (a higher frame rate, no motion blur ...), from their own repository.
-use crate::consoles::{last_line, title_key, Console, Known, Options, Part, Runner, RUNTIME};
-use crate::jobs::Ctx;
+use crate::consoles::{last_line, title_key, Console, Extra, Known, Options, Part, Runner, RUNTIME};
 use serde::Deserialize;
 use std::collections::BTreeMap;
 use std::ffi::OsString;
@@ -14,29 +13,32 @@ pub struct XeniaPogue;
 
 /// Where what no player owns is, and in a game's folder there its extra content and its updates.
 const EVERYBODYS: &str = "content/0000000000000000";
+const SAVE: &str = "00000001";
 const EXTRA: &str = "00000002";
 const UPDATE: &str = "000B0000";
 
 /// Extra content or an update, as the runner describes it.
 #[derive(Deserialize, Default)]
 #[serde(default)]
-struct Extra {
+struct Content {
+    kind: String,
     title_id: String,
     name: String,
-    /// The game's name, when it says that.
     game: String,
+    path: PathBuf,
+    file: String,
+    whole: bool,
+    fits: String,
 }
 
-impl Extra {
-    /// What to say once it is installed.
-    fn added(&self, all: &BTreeMap<String, Known>) -> String {
-        let name = if self.name.trim().is_empty() { &self.title_id } else { &self.name };
-        if let Some(k) = all.values().find(|k| k.title_id.eq_ignore_ascii_case(&self.title_id)) {
-            return t!("{name} is added to {title}", name, title = k.name);
-        }
-        let title = if self.game.trim().is_empty() { &self.title_id } else { &self.game };
-        t!("{name} is installed, but its game isn't in your library yet: {title}", name, title)
+/// What is at a place, and whether it fits the game that is at another. (An older runner doesn't know the command.)
+fn content(c: Console, place: &Path, game: Option<&Path>) -> Result<Vec<Content>, String> {
+    let mut cmd = c.command();
+    cmd.args(["content", "list"]).arg(place);
+    if let Some(g) = game {
+        cmd.arg("--game").arg(g);
     }
+    c.ask(&mut cmd)
 }
 
 impl Runner for XeniaPogue {
@@ -70,8 +72,6 @@ impl Runner for XeniaPogue {
         }
         match line {
             "the game crashed" => t!("the game crashed").into(),
-            l if l.starts_with("it couldn't be installed: ") => t!("it couldn't be installed: it may be damaged, or the disk full").into(),
-            l if l.starts_with("the file is damaged or incomplete: ") => t!("its files are damaged or incomplete").into(),
             "the game could not be started" => t!("the game couldn't be started: its files may be damaged or incomplete").into(),
             "the game's files are missing" => t!("its files aren't where they were").into(),
             "no Xbox 360 game was found there" => t!("no {console} game was found in it", console),
@@ -80,27 +80,26 @@ impl Runner for XeniaPogue {
         }
     }
 
-    /// Extra content and updates, where there is no game beside them: they are installed for theirs.
-    fn take(&self, ctx: &Ctx, c: Console, place: &Path) -> Option<Result<String, String>> {
-        let content = |what: &str| {
-            let mut cmd = c.command();
-            cmd.args(["content", what]).arg(place);
-            cmd
-        };
-        // (an older one doesn't know the command)
-        let found: Vec<Extra> = c.ask(&mut content("list")).ok()?;
-        if found.is_empty() || c.info(place).is_ok_and(|games| !games.is_empty()) {
-            return None;
+    fn extras(&self, c: Console, place: &Path) -> Result<Vec<Extra>, String> {
+        use std::os::unix::fs::MetadataExt;
+        Ok(content(c, place, None)?.into_iter().map(|x| {
+            let kind = if x.kind == "update" { UPDATE } else { EXTRA };
+            let known = x.whole && !x.file.is_empty();
+            Extra { place: if known { format!("{EVERYBODYS}/{}/{kind}/{}", x.title_id, x.file) } else { String::new() },
+                    disk: x.path.metadata().map_or(0, |m| m.dev()), path: x.path, kind: x.kind, title_id: x.title_id, name: x.name, game: x.game, ..Default::default() }
+        }).collect())
+    }
+    fn takes_update(&self, c: Console, k: &Known, e: &Extra) -> Option<bool> {
+        match content(c, &e.path, Some(&k.path)).ok()?.first()?.fits.as_str() {
+            "yes" => Some(true),
+            "no" => Some(false),
+            _ => None,
         }
-        ctx.step(t!("Installing {name}", name = place.file_name().unwrap_or_default().to_string_lossy()));
-        let mut install = content("install");
-        install.arg("--progress");
-        let done: Result<Vec<Extra>, String> = c.ask_with_progress(ctx, &mut install);
-        ctx.progress(None);
-        Some(done.map(|all| {
-            let games = c.games();
-            all.iter().map(|e| e.added(&games)).collect::<Vec<_>>().join("\n")
-        }))
+    }
+
+    /// Its extra content and updates, from where they are.
+    fn start_with(&self, c: Console, k: &Known, _: &Options) -> Result<Vec<OsString>, String> {
+        Ok(c.extras_to_start(k).into_iter().flat_map(|e| ["--content".into(), e.path.into()]).collect())
     }
 
     /// The discs of one game, dropped one by one, are one game.
@@ -151,19 +150,13 @@ impl Runner for XeniaPogue {
 
     /// Its updates and extra content: a game only reads them.
     fn fill(&self, main: &Path, own: &Path, k: &Known) -> std::io::Result<()> {
-        let from = main.join(EVERYBODYS);
-        for game in folders_of(&from, k) {
-            let to = own.join(EVERYBODYS).join(game.file_name().unwrap_or_default());
-            for kind in entries(&game).iter().filter(|f| f.file_name().is_some_and(|n| [EXTRA, UPDATE].iter().any(|t| n.eq_ignore_ascii_case(t)))) {
-                crate::instances::renew(kind, &to.join(kind.file_name().unwrap_or_default()), |_| true)?;
-            }
-        }
-        Ok(())
+        self.installed(main, k).iter().try_for_each(|f| crate::instances::renew(f, &own.join(f.strip_prefix(main).unwrap_or(f)), |_| true))
     }
 
     /// The saves only: what was downloaded for the game is beside them.
     fn kept(&self, _: Console, data: &Path, k: &Known) -> Vec<String> {
-        crate::consoles::within(data, self.saves(data, k).into_iter().map(|d| if d.ends_with("00000001") { d } else { d.join("00000001") }).filter(|d| d.is_dir()).collect())
+        let games = entries(&data.join("content")).into_iter().flat_map(|player| folders_of(&player, k));
+        crate::consoles::within(data, games.map(|g| g.join(SAVE)).filter(|d| d.is_dir()).collect())
     }
 
     /// Its updates and extra content. They are everybody's, in the folder of no player.
@@ -213,13 +206,19 @@ impl Runner for XeniaPogue {
             if player != nobodys {
                 return games;
             }
-            games.iter().flat_map(|g| entries(g)).filter(|f| f.file_name().is_some_and(|n| ![EXTRA, UPDATE, "Headers"].iter().any(|o| n.eq_ignore_ascii_case(o)))).collect()
+            // (what is said about each package is in a folder of its own)
+            let all = games.iter().flat_map(|g| entries(g).into_iter().filter(|f| !is(f, "Headers")).chain(entries(&g.join("Headers"))));
+            all.filter(|f| !is(f, EXTRA) && !is(f, UPDATE)).collect()
         }).collect()
     }
 }
 
 fn entries(folder: &Path) -> Vec<PathBuf> {
     std::fs::read_dir(folder).into_iter().flatten().flatten().map(|e| e.path()).collect()
+}
+
+fn is(f: &Path, name: &str) -> bool {
+    f.file_name().is_some_and(|n| n.eq_ignore_ascii_case(name))
 }
 
 /// The game's folders in a player's.
@@ -249,8 +248,6 @@ mod tests {
         assert_eq!(XeniaPogue.why("i> starting\nxenia-pogue: the game crashed\n"), "the game crashed");
         assert!(XeniaPogue.why("xenia-pogue: disc 2 of the game is missing").contains("disc 2"));
         assert_eq!(XeniaPogue.why("nothing of its own"), "");
-        assert_eq!(XeniaPogue.why("xenia-pogue: the file is damaged or incomplete: /g/extra"), "its files are damaged or incomplete");
-        assert!(XeniaPogue.why("xenia-pogue: it couldn't be installed: No space left on device").contains("the disk full"));
     }
 
     #[test]
@@ -258,12 +255,16 @@ mod tests {
         let d = std::env::temp_dir().join(format!("pogue-xbox360-saves-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         for f in ["E030000000000001/425307DB/00000001/save", "E030000000000001/000000B0/00000001/save", "0000000000000000/425307db/00000001/save",
-            "0000000000000000/425307db/00000002/extra", "0000000000000000/425307db/000B0000/update", "0000000000000000/425307db/Headers/00000002/extra.header"] {
+            "0000000000000000/425307db/00000002/extra", "0000000000000000/425307db/000B0000/update", "0000000000000000/425307db/Headers/00000002/extra.header",
+            "0000000000000000/425307db/Headers/00000001/save.header"] {
             std::fs::create_dir_all(d.join("content").join(f)).unwrap();
         }
         let k = Known { title_id: "425307DB".into(), ..Default::default() };
         let seen = |mut all: Vec<PathBuf>| { all.sort(); crate::consoles::within(&d.join("content"), all) };
-        assert_eq!(seen(XeniaPogue.saves(&d, &k)), ["0000000000000000/425307db/00000001", "E030000000000001/425307DB"]);
+        assert_eq!(seen(XeniaPogue.saves(&d, &k)), ["0000000000000000/425307db/00000001", "0000000000000000/425307db/Headers/00000001", "E030000000000001/425307DB"]);
+        let mut kept = XeniaPogue.kept(Console::Xbox360, &d, &k);
+        kept.sort();
+        assert_eq!(kept, ["content/0000000000000000/425307db/00000001", "content/E030000000000001/425307DB/00000001"]);
         assert_eq!(seen(XeniaPogue.installed(&d, &k)), ["00000002", "000B0000", "Headers/00000002"].map(|f| format!("0000000000000000/425307db/{f}")));
         // another player's console has the content too, and none of the saves
         let own = d.join("own");

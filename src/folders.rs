@@ -50,7 +50,7 @@ const SELDOM: Duration = Duration::from_secs(1800);
 const QUIET: Duration = Duration::from_secs(2);
 /// What is remembered is from another way of telling games apart: looked at again. Raise it with every kind of game that
 /// is recognised newly.
-const EDITION: u32 = 3;
+const EDITION: u32 = 4;
 
 /// ... and by what is here to be asked.
 fn edition() -> u32 {
@@ -232,6 +232,25 @@ pub fn add(rt: &crate::runtime::Runtime, key: &str, places: &[PathBuf], each: &m
     }
 }
 
+/// What else a folder with consoles' games has, for the player to be offered: Windows and Android games, packages, archives
+/// and the like. And the games only those that play them know, by their console.
+pub fn beside_consoles(dir: &Path) -> (Vec<PathBuf>, Vec<(Console, PathBuf)>) {
+    let mut mem = Memory { edition: edition(), ..Default::default() };
+    // (it was given as it is: nothing in it is waited for)
+    let now = SystemTime::now().duration_since(SystemTime::UNIX_EPOCH).map_or(0, |d| d.as_secs() as i64) + GIVEN_UP;
+    let mut careful = |p: &Path, console: Option<&str>| std::panic::catch_unwind(|| judge(p, console)).unwrap_or(What::Nothing);
+    let scope = Scope { games: None, mine: None, skip: scope(dir).skip };
+    if look(&mut mem, dir, now, &scope, &mut careful).is_err() {
+        return Default::default();
+    }
+    let asked = mem.places.into_iter().filter_map(|(p, x)| match x.what {
+        What::Game(k) => Some((crate::others::Source::from_key(&k).and_then(Console::of).filter(|c| [Console::Adventure, Console::Linux].contains(c))?, p)),
+        _ => None,
+    }).collect();
+    // (a console's package that is installed by hand is given to its console with the rest)
+    (mem.install.into_iter().filter(|p| !matches!(detect::one(p), detect::Seen::Games(_))).collect(), asked)
+}
+
 /// Add what was just unpacked. None: the player has to say what is to be done with it.
 pub fn add_unpacked(ctx: &crate::jobs::Ctx, rt: &crate::runtime::Runtime, dir: &Path, console: &str) -> Result<Option<String>, String> {
     let programs = PROGRAMS.contains(&console);
@@ -239,9 +258,20 @@ pub fn add_unpacked(ctx: &crate::jobs::Ctx, rt: &crate::runtime::Runtime, dir: &
         if all.iter().any(|c| !c.installed()) {
             return Ok(None);
         }
-        let mut said = Vec::new();
+        let (mut said, mut failed) = (Vec::new(), Vec::new());
         for c in all {
-            said.push(c.add(ctx, &[dir.to_path_buf()], false)?);
+            match c.add(ctx, &[dir.to_path_buf()], false) {
+                Ok(s) => said.push(s),
+                Err(e) => failed.push(e),
+            }
+        }
+        if said.is_empty() {
+            return Err(failed.join("\n"));
+        }
+        said.extend(failed);
+        let (more, asked) = beside_consoles(dir);
+        if !more.is_empty() || !asked.is_empty() {
+            ctx.ui(crate::jobs::UiEvent::Beside { more, asked });
         }
         return Ok(Some(said.join("\n")));
     }
@@ -748,6 +778,11 @@ impl Kept {
 /// Where each folder is and which of the library's games are missing in it, for the others' threads: None is away.
 static MISSING: Mutex<BTreeMap<PathBuf, Option<HashSet<String>>>> = Mutex::new(BTreeMap::new());
 
+/// Whether this is in a library folder whose disk is away.
+pub fn is_away(path: &Path) -> bool {
+    MISSING.lock().unwrap_or_else(|e| e.into_inner()).iter().any(|(root, m)| m.is_none() && path.starts_with(root))
+}
+
 /// Whether a game's file is there. One in a library folder isn't asked for: its disk may be away or asleep.
 pub fn is_there(id: &str, path: &Path) -> bool {
     let all = MISSING.lock().unwrap_or_else(|e| e.into_inner());
@@ -1099,7 +1134,8 @@ impl Eye {
                 What::Damaged => t!("this disc image is damaged or incomplete, or has no game").into(),
                 _ => p.failed.clone()?,
             }))).collect(),
-            count: self.mem.places.values().filter(|p| is(p).is_some() && p.failed.is_none()).count() + set_up,
+            // (updates and extra content are no games)
+            count: self.mem.places.iter().filter(|(at, p)| is(p).is_some() && p.failed.is_none() && !(p.done && p.ids.is_empty() && at.is_file() && detect::has_extras(at))).count() + set_up,
             more: self.mem.more,
             network: self.network,
         }
@@ -1265,6 +1301,34 @@ mod tests {
         m.places.get_mut(&c).unwrap().done = true;
         looked(&mut m, &d.0, 4000).ok().unwrap();
         assert!(m.places[&c].done);
+    }
+
+    #[test]
+    fn what_is_beside_consoles_games() {
+        let d = Dir::new("beside");
+        d.write("Consoles/a.chd", PS1);
+        let mut update = b"LIVE".to_vec();
+        update.resize(0x344, 0);
+        update.extend([0, 0xB, 0, 0]);
+        d.write("Consoles/more/TU_1.00000000000G1", &update);
+        let (apk, exe) = (d.write("Phone/A game.apk", b"PK"), d.write("PC/Kites/Kites.exe", b"MZ"));
+        let mut zip = zip::ZipWriter::new(std::fs::File::create(d.0.join("Consoles/b.zip")).unwrap());
+        zip.start_file("x/TU_1.00000000000G2", zip::write::SimpleFileOptions::default()).unwrap();
+        zip.write_all(&update).unwrap();
+        zip.finish().unwrap();
+        d.write("Consoles/notes.txt", b"nothing");
+        let (mut more, asked) = beside_consoles(&d.0);
+        more.sort();
+        assert_eq!((more, asked), (vec![d.0.join("Consoles/b.zip"), exe.parent().unwrap().to_path_buf(), apk], vec![]));
+        // a game's own folder has nothing else
+        d.write("Box/default.xbe", b"XBEH and the rest");
+        d.write("Box/tool.exe", b"MZ");
+        assert_eq!(beside_consoles(&d.0.join("Box")), (vec![], vec![]));
+        // in a library folder, an update is its console's
+        let mut m = Memory::default();
+        looked(&mut m, &d.0.join("Consoles"), 1000).ok().unwrap();
+        assert_eq!(games(&m), [(d.0.join("Consoles/a.chd").as_path(), "psx"), (d.0.join("Consoles/more/TU_1.00000000000G1").as_path(), "xbox360")]);
+        assert_eq!(m.install, [d.0.join("Consoles/b.zip")]);
     }
 
     #[test]

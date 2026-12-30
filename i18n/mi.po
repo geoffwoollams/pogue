@@ -1758,6 +1758,14 @@ msgstr "Whakamahia te pūwhakahaere GE-Proton hei taunoa mō ngā kēmu win32"
 msgid "Delete"
 msgstr "Delete"
 
+#: src/ui/consoles.rs
+msgid "Also move its updates and extra content to the Trash ({size})"
+msgstr "Nekehia hoki ōna whakahoutanga me ōna ihirangi tāpiri ki te Ipupara ({size})"
+
+#: src/ui/consoles.rs
+msgid "To play with them again, you have to install them again."
+msgstr "Kia whakamahia anō ai ērā i te kēmu, me tāuta anō e koe."
+
 #: src/ui/consoles.rs:226
 msgid "Also move what the game installed to the Trash ({size})"
 msgstr "Nekehia hoki ngā mea i tāutahia e te kēmu ki te Ipupara ({size})"
@@ -7272,7 +7280,7 @@ msgstr "Kāore i te rawaka te wāhi wātea mōna."
 
 #: src/ui/family.rs:605
 msgid "There isn't room: unpacked, it takes about {size}, and {free} are free."
-msgstr "Kāore i te rawaka te wāhi: ina wetewetea, ka eke pea ki te {size}, ā, e {free} te wāhi wātea."
+msgstr "Kāore i te rawaka te wāhi: ina wetekina, ka eke pea ki te {size}, ā, e {free} te wāhi wātea."
 
 #: src/ui/network.rs:317
 msgid "There isn't room: {size} to receive, {free} free."
@@ -11631,5 +11639,39 @@ msgstr "Kāore he mea e tiria ana i te wā kāore e taea e ētahi atu Pogue te k
 msgid "{name} is added to {title}"
 msgstr "Kua tāpirihia a {name} ki a {title}"
 
-msgid "{name} is installed, but its game isn't in your library yet: {title}"
-msgstr "Kua tāutahia a {name}, engari kāore anō tōna kēmu i tō puna: {title}"
+msgid "{name} is added, but its game isn't in your library yet: {title}"
+msgstr "Kua tāpirihia a {name}, engari kāore anō tōna kēmu i tō puna: {title}"
+
+msgid "{name} was made for another edition of {title}: the game starts without it"
+msgstr "I hangaia a {name} mō tētahi atu putanga o {title}: ka tīmata te kēmu me te kore e whakamahi i tērā"
+
+msgid "Made for another edition of the game, and not used: {names}"
+msgstr "I hangaia mō tētahi atu putanga o te kēmu, kāore e whakamahia ana: {names}"
+
+msgid "Pogue unpacks it into a folder beside it, and adds the games, updates and extra content it finds there. The file itself stays."
+msgstr "Ka wetekina e Pogue ki tētahi kōpaki i te taha o te kōnae, ka tāpirihia ngā kēmu, ngā whakahoutanga me ngā ihirangi tāpiri ka kitea i reira. Kāore te kōnae tonu e mukua."
+
+msgid "These aren't where they were, and the game starts without them: {names}"
+msgstr "Kāore ēnei i te wāhi i noho ai i mua, ā, ka tīmata te kēmu me te kore e whakamahi i ēnei: {names}"
+
+msgid "Updates and extra content: {names}"
+msgstr "Ngā whakahoutanga me ngā ihirangi tāpiri: {names}"
+
+msgid "what {console} games run on has to be updated first: add it again after that"
+msgstr "me mātua whakahou te pūnaha o ngā kēmu {console}: tāpirihia anō i muri i tērā"
+
+msgid "Unpack and add"
+msgstr "Wetewete, ka tāpiri"
+
+msgid "Unpack this file?"
+msgid_plural "Unpack these files?"
+msgstr[0] "Me wetewete tēnei kōnae?"
+msgstr[1] "Me wetewete ēnei kōnae?"
+
+msgid "Unpacked, it takes about {size}."
+msgstr "Ina wetekina, ka eke pea ki te {size}."
+
+msgid "{n} update or extra content file was added"
+msgid_plural "{n} updates and extra content files were added"
+msgstr[0] "Kua tāpirihia te kōnae ({n}): he whakahoutanga, he ihirangi tāpiri rānei"
+msgstr[1] "Kua tāpirihia ngā kōnae e {n}: he whakahoutanga, he ihirangi tāpiri rānei"

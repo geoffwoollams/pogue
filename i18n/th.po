@@ -1749,6 +1749,14 @@ msgstr "ใช้รันเนอร์ GE-Proton เป็นค่าเร�
 msgid "Delete"
 msgstr "Delete"
 
+#: src/ui/consoles.rs
+msgid "Also move its updates and extra content to the Trash ({size})"
+msgstr "ย้ายอัปเดตและเนื้อหาเพิ่มเติมของเกมไปที่ถังขยะด้วย ({size})"
+
+#: src/ui/consoles.rs
+msgid "To play with them again, you have to install them again."
+msgstr "หากต้องการเล่นกับสิ่งเหล่านี้อีก ต้องติดตั้งใหม่"
+
 #: src/ui/consoles.rs:226
 msgid "Also move what the game installed to the Trash ({size})"
 msgstr "ย้ายสิ่งที่เกมติดตั้งไว้ไปที่ถังขยะด้วย ({size})"
@@ -11567,5 +11575,37 @@ msgstr "จะไม่มีการแชร์อะไรตราบใด
 msgid "{name} is added to {title}"
 msgstr "เพิ่ม {name} ลงใน {title} แล้ว"
 
-msgid "{name} is installed, but its game isn't in your library yet: {title}"
-msgstr "ติดตั้ง {name} แล้ว แต่เกมของเนื้อหานี้ยังไม่อยู่ในคลังของคุณ: {title}"
+msgid "{name} is added, but its game isn't in your library yet: {title}"
+msgstr "เพิ่ม {name} แล้ว แต่เกมของเนื้อหานี้ยังไม่อยู่ในคลังของคุณ: {title}"
+
+msgid "{name} was made for another edition of {title}: the game starts without it"
+msgstr "{name} ทำมาสำหรับ {title} รุ่นอื่น เกมจะเริ่มโดยไม่ใช้สิ่งนี้"
+
+msgid "Made for another edition of the game, and not used: {names}"
+msgstr "ทำมาสำหรับเกมรุ่นอื่น จึงไม่ถูกใช้: {names}"
+
+msgid "Pogue unpacks it into a folder beside it, and adds the games, updates and extra content it finds there. The file itself stays."
+msgstr "Pogue จะแตกไฟล์ลงในโฟลเดอร์ข้างๆ แล้วเพิ่มเกม อัปเดต และเนื้อหาเพิ่มเติมที่พบในนั้น ตัวไฟล์เองยังคงอยู่"
+
+msgid "These aren't where they were, and the game starts without them: {names}"
+msgstr "สิ่งเหล่านี้ไม่อยู่ที่เดิมแล้ว เกมจะเริ่มโดยไม่มีสิ่งเหล่านี้: {names}"
+
+msgid "Updates and extra content: {names}"
+msgstr "อัปเดตและเนื้อหาเพิ่มเติม: {names}"
+
+msgid "what {console} games run on has to be updated first: add it again after that"
+msgstr "ต้องอัปเดตโปรแกรมที่ใช้รันเกม {console} ก่อน จากนั้นจึงเพิ่มอีกครั้ง"
+
+msgid "Unpack and add"
+msgstr "แตกไฟล์และเพิ่ม"
+
+msgid "Unpack this file?"
+msgid_plural "Unpack these files?"
+msgstr[0] "แตกไฟล์นี้ไหม"
+
+msgid "Unpacked, it takes about {size}."
+msgstr "เมื่อแตกไฟล์แล้วต้องใช้ประมาณ {size}"
+
+msgid "{n} update or extra content file was added"
+msgid_plural "{n} updates and extra content files were added"
+msgstr[0] "เพิ่มไฟล์อัปเดตและเนื้อหาเพิ่มเติม {n} ไฟล์แล้ว"

@@ -1758,6 +1758,14 @@ msgstr "win32 oyunlarını varsayılan olarak GE-Proton çalıştırıcısıyla 
 msgid "Delete"
 msgstr "Delete"
 
+#: src/ui/consoles.rs
+msgid "Also move its updates and extra content to the Trash ({size})"
+msgstr "Güncellemelerini ve ek içeriğini de çöp kutusuna taşı ({size})"
+
+#: src/ui/consoles.rs
+msgid "To play with them again, you have to install them again."
+msgstr "Onlarla yeniden oynamak için onları yeniden yüklemeniz gerekir."
+
 #: src/ui/consoles.rs:226
 msgid "Also move what the game installed to the Trash ({size})"
 msgstr "Oyunun yüklediklerini de çöp kutusuna taşı ({size})"
@@ -11631,5 +11639,39 @@ msgstr "Diğer Pogue'lar bu Pogue'u bulamadığı sürece hiçbir şey paylaşı
 msgid "{name} is added to {title}"
 msgstr "{name}, {title} oyununa eklendi"
 
-msgid "{name} is installed, but its game isn't in your library yet: {title}"
-msgstr "{name} yüklendi, ancak oyunu henüz kütüphanenizde değil: {title}"
+msgid "{name} is added, but its game isn't in your library yet: {title}"
+msgstr "{name} eklendi, ancak oyunu henüz kütüphanenizde değil: {title}"
+
+msgid "{name} was made for another edition of {title}: the game starts without it"
+msgstr "{name}, {title} oyununun başka bir sürümü için: oyun onsuz başlar"
+
+msgid "Made for another edition of the game, and not used: {names}"
+msgstr "Oyunun başka bir sürümü için, kullanılmıyor: {names}"
+
+msgid "Pogue unpacks it into a folder beside it, and adds the games, updates and extra content it finds there. The file itself stays."
+msgstr "Pogue bunu yanındaki bir klasöre açar ve orada bulduğu oyunları, güncellemeleri ve ek içeriği ekler. Dosyanın kendisi kalır."
+
+msgid "These aren't where they were, and the game starts without them: {names}"
+msgstr "Bunlar eski yerlerinde değil ve oyun onlarsız başlar: {names}"
+
+msgid "Updates and extra content: {names}"
+msgstr "Güncellemeler ve ek içerik: {names}"
+
+msgid "what {console} games run on has to be updated first: add it again after that"
+msgstr "önce {console} oyunlarını çalıştıran programın güncellenmesi gerekiyor: sonra yeniden ekleyin"
+
+msgid "Unpack and add"
+msgstr "Aç ve ekle"
+
+msgid "Unpack this file?"
+msgid_plural "Unpack these files?"
+msgstr[0] "Bu dosyanın paketi açılsın mı?"
+msgstr[1] "Bu dosyaların paketi açılsın mı?"
+
+msgid "Unpacked, it takes about {size}."
+msgstr "Paketi açılınca yaklaşık {size} yer kaplar."
+
+msgid "{n} update or extra content file was added"
+msgid_plural "{n} updates and extra content files were added"
+msgstr[0] "{n} güncelleme veya ek içerik dosyası eklendi"
+msgstr[1] "{n} güncelleme ve ek içerik dosyası eklendi"

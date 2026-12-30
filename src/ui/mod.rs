@@ -486,6 +486,8 @@ pub struct Gui {
     folders: folders::Folders,
     /// Chosen in the list of what the folders have to install: opened once that is closed.
     folder_install: Option<PathBuf>,
+    /// What was seen in the folders that are being opened.
+    looked: Vec<(PathBuf, crate::consoles::detect::Seen)>,
     ctx: egui::Context,
 }
 
@@ -682,6 +684,7 @@ impl Gui {
             location: Default::default(),
             folders: Default::default(),
             folder_install: None,
+            looked: Vec::new(),
             ctx,
         };
         gui.arcade_at_start();
@@ -1464,6 +1467,14 @@ impl Gui {
                         self.dialog = Some(Dialog::Found { items: f.into_iter().map(|x| { let other = names.contains(&x.info.name); (x, !other) }).collect(), launcher: self.settings.install_launcher });
                     }
                 }
+                UiEvent::Archive { archive, size: Some(size) } => self.ask_to_unpack(archive, size),
+                UiEvent::Archive { archive, size: None } => self.not_ours(&archive),
+                UiEvent::Looked { paths, seen } => {
+                    self.looked = seen;
+                    self.open_looked(paths);
+                    self.looked.clear();
+                }
+                UiEvent::Beside { more, asked } => self.beside_consoles(more, asked),
                 UiEvent::Unpacked { archive, dir } => self.unpacked(&archive, dir),
                 UiEvent::Exported(p) => {
                     let (text, folder) = if p.is_file() {
@@ -2133,6 +2144,12 @@ impl Gui {
         self.open_one(p, false);
     }
 
+    fn not_ours(&mut self, p: &Path) {
+        let name = p.file_name().unwrap_or_default().to_string_lossy().to_string();
+        self.banner(About::File(p.to_path_buf()), Level::Warning, t!("{name} isn't something Pogue installs: drop a package file (.appx, .msix, \
+            .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), a Linux game, a console game, a classic adventure, a Flash game, a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg).", name));
+    }
+
     /// `asked`: what plays them was asked already, and doesn't know it.
     fn open_one(&mut self, p: PathBuf, asked: bool) {
         if crate::bundle::is_bundle(&p) {
@@ -2148,6 +2165,11 @@ impl Gui {
         let Some(p) = one.pop() else { return };
         if !asked && crate::consoles::may_know(&p) {
             self.ask_consoles(p);
+            return;
+        }
+        if p.is_file() && crate::archives::is_archive(&p) {
+            let ctx = self.jobs.ctx();
+            std::thread::spawn(move || ctx.ui(UiEvent::Archive { size: crate::archives::size_with_game(&p), archive: p }));
             return;
         }
         // a whole Windows installation: a hard disk image of Windows 3.x, 95, 98 or ME, or Windows 3.x's C: folder
@@ -2193,8 +2215,7 @@ impl Gui {
         }
         let (path, is_file, info) = if p.is_file() {
             if !install::is_package_file(&p) && !install::is_encrypted_package(&p) {
-                self.banner(About::File(p.clone()), Level::Warning, t!("{name} isn't something Pogue installs: drop a package file (.appx, .msix, \
-                                                     .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), a Linux game, a console game, a classic adventure, a Flash game, a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg).", name));
+                self.not_ours(&p);
                 return;
             }
             let info = install::inspect_package_file(&p);
@@ -2458,6 +2479,19 @@ impl Gui {
     /// Several things opened at once (dropped, or given to Pogue together): each its own game. The Windows games' programs
     /// and folders are offered together in one window; packages are set up (or asked about) one after another.
     pub fn open_paths(&mut self, paths: Vec<PathBuf>) {
+        // (a folder can be large, or on a slow disk: it is looked through on the side)
+        let folders: Vec<PathBuf> = paths.iter().filter(|p| p.is_dir()).cloned().collect();
+        if folders.is_empty() {
+            return self.open_looked(paths);
+        }
+        let ctx = self.jobs.ctx();
+        std::thread::spawn(move || {
+            let seen = folders.into_iter().map(|p| (p.clone(), std::panic::catch_unwind(|| crate::consoles::detect::look(&p)).unwrap_or(crate::consoles::detect::Seen::Other))).collect();
+            ctx.ui(UiEvent::Looked { paths, seen });
+        });
+    }
+
+    fn open_looked(&mut self, paths: Vec<PathBuf>) {
         if paths.len() < 2 {
             paths.into_iter().for_each(|p| self.open_path(p));
             return;
