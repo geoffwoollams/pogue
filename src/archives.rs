@@ -259,6 +259,10 @@ pub fn unpack(ctx: &Ctx, p: &Path) -> Result<PathBuf, String> {
     let home = p.parent().ok_or_else(|| p.display().to_string())?;
     #[cfg(feature = "dev")]
     let home = &crate::dev::own_folder(home)?;
+    unpack_to(ctx, p, home)
+}
+
+fn unpack_to(ctx: &Ctx, p: &Path, home: &Path) -> Result<PathBuf, String> {
     unpack_in(ctx, p, home, &|from, name| {
         let name = if name.is_empty() || gamesdir::named(name.as_ref()).is_some() { format!("{name} game").trim().to_string() } else { name.to_string() };
         for n in 1u32.. {
@@ -481,22 +485,22 @@ mod tests {
         // more than it says it has
         let f = zip_of(&d, 1, 5 << 20, Some(1000));
         assert_eq!(size_with_game(&f), Ok(Some(1000)));
-        let said = unpack(&Ctx::quiet(), &f);
+        let said = unpack_to(&Ctx::quiet(), &f, &d);
         assert!(said.is_err(), "{said:?}");
         assert_eq!(there(&d), 1);
         // a small file that says it is larger than any disk
         let f = zip_of(&d, 20_000, 1, Some(u32::MAX - 1));
         assert!(size_with_game(&f).unwrap().unwrap() > 70 << 40);
-        assert!(unpack(&Ctx::quiet(), &f).unwrap_err().contains("There isn't room"));
+        assert!(unpack_to(&Ctx::quiet(), &f, &d).unwrap_err().contains("There isn't room"));
         assert_eq!(there(&d), 1);
         // cancelled
         let f = zip_of(&d, 3, 1 << 20, None);
         let (tx, _rx) = mpsc::channel();
-        assert_eq!(unpack(&Ctx::watched(tx, Arc::new(AtomicBool::new(true))), &f).unwrap_err(), t!("cancelled").to_string());
+        assert_eq!(unpack_to(&Ctx::watched(tx, Arc::new(AtomicBool::new(true))), &f, &d).unwrap_err(), t!("cancelled").to_string());
         assert_eq!(there(&d), 1);
         // and as it should be: what is there already isn't touched
         std::fs::create_dir(d.join("Kites")).unwrap();
-        assert_eq!(unpack(&Ctx::quiet(), &f).unwrap(), d.join("Kites (2)"));
+        assert_eq!(unpack_to(&Ctx::quiet(), &f, &d).unwrap(), d.join("Kites (2)"));
         assert_eq!((there(&d.join("Kites")), there(&d.join("Kites (2)"))), (0, 3));
         std::fs::remove_dir_all(&d).unwrap();
     }
