@@ -153,15 +153,13 @@ fn read_deck_quit(mut file: std::fs::File, device: &Path) {
         }
         if buttons & (B | VIEW) == B | VIEW {
             let since = *held_since.get_or_insert_with(|| {
-                // the menu at once: the quit's hold then never counts
-                if chord_pressed(device) {
-                    fired = true;
-                }
+                // the menu at once
+                chord_pressed(device);
                 std::time::Instant::now()
             });
             if !fired && since.elapsed() >= QUIT_HOLD {
                 fired = true;
-                quit_once(device);
+                quit_once(device, behind_steam());
             }
         } else {
             held_since = None;
@@ -171,13 +169,12 @@ fn read_deck_quit(mut file: std::fs::File, device: &Path) {
 }
 
 /// View and B were just pressed together: wine-pogue's in-game menu (Resume, Quit Game) opens over the game being
-/// played, when its runner has one (play::open_menu). Once for one press seen by several readers. False when no
-/// running game has the menu: holding them on then quits the games, as before the menu.
-fn chord_pressed(device: &Path) -> bool {
+/// played, when its runner has one (play::open_menu). Once for one press seen by several readers.
+fn chord_pressed(device: &Path) {
     static LAST: Mutex<Option<std::time::Instant>> = Mutex::new(None);
     let keys: Vec<String> = crate::play::all_running().into_iter().filter(|k| crate::play::has_menu(k) && crate::controllers::is_for(k, device)).collect();
     if keys.is_empty() {
-        return false;
+        return;
     }
     let mut last = LAST.lock().unwrap();
     if !last.is_some_and(|t| t.elapsed() < std::time::Duration::from_millis(500)) {
@@ -186,12 +183,20 @@ fn chord_pressed(device: &Path) -> bool {
         // the menu opens over the game in front: any of them asks it
         crate::play::open_menu(&keys[0]);
     }
-    true
+}
+
+/// Whether Steam keeps the Deck's controller to itself, with no virtual one for programs either (its desktop layout):
+/// wine-pogue's menu, which Pogue opens then, doesn't see View and B held either.
+fn behind_steam() -> bool {
+    !devices().iter().any(|d| {
+        let event = d.file_name().unwrap_or_default().to_string_lossy();
+        std::fs::read_to_string(format!("/sys/class/input/{event}/device/id/vendor")).is_ok_and(|v| v.trim() == "28de")
+    })
 }
 
 /// quit_running_games, once for one hold seen by several readers (the Deck's evdev device without Steam, and its
 /// hidraw reports).
-fn quit_once(device: &Path) {
+fn quit_once(device: &Path, unseen: bool) {
     static LAST: Mutex<Option<std::time::Instant>> = Mutex::new(None);
     let mut last = LAST.lock().unwrap();
     if last.is_some_and(|t| t.elapsed() < std::time::Duration::from_secs(5)) {
@@ -199,7 +204,7 @@ fn quit_once(device: &Path) {
     }
     *last = Some(std::time::Instant::now());
     drop(last);
-    quit_running_games(device);
+    quit_running_games(device, unseen);
 }
 
 /// Is the device a controller? As udev says (ID_INPUT_JOYSTICK, what lets the user read it), and with a gamepad's A
@@ -239,19 +244,29 @@ fn abs_range(file: &std::fs::File, code: u16) -> Option<(i32, i32)> {
     (r >= 0 && info[2] > info[1]).then_some((info[1], info[2]))
 }
 
-/// View and B pressed together open the in-game menu; for a game whose runner has none (an older wine-pogue, another
-/// launcher's game), held this long they quit it instead: View and B (Xbox), Create and Circle
-/// (PlayStation), − and A (Switch: the right-hand face button, as B is on Xbox), Select and the right-hand face button
-/// (others). The kernel's drivers give each controller's pair as BTN_SELECT and BTN_EAST; generic USB controllers,
+/// View and B pressed together open the in-game menu, and held this long they quit the game. A runner with the menu does
+/// that itself (play::quits_itself); Pogue does it for the others (an older wine-pogue, another launcher's game): View
+/// and B (Xbox), Create and Circle (PlayStation), − and A (Switch: the right-hand face button, as B is on Xbox), Select
+/// and the right-hand face button (others). The kernel's drivers give each controller's pair as BTN_SELECT and BTN_EAST; generic USB controllers,
 /// whose face buttons have no fixed order, use their Select and Start (BTN_BASE3 and BTN_BASE4). Not the middle
 /// buttons together, as on the Steam Deck's desktop holding Menu (Start) switches Steam's controller layout.
-const QUIT_HOLD: std::time::Duration = std::time::Duration::from_secs(2);
+const QUIT_HOLD: std::time::Duration = std::time::Duration::from_secs(5);
 
 /// The controller's Alt+F4: stop every game Pogue started that is running now and that the controller is for (as its Stop button does: closed, then
-/// killed if it doesn't close). Nothing when no game runs, so the library itself is never closed this way.
-fn quit_running_games(device: &Path) {
-    for key in crate::play::all_running().into_iter().filter(|k| crate::controllers::is_for(k, device)) {
-        crate::play::stop(&key);
+/// killed if it doesn't close). Nothing when no game runs, so the library itself is never closed this way. A game that
+/// quits itself is left to it; wine-pogue's menu is told when it can't see the buttons (`unseen`).
+fn quit_running_games(device: &Path, unseen: bool) {
+    let running: Vec<String> = crate::play::all_running().into_iter().filter(|k| crate::controllers::is_for(k, device)).collect();
+    // the one whose menu chord_pressed opened
+    if let Some(key) = running.iter().find(|k| unseen && crate::play::has_menu(k)) {
+        crate::play::quit_by_menu(key);
+    }
+    // the hold is that menu's then, and never another game's
+    if running.iter().any(|k| crate::play::quits_itself(k)) {
+        return;
+    }
+    for key in &running {
+        crate::play::stop(key);
     }
 }
 
@@ -317,14 +332,13 @@ fn read_device(mut file: std::fs::File, device: &Path, tx: &Sender<PadEvent>, wa
         if t == EV_KEY && matches!(code, BTN_EAST | BTN_SELECT | BTN_BASE4 | BTN_BASE3) && value != 2 {
             if matches!(code, BTN_EAST | BTN_BASE4) { b = value != 0 } else { select = value != 0 }
             let gen = quit_gen.fetch_add(1, std::sync::atomic::Ordering::SeqCst) + 1;
-            if b && select && chord_pressed(device) {
-                // the menu opened: no quit
-            } else if b && select {
+            if b && select {
+                chord_pressed(device);
                 let (quit_gen, device) = (quit_gen.clone(), device.to_path_buf());
                 std::thread::spawn(move || {
                     std::thread::sleep(QUIT_HOLD);
                     if quit_gen.load(std::sync::atomic::Ordering::SeqCst) == gen {
-                        quit_once(&device);
+                        quit_once(&device, false);
                     }
                 });
             }
@@ -360,6 +374,8 @@ fn read_device(mut file: std::fs::File, device: &Path, tx: &Sender<PadEvent>, wa
             }
         }
     }
+    // unplugged: that ends a hold
+    quit_gen.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
 }
 
 #[cfg(test)]

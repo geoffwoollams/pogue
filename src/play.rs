@@ -469,14 +469,33 @@ pub fn has_menu(key: &str) -> bool {
     menu_runner(key).is_some()
 }
 
+/// Whether a running game's own menu quits it when View and B are held: wine-pogue's, or a console or Android runner's
+/// (pogue-overlay). Stopping it here too would reach it while it saves.
+pub fn quits_itself(key: &str) -> bool {
+    use crate::consoles::Console;
+    let android = crate::others::Source::Android.key();
+    let runners = Console::ALL.into_iter().map(|c| c.source().key()).chain([android]);
+    runners.into_iter().any(|r| key.strip_prefix(r).is_some_and(|k| k.starts_with(':'))) || has_menu(key)
+}
+
 /// Open wine-pogue's in-game menu over a running game (the controller's View and B): `pogueoverlay --open` in its
 /// prefix, which asks the menu already running there (or starts it). False when its runner has no menu.
 pub fn open_menu(key: &str) -> bool {
+    ask_menu(key, "--open")
+}
+
+/// Have that menu quit the game (View and B held), for when it can't see the controller itself. A game whose menu is
+/// turned off goes on, and so does one with an older wine-pogue.
+pub fn quit_by_menu(key: &str) -> bool {
+    ask_menu(key, "--quit")
+}
+
+fn ask_menu(key: &str, what: &str) -> bool {
     let Some((wine, prefix, pid)) = menu_runner(key) else { return false };
     let mut c = Command::new(&wine);
     util::restore_env(&mut c);
     crate::arcade::layer::join(&mut c, pid);
-    c.args(["pogueoverlay.exe", "--open"]).env("WINEPREFIX", &prefix).env("WINEDEBUG", "-all")
+    c.args(["pogueoverlay.exe", what]).env("WINEPREFIX", &prefix).env("WINEDEBUG", "-all")
         .stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
     match c.spawn() {
         Ok(mut child) => {

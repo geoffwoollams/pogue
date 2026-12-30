@@ -9263,11 +9263,11 @@ msgid "couldn't download the framework package {n}: {detail}"
 msgstr ""
 
 #: src/downloads.rs:238
-#: src/play.rs:1439
+#: src/play.rs:1458
 msgid "couldn't download {name}: {why}"
 msgstr ""
 
-#: src/play.rs:610
+#: src/play.rs:629
 msgid "couldn't find Pogue's own program file"
 msgstr ""
 
@@ -9379,7 +9379,7 @@ msgstr ""
 msgid "couldn't run Wine: {e}"
 msgstr ""
 
-#: src/play.rs:1310
+#: src/play.rs:1329
 msgid "couldn't run bash: {e}"
 msgstr ""
 
@@ -9412,7 +9412,7 @@ msgstr ""
 msgid "couldn't set the Direct3D DLL overrides in the prefix"
 msgstr ""
 
-#: src/play.rs:1120
+#: src/play.rs:1139
 #: src/runners/prefix.rs:160
 #: src/wingames.rs:701
 #: src/wingames.rs:704
@@ -9440,7 +9440,7 @@ msgstr ""
 msgid "couldn't start {launcher}: {e}"
 msgstr ""
 
-#: src/play.rs:639
+#: src/play.rs:658
 msgid "couldn't start {title}: {e}"
 msgstr ""
 
@@ -9786,7 +9786,7 @@ msgstr ""
 msgid "no Steam user found (only the native Steam is supported, not the Flatpak)"
 msgstr ""
 
-#: src/play.rs:1247
+#: src/play.rs:1266
 msgid "no Wine in {folder}"
 msgstr ""
 
@@ -10220,7 +10220,7 @@ msgstr ""
 
 #: src/arcade.rs:536
 #: src/arcade.rs:537
-#: src/play.rs:716
+#: src/play.rs:735
 msgid "this computer is locked"
 msgstr ""
 
@@ -10490,7 +10490,7 @@ msgstr ""
 msgid "wine-pogue isn't installed: open Pogue once to set it up"
 msgstr ""
 
-#: src/play.rs:1243
+#: src/play.rs:1262
 msgid "wine-pogue isn't installed: open Pogue once, it downloads the runner"
 msgstr ""
 
@@ -10634,7 +10634,7 @@ msgstr ""
 msgid "{file} grew past 4 GB when compressed"
 msgstr ""
 
-#: src/play.rs:1315
+#: src/play.rs:1334
 msgid "{file} has an error: {e}"
 msgstr ""
 
@@ -11046,7 +11046,7 @@ msgstr ""
 msgid "{name} is not set up"
 msgstr ""
 
-#: src/play.rs:1250
+#: src/play.rs:1269
 msgid "{name} is not set up in {folder}"
 msgstr ""
 
@@ -11378,7 +11378,7 @@ msgstr ""
 msgid "{program} is a 32-bit program, and this wine-pogue ({version}) can't run 32-bit programs: wine-uwp 11.22-uwp7 and later can. Update wine-pogue (Settings) and try again."
 msgstr ""
 
-#: src/play.rs:1260
+#: src/play.rs:1279
 msgid "{program}, chosen in {title}'s Options to start instead of {exe}, isn't in its package any more"
 msgstr ""
 
@@ -11512,7 +11512,7 @@ msgstr ""
 msgid "{title} is 32-bit, and this wine-pogue runs 64-bit programs only"
 msgstr ""
 
-#: src/play.rs:1253
+#: src/play.rs:1272
 msgid "{title} is a 32-bit game and the 64-bit-only runner can't run it. It needs wine-pogue: check for updates in Settings."
 msgstr ""
 
@@ -11524,11 +11524,11 @@ msgstr ""
 msgid "{title} is a whole Windows installation: only Pogue Manager can take it, for your own computers."
 msgstr ""
 
-#: src/play.rs:698
+#: src/play.rs:717
 msgid "{title} is already running (process {pid})"
 msgstr ""
 
-#: src/play.rs:694
+#: src/play.rs:713
 msgid "{title} is being removed"
 msgstr ""
 
