@@ -35,7 +35,7 @@ elif [ "$1" = --arm64 ]; then
 else
     args=("$@")
 fi
-docker run --rm -u "$(id -u):$(id -g)" -v "$REPO:/src" -v "$(readlink -f "$REPO/../pogue-manager"):/pogue-manager:ro" -w /src \
+docker run --rm --shm-size=1g -u "$(id -u):$(id -g)" -v "$REPO:/src" -v "$(readlink -f "$REPO/../pogue-manager"):/pogue-manager:ro" -w /src \
     -e CARGO_HOME=/src/.cargo-cache -e HOME=/tmp -e ZIG_GLOBAL_CACHE_DIR=/src/target/zig-cache \
     -e CARGO_TERM_COLOR=never -e POGUE_DEV_BUILD="$build" "$IMAGE" cargo "${args[@]}"
 [ -z "${POGUE_NO_INSTALL:-}" ] || exit 0
