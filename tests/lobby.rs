@@ -2161,3 +2161,70 @@ fn a_first_window_without_internet() {
     let runner = ben.home.join(ours(".local/share/pogue/runners/wine-pogue/bin/wine"));
     assert!(runner.is_file() && ben.given().join(&wine).is_file(), "{said}");
 }
+
+/// An Xbox 360 for the test: a game is any .iso, content for it any file that begins with EXTRA.
+const XBOX360: &str = r#"#!/bin/bash
+D=$XENIA_POGUE_DATA; mkdir -p "$D"
+case "$1" in
+  info) printf '['; s=; for f in "$2" "$2"/*; do case "$f" in *.iso) ;; *) continue;; esac; [ -f "$f" ] || continue
+          printf '%s{"path":"%s","name":"%s","title_id":"4D530001","media_id":"1","hash":"A","icon":null,"discs":[]}' "$s" "$f" "$(basename "$f" .iso)"; s=,; done; echo ']' ;;
+  content) printf '['; s=; for f in "$3" "$3"/*; do [ -f "$f" ] && grep -q "^EXTRA" "$f" || continue
+          printf '%s{"kind":"dlc","title_id":"4D530001","name":"%s","path":"%s","file":"%s","whole":true,"fits":"unknown"}' "$s" "$(basename "$f")" "$f" "$(sha1sum < "$f" | head -c 40)"; s=,; done; echo ']' ;;
+  *) echo '[]' ;;
+esac
+"#;
+
+/// Extra content that lies anywhere on one computer goes to the other with its game, and is there for it.
+#[test]
+fn extra_content_goes_along() {
+    if !inside("extra_content_goes_along") {
+        return;
+    }
+    let mut net = Net::new("extra");
+    let t = net.dir.join("srv/x");
+    std::fs::create_dir_all(&t).unwrap();
+    std::fs::write(t.join("xenia-pogue"), XBOX360).unwrap();
+    std::fs::set_permissions(t.join("xenia-pogue"), std::fs::Permissions::from_mode(0o755)).unwrap();
+    let (tar, list) = (net.dir.join("srv/x.tar"), net.dir.join("srv/x.list"));
+    run(Command::new("tar").arg("-cJf").arg(&tar).arg("-C").arg(&t).arg("."));
+    let hash = run(Command::new("sha256sum").arg(&tar))[..64].to_string();
+    std::fs::write(&list, format!("runtime v1 {hash} 0 {}\n", tar.display())).unwrap();
+    let [ana, ben, cleo] = &mut net.all[..] else { unreachable!() };
+    for s in [&mut *ana, &mut *ben] {
+        s.env.push(("POGUE_TEST_XBOX360_LIST".into(), list.display().to_string()));
+        run(&mut s.pogue(&["--test-xbox360-setup"]));
+    }
+    let iso = ana.home.join("games/Kites 000001.iso");
+    let mut disc = vec![0u8; 0x10100];
+    disc[0x10000..0x10014].copy_from_slice(b"MICROSOFT*XBOX*MEDIA");
+    std::fs::write(&iso, &disc).unwrap();
+    run(&mut ana.pogue(&["--test-xbox360-add", &iso.display().to_string()]));
+    let content = |s: &Station| s.home.join(ours(".local/share/pogue/xbox360/data/content/0000000000000000/4D530001/00000002"));
+    let pack = b"EXTRA and more\n".repeat(100_000);
+    if older("Ana").is_some() {
+        // (it installs them)
+        std::fs::create_dir_all(content(ana)).unwrap();
+        std::fs::write(content(ana).join("0A"), &pack).unwrap();
+    } else {
+        std::fs::create_dir_all(ana.home.join("other")).unwrap();
+        std::fs::write(ana.home.join("other/Pack"), &pack).unwrap();
+        run(&mut ana.pogue(&["--test-xbox360-add", &ana.home.join("other/Pack").display().to_string()]));
+    }
+    let _ = cleo;
+    for s in [&mut *ana, &mut *ben] {
+        s.found(&[]);
+    }
+    connect(ben, ana);
+    let there = ben.looks("Ana PC");
+    assert_eq!(there["Kites 000001"]["size"], disc.len() + pack.len(), "{there:?}");
+    ben.takes("Ana PC", &["Kites 000001"]);
+    assert_eq!(ben.said(), "Received 1 game from Ana PC");
+    let got = files(&content(ben));
+    assert!(got.len() == 1 && std::fs::read(&got[0]).unwrap() == pack, "{got:?}");
+    // where it was, it stays, alone
+    if older("Ana").is_none() {
+        assert_eq!(files(&ana.home.join("other")).len(), 1);
+        assert!(!content(ana).exists());
+    }
+    assert!(ben.looks("Ana PC")["Kites 000001"]["here"] == true);
+}
