@@ -977,7 +977,8 @@ pub fn run_game(rt: &Runtime, app: &App, open: Option<&str>) -> Outcome {
         }
     }
     let prepared = match prepare(rt, app, open) {
-        Ok(p) => p,
+        Ok(Some(p)) => p,
+        Ok(None) => return session.finish(-1, true, None, None, None),
         Err(e) => return session.failed(1, e, None),
     };
     let Prepared { cmd, log, net } = prepared;
@@ -1102,8 +1103,8 @@ fn is_x86(app: &App) -> bool {
 }
 
 /// Everything before Wine starts: the prefix brought up to date, the environment (the app's defaults, its conf, the
-/// user's settings file), the log.
-fn prepare(rt: &Runtime, app: &App, open: Option<&str>) -> Result<Prepared, String> {
+/// user's settings file), the log. None: it was stopped meanwhile.
+fn prepare(rt: &Runtime, app: &App, open: Option<&str>) -> Result<Option<Prepared>, String> {
     if !rt.installed() {
         return Err(t!("wine-pogue isn't installed: open Pogue once, it downloads the runner").into());
     }
@@ -1128,7 +1129,9 @@ fn prepare(rt: &Runtime, app: &App, open: Option<&str>) -> Result<Prepared, Stri
         }
         None => exe,
     };
-    crate::uwp::complete_prefix(rt, &app.prefix);
+    if !crate::uwp::ready_prefix(rt, &app.prefix) {
+        return Ok(None);
+    }
 
     // the environment: Wine's, then wine-pogue's defaults for the app (which Wine would apply itself: set here first, so the
     // settings file can add to them, as to the add-ons list), then the app's conf and the user's settings file, in bash
@@ -1227,7 +1230,7 @@ fn prepare(rt: &Runtime, app: &App, open: Option<&str>) -> Result<Prepared, Stri
         // (or wine-pogue would block it, as its defaults for the game say)
         cmd.env(crate::netlimit::WINE_BLOCK_NET, "0");
     }
-    Ok(Prepared { cmd, log, net: left })
+    Ok(Some(Prepared { cmd, log, net: left }))
 }
 
 /// The time now, formatted with strftime.
@@ -1265,6 +1268,14 @@ fn prune_logs(stem: &str) {
             let _ = std::fs::remove_file(p);
         }
     }
+}
+
+/// The other games that run in this prefix now, by their process groups.
+pub fn others_in(prefix: &std::path::Path) -> Vec<i32> {
+    let real = |p: &std::path::Path| p.canonicalize().unwrap_or_else(|_| p.to_path_buf());
+    let (own, prefix) = (std::process::id() as i32, real(prefix));
+    all_running().iter().filter_map(|k| read_marker(k))
+        .filter(|m| m.pid != own && m.pgid > 0 && m.prefix.as_ref().is_some_and(|p| real(p) == prefix)).map(|m| m.pgid).collect()
 }
 
 /// What Wine said about why an app can't start ("wine: ... needs the framework package ..."), from its log.

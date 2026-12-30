@@ -656,8 +656,7 @@ pub fn open_with_wine(rt: &Runtime, file: &Path, args: &[String]) -> Result<(), 
         let mut c = Command::new(rt.wine_bin().join("wineboot"));
         c.arg("-i");
         wine_env(&mut c, rt, &prefix);
-        let ok = c.stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status().map(|s| s.success()).unwrap_or(false);
-        if !ok {
+        if !crate::runtime::set_up(rt, &prefix, || crate::runtime::run_in(rt, &prefix, &mut c)) {
             return Err(t!("couldn't create the Wine prefix {prefix}", prefix = prefix.display()));
         }
     }
@@ -808,11 +807,12 @@ pub(crate) fn make_prefix(ctx: &Ctx, rt: &Runtime, prefix: &Path, runner: Runner
             // wine-pogue 12.0-rc1-pogue15 and later: no "configuration is being updated" window
             c.env("WINEBOOT_HIDE_DIALOG", "1");
         }
-        ctx.run_ok(&mut c, "wineboot")?;
-        let mut c = Command::new(rt.wine_bin().join("wineserver"));
-        c.arg("-w");
-        wine_env(&mut c, rt, prefix);
-        let _ = ctx.run(&mut c);
+        let mut ran = Ok(());
+        crate::runtime::set_up(rt, prefix, || {
+            ran = ctx.run_ok(&mut c, "wineboot");
+            ran.is_ok()
+        });
+        ran?;
     }
     crate::uwp::complete_prefix(rt, prefix);
     install_d3d(Some(ctx), rt, prefix)
@@ -1602,7 +1602,9 @@ fn run_os(rt: &Runtime, g: &WinGame, key: &str, session: play::Session) -> play:
     };
     let stop = stop_file(key);
     let _ = std::fs::remove_file(&stop);
-    crate::uwp::complete_prefix(rt, &g.prefix);
+    if !crate::uwp::ready_prefix(rt, &g.prefix) {
+        return session.finish(-1, true, Some(log), None, None);
+    }
     let mut cmd = wine_command(rt, &g.prefix);
     cmd.envs(crate::play::overlay_env(&g.title, Some(&g.icon())));
     let fullscreen = std::env::var(crate::play::FULLSCREEN_VAR).as_deref() == Ok("1");
@@ -1760,7 +1762,9 @@ pub fn run(rt: &Runtime, g: &WinGame, key: &str) -> play::Outcome {
             if !rt.installed() {
                 return fail(session, t!("wine-pogue isn't installed: open Pogue once to set it up").into());
             }
-            crate::uwp::complete_prefix(rt, &g.prefix);
+            if !crate::uwp::ready_prefix(rt, &g.prefix) {
+                return session.finish(-1, true, Some(log), None, None);
+            }
             let _ = install_d3d(None, rt, &g.prefix);
             managed = crate::vcredist::install_for(rt, &g.exe, &g.prefix, &g.directx);
             if !managed && crate::vcredist::own_dotnet(&g.exe) {

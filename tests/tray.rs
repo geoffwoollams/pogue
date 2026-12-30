@@ -23,7 +23,7 @@ use common::ours;
 /// In place of Wine: it notes whose prefix is brought up to date, takes as long as "slow" is there, and plays a game until it is told to stop.
 const WINE: &str = r#"#!/bin/bash
 me=$(basename "$0")
-if [ "$me $1" = "wineboot -u" ]; then
+if [ "$me $1" = "wineboot -i" ]; then
   [ "$WINEBOOT_HIDE_DIALOG" = 1 ] && [ "$(nice)" != 19 -o -z "$DISPLAY" ] || echo "a window" >> "$HOME/updates"
   stat -c %Y "$(dirname "$0")/../share/wine/wine.inf" > "$WINEPREFIX/.update-timestamp"
   echo "begin $(basename "$WINEPREFIX") $(nice)" >> "$HOME/updates"
@@ -34,7 +34,7 @@ fi
 case "$me" in wineserver|wineboot) exit 0 ;; esac
 [ "$1" = cmd ] && shift 2
 # (Wine sees to a prefix that is behind as a program starts in it)
-[ "$(cat "$WINEPREFIX/.update-timestamp")" = "$(stat -c %Y "$(dirname "$0")/../share/wine/wine.inf")" ] || WINEBOOT_HIDE_DIALOG=1 "$(dirname "$0")/wineboot" -u
+[ "$(cat "$WINEPREFIX/.update-timestamp")" = "$(stat -c %Y "$(dirname "$0")/../share/wine/wine.inf")" ] || WINEBOOT_HIDE_DIALOG=1 "$(dirname "$0")/wineboot" -i
 exec bash "$@"
 "#;
 const GAME: &str = "echo \"game $(cat \"$WINEPREFIX/.update-timestamp\")\" >> \"$HOME/updates\"\ntrap 'exit 0' TERM\nwhile [ ! -e \"$HOME/over\" ]; do sleep 0.05; done\n";
@@ -785,7 +785,10 @@ fn a_games_own_prefix_waits_for_its_game() {
     wait("the last one", || w.current("boats"));
     assert_eq!(begun(), 3);
     assert!(saves.iter().all(|(n, save)| std::fs::read_to_string(save).unwrap() == *n));
-    assert!(!w.updates().iter().any(|l| l == "a window"));
+    // (only who waits for a game sees Wine's window that says so)
+    let all = w.updates();
+    let shown: Vec<_> = all.windows(2).filter(|l| l[0] == "a window").map(|l| l[1].as_str()).collect();
+    assert_eq!(shown, ["begin kites 0"], "{all:?}");
 }
 
 #[test]

@@ -197,11 +197,10 @@ pub fn prepare_prefix(ctx: &Ctx, rt: &Runtime, prefix: &Path) -> Result<(), Stri
         let mut c = rt.wine_cmd("wineboot", prefix);
         // no "configuration is being updated" window (wine-pogue 12.0-rc2-pogue15 and later): the notice shows the step
         c.arg("-i").env("WINEDLLOVERRIDES", rt.setup_overrides()).env("WINEBOOT_HIDE_DIALOG", "1");
-        if ctx.run(&mut c).map(|rc| rc != 0).unwrap_or(true) || !prefix.join("system.reg").is_file() {
+        if !crate::runtime::set_up(rt, prefix, || ctx.run(&mut c).is_ok_and(|rc| rc == 0)) {
             return Err(t!("Wine could not create the prefix in {folder} (run WINEPREFIX=\"{folder}\" {wineboot} -i to see why)",
                           folder = prefix.display(), wineboot = rt.wine_bin().join("wineboot").display()));
         }
-        wineserver_wait(rt, prefix);
         let _ = std::fs::write(prefix.join(".wine-pogue"), b"");
         if !rt.has_web() {
             let _ = std::fs::write(prefix.join(NO_WEB_MARKER), b"");
@@ -235,21 +234,37 @@ pub fn complete_prefix(rt: &Runtime, prefix: &Path) {
     if !prefix.join("system.reg").is_file() {
         return;
     }
+    complete(rt, prefix, false);
+}
+
+/// Before a game starts in a prefix: a new one is made, one of an older runner is brought up to date and one that was left half
+/// made is finished, as Wine would only begin to with the game's own start. False when the game was stopped meanwhile.
+pub fn ready_prefix(rt: &Runtime, prefix: &Path) -> bool {
+    if std::fs::create_dir_all(prefix).is_ok() {
+        complete(rt, prefix, true);
+    }
+    !crate::play::stop_requested()
+}
+
+fn complete(rt: &Runtime, prefix: &Path, starts: bool) {
+    // (a game that runs there has found it as it should be, and isn't to be disturbed)
+    if !crate::play::others_in(prefix).is_empty() {
+        return;
+    }
     let marker = prefix.join(NO_WEB_MARKER);
     let web = rt.has_web() && marker.exists();
-    let half = prefix.join(crate::runtime::HALF);
-    if web || half.exists() || (rt.has_32bit() && lacks_32bit(prefix)) {
+    let half = prefix.join(crate::runtime::HALF).exists();
+    let again = web || (rt.has_32bit() && lacks_32bit(prefix)) || crate::runtime::lacks_files(rt, prefix);
+    if !again && !half && !(starts && (!prefix.join("system.reg").is_file() || crate::runtime::is_behind(rt, prefix))) {
+        return;
+    }
+    if again {
         // Wine skips the update when this says the same release (another of its runners) made the last one
         let _ = std::fs::remove_file(prefix.join(".update-timestamp"));
-        let done = rt.wine_cmd("wineboot", prefix).arg("-u").env("WINEDLLOVERRIDES", rt.setup_overrides()).env("WINEBOOT_HIDE_DIALOG", "1")
-            .stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status().is_ok_and(|s| s.success());
-        wineserver_wait(rt, prefix);
-        if done {
-            let _ = std::fs::remove_file(half);
-        }
-        if web {
-            let _ = std::fs::remove_file(marker);
-        }
+    }
+    let done = crate::runtime::set_up_again(rt, prefix, starts);
+    if web && done {
+        let _ = std::fs::remove_file(marker);
     }
 }
 

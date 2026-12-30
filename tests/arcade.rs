@@ -760,7 +760,7 @@ fn kept(session: &Path, name: &str) -> Vec<PathBuf> {
 
 /// In place of Wine: the program is a script, and it is told apart from Wine's own.
 const WINE: &str = r#"#!/bin/bash
-[ "$(basename "$0") $1" = "wineboot -u" ] && {
+[ "$(basename "$0") $1" = "wineboot -i" ] && {
   echo "$WINEPREFIX" >> "$HOME/updates"; while [ -e "$HOME/slow" ]; do sleep 0.05; done
   [ -e "$WINEPREFIX/broken" ] && exit 1; stat -c %Y "$(dirname "$0")/../share/wine/wine.inf" > "$WINEPREFIX/.update-timestamp"; }
 case "$(basename "$0")" in wineserver|wineboot) echo "$* $WINEPREFIX $(cat "$WINEPREFIX/user.reg")" >> "$HOME/wine-log"; exit 0 ;; esac

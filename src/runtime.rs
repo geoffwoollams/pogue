@@ -21,6 +21,7 @@ use crate::jobs::Ctx;
 use crate::netlimit::Net;
 use crate::settings::Settings;
 use crate::{github, paths, util};
+use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
@@ -778,22 +779,115 @@ pub fn wait_for_prefix(prefix: &Path) {
     }
 }
 
-/// In a prefix while it is brought up to date. Wine notes that it is done before it begins: when the power goes in the middle,
-/// this says that it isn't.
+/// In a prefix while Wine makes it or brings it up to date. Wine notes that it is done before it begins: when the game is
+/// stopped in the middle, or the power goes, this says that it isn't. Whoever is at it holds a lock on it.
 pub const HALF: &str = ".pogue-updating";
+/// In a prefix that was seen to have everything: the runner it has it from, as `made_with` says it.
+const WHOLE: &str = ".pogue-complete";
+
+/// One of Wine's programs, run in a prefix to its end, or until the game it is for is stopped: then all that runs there is ended.
+pub fn run_in(rt: &Runtime, prefix: &Path, c: &mut Command) -> bool {
+    let Ok(mut c) = c.stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).spawn() else { return false };
+    loop {
+        match c.try_wait() {
+            Ok(Some(s)) => return s.success(),
+            Ok(None) if crate::play::stop_requested() => {
+                rt.kill_prefix(prefix);
+                let _ = c.kill();
+                let _ = c.wait();
+                rt.kill_prefix(prefix);
+                return false;
+            }
+            Ok(None) => std::thread::sleep(std::time::Duration::from_millis(50)),
+            Err(_) => return false,
+        }
+    }
+}
+
+/// Have Wine make a prefix, or set it up again, with `boot` (which runs its wineboot), and wait until all of it is written. Not
+/// finished (the game was stopped meanwhile, say): the next start sees to it. Nothing that Wine didn't put there itself is
+/// touched. Another game's start may be at it: then only that is waited for.
+pub fn set_up(rt: &Runtime, prefix: &Path, boot: impl FnOnce() -> bool) -> bool {
+    use std::os::fd::AsRawFd;
+    use std::os::unix::fs::MetadataExt;
+    let half = prefix.join(HALF);
+    let began = half.exists();
+    let Ok(f) = std::fs::File::options().create(true).truncate(false).write(true).open(&half) else { return false };
+    let mut waited = false;
+    while unsafe { libc::flock(f.as_raw_fd(), libc::LOCK_EX | libc::LOCK_NB) } != 0 && std::io::Error::last_os_error().kind() == std::io::ErrorKind::WouldBlock {
+        waited = true;
+        if crate::play::stop_requested() {
+            return false;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(200));
+    }
+    if waited && std::fs::metadata(&half).ok().map(|m| m.ino()) != f.metadata().ok().map(|m| m.ino()) {
+        return prefix.join("system.reg").is_file(); // (the other one has finished it)
+    }
+    let on_disk = |p: &Path| std::fs::File::open(p).and_then(|d| d.sync_all());
+    let _ = f.sync_all().and_then(|()| on_disk(prefix));
+    if began {
+        // what is left of that one, if its Pogue was ended and it wasn't
+        rt.kill_prefix(prefix);
+    }
+    if began || !prefix.join("system.reg").is_file() {
+        let _ = std::fs::remove_file(prefix.join(".update-timestamp"));
+    }
+    let mut done = boot();
+    run_in(rt, prefix, rt.wine_cmd("wineserver", prefix).arg("-w"));
+    done &= !crate::play::stop_requested() && prefix.join("system.reg").is_file();
+    if done {
+        // (all of it is on the disk before anything says so)
+        if let Ok(d) = std::fs::File::open(prefix) {
+            unsafe { libc::syncfs(d.as_raw_fd()) };
+        }
+        let _ = std::fs::write(prefix.join(WHOLE), made_with(rt).unwrap_or_default().to_string());
+        let _ = std::fs::remove_file(&half);
+    }
+    done
+}
+
+/// Whether much of what this runner's Wine puts in a prefix is missing, though Wine takes it for done: Pogue 0.9.3 and older
+/// left nothing in one whose first start was stopped. Looked at once for each runner.
+pub fn lacks_files(rt: &Runtime, prefix: &Path) -> bool {
+    let (Some(with), Ok(noted)) = (made_with(rt), std::fs::read_to_string(prefix.join(".update-timestamp"))) else { return false };
+    if noted.trim().parse() != Ok(with) || std::fs::read_to_string(prefix.join(WHOLE)).is_ok_and(|t| t.trim().parse() == Ok(with)) {
+        return false;
+    }
+    let is_32bit = std::fs::File::open(prefix.join("system.reg")).is_ok_and(|f| {
+        use std::io::BufRead;
+        std::io::BufReader::new(f).lines().take(6).map_while(Result::ok).any(|l| l.trim() == "#arch=win32")
+    });
+    let host = crate::arch::Arch::HERE.windows_dir();
+    let folders = if is_32bit { vec![("i386-windows", "system32")] } else { vec![(host.as_str(), "system32"), ("i386-windows", "syswow64"), ("arm-windows", "sysarm32")] };
+    let dlls = |d: PathBuf| -> BTreeSet<String> {
+        std::fs::read_dir(d).into_iter().flatten().flatten().map(|e| e.file_name().to_string_lossy().to_lowercase()).filter(|n| n.ends_with(".dll")).collect()
+    };
+    let lacks = folders.into_iter().any(|(from, to)| {
+        let (all, has) = (dlls(rt.lib_wine(from)), dlls(prefix.join("drive_c/windows").join(to)));
+        // (a few are for other folders)
+        all.difference(&has).count() * 20 > all.len()
+    });
+    if !lacks {
+        let _ = std::fs::write(prefix.join(WHOLE), with.to_string());
+    }
+    lacks
+}
+
+/// Wine's own update of a prefix, or its making. `seen`: with its window that says so.
+pub fn set_up_again(rt: &Runtime, prefix: &Path, seen: bool) -> bool {
+    let mut c = rt.wine_cmd("wineboot", prefix);
+    // (with -u it would do all of it a second time: it has begun by itself, as any program's start there makes it)
+    c.arg("-i").env("WINEDLLOVERRIDES", rt.setup_overrides());
+    if !seen {
+        c.env("WINEBOOT_HIDE_DIALOG", "1");
+    }
+    set_up(rt, prefix, || run_in(rt, prefix, &mut c))
+}
 
 /// Bring a prefix up to date with this Wine, with the fixes Pogue makes before a start.
 pub fn update_prefix(rt: &Runtime, prefix: &Path) -> bool {
-    let quiet = |c: &mut Command| c.stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status().is_ok_and(|s| s.success());
-    if prefix.join(HALF).exists() {
-        let _ = std::fs::remove_file(prefix.join(".update-timestamp"));
-    }
-    let _ = std::fs::write(prefix.join(HALF), "");
-    let done = quiet(rt.wine_cmd("wineboot", prefix).arg("-u").env("WINEDLLOVERRIDES", rt.setup_overrides()).env("WINEBOOT_HIDE_DIALOG", "1"));
-    quiet(rt.wine_cmd("wineserver", prefix).arg("-w"));
-    if done {
-        let _ = std::fs::remove_file(prefix.join(HALF));
-    }
+    let done = set_up_again(rt, prefix, false);
     crate::uwp::complete_prefix(rt, prefix);
     done && !is_behind(rt, prefix)
 }

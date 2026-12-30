@@ -638,11 +638,12 @@ pub fn run_installer(ctx: &Ctx, rt: &Runtime, insp: &Inspection, exe: &Path, pre
             let mut c = Command::new(bin.join("wineboot"));
             c.arg("-i");
             env(&mut c);
-            ctx.run_ok(&mut c, "wineboot")?;
-            let mut c = Command::new(bin.join("wineserver"));
-            c.arg("-w");
-            env(&mut c);
-            let _ = ctx.run(&mut c);
+            let mut ran = Ok(());
+            crate::runtime::set_up(rt, prefix, || {
+                ran = ctx.run_ok(&mut c, "wineboot");
+                ran.is_ok()
+            });
+            ran?;
         }
         // only two drives: C: and D: (the disc). No Z: exposing the whole Linux filesystem, so installers default to C:
         let dos = prefix.join("dosdevices");

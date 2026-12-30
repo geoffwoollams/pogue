@@ -49,7 +49,7 @@ trap 'rm -f "$WINEPREFIX/running"; exit 0' TERM; for i in {1..600}; do sleep 0.0
 "#;
 const WINEBOOT: &str = r#"#!/bin/bash
 mkdir -p "$WINEPREFIX/drive_c/windows/system32" "$WINEPREFIX/drive_c/users/kim" "$WINEPREFIX/dosdevices"; ln -sfn ../drive_c "$WINEPREFIX/dosdevices/c:"
-echo "WINE REGISTRY Version 2" | tee "$WINEPREFIX/user.reg" > "$WINEPREFIX/system.reg"
+[ -e "$WINEPREFIX/system.reg" ] || echo "WINE REGISTRY Version 2" | tee "$WINEPREFIX/user.reg" > "$WINEPREFIX/system.reg"
 "#;
 
 struct Home(PathBuf);
