@@ -9,7 +9,7 @@
 use crate::arch::Arch;
 use crate::downloads::{entry, fetch, free_space, parse, Entry, Installed};
 use crate::jobs::Ctx;
-use crate::netlimit::{self, Net, On};
+use crate::netlimit::{self, Net};
 use crate::others::{Game, Source};
 use crate::{controllers, github, paths, play, util};
 use serde::{Deserialize, Serialize};

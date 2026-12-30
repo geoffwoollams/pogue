@@ -153,7 +153,7 @@ pub fn fetch_until(stop: &dyn Fn() -> bool, say: &dyn Fn(String), e: &Entry, cac
     use crate::net::source::{self, taking::Else};
     // (a test's files may lie on this computer)
     let near = e.sources.is_empty() || e.sources.iter().any(|s| s.contains("://"));
-    let mut from_near = |or: Else, progress: &mut dyn FnMut(u64)| match if near { source::get(&e.sha256, &part, or, stop, progress) } else { Err(source::Not::Here) } {
+    let from_near = |or: Else, progress: &mut dyn FnMut(u64)| match if near { source::get(&e.sha256, &part, or, stop, progress) } else { Err(source::Not::Here) } {
         Ok(()) => done().map(|()| true),
         Err(source::Not::Stopped) => Err(stopped()),
         Err(source::Not::Here) => Ok(false),

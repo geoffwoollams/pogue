@@ -7,7 +7,7 @@
 //!
 //! The windows are held by `pogue --share-screens` (share.rs), which gets what to start from here.
 use crate::consoles::{launch_args, overlay_env, read_json, write_json, Console, Controller, Known, Options, Players, KEYBOARD};
-use crate::netlimit::{self, Net, On};
+use crate::netlimit;
 use crate::{controllers, play, util};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashSet};

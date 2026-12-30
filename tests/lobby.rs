@@ -447,7 +447,7 @@ fn visitors_play_together() {
     ana.say("open\tpsp:kites-000001");
     ana.told();
     let invited = json!({"what": "invited", "to": ["Ben"], "game": game});
-    let mut ask = |ana: &mut Station, ben: &mut Station| {
+    let ask = |ana: &mut Station, ben: &mut Station| {
         ana.say("invite\tBen");
         ana.until("host", |v| v["invited"][0][1] == "Waiting");
         ben.until("invites", |v| v.as_array().unwrap().len() == 1);
