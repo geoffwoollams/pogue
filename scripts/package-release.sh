@@ -9,6 +9,8 @@
 # the same file with its own checksum), which Pogue 0.4 and older update from. Off since 0.6.0.
 # ARM64_ROOT: a folder with an ARM64 Linux's libraries (lib/ld-linux-aarch64.so.1, libc), for qemu; default: the one in
 # wine-pogue's build folder, else Debian's cross-building packages' (libc6-arm64-cross).
+# With each binary go the same one packed (.xz), and what changed since the release before (pogue-<arch>.from-<tag>.delta, made from the
+# newest one on GitHub); SHA256SUMS has the checksums of all of these.
 # Refuses uncommitted changes, so a release is always a commit's build.
 set -euo pipefail
 OLD_ASSET_NAME=0
@@ -39,7 +41,7 @@ scripts/build.sh --regular
 ! arm64 || scripts/build.sh --arm64
 
 mkdir -p dist
-rm -f dist/pogue-x86_64 dist/pogue-aarch64 dist/wine-uwp-gui-x86_64 dist/*.sha256
+rm -f dist/pogue-x86_64 dist/pogue-aarch64 dist/wine-uwp-gui-x86_64 dist/*.sha256 dist/pogue-*.xz dist/pogue-*.delta dist/SHA256SUMS
 assets=""
 for arch in $ARCHES; do
     f="dist/pogue-$arch"
@@ -54,13 +56,17 @@ for arch in $ARCHES; do
     [ "$("${run[@]}" "./$f" --test-assets)" = "pogue-$arch wine-pogue-$arch.tar.xz" ] ||
         die "$f doesn't update itself from pogue-$arch, or doesn't install wine-pogue-$arch.tar.xz"
     (cd dist && sha256sum "pogue-$arch" > "pogue-$arch.sha256")
-    assets="$assets $f $f.sha256"
+    xz -9 -k "$f"
+    assets="$assets $f $f.sha256 $f.xz"
 done
 if [ "$OLD_ASSET_NAME" = 1 ]; then
     ln -f dist/pogue-x86_64 dist/wine-uwp-gui-x86_64
     (cd dist && sha256sum wine-uwp-gui-x86_64 > wine-uwp-gui-x86_64.sha256)
     assets="$assets dist/wine-uwp-gui-x86_64 dist/wine-uwp-gui-x86_64.sha256"
 fi
+vendor/pogue-update/release_deltas.py pogue "v$VERSION" dist $(printf 'pogue-%s ' $ARCHES) \
+    --only $(printf 'pogue-%s.xz ' $ARCHES) $([ "$OLD_ASSET_NAME" = 0 ] || echo wine-uwp-gui-x86_64)
+for f in $(sed -n 's/^[0-9a-f]*  \(.*\.delta\)$/\1/p' dist/SHA256SUMS) SHA256SUMS; do assets="$assets dist/$f"; done
 glibc="$(for arch in $ARCHES; do f="dist/pogue-$arch"; LC_ALL=C readelf -V "$f"; done | grep -o 'GLIBC_[0-9.]*[0-9]' | sort -uV | tail -1)"
 cat > dist/NOTES.md <<EOT
 Pogue $VERSION, built from $(git rev-parse --short HEAD).
