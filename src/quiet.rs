@@ -224,7 +224,7 @@ fn try_places(new: &Path) -> Result<(), String> {
     let r = loop {
         if sign.exists() {
             // (it runs from its file, wherever that is)
-            break std::fs::rename(new, &exe).map_err(|e| e.to_string());
+            break util::switch(&[(new, &exe)]).map_err(|e| e.to_string());
         }
         if let Ok(Some(s)) = child.try_wait() {
             break Err(t!("it ended at the start ({status})", status = s));

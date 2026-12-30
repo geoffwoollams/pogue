@@ -400,9 +400,8 @@ pub fn set_up(ctx: &Ctx) -> Result<String, String> {
             if let Some(got) = files.get("runtime") {
                 put_runtime(&got.file)?;
             }
-            for n in &images {
-                std::fs::rename(image(n).with_extension("img.new"), image(n)).map_err(|e| format!("{}: {e}", image(n).display()))?;
-            }
+            let places: Vec<(PathBuf, PathBuf)> = images.iter().map(|n| (image(n).with_extension("img.new"), image(n))).collect();
+            util::switch(&places.iter().map(|(new, to)| (new.as_path(), to.as_path())).collect::<Vec<_>>()).map_err(|e| format!("{}: {e}", home().join("images").display()))?;
             for n in images.iter().copied().chain(files.contains_key("runtime").then_some("runtime")) {
                 have.set(entry(&list, n)?)?;
             }
@@ -511,13 +510,9 @@ fn put_runtime(archive: &Path) -> Result<(), String> {
             return Err("this waydroid-pogue can't be used beside the regular Pogue's: a newer one is needed".into()); // not translated: PogueDev's
         }
         let to = dir().join("runtime");
-        let old = dir().join(".runtime.old");
-        let _ = std::fs::remove_dir_all(&old);
-        if to.exists() {
-            std::fs::rename(&to, &old).map_err(|e| e.to_string())?;
-        }
-        std::fs::rename(&new, &to).map_err(|e| e.to_string())?;
-        let _ = std::fs::remove_dir_all(&old);
+        util::put_in_place(&new, &to).map_err(|e| format!("{}: {e}", to.display()))?;
+        // (an older Pogue that was ended may have left it)
+        let _ = std::fs::remove_dir_all(dir().join(".runtime.old"));
         Ok(())
     })();
     let _ = std::fs::remove_dir_all(&new);

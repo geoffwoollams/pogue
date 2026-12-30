@@ -239,9 +239,123 @@ pub fn write_safely(path: &Path, data: &[u8]) -> std::io::Result<()> {
         std::fs::create_dir_all(parent)?;
     }
     replace(path, data, true)?;
-    // (some file systems have no way to do this for a folder: the file is there all the same)
-    let _ = path.parent().and_then(|d| std::fs::File::open(d).ok()).map(|d| d.sync_all());
+    sync_folder_of(path);
     Ok(())
+}
+
+/// Has the disk hold which names are in the folder of this. (Some file systems have no way to do it for a folder: it is as it is.)
+pub fn sync_folder_of(path: &Path) {
+    let _ = path.parent().and_then(|d| std::fs::File::open(d).ok()).map(|d| d.sync_all());
+}
+
+/// Has the disk hold everything written so far to the file system that this is on.
+pub fn sync(at: &Path) -> std::io::Result<()> {
+    use std::os::fd::AsRawFd;
+    let f = std::fs::File::open(at)?;
+    if unsafe { libc::syncfs(f.as_raw_fd()) } == 0 { Ok(()) } else { Err(std::io::Error::last_os_error()) }
+}
+
+/// New files or folders, each beside its place, take the places of what is there. When the power goes, the old or the new one
+/// is there: all of the new is on the disk before anything changes places, and the change is once this returns. Only then may an
+/// old folder go, which is where the new one was, and anything say that the new one is here. After an error what is in a place
+/// is whole; with one place only, it is what was there before.
+pub fn switch(all: &[(&Path, &Path)]) -> std::io::Result<()> {
+    let Some((first, _)) = all.first() else { return Ok(()) };
+    #[cfg(test)]
+    switching::at("sync")?;
+    sync(first)?;
+    for (new, to) in all {
+        change_places(new, to)?;
+    }
+    let mut folders: Vec<Option<&Path>> = Vec::new();
+    for p in all.iter().flat_map(|(new, to)| [*to, *new]) {
+        if !folders.contains(&p.parent()) {
+            folders.push(p.parent());
+            sync_folder_of(p);
+        }
+    }
+    #[cfg(test)]
+    switching::at("switched")?;
+    Ok(())
+}
+
+fn change_places(new: &Path, to: &Path) -> std::io::Result<()> {
+    if !new.is_dir() || to.symlink_metadata().is_err() {
+        return std::fs::rename(new, to);
+    }
+    use std::os::unix::ffi::OsStrExt;
+    let c = |p: &Path| std::ffi::CString::new(p.as_os_str().as_bytes()).map_err(std::io::Error::from);
+    let (a, b) = (c(new)?, c(to)?);
+    if unsafe { libc::renameat2(libc::AT_FDCWD, a.as_ptr(), libc::AT_FDCWD, b.as_ptr(), libc::RENAME_EXCHANGE) } == 0 {
+        return Ok(());
+    }
+    // (some file systems can't do it in one go)
+    let old = to.with_file_name(format!(".{}.old", to.file_name().unwrap_or_default().to_string_lossy()));
+    let _ = std::fs::remove_dir_all(&old);
+    std::fs::rename(to, &old)?;
+    if let Err(e) = std::fs::rename(new, to) {
+        let _ = std::fs::rename(&old, to);
+        return Err(e);
+    }
+    std::fs::rename(&old, new)
+}
+
+/// The same for a new folder, and the old one goes.
+pub fn put_in_place(new: &Path, to: &Path) -> std::io::Result<()> {
+    switch(&[(new, to)])?;
+    let _ = std::fs::remove_dir_all(new);
+    Ok(())
+}
+
+/// What a test looks at, or has fail, while something is put in place: before the disk is to hold it ("sync"), and once it is
+/// there, before the old one goes ("switched").
+#[cfg(test)]
+pub mod switching {
+    type Look = Box<dyn FnMut(&str) -> std::io::Result<()>>;
+    thread_local! {
+        static LOOK: std::cell::RefCell<Option<Look>> = const { std::cell::RefCell::new(None) };
+    }
+    pub fn at(step: &str) -> std::io::Result<()> {
+        LOOK.with(|l| l.borrow_mut().as_mut().map_or(Ok(()), |l| l(step)))
+    }
+    /// Do something with `look` called at each step of it.
+    pub fn watched<T>(look: impl FnMut(&str) -> std::io::Result<()> + 'static, f: impl FnOnce() -> T) -> T {
+        LOOK.with(|l| *l.borrow_mut() = Some(Box::new(look)));
+        let r = f();
+        LOOK.with(|l| *l.borrow_mut() = None);
+        r
+    }
+    /// What put `new` in place at `to`, a folder with something else in its `file` before: the old one was whole until the new
+    /// one was on the disk and in place, and only then it went. When the disk can't hold the new one, the old one stays.
+    pub fn check(to: &std::path::Path, file: &str, old: &str, new: &str, put: &dyn Fn() -> Result<(), String>) {
+        use std::sync::{Arc, Mutex};
+        let is = { let f = to.join(file); move || std::fs::read_to_string(&f).unwrap_or_default() };
+        let beside = {
+            let (top, file) = (to.parent().unwrap().to_path_buf(), file.to_string());
+            // (every copy of the file near its place, at most two folders down)
+            move || -> Vec<String> {
+                let within = |d: &std::path::Path| std::fs::read_dir(d).into_iter().flatten().flatten().map(|e| e.path()).filter(|p| p.is_dir()).collect::<Vec<_>>();
+                let near = within(&top);
+                let mut all: Vec<_> = near.iter().flat_map(|d| within(d)).chain(near.iter().cloned()).filter_map(|d| std::fs::read_to_string(d.join(&file)).ok()).collect();
+                all.sort();
+                all
+            }
+        };
+        assert_eq!(is(), old);
+        let failed = watched(|_| Err(std::io::Error::other("no disk")), put);
+        assert!(failed.unwrap_err().contains("no disk"));
+        assert_eq!((is(), beside()), (old.into(), vec![old.to_string()]));
+        let steps = Arc::new(Mutex::new(Vec::new()));
+        let (seen, now, near) = (steps.clone(), is.clone(), beside.clone());
+        watched(move |s| {
+            seen.lock().unwrap().push((s.to_string(), now(), near()));
+            Ok(())
+        }, put).unwrap();
+        let mut both = vec![old.to_string(), new.to_string()];
+        both.sort();
+        assert_eq!(*steps.lock().unwrap(), [("sync".to_string(), old.to_string(), both.clone()), ("switched".to_string(), new.to_string(), both)]);
+        assert_eq!((is(), beside()), (new.into(), vec![new.to_string()]));
+    }
 }
 
 fn replace(path: &Path, data: &[u8], sync: bool) -> std::io::Result<()> {
@@ -382,6 +496,44 @@ pub fn xml_unescape(s: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_old_stays_until_the_new_is_there() {
+        let d = std::env::temp_dir().join(format!("pogue-switch-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        let (new, to) = (d.join(".new"), d.join("it"));
+        let make = |at: &Path, what: &str| {
+            std::fs::create_dir_all(at).unwrap();
+            std::fs::write(at.join("is"), what).unwrap();
+        };
+        make(&to, "old");
+        switching::check(&to, "is", "old", "new", &|| {
+            make(&new, "new");
+            let r = put_in_place(&new, &to).map_err(|e| e.to_string());
+            let _ = std::fs::remove_dir_all(&new);
+            r
+        });
+        // nothing there yet
+        std::fs::remove_dir_all(&to).unwrap();
+        make(&new, "first");
+        put_in_place(&new, &to).unwrap();
+        assert!(std::fs::read(to.join("is")).unwrap() == b"first" && !new.exists());
+        // several files: on the disk once, and then all in place
+        let files: Vec<(std::path::PathBuf, std::path::PathBuf)> = ["a", "b"].iter().map(|n| (d.join(format!("{n}.new")), d.join(n))).collect();
+        files.iter().for_each(|(new, to)| std::fs::write(new, "new").and_then(|()| std::fs::write(to, "old")).unwrap());
+        let all: Vec<(&Path, &Path)> = files.iter().map(|(a, b)| (a.as_path(), b.as_path())).collect();
+        let steps = std::rc::Rc::new(std::cell::RefCell::new(Vec::new()));
+        let (seen, at) = (steps.clone(), files.clone());
+        switching::watched(move |s| {
+            seen.borrow_mut().push((s.to_string(), at.iter().map(|(_, to)| std::fs::read_to_string(to).unwrap()).collect::<Vec<_>>().join(" ")));
+            Ok(())
+        }, || switch(&all)).unwrap();
+        assert_eq!(*steps.borrow(), [("sync".to_string(), "old old".to_string()), ("switched".to_string(), "new new".to_string())]);
+        assert!(files.iter().all(|(new, _)| !new.exists()));
+        // what isn't there takes nobody's place
+        assert!(switch(&[(&d.join("none"), &to)]).is_err() && to.join("is").is_file());
+        std::fs::remove_dir_all(&d).unwrap();
+    }
 
     #[test]
     fn damaged_files_are_kept() {

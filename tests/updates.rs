@@ -252,9 +252,7 @@ fn killed_in_the_middle() {
         let kept = h.kept("wine-pogue")[0].clone();
         assert!(kept == tag(i) || in_place && kept == last, "{kept}, at {i}");
         last = kept;
-        // (and the runner that was moved aside goes with the next one)
-        let there: Vec<String> = names(&h.data("pogue/runners")).into_iter().filter(|n| !in_place || n != ".wine-pogue.old").collect();
-        assert_eq!(there, ["wine-pogue"], "at {i}");
+        assert_eq!(names(&h.data("pogue/runners")), ["wine-pogue"], "at {i}");
     }
     assert!(before > 0, "it was over before it was killed");
 }

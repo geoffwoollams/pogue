@@ -44,7 +44,7 @@ impl Installed {
     }
     pub fn save(&self) -> Result<(), String> {
         let data = serde_json::to_vec_pretty(self).map_err(|e| e.to_string())?;
-        std::fs::create_dir_all(&self.dir).and_then(|_| util::write_atomic(&self.file(), &data)).map_err(|e| format!("{}: {e}", self.file().display()))
+        std::fs::create_dir_all(&self.dir).and_then(|_| util::write_safely(&self.file(), &data)).map_err(|e| format!("{}: {e}", self.file().display()))
     }
     pub fn has(&self, e: &Entry) -> bool {
         self.parts.get(&e.name).is_some_and(|p| p.sha256 == e.sha256)

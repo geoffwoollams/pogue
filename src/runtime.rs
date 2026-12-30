@@ -672,17 +672,11 @@ fn put_archive(ctx: &Ctx, tag: &str, archive: &Path, background: bool) -> Result
     Ok(swapped)
 }
 
-/// Put the runner made in `new` in place of the one in `root` (moved aside to `old` first, then removed).
+/// Put the runner made in `new` in place of the one in `root`. `old`: where an older Pogue set that aside.
 fn replace_dir(ctx: &Ctx, new: &Path, root: &Path, old: &Path) -> Result<(), String> {
-    let _ = std::fs::remove_dir_all(old);
-    if root.exists() {
-        std::fs::rename(root, old).map_err(|e| t!("couldn't move the old runner aside: {e}", e))?;
-    }
-    if let Err(e) = std::fs::rename(new, root) {
-        let _ = std::fs::rename(old, root);
-        return Err(t!("couldn't put the new runner in place: {e}", e));
-    }
+    util::switch(&[(new, root)]).map_err(|e| t!("couldn't put the new runner in place: {e}", e))?;
     ctx.step(t!("Removing the old wine-pogue"));
+    let _ = std::fs::remove_dir_all(new);
     let _ = std::fs::remove_dir_all(old);
     Ok(())
 }
@@ -848,9 +842,7 @@ pub fn set_up(rt: &Runtime, prefix: &Path, boot: impl FnOnce() -> bool) -> bool 
     done &= !crate::play::stop_requested() && prefix.join("system.reg").is_file();
     if done {
         // (all of it is on the disk before anything says so)
-        if let Ok(d) = std::fs::File::open(prefix) {
-            unsafe { libc::syncfs(d.as_raw_fd()) };
-        }
+        let _ = util::sync(prefix);
         let _ = std::fs::write(prefix.join(WHOLE), made_with(rt).unwrap_or_default().to_string());
         let _ = std::fs::remove_file(&half);
     }
@@ -1066,6 +1058,23 @@ fn lists_dosbox(downloads: &str, arch: Arch) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_runner_is_replaced() {
+        let d = std::env::temp_dir().join(format!("rt-replaced-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        let (root, staging, old) = (d.join("in/wine-pogue"), d.join("in/.wine-pogue.new.1"), d.join("in/.wine-pogue.old"));
+        std::fs::create_dir_all(&root).unwrap();
+        std::fs::write(root.join("INSTALLED_TAG"), "1").unwrap();
+        util::switching::check(&root, "INSTALLED_TAG", "1", "2", &|| {
+            std::fs::create_dir_all(staging.join("wine-2")).unwrap();
+            std::fs::write(staging.join("wine-2/INSTALLED_TAG"), "2").unwrap();
+            let r = replace_dir(&Ctx::quiet(), &staging.join("wine-2"), &root, &old);
+            std::fs::remove_dir_all(&staging).unwrap();
+            r
+        });
+        std::fs::remove_dir_all(&d).unwrap();
+    }
 
     #[test]
     fn builtin_dlls_of_an_unstaged_checkout() {

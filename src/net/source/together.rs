@@ -234,7 +234,7 @@ fn put_pogue(p: &Part) -> Result<(), String> {
     let cur = selfinstall::exe_path().ok_or(t!("can't tell where Pogue is"))?;
     let tmp = cur.parent().ok_or(t!("bad path"))?.join(".pogue.download");
     let r = selfinstall::lay_program(&paths::fetched().join(&p.sha256), &tmp, &p.version, &p.sha256)
-        .and_then(|()| selfinstall::says(&tmp, &p.version)).and_then(|()| std::fs::rename(&tmp, &cur).map_err(|e| format!("{}: {e}", cur.display()))); // not translated: a path and the system's error
+        .and_then(|()| selfinstall::says(&tmp, &p.version)).and_then(|()| crate::util::switch(&[(&tmp, &cur)]).map_err(|e| format!("{}: {e}", cur.display()))); // not translated: a path and the system's error
     if r.is_err() {
         let _ = std::fs::remove_file(&tmp);
     }

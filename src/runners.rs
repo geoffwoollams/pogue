@@ -309,8 +309,7 @@ pub fn put(ctx: &Ctx, e: &Entry, file: &Path) -> Result<(), String> {
             return Err(t!("couldn't unpack {file}: {e}", file = file.display(), e = p.program));
         }
         let to = folder(p.name, &e.version);
-        let _ = std::fs::remove_dir_all(&to);
-        std::fs::rename(&new, &to).map_err(|e| format!("{}: {e}", to.display()))?;
+        util::put_in_place(&new, &to).map_err(|e| format!("{}: {e}", to.display()))?;
         Installed::load(dir()).set(e)
     });
     let _ = std::fs::remove_dir_all(&new);

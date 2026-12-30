@@ -213,7 +213,6 @@ fn pogue(item: &Item, file: &Path) -> String {
                 return Err("it is for other computers".into()); // not translated: for the log
             }
             selfinstall::says(&new, &item.version)?;
-            std::fs::File::open(&new).and_then(|f| f.sync_all()).map_err(|e| e.to_string())?;
             let _ = std::fs::remove_file(&before);
             std::fs::hard_link(&exe, &before).or_else(|_| std::fs::copy(&exe, &before).map(|_| ())).map_err(|e| e.to_string())
         })();
@@ -224,7 +223,7 @@ fn pogue(item: &Item, file: &Path) -> String {
         let t = Trial { exe, before };
         // (the trial first: a new one that nobody watches is never there)
         write_json(&trial_file(), &t)?;
-        if let Err(e) = std::fs::rename(&new, &t.exe) {
+        if let Err(e) = util::sync(&trial_file()).and_then(|()| util::switch(&[(&new, &t.exe)])) {
             let _ = std::fs::remove_file(trial_file());
             return Err(e.to_string());
         }
@@ -251,6 +250,7 @@ fn go_back(t: &Trial) {
     if let Err(e) = std::fs::rename(&t.before, &t.exe) {
         eprintln!("pogue: {}: {e}", t.exe.display());
     }
+    util::sync_folder_of(&t.exe);
     let _ = std::fs::remove_file(trial_file());
 }
 

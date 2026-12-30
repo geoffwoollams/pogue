@@ -162,19 +162,12 @@ pub fn install_dosbox(version: &str, archive: &Path) -> Result<(), String> {
     r
 }
 
-/// Put a folder in place of another, which comes back if that fails.
+/// Put a folder in place of another, which stays if that fails.
 fn swap(new: &Path, to: &Path) -> Result<(), String> {
-    let old = to.with_file_name(format!(".old-{}", to.file_name().unwrap_or_default().to_string_lossy()));
-    let _ = std::fs::remove_dir_all(&old);
-    if to.exists() {
-        std::fs::rename(to, &old).map_err(|e| e.to_string())?;
-    }
-    let r = std::fs::rename(new, to).map_err(|e| {
-        let _ = std::fs::rename(&old, to);
-        e.to_string()
-    });
-    let _ = std::fs::remove_dir_all(&old);
-    r
+    crate::util::put_in_place(new, to).map_err(|e| format!("{}: {e}", to.display()))?;
+    // (an older Pogue that was ended may have left it)
+    let _ = std::fs::remove_dir_all(to.with_file_name(format!(".old-{}", to.file_name().unwrap_or_default().to_string_lossy())));
+    Ok(())
 }
 
 /// Whether each file that wine-pogue would download is here: those of newer games, or the Windows 3.x runtimes.

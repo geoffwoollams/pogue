@@ -129,7 +129,7 @@ fn copy_exe(to: &Path) -> Result<(), String> {
     let tmp = dir.join(format!(".{APP_ID}.new"));
     std::fs::copy(&cur, &tmp).map_err(|e| t!("couldn't copy Pogue to {folder}: {e}", folder = dir.display(), e))?;
     std::fs::set_permissions(&tmp, std::fs::Permissions::from_mode(0o755)).map_err(|e| e.to_string())?;
-    std::fs::rename(&tmp, to).map_err(|e| e.to_string())
+    util::switch(&[(&tmp, to)]).map_err(|e| e.to_string())
 }
 
 /// What happened at the start of a library window (`handoff`).
@@ -477,7 +477,7 @@ pub fn apply_update(r: &github::Release, progress: impl FnMut(Option<f32>)) -> R
     let cur = exe_path().ok_or(t!("can't tell where Pogue is"))?;
     let tmp = cur.parent().ok_or(t!("bad path"))?.join(".pogue.download");
     fetch_update(r, &tmp, &|| false, progress)?;
-    std::fs::rename(&tmp, &cur).map_err(|e| e.to_string())?;
+    util::switch(&[(&tmp, &cur)]).map_err(|e| e.to_string())?;
     #[cfg(feature = "dev")]
     crate::dev::rehearsal::done();
     Ok(cur)

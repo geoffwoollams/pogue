@@ -632,8 +632,7 @@ impl Console {
 /// Unpack an archive (or `only` a part of it) over the folder `to`; `program` must be in it. A game
 /// that is running keeps the files it has open.
 fn put(archive: &Path, to: &Path, program: &str, only: Option<(&str, u32)>) -> Result<(), String> {
-    let beside = |what: &str| to.with_file_name(format!(".{}.{what}.{}", to.file_name().unwrap_or_default().to_string_lossy(), std::process::id()));
-    let (new, old) = (beside("new"), beside("old"));
+    let new = to.with_file_name(format!(".{}.new.{}", to.file_name().unwrap_or_default().to_string_lossy(), std::process::id()));
     let _ = std::fs::remove_dir_all(&new);
     std::fs::create_dir_all(&new).map_err(|e| format!("{}: {e}", new.display()))?;
     let r = (|| {
@@ -646,13 +645,9 @@ fn put(archive: &Path, to: &Path, program: &str, only: Option<(&str, u32)>) -> R
         if !out.status.success() || !(program.is_empty() || util::is_executable(&new.join(program))) {
             return Err(t!("couldn't unpack {file}: {e}", file = archive.display(), e = String::from_utf8_lossy(&out.stderr).trim()));
         }
-        if to.exists() {
-            std::fs::rename(to, &old).map_err(|e| e.to_string())?;
-        }
-        std::fs::rename(&new, to).map_err(|e| e.to_string())
+        util::put_in_place(&new, to).map_err(|e| format!("{}: {e}", to.display()))
     })();
     let _ = std::fs::remove_dir_all(&new);
-    let _ = std::fs::remove_dir_all(&old);
     r
 }
 
@@ -2035,6 +2030,30 @@ mod tests {
         assert_eq!(p.args(), ["--player", "0300#2=2"]);
         assert_eq!(serde_json::to_string(&p).unwrap(), r#"{"0300#2":2}"#);
         assert_eq!(serde_json::from_str::<Players>(r#"{"a":9}"#).unwrap().of("a"), 1);
+    }
+
+    #[test]
+    fn a_runner_is_replaced() {
+        use std::os::unix::fs::PermissionsExt;
+        let d = std::env::temp_dir().join(format!("pogue-console-put-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        let to = d.join("in/runtime");
+        let archive = |is: &str| {
+            let (from, tar) = (d.join("from"), d.join(format!("{is}.tar")));
+            std::fs::create_dir_all(&from).unwrap();
+            std::fs::write(from.join("is"), is).unwrap();
+            std::fs::write(from.join("play"), "").unwrap();
+            std::fs::set_permissions(from.join("play"), std::fs::Permissions::from_mode(0o755)).unwrap();
+            assert!(Command::new("tar").arg("-cf").arg(&tar).arg("-C").arg(&from).args(["is", "play"]).status().unwrap().success());
+            tar
+        };
+        let (old, new) = (archive("old"), archive("new"));
+        std::fs::create_dir_all(d.join("in")).unwrap();
+        put(&old, &to, "play", None).unwrap();
+        // (one without its program changes nothing)
+        assert!(put(&new, &to, "other", None).is_err());
+        util::switching::check(&to, "is", "old", "new", &|| put(&new, &to, "play", None));
+        std::fs::remove_dir_all(&d).unwrap();
     }
 
     #[test]
