@@ -809,6 +809,36 @@ pub fn end_beside_others(run: i32, pgid: i32, prefix: &std::path::Path) -> bool 
     true
 }
 
+/// Looked at while a game's prefix shuts down: whether that is for others only, as the game is gone and all that still runs there
+/// is other games' or Wine's own. (What nobody's is known to be may be the game's: it is waited for.)
+#[derive(Default)]
+pub struct LeftToOthers {
+    quiet: u32,
+    looked: Option<std::time::Instant>,
+}
+
+impl LeftToOthers {
+    pub fn now(&mut self, run: i32, pgid: i32, prefix: &std::path::Path) -> bool {
+        if self.looked.is_some_and(|l| l.elapsed() < std::time::Duration::from_millis(500)) {
+            return false;
+        }
+        self.looked = Some(std::time::Instant::now());
+        // (one of them may be about to start another)
+        self.quiet = if only_others_left(run, pgid, prefix) { self.quiet + 1 } else { 0 };
+        self.quiet >= 3
+    }
+}
+
+fn only_others_left(run: i32, pgid: i32, prefix: &std::path::Path) -> bool {
+    let others = others(prefix, run);
+    if others.is_empty() || !own_processes(run, pgid).is_empty() {
+        return false;
+    }
+    std::fs::read_dir("/proc").into_iter().flatten().flatten().filter_map(|e| e.file_name().to_str()?.parse::<i32>().ok())
+        .filter(|p| crate::focus::in_prefix(*p as u32, prefix) && crate::focus::pgid_of(*p as u32).is_some_and(|g| is_the_games(*p, g)))
+        .all(|p| others.iter().any(|m| is_own(p, m.pid, m.pgid)))
+}
+
 /// Whether a process has ended, and is only still there for its parent to see.
 fn is_over(pid: i32) -> bool {
     std::fs::read_to_string(format!("/proc/{pid}/stat")).ok().and_then(|s| parse_stat(&s)).is_none_or(|(_, zombie)| zombie) || ended_but_there(pid).is_some()
@@ -1107,11 +1137,13 @@ pub fn run_game(rt: &Runtime, app: &App, open: Option<&str>) -> Outcome {
     // let the prefix shut down first, so the exit line is the log's last (Stop ends it at once)
     let mut ws = rt.wine_cmd("wineserver", &app.prefix);
     if let Ok(mut w) = ws.arg("-w").stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).spawn() {
+        let mut left = LeftToOthers::default();
         loop {
             if closing.end_now(&session, ask) && !end_beside_others(run, pgid, &app.prefix) {
                 rt.kill_prefix(&app.prefix);
             }
-            if stop_requested() && !others_in(&app.prefix, run).is_empty() && own_processes(run, pgid).is_empty() {
+            let ended = stop_requested() && !others_in(&app.prefix, run).is_empty() && own_processes(run, pgid).is_empty();
+            if ended || left.now(run, pgid, &app.prefix) {
                 // (Wine goes on for the others)
                 let _ = w.kill();
                 let _ = w.wait();
@@ -1366,10 +1398,14 @@ fn prune_logs(stem: &str) {
 
 /// The games that run in this prefix now, by their process groups, but for the one with this --run process.
 pub fn others_in(prefix: &std::path::Path, own: i32) -> Vec<i32> {
+    others(prefix, own).iter().map(|m| m.pgid).collect()
+}
+
+fn others(prefix: &std::path::Path, own: i32) -> Vec<Marker> {
     let real = |p: &std::path::Path| p.canonicalize().unwrap_or_else(|_| p.to_path_buf());
     let prefix = real(prefix);
     all_running().iter().filter_map(|k| read_marker(k))
-        .filter(|m| m.pid != own && m.pgid > 0 && m.prefix.as_ref().is_some_and(|p| real(p) == prefix)).map(|m| m.pgid).collect()
+        .filter(|m| m.pid != own && m.pgid > 0 && m.prefix.as_ref().is_some_and(|p| real(p) == prefix)).collect()
 }
 
 /// What Wine said about why an app can't start ("wine: ... needs the framework package ..."), from its log.

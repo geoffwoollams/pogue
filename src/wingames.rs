@@ -1896,7 +1896,8 @@ pub fn run(rt: &Runtime, g: &WinGame, key: &str) -> play::Outcome {
         session.game_exited();
     }
     if !closing.ended() {
-        wait_prefix(rt, &prefix, runner, Some(&mut || closing.end_now(&session, ask)));
+        let mut left = play::LeftToOthers::default();
+        wait_prefix(rt, &prefix, runner, Some(&mut || closing.end_now(&session, ask) || left.now(run, pgid, &prefix)));
         if closing.ended() {
             stop_all(rt);
         }

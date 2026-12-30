@@ -65,7 +65,13 @@ exec -a "$g" sleep 300
 const SERVER: &str = r#"[ -n "$WINEPREFIX" ] || exit 0
 case "$1" in
 -k) echo ended >> "$HOME/ends"; [ ! -e "$WINEPREFIX.pids" ] || kill -9 $(cat "$WINEPREFIX.pids") 2>/dev/null; rm -f "$WINEPREFIX.pids" ;;
--w) for p in $(cat "$WINEPREFIX.pids" 2>/dev/null); do while [ -e "/proc/$p" ] && ! grep -q '^State:.Z' "/proc/$p/status"; do sleep 0.1; done; done ;;
+-w) exec -a wineserver python3 -I -c '
+import os, sys, time
+def runs(p):
+    try: return "State:\tZ" not in open("/proc/%s/status" % p).read()
+    except OSError: return False
+pids = open(sys.argv[1]).read().split() if os.path.exists(sys.argv[1]) else []
+while any(map(runs, pids)): time.sleep(.1)' "$WINEPREFIX.pids" ;;
 esac
 exit 0
 "#;
@@ -263,6 +269,43 @@ fn stopping_one_of_two_games_in_a_prefix() {
         h.stop(other);
         runs[usize::from(other == second)].wait().unwrap();
         assert!(h.lines("ends") > ends && ![first, second].iter().any(|g| h.runs(&format!("{g}.services"))));
+    }
+}
+
+/// A game that ends by itself has ended, also where another one goes on in its prefix: its time isn't counted any further.
+#[test]
+fn a_game_ends_beside_another() {
+    let h = Home::new("beside");
+    let (first, second) = ("kites", "marbles");
+    h.game(first);
+    h.game(second);
+    for (ended, other) in [(second, first), (first, second)] {
+        let mut runs = [first, second].map(|g| {
+            let run = h.start(g);
+            until("it runs", || h.runs(&format!("{g}.pid")) && h.runs(&format!("{g}.more")));
+            run
+        });
+        let i = usize::from(ended == second);
+        let end = |what: &str| {
+            let pid: i32 = std::fs::read_to_string(h.0.join(format!("{ended}.{what}"))).unwrap().trim().parse().unwrap();
+            unsafe { libc::kill(pid, libc::SIGTERM) };
+        };
+        // what it started beside itself is the game too
+        end("pid");
+        std::thread::sleep(Duration::from_secs(4));
+        assert!(runs[i].try_wait().unwrap().is_none(), "a part of {ended} still runs");
+        end("more");
+        let late = Instant::now() + Duration::from_secs(12);
+        while runs[i].try_wait().unwrap().is_none() {
+            assert!(Instant::now() < late, "the session of {ended} goes on without it");
+            std::thread::sleep(Duration::from_millis(50));
+        }
+        assert!(h.runs(&format!("{other}.pid")) && h.runs(&format!("{other}.more")), "{other} goes on");
+        assert!([first, second].iter().all(|g| h.runs(&format!("{g}.services"))));
+        let r: serde_json::Value = serde_json::from_slice(&std::fs::read(h.data(&format!("play/win:{ended}.json"))).unwrap()).unwrap();
+        assert!(r["last_seconds"].as_u64().unwrap() < 20, "{r}");
+        h.stop(other);
+        runs[1 - i].wait().unwrap();
     }
 }
 
