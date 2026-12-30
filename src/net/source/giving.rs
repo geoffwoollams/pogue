@@ -274,8 +274,12 @@ pub fn answer(mut ch: Channel, first: Msg) -> Result<(), String> {
         let m = match next.take() {
             Some(m) => m,
             None => {
+                // (what comes next may take longer than taking what is sent)
+                ch.set_timeout(IDLE);
                 ch.all_within(Some(IDLE));
-                match ch.recv(proto::SMALL_LIMIT) {
+                let came = ch.recv(proto::SMALL_LIMIT);
+                ch.set_timeout(STUCK);
+                match came {
                     Ok(Frame::Json(b)) => serde_json::from_slice(&b).map_err(|_| "a message that can't be read")?,
                     Ok(Frame::Data { .. }) => return Err("data where a question was expected".into()),
                     // (they have what they came for)

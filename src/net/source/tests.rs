@@ -137,6 +137,8 @@ fn a_file_comes_and_carries_on() {
         assert_eq!(r.get(&sum, &part, Else::Internet, &|| false, &mut |n| { first.get_or_insert(n); }), Ok(()), "{have}");
         assert!(first == Some(have as u64) && std::fs::read(&part).unwrap() == all);
     }
+    // (a while later: it is looked at and put in place between two of them)
+    std::thread::sleep(Duration::from_millis(1500));
     std::fs::write(&part, data(2, 3_100_000)).unwrap();
     assert!(r.get(&sum, &part, Else::Nothing, &|| false, &mut |_| {}) == Ok(()) && std::fs::read(&part).unwrap() == all);
     // something else lay there: it is seen at the end, and not held against the one who sent the rest
