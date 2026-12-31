@@ -916,13 +916,7 @@ fn patch_checks(ui: &mut egui::Ui, patches: &[&Patch], o: &mut Options) -> bool 
         let r = if p.description.is_empty() { r } else { r.on_hover_text(&p.description) };
         if r.changed() {
             changed = true;
-            if is_on {
-                // (they change the same thing)
-                for other in patches.iter().filter(|x| !p.group.is_empty() && x.group == p.group) {
-                    o.turn(other, false);
-                }
-            }
-            o.turn(p, is_on);
+            o.choose(p, patches, is_on);
         }
         if is_on && !p.values.is_empty() {
             ui.indent(("values", &p.name), |ui| for v in &p.values {

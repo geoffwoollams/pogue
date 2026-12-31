@@ -1520,6 +1520,8 @@ pub struct Patch {
     pub default: bool,
     /// Of those with the same one (unless it is empty), only one can be on.
     pub group: String,
+    /// The names of those that can't be on together with it.
+    pub clashes: Vec<String>,
     /// What can be chosen in it.
     pub values: Vec<PatchValue>,
 }
@@ -1644,6 +1646,15 @@ impl Options {
     }
     pub fn has(&self, p: &Patch) -> bool {
         self.patches.contains(&p.name) || p.default && !self.no_patches.contains(&p.name)
+    }
+    /// The player turns one of `all` on or off: what changes the same thing goes off for it.
+    pub fn choose(&mut self, p: &Patch, all: &[&Patch], on: bool) {
+        for other in all.iter().filter(|x| on && x.name != p.name) {
+            if !p.group.is_empty() && other.group == p.group || p.clashes.contains(&other.name) {
+                self.turn(other, false);
+            }
+        }
+        self.turn(p, on);
     }
     /// Turn a patch on or off: only what isn't as the patch has it is kept.
     pub fn turn(&mut self, p: &Patch, on: bool) {
@@ -2147,6 +2158,21 @@ mod tests {
         o.turn(&fix, true);
         o.turn(&cheat, false);
         assert_eq!(o, Options::default());
+    }
+
+    #[test]
+    fn patches_that_clash_are_never_on_together() {
+        let patch = |name: &str, group: &str, clashes: &[&str]| Patch { name: name.into(), group: group.into(), clashes: clashes.iter().map(|c| c.to_string()).collect(), ..Default::default() };
+        let all = [patch("60 FPS", "", &["Unlocked FPS"]), patch("Unlocked FPS", "", &["60 FPS"]), patch("Light", "", &[]), patch("16:9", "wide", &[]), patch("21:9", "wide", &[])];
+        let all: Vec<&Patch> = all.iter().collect();
+        let mut o = Options::default();
+        let mut choose = |n: usize, on| {
+            o.choose(all[n], &all, on);
+            o.patches.iter().cloned().collect::<Vec<_>>().join(", ")
+        };
+        assert_eq!((choose(0, true), choose(2, true)), ("60 FPS".into(), "60 FPS, Light".into()));
+        assert_eq!((choose(1, true), choose(0, false)), ("Light, Unlocked FPS".into(), "Light, Unlocked FPS".into()));
+        assert_eq!((choose(3, true), choose(4, true)), ("16:9, Light, Unlocked FPS".into(), "21:9, Light, Unlocked FPS".into()));
     }
 
     #[test]
