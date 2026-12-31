@@ -2,12 +2,13 @@
 use super::fonts::Weight;
 use super::theme;
 use eframe::egui::{self, RichText};
+use std::sync::Arc;
 
 #[derive(Debug, PartialEq)]
 enum Line {
     Heading(String),
-    /// How far in, and its words.
-    Item(usize, String),
+    /// How far in, its dot or number, and its words.
+    Item(usize, String, String),
     Text(String),
     /// A command, as it is.
     Code(String),
@@ -23,7 +24,13 @@ fn lines(text: &str) -> Vec<Line> {
             code = !code;
             continue;
         }
-        let item = ["- ", "* ", "+ "].iter().find_map(|m| t.strip_prefix(m));
+        let numbered = |t: &str| {
+            let n = t.bytes().take_while(u8::is_ascii_digit).count();
+            // (a line may go on with a year)
+            let mark = (1..=3).contains(&n) && matches!(t.get(n..n + 2), Some(". " | ") "));
+            mark.then(|| (t[..=n].to_string(), t[n + 2..].to_string()))
+        };
+        let item = ["- ", "* ", "+ "].iter().find_map(|m| t.strip_prefix(m)).map(|i| ("•".to_string(), i.to_string())).or_else(|| numbered(t));
         let heading = t.trim_start_matches('#');
         // (a table: its rows as lines, without the one under its heads)
         let row = t.strip_prefix('|').map(|r| r.trim_end_matches('|').split('|').map(str::trim).collect::<Vec<_>>());
@@ -31,12 +38,12 @@ fn lines(text: &str) -> Vec<Line> {
             _ if code => Line::Code(l.into()),
             _ if t.is_empty() => Line::Gap,
             _ if heading.len() < t.len() && heading.starts_with(' ') => Line::Heading(heading.trim().replace("**", "")),
-            (Some(i), _) => Line::Item((l.len() - t.len()) / 2, i.trim().into()),
+            (Some((mark, i)), _) => Line::Item((l.len() - t.len()) / 2, mark, i.trim().into()),
             (_, Some(row)) if row.iter().all(|c| c.chars().all(|c| "-: ".contains(c))) => continue,
             (_, Some(row)) => Line::Text(row.join("   ")),
             _ => {
                 // (a line goes on until an empty one)
-                if let Some(Line::Text(before) | Line::Item(_, before)) = out.last_mut().filter(|l| !matches!(l, Line::Text(t) if t.contains("   "))) {
+                if let Some(Line::Text(before) | Line::Item(_, _, before)) = out.last_mut().filter(|l| !matches!(l, Line::Text(t) if t.contains("   "))) {
                     *before += " ";
                     *before += t;
                     continue;
@@ -90,19 +97,27 @@ pub(super) fn show(ui: &mut egui::Ui, text: &str) {
         }
         ui.add(egui::Label::new(job).wrap());
     };
-    for l in lines(text) {
+    // (worked out once, not for every picture)
+    let id = egui::Id::new("markdown").with(text);
+    let known = ui.data(|d| d.get_temp::<Arc<Vec<Line>>>(id));
+    let all = known.unwrap_or_else(|| {
+        let all = Arc::new(lines(text));
+        ui.data_mut(|d| d.insert_temp(id, all.clone()));
+        all
+    });
+    for l in all.iter() {
         match l {
             Line::Heading(h) => {
                 ui.add(egui::Label::new(RichText::new(h).title().size(theme::SUBTITLE)).wrap());
             }
-            Line::Item(deep, i) => {
+            Line::Item(deep, mark, i) => {
                 ui.horizontal_top(|ui| {
-                    ui.add_space(8.0 + 16.0 * deep.min(4) as f32);
-                    ui.label("•");
-                    label(ui, &i);
+                    ui.add_space(8.0 + 16.0 * (*deep).min(4) as f32);
+                    ui.label(mark);
+                    label(ui, i);
                 });
             }
-            Line::Text(t) => label(ui, &t),
+            Line::Text(t) => label(ui, t),
             Line::Code(c) => {
                 ui.add(egui::Label::new(RichText::new(c).monospace().size(theme::SMALL)).wrap());
             }
@@ -119,8 +134,15 @@ mod tests {
     fn a_releases_notes() {
         let got = lines("\n## New in 1.2\n\n\n- **Kites** fly\n  higher\n  - and further\n\n| Yours | Get |\n| --- | :-: |\n| PC | `kites` |\n```\n# run it\n```\nOne\ntwo #3");
         let text = |t: &str| t.to_string();
-        assert_eq!(got, [Line::Heading(text("New in 1.2")), Line::Gap, Line::Item(0, text("**Kites** fly higher")), Line::Item(1, text("and further")), Line::Gap,
+        assert_eq!(got, [Line::Heading(text("New in 1.2")), Line::Gap, Line::Item(0, text("•"), text("**Kites** fly higher")), Line::Item(1, text("•"), text("and further")), Line::Gap,
             Line::Text(text("Yours   Get")), Line::Text(text("PC   `kites`")), Line::Code(text("# run it")), Line::Text(text("One two #3"))]);
+    }
+
+    #[test]
+    fn numbered_lists() {
+        let item = |n: &str, t: &str| Line::Item(0, n.into(), t.into());
+        assert_eq!(lines("1. Open it\n2. Wait\n   a while\n10) Play"), [item("1.", "Open it"), item("2.", "Wait a while"), item("10)", "Play")]);
+        assert_eq!(lines("It is from\n1999. Nearly 1.5 times"), [Line::Text("It is from 1999. Nearly 1.5 times".into())]);
     }
 
     #[test]
