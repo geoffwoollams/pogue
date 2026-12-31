@@ -886,7 +886,9 @@ pub fn write_launcher(id: &str, title: &str, icon: Option<&Path>) -> Result<(), 
                          Comment=Played with Pogue\n{}",
                         title.replace('\n', " "), util::desktop_quote(id), icon.map(|p| p.to_string_lossy().to_string()).unwrap_or_else(|| "applications-games".into()),
                         window_class(id).map(|c| format!("StartupWMClass={c}\n")).unwrap_or_default());
-    util::write_atomic(&launcher_file(id), entry.as_bytes()).map_err(|e| e.to_string())?;
+    let file = launcher_file(id);
+    util::write_atomic(&file, entry.as_bytes()).map_err(|e| e.to_string())?;
+    may_start_it(&file);
     let _ = util::reap(Command::new("update-desktop-database").arg(paths::applications()).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).spawn());
     Ok(())
 }
@@ -898,6 +900,13 @@ pub fn launcher_icon(id: &str, icon: &Path) {
     let line = format!("Icon={}", icon.display());
     let new: Vec<&str> = text.lines().map(|l| if l.starts_with("Icon=") { line.as_str() } else { l }).collect();
     let _ = util::write_if_changed(&file, (new.join("\n") + "\n").as_bytes());
+    may_start_it(&file);
+}
+
+/// A copy of an entry that is put on the desktop starts without the desktop asking whether to trust it: Plasma goes by this.
+fn may_start_it(file: &Path) {
+    use std::os::unix::fs::PermissionsExt;
+    let _ = std::fs::set_permissions(file, std::fs::Permissions::from_mode(0o755));
 }
 
 pub fn remove_launcher(id: &str) {
