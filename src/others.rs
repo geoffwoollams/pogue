@@ -870,12 +870,22 @@ pub fn launcher_file(id: &str) -> PathBuf {
     paths::applications().join(format!("pogue-{}.desktop", util::slug(id)))
 }
 
+/// What Wine calls a Windows game's window: its program, in small letters. The desktop shows the game's name and picture with the
+/// window by it, so there is none when another game's program is called the same.
+fn window_class(id: &str) -> Option<String> {
+    let class = |g: &wingames::WinGame| Some(g.exe.file_name()?.to_str()?.to_lowercase()).filter(|n| n.ends_with(".exe"));
+    let id = id.strip_prefix("win:")?;
+    let own = class(&wingames::load(id)?)?;
+    (!wingames::load_all().iter().any(|g| g.id != id && class(g).as_ref() == Some(&own))).then_some(own)
+}
+
 /// A menu entry that starts the game through `pogue --run`, so its play time counts.
 pub fn write_launcher(id: &str, title: &str, icon: Option<&Path>) -> Result<(), String> {
     let exe = util::desktop_quote(&paths::launcher_exe().to_string_lossy());
     let entry = format!("[Desktop Entry]\nType=Application\nName={}\nExec={exe} --run {}\nIcon={}\nTerminal=false\nCategories=Game;\n\
-                         Comment=Played with Pogue\n",
-                        title.replace('\n', " "), util::desktop_quote(id), icon.map(|p| p.to_string_lossy().to_string()).unwrap_or_else(|| "applications-games".into()));
+                         Comment=Played with Pogue\n{}",
+                        title.replace('\n', " "), util::desktop_quote(id), icon.map(|p| p.to_string_lossy().to_string()).unwrap_or_else(|| "applications-games".into()),
+                        window_class(id).map(|c| format!("StartupWMClass={c}\n")).unwrap_or_default());
     util::write_atomic(&launcher_file(id), entry.as_bytes()).map_err(|e| e.to_string())?;
     let _ = util::reap(Command::new("update-desktop-database").arg(paths::applications()).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).spawn());
     Ok(())
