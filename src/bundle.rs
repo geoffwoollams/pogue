@@ -594,7 +594,8 @@ pub(crate) fn plan(rt: &Runtime, apps: &[App], opts: Options) -> Result<Plan, St
                             // (saves in the game's own folder too)
                             let real = |p: &Path| std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
                             let leave: Vec<PathBuf> = leave.iter().map(|p| real(p)).collect();
-                            plan.entries.retain(|(e, _)| !matches!(e, Entry::File(p) if leave.iter().any(|l| p.starts_with(l))));
+                            // (of this folder only: the same saves may be in the plan already, to be sent)
+                            plan.entries.retain(|(e, name)| !(name.starts_with(&fdir) && matches!(e, Entry::File(p) if leave.iter().any(|l| p.starts_with(l)))));
                             clean::files(&mut plan, from, &clean::Who::of(user.as_deref().unwrap_or_default()));
                             size = plan.entries[from..].iter().map(|(e, _)| e.size()).sum();
                         }

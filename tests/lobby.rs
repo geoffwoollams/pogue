@@ -2391,3 +2391,88 @@ fn extra_content_goes_along() {
     }
     assert!(ben.looks("Ana PC")["Kites 000001"]["here"] == true);
 }
+
+impl Net {
+    /// A wine-pogue that does nothing: games' prefixes are made with it.
+    fn wine(&self) -> PathBuf {
+        let ours = self.dir.join("srv/ours");
+        std::fs::create_dir_all(ours.join("bin")).unwrap();
+        std::fs::create_dir_all(ours.join("share/wine/uwp")).unwrap();
+        for name in ["wine", "wineboot", "wineserver", "../share/wine/uwp/uwptool.py"] {
+            let at = ours.join("bin").join(name);
+            std::fs::write(&at, "#!/bin/sh\nmkdir -p \"$WINEPREFIX/drive_c/windows\" \"$WINEPREFIX/drive_c/users/player\"\n[ -e \"$WINEPREFIX/system.reg\" ] || echo 'WINE REGISTRY Version 2' > \"$WINEPREFIX/system.reg\"\n").unwrap();
+            std::fs::set_permissions(at, std::fs::Permissions::from_mode(0o755)).unwrap();
+        }
+        ours
+    }
+}
+
+impl Station {
+    fn called(&self, name: &str) {
+        std::fs::write(self.home.join(ours(".config/pogue/settings.json")), format!(r#"{{"network_name":"{name}"}}"#)).unwrap();
+    }
+
+    fn write(&self, place: &str, text: impl AsRef<[u8]>) {
+        let f = self.data(place);
+        std::fs::create_dir_all(f.parent().unwrap()).unwrap();
+        std::fs::write(f, text).unwrap();
+    }
+
+    fn read(&self, place: &str) -> String {
+        std::fs::read_to_string(self.data(place)).unwrap_or_default()
+    }
+
+    /// A Windows game in the prefix that games share, with a saves folder in its user's Documents.
+    fn windows_game(&self, title: &str) {
+        let (id, exe) = (title.to_lowercase(), self.home.join(format!("games/{title}/{title}.exe")));
+        std::fs::create_dir_all(exe.parent().unwrap()).unwrap();
+        std::fs::write(&exe, format!("MZ {title}")).unwrap();
+        self.write("prefixes/default/system.reg", "WINE REGISTRY Version 2\n");
+        self.write(&format!("prefixes/default/drive_c/users/player/Documents/{title}/slot1.sav"), format!("reached in {title}"));
+        let game = serde_json::json!({ "id": id, "title": title, "exe": exe, "prefix": self.data("prefixes/default"), "kind": "Windows", "runner": "WinePogue" });
+        self.write(&format!("windows/{id}.json"), game.to_string());
+    }
+}
+
+/// `args` sent from one to the other, who takes everything: whether it arrived, and what both said.
+fn sent(from: &mut Command, to: &mut Command, code: &Path) -> (bool, String) {
+    let _ = std::fs::remove_file(code);
+    let mut there = to.env("POGUE_TEST_ONCE", "1").stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn().unwrap();
+    let o = from.stdin(Stdio::null()).output().unwrap();
+    if !o.status.success() {
+        let _ = there.kill();
+    }
+    let said = String::from_utf8_lossy(&there.wait_with_output().unwrap().stdout).to_string();
+    (o.status.success(), format!("{}{}\n{said}", String::from_utf8_lossy(&o.stdout), String::from_utf8_lossy(&o.stderr)))
+}
+
+/// Several Windows games that share a prefix, sent at once with their saves: every one's saves arrive, and so they do in a file.
+#[test]
+fn games_sent_together_bring_all_their_saves() {
+    if !inside("games_sent_together_bring_all_their_saves") || std::env::consts::ARCH != "x86_64" {
+        return;
+    }
+    let mut net = Net::new("saves");
+    let wine = net.wine();
+    let [ana, ben, cleo] = &mut net.all[..] else { unreachable!() };
+    ben.called("Ben PC");
+    let games = ["Kites", "Boats", "Trains"];
+    games.iter().for_each(|g| ana.windows_game(g));
+    let there = |s: &Station, said: &str| {
+        for g in games {
+            assert_eq!(s.read(&format!("prefixes/default/drive_c/users/player/Documents/{g}/slot1.sav")), format!("reached in {g}"), "{said}");
+            assert!(s.data(&format!("windows/{}.json", g.to_lowercase())).is_file(), "{said}");
+        }
+    };
+    let code = ben.home.join("code");
+    let at = code.display().to_string();
+    let (ok, said) = sent(ana.pogue(&["--net-test-send", "Ben PC", &at, "--saves", "win:kites", "win:boats", "win:trains"]).env("WINE_UWP_DIR", &wine),
+                          ben.pogue(&["--net-test-receive", &at]).env("WINE_UWP_DIR", &wine), &code);
+    assert!(ok, "{said}");
+    there(ben, &said);
+
+    let file = ana.home.join("three.pogue").display().to_string();
+    run(ana.pogue(&["--bundle", &file, "win:kites", "win:boats", "win:trains"]).env("WINE_UWP_DIR", &wine));
+    let said = run(cleo.pogue(&["--test-unbundle", &file]).env("WINE_UWP_DIR", &wine).stdin(Stdio::null()));
+    there(cleo, &said);
+}
