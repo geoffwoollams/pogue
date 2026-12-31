@@ -176,6 +176,9 @@ fn copy_exe(to: &Path) -> Result<(), String> {
     if std::fs::canonicalize(&cur).ok() == std::fs::canonicalize(to).ok() {
         return Ok(());
     }
+    if cfg!(debug_assertions) && to.exists() {
+        return if same_file(&cur, to) { Ok(()) } else { Err("a debug build doesn't replace the installed Pogue".into()) }; // not translated: for whoever builds Pogue
+    }
     let dir = to.parent().ok_or(t!("bad path"))?;
     std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
     let tmp = dir.join(format!(".{APP_ID}.new"));
@@ -226,8 +229,8 @@ fn handed_off() -> Installed {
         std::env::remove_var("POGUE_FIRST_START");
         return Installed::Fresh;
     }
-    // the tests' screenshots run the build itself
-    if running_installed_copy() || std::env::vars_os().any(|(k, _)| k.to_string_lossy().starts_with("POGUE_TEST_")) {
+    // the tests' screenshots run the build itself, and one made for finding faults never takes the installed one's place
+    if cfg!(debug_assertions) || running_installed_copy() || std::env::vars_os().any(|(k, _)| k.to_string_lossy().starts_with("POGUE_TEST_")) {
         return Installed::Already;
     }
     let inst = paths::installed_exe();
