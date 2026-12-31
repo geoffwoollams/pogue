@@ -1867,6 +1867,9 @@ pub fn launch_args(c: Console, k: &Known, o: &Options, players: &Players, fullsc
             a.extend(["--patch-value".into(), format!("{name}={value}").into()]);
         }
     }
+    if c == Console::Xbox360 { // (its runner turns those on that count by themselves)
+        a.extend(o.no_patches.iter().flat_map(|p| ["--no-patch".into(), p.into()]));
+    }
     for s in c.runner().settings(o) {
         a.extend(["--set".into(), s.into()]);
     }
@@ -2163,6 +2166,9 @@ mod tests {
         // what was chosen in a patch comes after it, and only when it is on
         o.patch_values = [("60 FPS", "50"), ("Off", "1")].map(|(p, v)| (p.to_string(), [("Speed".to_string(), v.to_string())].into())).into();
         assert_eq!(launch_args(Console::Ps3, &k, &o, &Players::default(), true)[4..], ["--patch", "60 FPS", "--patch-value", "Speed=50"]);
+        // a fix that was turned off
+        o.no_patches.insert("Fix".into());
+        assert_eq!(launch_args(Console::Xbox360, &k, &o, &Players::default(), true)[6..], ["--patch-value", "Speed=50", "--no-patch", "Fix", "--set", "license_mask=1"]);
     }
 
     #[test]
