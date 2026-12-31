@@ -325,7 +325,8 @@ impl Gui {
                 }
                 ui.add_space(4.0);
                 ui.horizontal(|ui| {
-                    let label = tn!(n, "Accept {n} game ({size})", "Accept {n} games ({size})", size = crate::util::human_size(size));
+                    let label = if n > 0 && !taking { t!("Accept the saves ({size})", size = crate::util::human_size(size)).to_string() }
+                                else { tn!(n, "Accept {n} game ({size})", "Accept {n} games ({size})", size = crate::util::human_size(size)) };
                     if ui.add_enabled(n > 0 && room, egui::Button::new(RichText::new(label).bold())).clicked() {
                         let choice = Choice {
                             games: o.inc.offer.games.iter().zip(&o.rows).map(|(g, (w, _))| (g.id.clone(), *w)).collect(),
@@ -443,7 +444,7 @@ impl Gui {
             }
         }
         if !saves_only {
-            super::check(ui, saves, t!("Send their saves too"))
+            super::check(ui, saves, if apps.len() == 1 { t!("Send its saves too") } else { t!("Send their saves too") })
                 .on_hover_text(t!("The saves Pogue finds for each game: a Store app's, folders named after a Windows game in its Documents and \
                                    AppData, and a console game's with its save states. DOS and Windows 3.x games keep theirs in their own folder, which always goes."));
             if *saves {

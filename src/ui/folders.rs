@@ -275,7 +275,9 @@ impl Gui {
         if archives.len() > 6 {
             ui.label("…");
         }
-        ui.label(t!("Pogue unpacks it into a folder beside it, and adds the games, updates and extra content it finds there. The file itself stays."));
+        let one = archives.len() == 1;
+        ui.label(if one { t!("Pogue unpacks it into a folder beside it, and adds the games, updates and extra content it finds there. The file itself stays.") }
+                 else { t!("Pogue unpacks each into a folder beside it, and adds the games, updates and extra content it finds there. The files themselves stay.") });
         let mut folders: Vec<String> = archives.iter().filter_map(|(p, ..)| p.parent()).map(util::short).collect();
         folders.dedup();
         ui.dim(folders.join("\n"));
@@ -283,7 +285,9 @@ impl Gui {
         // (the least of them, where they are on several disks: said, not decided by)
         let free = archives.iter().filter_map(|a| a.2).min();
         ui.label(match free {
+            Some(f) if f < size.saturating_add(256 << 20) && !one => t!("There isn't room: unpacked, they take about {size}, and {free} are free.", size = util::human_size(size), free = util::human_size(f)),
             Some(f) if f < size.saturating_add(256 << 20) => t!("There isn't room: unpacked, it takes about {size}, and {free} are free.", size = util::human_size(size), free = util::human_size(f)),
+            _ if !one => t!("Unpacked, they take about {size}.", size = util::human_size(size)),
             _ => t!("Unpacked, it takes about {size}.", size = util::human_size(size)),
         });
         super::theme::buttons(ui, |ui| {
