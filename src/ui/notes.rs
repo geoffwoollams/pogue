@@ -24,6 +24,9 @@ pub enum About {
     Topic(&'static str),
 }
 
+/// All that games run on: its updates have one notice.
+pub(super) const GAMES_RUN_ON: &str = "what games run on";
+
 impl About {
     /// `name`: as daily.rs names it, with a version or without.
     pub(super) fn update(name: &str) -> About {

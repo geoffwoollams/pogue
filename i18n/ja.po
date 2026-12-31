@@ -641,18 +641,6 @@ msgstr "Android ゲーム（.apk、.xapk、.apks、.apkm）…"
 msgid "An IBM AT: for games from 1986 to 1988"
 msgstr "IBM AT：1986～1988 年のゲーム向け"
 
-#: src/ui/mod.rs:1044
-msgid "An update for what Android games run on is available."
-msgstr "Android ゲームの実行環境の更新があります。"
-
-#: src/ui/mod.rs:1052
-msgid "An update for what {console} games run on is available."
-msgstr "{console} ゲームの実行環境の更新があります。"
-
-#: src/ui/mod.rs:1061
-msgid "An update for {runner} is available."
-msgstr "{runner} の更新があります。"
-
 #: src/ui/arcade.rs:289
 msgid "An update is being installed. That takes a few minutes, and nobody can play until it is done."
 msgstr "更新をインストールしています。数分かかります。終わるまでプレイできません。"
@@ -10245,10 +10233,6 @@ msgstr "wine-{tag} をインストールしました。今後ゲームはこれ�
 msgid "wine-{version} is available"
 msgstr "wine-{version} が利用可能です"
 
-#: src/ui/mod.rs:1088
-msgid "wine-{version} is available."
-msgstr "wine-{version} が利用可能です。"
-
 #: src/ui/mod.rs:902
 msgid "wine-{version} is being installed"
 msgstr "wine-{version} をインストールしています"
@@ -11704,3 +11688,6 @@ msgstr "{name} にセーブデータを送りました"
 
 msgid "Saves in place: {titles}"
 msgstr "セーブデータを配置しました：{titles}"
+
+msgid "Updates are available for what games run on: {names}"
+msgstr "ゲームの実行環境の更新があります：{names}"

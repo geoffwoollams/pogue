@@ -641,18 +641,6 @@ msgstr "Android 게임(.apk, .xapk, .apks, .apkm)…"
 msgid "An IBM AT: for games from 1986 to 1988"
 msgstr "IBM AT: 1986~1988년 게임용"
 
-#: src/ui/mod.rs:1044
-msgid "An update for what Android games run on is available."
-msgstr "Android 게임 실행 환경의 업데이트가 있습니다."
-
-#: src/ui/mod.rs:1052
-msgid "An update for what {console} games run on is available."
-msgstr "{console} 게임 실행 환경의 업데이트가 있습니다."
-
-#: src/ui/mod.rs:1061
-msgid "An update for {runner} is available."
-msgstr "{runner} 업데이트가 있습니다."
-
 #: src/ui/arcade.rs:289
 msgid "An update is being installed. That takes a few minutes, and nobody can play until it is done."
 msgstr "업데이트를 설치하고 있습니다. 몇 분 정도 걸리며, 끝날 때까지 플레이할 수 없습니다."
@@ -10245,10 +10233,6 @@ msgstr "wine-{tag}이(가) 설치되었습니다. 이제부터 게임이 이것�
 msgid "wine-{version} is available"
 msgstr "wine-{version} 버전이 나왔습니다"
 
-#: src/ui/mod.rs:1088
-msgid "wine-{version} is available."
-msgstr "wine-{version} 버전이 나왔습니다."
-
 #: src/ui/mod.rs:902
 msgid "wine-{version} is being installed"
 msgstr "wine-{version} 설치 중"
@@ -11704,3 +11688,6 @@ msgstr "{name}에 저장 데이터를 보냈습니다"
 
 msgid "Saves in place: {titles}"
 msgstr "저장 데이터를 넣었습니다: {titles}"
+
+msgid "Updates are available for what games run on: {names}"
+msgstr "게임 실행 환경의 업데이트가 있습니다: {names}"

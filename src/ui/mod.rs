@@ -158,14 +158,8 @@ pub enum BannerAction {
     OpenCrash(PathBuf),
     /// Send the crash report on the app's run with this log (crash_report.rs): once, quietly.
     SubmitReport(Box<App>, PathBuf),
-    /// Install this release's runner.
-    UpdateRuntime(Release),
-    /// Bring what Android games run on up to date.
-    UpdateAndroid,
-    /// And what a console's games run on.
-    UpdateConsole(Console),
-    /// And another runner for Windows games.
-    UpdateOther(crate::runners::Family),
+    /// Bring all that games run on up to date.
+    UpdateAll,
     RetryChecks,
     OpenFolder(PathBuf),
     /// A job's output, in a window of its own.
@@ -198,6 +192,8 @@ pub struct Banner {
     job: Option<(usize, String)>,
     /// The job whose output its Output button shows.
     output: Option<usize>,
+    /// It waits for the player: it is there until one of its buttons is pressed.
+    stays: bool,
 }
 
 const BANNER_SECONDS: f32 = 10.0;
@@ -205,7 +201,7 @@ const BANNER_SLIDE: f64 = 0.25;
 
 impl Banner {
     fn new(about: About, level: Level, text: String, actions: Vec<(String, BannerAction)>) -> Self {
-        Banner { about, level, text, actions, shown: 0.0, closing: None, height: 0.0, job: None, output: None }
+        Banner { about, level, text, actions, shown: 0.0, closing: None, height: 0.0, job: None, output: None, stays: false }
     }
 }
 
@@ -845,9 +841,15 @@ impl Gui {
         self.updates_card() || matches!(self.dialog, Some(Dialog::Settings { section }) if dialogs::SECTIONS[section].1 == "Updates")
     }
 
-    /// An update waits for the player: said unless it is in sight.
-    fn update_waits(&mut self, name: &str, text: String, action: BannerAction) {
-        let new = Banner::new(About::update(name), Level::Info, text, vec![(t!("Update").into(), action)]);
+    /// Updates of what games run on wait for the player: one notice for all of them, unless they are in sight.
+    fn updates_wait(&mut self) {
+        let names = self.updates_waiting();
+        if names.is_empty() {
+            return self.withdraw(&About::update(notes::GAMES_RUN_ON));
+        }
+        let text = t!("Updates are available for what games run on: {names}", names = names.join(", "));
+        let mut new = Banner::new(About::update(notes::GAMES_RUN_ON), Level::Info, text, vec![(t!("Update").into(), BannerAction::UpdateAll)]);
+        new.stays = true;
         let in_sight = self.updates_in_sight();
         notes::offer(&mut self.banners, in_sight, new);
     }
@@ -1136,7 +1138,7 @@ impl Gui {
             self.android_update();
         } else if android {
             self.ready.available.android = true;
-            self.update_waits(t!("What Android games run on"), t!("An update for what Android games run on is available.").into(), BannerAction::UpdateAndroid);
+            self.updates_wait();
         }
         let consoles = std::mem::take(&mut self.checks.lock().unwrap().consoles);
         for c in consoles {
@@ -1144,7 +1146,7 @@ impl Gui {
                 self.console_set_up(c);
             } else {
                 self.ready.available.consoles.push(c);
-                self.update_waits(&crate::daily::console_name(c), t!("An update for what {console} games run on is available.", console = c.name()), BannerAction::UpdateConsole(c));
+                self.updates_wait();
             }
         }
         let runners = std::mem::take(&mut self.checks.lock().unwrap().runners);
@@ -1153,7 +1155,7 @@ impl Gui {
                 self.runner_set_up(f);
             } else {
                 self.runners.available.push(f);
-                self.update_waits(f.name(), t!("An update for {runner} is available.", runner = f.name()), BannerAction::UpdateOther(f));
+                self.updates_wait();
             }
         }
         if let Some(r) = rt_result {
@@ -1179,8 +1181,8 @@ impl Gui {
                         if self.settings.auto_update_runtime || self.nearby.update_all {
                             self.update_runner_in_background(rel);
                         } else {
-                            self.ready.available.wine = Some(rel.clone());
-                            self.update_waits("wine-pogue", t!("wine-{version} is available.", version = rel.tag_name), BannerAction::UpdateRuntime(rel));
+                            self.ready.available.wine = Some(rel);
+                            self.updates_wait();
                         }
                     }
                 }
@@ -3203,8 +3205,8 @@ impl Gui {
             // a job still running: its step and progress, live
             let job = b.job.as_ref().and_then(|(id, _)| self.jobs.list.iter().find(|j| j.id == *id))
                 .filter(|j| matches!(j.state, JobState::Queued | JobState::Running));
-            // info and warnings close by themselves, a job's once it has finished (green); errors stay
-            if focused && b.level != Level::Error && job.is_none() {
+            // info and warnings close by themselves, a job's once it has finished (green); errors and what waits stay
+            if focused && b.level != Level::Error && !b.stays && job.is_none() {
                 b.shown += dt;
                 counting = true;
                 if b.shown >= BANNER_SECONDS {
@@ -3289,7 +3291,7 @@ impl Gui {
                 ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
             }
             // a click anywhere on it closes it (its buttons do their own thing first); a running job's only with its ✕
-            if pressed || (hovered && clicked && act.is_none() && job.is_none()) {
+            if pressed || (hovered && clicked && act.is_none() && job.is_none() && !b.stays) {
                 b.closing = Some(now);
                 animating = true;
             }
@@ -3306,10 +3308,7 @@ impl Gui {
         if let Some((_, a)) = act {
             match a {
                 BannerAction::OpenLog(p) | BannerAction::OpenCrash(p) | BannerAction::OpenFolder(p) => util::open_path(&p),
-                BannerAction::UpdateRuntime(rel) => self.update_runner_in_background(rel),
-                BannerAction::UpdateAndroid => self.android_update(),
-                BannerAction::UpdateConsole(c) => self.console_set_up(c),
-                BannerAction::UpdateOther(f) => self.runner_set_up(f),
+                BannerAction::UpdateAll => self.update_all_waiting(),
                 BannerAction::RetryChecks => {
                     self.asked_others = false;
                     self.start_checks(true)

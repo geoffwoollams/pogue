@@ -641,18 +641,6 @@ msgstr "Game Android (.apk, .xapk, .apks, .apkm)…"
 msgid "An IBM AT: for games from 1986 to 1988"
 msgstr "IBM AT: cho game từ 1986 đến 1988"
 
-#: src/ui/mod.rs:1044
-msgid "An update for what Android games run on is available."
-msgstr "Có bản cập nhật cho phần mềm chạy game Android."
-
-#: src/ui/mod.rs:1052
-msgid "An update for what {console} games run on is available."
-msgstr "Có bản cập nhật cho phần mềm chạy game {console}."
-
-#: src/ui/mod.rs:1061
-msgid "An update for {runner} is available."
-msgstr "Có bản cập nhật cho {runner}."
-
 #: src/ui/arcade.rs:289
 msgid "An update is being installed. That takes a few minutes, and nobody can play until it is done."
 msgstr "Đang cài đặt bản cập nhật. Việc này mất vài phút, và chưa ai chơi được cho đến khi xong."
@@ -10245,10 +10233,6 @@ msgstr "Đã cài đặt wine-{tag}: từ nay game khởi động bằng bản n
 msgid "wine-{version} is available"
 msgstr "đã có wine-{version}"
 
-#: src/ui/mod.rs:1088
-msgid "wine-{version} is available."
-msgstr "Đã có wine-{version}."
-
 #: src/ui/mod.rs:902
 msgid "wine-{version} is being installed"
 msgstr "đang cài đặt wine-{version}"
@@ -11704,3 +11688,6 @@ msgstr "Đã gửi bản lưu đến {name}"
 
 msgid "Saves in place: {titles}"
 msgstr "Bản lưu đã được đưa vào dùng: {titles}"
+
+msgid "Updates are available for what games run on: {names}"
+msgstr "Có bản cập nhật cho phần mềm chạy game: {names}"

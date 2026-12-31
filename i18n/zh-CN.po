@@ -641,18 +641,6 @@ msgstr "Android 游戏（.apk、.xapk、.apks、.apkm）…"
 msgid "An IBM AT: for games from 1986 to 1988"
 msgstr "IBM AT：适合 1986 至 1988 年的游戏"
 
-#: src/ui/mod.rs:1044
-msgid "An update for what Android games run on is available."
-msgstr "Android 游戏的运行环境有可用更新。"
-
-#: src/ui/mod.rs:1052
-msgid "An update for what {console} games run on is available."
-msgstr "{console} 游戏的运行环境有可用更新。"
-
-#: src/ui/mod.rs:1061
-msgid "An update for {runner} is available."
-msgstr "{runner} 有可用更新。"
-
 #: src/ui/arcade.rs:289
 msgid "An update is being installed. That takes a few minutes, and nobody can play until it is done."
 msgstr "正在安装更新，需要几分钟，完成之前无法玩游戏。"
@@ -10245,10 +10233,6 @@ msgstr "已安装 wine-{tag}：从现在起游戏将使用它启动"
 msgid "wine-{version} is available"
 msgstr "wine-{version} 已推出"
 
-#: src/ui/mod.rs:1088
-msgid "wine-{version} is available."
-msgstr "wine-{version} 已推出。"
-
 #: src/ui/mod.rs:902
 msgid "wine-{version} is being installed"
 msgstr "正在安装 wine-{version}"
@@ -11704,3 +11688,6 @@ msgstr "已向 {name} 发送存档"
 
 msgid "Saves in place: {titles}"
 msgstr "存档已就位：{titles}"
+
+msgid "Updates are available for what games run on: {names}"
+msgstr "游戏的运行环境有可用更新：{names}"

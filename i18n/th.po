@@ -641,18 +641,6 @@ msgstr "เกม Android (.apk, .xapk, .apks, .apkm)…"
 msgid "An IBM AT: for games from 1986 to 1988"
 msgstr "IBM AT: สำหรับเกมปี 1986 ถึง 1988"
 
-#: src/ui/mod.rs:1044
-msgid "An update for what Android games run on is available."
-msgstr "มีอัปเดตสำหรับสิ่งที่เกม Android ใช้รัน"
-
-#: src/ui/mod.rs:1052
-msgid "An update for what {console} games run on is available."
-msgstr "มีอัปเดตสำหรับสิ่งที่เกม {console} ใช้รัน"
-
-#: src/ui/mod.rs:1061
-msgid "An update for {runner} is available."
-msgstr "มีอัปเดตสำหรับ {runner}"
-
 #: src/ui/arcade.rs:289
 msgid "An update is being installed. That takes a few minutes, and nobody can play until it is done."
 msgstr "กำลังติดตั้งอัปเดต ใช้เวลาไม่กี่นาที และไม่มีใครเล่นได้จนกว่าจะเสร็จ"
@@ -10245,10 +10233,6 @@ msgstr "ติดตั้ง wine-{tag} แล้ว: เกมจะเริ�
 msgid "wine-{version} is available"
 msgstr "มี wine-{version} แล้ว"
 
-#: src/ui/mod.rs:1088
-msgid "wine-{version} is available."
-msgstr "มี wine-{version} แล้ว"
-
 #: src/ui/mod.rs:902
 msgid "wine-{version} is being installed"
 msgstr "กำลังติดตั้ง wine-{version}"
@@ -11704,3 +11688,6 @@ msgstr "ส่งเซฟให้ {name} แล้ว"
 
 msgid "Saves in place: {titles}"
 msgstr "เซฟเข้าที่แล้ว: {titles}"
+
+msgid "Updates are available for what games run on: {names}"
+msgstr "มีอัปเดตสำหรับสิ่งที่เกมใช้รัน: {names}"

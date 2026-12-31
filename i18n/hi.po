@@ -651,18 +651,6 @@ msgstr "Android गेम (.apk, .xapk, .apks, .apkm)…"
 msgid "An IBM AT: for games from 1986 to 1988"
 msgstr "IBM AT: 1986 से 1988 के गेमों के लिए"
 
-#: src/ui/mod.rs:1044
-msgid "An update for what Android games run on is available."
-msgstr "Android गेम जिस पर चलते हैं, उसका अपडेट उपलब्ध है."
-
-#: src/ui/mod.rs:1052
-msgid "An update for what {console} games run on is available."
-msgstr "{console} के गेम जिस पर चलते हैं, उसका अपडेट उपलब्ध है."
-
-#: src/ui/mod.rs:1061
-msgid "An update for {runner} is available."
-msgstr "{runner} का अपडेट उपलब्ध है."
-
 #: src/ui/arcade.rs:289
 msgid "An update is being installed. That takes a few minutes, and nobody can play until it is done."
 msgstr "अपडेट इंस्टॉल हो रहा है. इसमें कुछ मिनट लगते हैं और इसके पूरा होने तक कोई नहीं खेल सकता."
@@ -10277,10 +10265,6 @@ msgstr "wine-{tag} इंस्टॉल है: गेम अब से उस�
 msgid "wine-{version} is available"
 msgstr "wine-{version} उपलब्ध है"
 
-#: src/ui/mod.rs:1088
-msgid "wine-{version} is available."
-msgstr "wine-{version} उपलब्ध है."
-
 #: src/ui/mod.rs:902
 msgid "wine-{version} is being installed"
 msgstr "wine-{version} इंस्टॉल हो रहा है"
@@ -11770,3 +11754,6 @@ msgstr "{name} को सेव फ़ाइलें भेजी गईं"
 
 msgid "Saves in place: {titles}"
 msgstr "सेव फ़ाइलें अपनी जगह पर हैं: {titles}"
+
+msgid "Updates are available for what games run on: {names}"
+msgstr "गेम जिस पर चलते हैं, उसके अपडेट उपलब्ध हैं: {names}"

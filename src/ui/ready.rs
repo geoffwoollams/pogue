@@ -375,7 +375,25 @@ impl Gui {
         set(&mut self.ready);
         if self.ready.updating {
             notes::updates_shown(&mut self.banners);
+        } else if self.banners.iter().any(|b| b.about == notes::About::update(notes::GAMES_RUN_ON)) {
+            // (one fewer waits now)
+            self.updates_wait();
         }
+    }
+
+    /// The names of the updates that wait for the player.
+    pub(super) fn updates_waiting(&self) -> Vec<String> {
+        let on = &self.ready.available;
+        let mut all: Vec<String> = on.wine.iter().map(crate::daily::wine_name).chain(self.runners.available.iter().map(|f| f.name().to_string())).collect();
+        all.extend(on.consoles.iter().map(|c| c.name().to_string()));
+        all.extend(on.android.then(|| "Android".to_string()));
+        let mut seen = std::collections::HashSet::new();
+        all.retain(|n| seen.insert(n.clone()));
+        all
+    }
+
+    pub(super) fn update_all_waiting(&mut self) {
+        Kind::ALL.into_iter().for_each(|k| self.update_kind(k));
     }
 
     fn update_again(&mut self, kinds: &[Kind]) {

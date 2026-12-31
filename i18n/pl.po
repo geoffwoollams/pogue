@@ -661,18 +661,6 @@ msgstr "Gra na Androida (.apk, .xapk, .apks, .apkm)…"
 msgid "An IBM AT: for games from 1986 to 1988"
 msgstr "IBM AT: dla gier z lat 1986–1988"
 
-#: src/ui/mod.rs:1044
-msgid "An update for what Android games run on is available."
-msgstr "Dostępna jest aktualizacja środowiska gier na Androida."
-
-#: src/ui/mod.rs:1052
-msgid "An update for what {console} games run on is available."
-msgstr "Dostępna jest aktualizacja środowiska gier na {console}."
-
-#: src/ui/mod.rs:1061
-msgid "An update for {runner} is available."
-msgstr "Dostępna jest aktualizacja {runner}."
-
 #: src/ui/arcade.rs:289
 msgid "An update is being installed. That takes a few minutes, and nobody can play until it is done."
 msgstr "Trwa instalowanie aktualizacji. Potrwa to kilka minut i do tego czasu nikt nie może grać."
@@ -10309,10 +10297,6 @@ msgstr "zainstalowano wine-{tag}: gry będą się teraz na nim uruchamiać"
 msgid "wine-{version} is available"
 msgstr "Dostępny jest wine-{version}"
 
-#: src/ui/mod.rs:1088
-msgid "wine-{version} is available."
-msgstr "Dostępny jest wine-{version}."
-
 #: src/ui/mod.rs:902
 msgid "wine-{version} is being installed"
 msgstr "Trwa instalacja wine-{version}"
@@ -11836,3 +11820,6 @@ msgstr "Wysłano zapisy do {name}"
 
 msgid "Saves in place: {titles}"
 msgstr "Zapisy na miejscu: {titles}"
+
+msgid "Updates are available for what games run on: {names}"
+msgstr "Dostępne są aktualizacje środowiska gier: {names}"
