@@ -2807,8 +2807,11 @@ impl eframe::App for Gui {
             let screen = ctx.screen_rect();
             let p = ctx.layer_painter(egui::LayerId::new(egui::Order::Foreground, egui::Id::new("drop")));
             p.rect_filled(screen, 0.0, egui::Color32::from_black_alpha(170));
-            p.text(screen.center(), egui::Align2::CENTER_CENTER, t!("Drop a package, a Windows, DOS, Linux, Android or console game or installer, a folder or a disc image to add it"),
-                   egui::FontId::new(theme::HEADING, fonts::title_family()), egui::Color32::WHITE);
+            let mut job = egui::text::LayoutJob::simple(t!("Drop a package, a Windows, DOS, Linux, Android or console game or installer, a folder or a disc image to add it").into(),
+                                                        egui::FontId::new(theme::HEADING, fonts::title_family()), egui::Color32::WHITE, screen.width() - 64.0);
+            job.halign = egui::Align::Center;
+            let text = p.layout_job(job);
+            p.galley(screen.center() - egui::vec2(0.0, text.size().y / 2.0), text, egui::Color32::WHITE);
         }
         ctx.request_repaint_after(Duration::from_millis(if self.jobs.busy() || !self.starting.is_empty() { 250 } else { 1000 }));
     }
