@@ -6,7 +6,7 @@
 //! window manager says the window is the active one.
 use std::time::{Duration, Instant};
 use x11rb::connection::Connection;
-use x11rb::protocol::xproto::{AtomEnum, ClientMessageEvent, ConfigureWindowAux, ConnectionExt, EventMask, StackMode, Window};
+use x11rb::protocol::xproto::{AtomEnum, ClientMessageEvent, ConfigureWindowAux, ConnectionExt, CreateWindowAux, EventMask, StackMode, Window, WindowClass};
 use x11rb::rust_connection::RustConnection;
 
 /// A process's process group, and whether it runs in Wine prefix `prefix`.
@@ -99,12 +99,44 @@ impl X {
         Some(asked)
     }
 
+    /// The freedesktop.org startup notification's "remove", in pieces of 20 bytes, the last with a zero at its end.
+    fn say_started(&self, id: &str) -> Option<()> {
+        let atom = |n: &str| self.conn.intern_atom(false, n.as_bytes()).ok()?.reply().ok().map(|r| r.atom);
+        let (mut kind, more) = (atom("_NET_STARTUP_INFO_BEGIN")?, atom("_NET_STARTUP_INFO")?);
+        let w = self.conn.generate_id().ok()?;
+        self.conn.create_window(0, w, self.root, -100, -100, 1, 1, 0, WindowClass::INPUT_ONLY, 0, &CreateWindowAux::new().override_redirect(1)).ok()?;
+        let text = format!("remove: ID=\"{}\"\0", id.replace('\\', "\\\\").replace('"', "\\\""));
+        for part in text.as_bytes().chunks(20) {
+            let mut data = [0u8; 20];
+            data[..part.len()].copy_from_slice(part);
+            self.conn.send_event(false, self.root, EventMask::PROPERTY_CHANGE, ClientMessageEvent::new(8, w, kind, data)).ok()?;
+            kind = more;
+        }
+        // (an answer means that the server has them all, before this connection goes)
+        self.conn.get_input_focus().ok()?.reply().ok()?;
+        Some(())
+    }
+
     fn activate(&self, w: Window) {
         let event = ClientMessageEvent::new(32, w, self.active, [2u32, 0, 0, 0, 0]);
         let _ = self.conn.send_event(false, self.root, EventMask::SUBSTRUCTURE_REDIRECT | EventMask::SUBSTRUCTURE_NOTIFY, event);
         let _ = self.conn.configure_window(w, &ConfigureWindowAux::new().stack_mode(StackMode::ABOVE));
         let _ = self.conn.flush();
     }
+}
+
+static STARTED_AS: std::sync::Mutex<Option<String>> = std::sync::Mutex::new(None);
+
+/// What the desktop calls this start of Pogue, kept for `started`: nothing that Pogue starts is that one.
+pub fn keep_start() {
+    *STARTED_AS.lock().unwrap() = std::env::var("DESKTOP_STARTUP_ID").ok().filter(|id| !id.is_empty());
+    std::env::remove_var("DESKTOP_STARTUP_ID");
+}
+
+/// Tell the desktop that what it started is there. Until then it shows it as starting, and GNOME has no icon for it in its dock.
+pub fn started() {
+    let Some(id) = STARTED_AS.lock().unwrap().take() else { return };
+    let _ = X::connect().and_then(|x| x.say_started(&id));
 }
 
 /// Ask the windows of these processes to close, as their X button would, so that a game can save. Whether there was one to ask.

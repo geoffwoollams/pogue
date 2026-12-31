@@ -1118,7 +1118,9 @@ fn main() {
         }
     }
     let files: Vec<PathBuf> = files.into_iter().map(|f| std::fs::canonicalize(&f).unwrap_or(f)).collect();
+    focus::keep_start();
     if !ipc::took_over() && ipc::forward(&files, select.as_deref()) {
+        focus::started();
         return;
     }
     if let Err(e) = ui::run(files, select, fresh) {
