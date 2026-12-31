@@ -11,18 +11,21 @@ use std::time::{Duration, Instant};
 
 pub struct Boxes {
     pub ticked: Ticked,
-    /// What each would take: looked for in the background as the window opens.
-    offer: Arc<Mutex<Option<Offer>>>,
-    look: Arc<dyn Fn() + Send + Sync>,
+    /// What each would take, as the window shows it.
+    offer: Option<Offer>,
+    /// What was found since, looked for in the background: as the window opens, and again while files are gone.
+    found: Arc<Mutex<Option<Offer>>>,
+    look: Box<dyn Fn() + Send + Sync>,
+    looking: bool,
     looked: Instant,
 }
 
 impl Boxes {
     /// `slot`: only this version of a Store app.
     pub fn new(gui: &Gui, app: &App, slot: Option<&str>) -> Boxes {
-        let offer: Arc<Mutex<Option<Offer>>> = Default::default();
-        let (to, wake, app, slot) = (offer.clone(), Arc::new(gui.wake()), app.clone(), slot.map(str::to_string));
-        let look = Arc::new(move || {
+        let found: Arc<Mutex<Option<Offer>>> = Default::default();
+        let (to, wake, app, slot) = (found.clone(), Arc::new(gui.wake()), app.clone(), slot.map(str::to_string));
+        let look = Box::new(move || {
             let (to, wake, app, slot) = (to.clone(), wake.clone(), app.clone(), slot.clone());
             std::thread::spawn(move || {
                 let found = removal::offer(&app, slot.as_deref());
@@ -31,21 +34,30 @@ impl Boxes {
             });
         });
         look();
-        Boxes { ticked: Ticked::default(), offer, look, looked: Instant::now() }
+        Boxes { ticked: Ticked::default(), offer: None, found, look, looking: true, looked: Instant::now() }
     }
 
-    /// Files that weren't there may be back, as when their disk is plugged in while the window is open.
+    /// What was found is shown from here on, and a box that isn't about the same any more is no longer ticked. Files that weren't
+    /// there may be back, as when their disk is plugged in while the window is open: one look at a time, and a while between them.
     fn look_again(&mut self, ctx: &egui::Context) {
         const EVERY: Duration = Duration::from_secs(3);
-        let gone = self.offer.lock().unwrap().as_ref().is_some_and(|o| [&o.files, &o.saves, &o.extras].iter().any(|c| c.why == Some(Why::Gone)));
-        if !gone {
+        if let Some(new) = self.found.lock().unwrap().take() {
+            if let Some(before) = &self.offer {
+                self.ticked = new.still(before, self.ticked);
+            }
+            self.offer = Some(new);
+            (self.looking, self.looked) = (false, Instant::now());
+        }
+        let gone = self.offer.as_ref().is_some_and(|o| [&o.files, &o.saves, &o.extras].iter().any(|c| c.why == Some(Why::Gone)));
+        if self.looking || !gone {
             return;
         }
         if self.looked.elapsed() >= EVERY {
-            self.looked = Instant::now();
+            self.looking = true;
             (self.look)();
+        } else {
+            ctx.request_repaint_after(EVERY.saturating_sub(self.looked.elapsed()));
         }
-        ctx.request_repaint_after(EVERY);
     }
 }
 
@@ -113,7 +125,7 @@ impl Gui {
     /// `saves`: what the second box says.
     pub(super) fn removal_boxes(&mut self, ui: &mut egui::Ui, title: &str, boxes: &mut Boxes, saves: &str) {
         boxes.look_again(ui.ctx());
-        let offer = boxes.offer.lock().unwrap().clone();
+        let offer = boxes.offer.clone();
         let there = offer.is_some();
         let o = offer.unwrap_or_default();
         let on = &mut boxes.ticked;
@@ -160,7 +172,7 @@ impl Gui {
 
     pub(super) fn remove_game(&mut self, app: &App, slot: Option<&str>, boxes: &Boxes) {
         let (title, ticked) = (self.title_of(app), boxes.ticked);
-        let shown = boxes.offer.lock().unwrap().clone().unwrap_or_default();
+        let shown = boxes.offer.clone().unwrap_or_default();
         let (rt, app, slot) = (self.rt.clone(), app.clone(), slot.map(str::to_string));
         let from_steam = slot.is_none() && self.steam_state(&app);
         self.in_steam.remove(&app.id());
@@ -197,7 +209,7 @@ impl Gui {
         let mut b = Boxes::new(self, app, None);
         let on = std::env::var("POGUE_TEST_TICKED").unwrap_or_default();
         if !on.is_empty() {
-            *b.offer.lock().unwrap() = Some(removal::offer(app, None));
+            b.offer = Some(removal::offer(app, None));
         }
         (b.ticked.files, b.ticked.saves, b.ticked.extras) = (on.contains("files"), on.contains("saves"), on.contains("extras"));
         b

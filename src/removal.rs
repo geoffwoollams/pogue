@@ -282,6 +282,22 @@ impl Offer {
         self.whole.is_some() && files && saves
     }
 
+    /// What stays ticked when this is what is found after `before`: only a box that is about the very same, so that nothing goes
+    /// that wasn't there to be seen when it was ticked.
+    pub fn still(&self, before: &Offer, t: Ticked) -> Ticked {
+        let targets = |t: &[Target]| t.iter().map(|t| (t.path.clone(), t.link, t.is)).collect::<BTreeSet<_>>();
+        let set = |l: &[PathBuf]| l.iter().cloned().collect::<BTreeSet<_>>();
+        let of = |c: &Choice| (targets(&c.go), c.why.clone(), c.hidden, set(&c.also), set(&c.stays), set(&c.keep));
+        let prefix = |o: &Offer| (targets(o.whole.as_slice()), set(&o.also));
+        let whole = prefix(self) == prefix(before);
+        Ticked {
+            files: t.files && whole && of(&self.files) == of(&before.files),
+            saves: t.saves && whole && of(&self.saves) == of(&before.saves),
+            extras: t.extras && of(&self.extras) == of(&before.extras),
+            ..t
+        }
+    }
+
     /// What goes, and what stays in it.
     fn todo(&self, t: Ticked) -> (Vec<Target>, Vec<PathBuf>) {
         let whole = self.whole.clone().filter(|_| self.takes_all(t));
@@ -1015,4 +1031,34 @@ fn store_out(ctx: &Ctx, rt: &Runtime, app: &App, slot: Option<&str>, title: &str
     }
     ctx.ui(UiEvent::Removed { id: app.id(), name: app.name.clone() });
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_box_about_something_else_is_not_ticked_any_more() {
+        let of = |all: &[&str]| Choice { go: all.iter().map(|p| Target { path: p.into(), ..Default::default() }).collect(), ..Default::default() };
+        let all = Ticked { files: true, saves: true, extras: true, installed: true };
+        let before = Offer { files: Choice::no(Why::Gone), saves: of(&["/p/Kites"]), extras: of(&["/d/1.wad"]), ..Default::default() };
+        // nothing new, and a file that grew
+        let mut same = before.clone();
+        same.saves.go[0].size = 9;
+        assert_eq!(same.still(&before, all), all);
+        // the disk is back: what else it has wasn't there to be ticked
+        let back = Offer { files: of(&["/d/Kites"]), extras: of(&["/d/1.wad", "/d/2.wad"]), ..before.clone() };
+        assert_eq!(back.still(&before, all), Ticked { files: false, extras: false, ..all });
+        let more = Offer { saves: of(&["/p/Kites", "/d/Kites/saves"]), ..before.clone() };
+        assert_eq!(more.still(&before, all), Ticked { saves: false, ..all });
+        // another file by the same name, and one that is only a link now
+        let mut other = before.clone();
+        other.extras.go[0].link = true;
+        assert!(!other.still(&before, all).extras);
+        // the whole prefix would go now
+        let whole = Offer { whole: Some(Target { path: "/p".into(), ..Default::default() }), ..before.clone() };
+        assert_eq!(whole.still(&before, all), Ticked { files: false, saves: false, ..all });
+        // and nothing is ever ticked by itself
+        assert_eq!(back.still(&before, Ticked::default()), Ticked::default());
+    }
 }
