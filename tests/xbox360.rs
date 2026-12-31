@@ -60,7 +60,7 @@ impl Home {
         h
     }
 
-    /// The downloads of version `v`: the runtime, and the patches as their repository's archive has them.
+    /// The downloads of version `v`: the runtime, the patches as their repository's archive has them, and Pogue's own.
     fn publish(&self, v: &str) {
         use std::os::unix::fs::PermissionsExt;
         let s = self.0.join("srv");
@@ -74,7 +74,10 @@ impl Home {
         std::fs::write(p.join("docs/x.md"), v).unwrap();
         run(Command::new("tar").arg("-cJf").arg(s.join("runtime")).arg("-C").arg(&t).arg("."));
         run(Command::new("tar").arg("-czf").arg(s.join("patches")).arg("-C").arg(&s).arg("game-patches-abc"));
-        let list: String = ["runtime", "patches"].iter().map(|n| format!("{n} v{v} {} 0 {}\n", sha256(&s.join(n)), s.join(n).display())).collect();
+        std::fs::create_dir_all(s.join("xbox360")).unwrap();
+        std::fs::write(s.join("xbox360/2 - B.patch.toml"), v).unwrap();
+        run(Command::new("tar").arg("-czf").arg(s.join("pogue-patches")).arg("-C").arg(&s).arg("xbox360"));
+        let list: String = ["runtime", "patches", "pogue-patches"].iter().map(|n| format!("{n} v{v} {} 0 {}\n", sha256(&s.join(n)), s.join(n).display())).collect();
         std::fs::write(s.join("list"), list).unwrap();
     }
 
@@ -123,6 +126,7 @@ fn set_up_add_play_and_remove() {
     // of the patches' repository, only the patches
     assert!(h.data("xbox360/data/patches/1 - A.patch.toml").is_file());
     assert_eq!(std::fs::read_dir(h.data("xbox360/data/patches")).unwrap().count(), 1);
+    assert_eq!(std::fs::read_to_string(h.data("xbox360/data/pogue-patches/2 - B.patch.toml")).unwrap(), "1");
     assert_eq!(std::fs::read_dir(h.0.join(ours(".cache/pogue/xbox360"))).unwrap().count(), 1);
 
     // a folder of games, and what isn't one
@@ -321,6 +325,7 @@ fn updates_and_wrong_files() {
     let runtime = || std::fs::read_to_string(h.data("xbox360/runtime/xenia-pogue")).unwrap();
     assert!(runtime().ends_with("# version 2\n"));
     assert_eq!(std::fs::read_to_string(h.data("xbox360/data/patches/1 - A.patch.toml")).unwrap(), "2");
+    assert_eq!(std::fs::read_to_string(h.data("xbox360/data/pogue-patches/2 - B.patch.toml")).unwrap(), "2");
     // the patches are somebody else's to keep there: games play on without the newest
     h.publish("3");
     std::fs::write(h.0.join("srv/patches"), "something else").unwrap();
@@ -341,12 +346,12 @@ fn the_offline_installers_files_need_no_internet() {
     let srv = h.0.join("srv");
     let list = std::fs::read_to_string(srv.join("list")).unwrap().replace(&srv.display().to_string(), "/nowhere");
     std::fs::write(cache.join("downloads_xenia.txt"), list).unwrap();
-    for n in ["runtime", "patches"] {
+    for n in ["runtime", "patches", "pogue-patches"] {
         std::fs::rename(srv.join(n), cache.join(sha256(&srv.join(n)))).unwrap();
     }
     std::fs::remove_file(srv.join("list")).unwrap();
     run(&mut h.pogue(&["--test-xbox360-setup"]));
-    assert!(h.data("xbox360/runtime/xenia-pogue").is_file() && h.data("xbox360/data/patches").is_dir());
+    assert!(h.data("xbox360/runtime/xenia-pogue").is_file() && h.data("xbox360/data/patches").is_dir() && h.data("xbox360/data/pogue-patches").is_dir());
 }
 
 /// A game's updates and extra content go to another computer with it; saves and profiles don't.

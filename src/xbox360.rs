@@ -2,7 +2,8 @@
 //! consoles.rs.
 //!
 //! `downloads_xenia.txt` in xenia-pogue's repository lists the program and `patches`: the game patches xenia's community
-//! keeps (a higher frame rate, no motion blur ...), from their own repository.
+//! keeps (a higher frame rate, no motion blur ...), from their own repository. `pogue-patches` are Pogue's own, from pogue-data: in a
+//! folder of their own, since the other is replaced as a whole.
 use crate::consoles::{detect, extras, last_line, title_key, Console, Extra, Known, Options, Part, Runner, RUNTIME};
 use std::collections::BTreeMap;
 use std::ffi::OsString;
@@ -32,9 +33,10 @@ impl Runner for XeniaPogue {
     }
     fn parts(&self) -> &'static [Part] {
         // (of the patches' whole repository, only its folder of patches)
-        const PARTS: [Part; 2] = [
+        const PARTS: [Part; 3] = [
             Part { name: RUNTIME, size: 7_000_000, into: "runtime", only: None, optional: false, given: None },
             Part { name: "patches", size: 340_000, into: "data/patches", only: Some(("*/patches/*.patch.toml", 2)), optional: true, given: None },
+            Part { name: "pogue-patches", size: 2_000, into: "data/pogue-patches", only: Some(("xbox360/*.patch.toml", 1)), optional: true, given: None },
         ];
         &PARTS
     }
@@ -107,7 +109,7 @@ impl Runner for XeniaPogue {
         true
     }
     fn linked(&self) -> &'static [&'static str] {
-        &["patches"]
+        &["patches", "pogue-patches"]
     }
     fn copied(&self) -> &'static [&'static str] {
         &["cache_host"]
