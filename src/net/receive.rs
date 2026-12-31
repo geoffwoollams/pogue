@@ -743,6 +743,11 @@ pub fn run(ctx: &Ctx, id: Identity, inc: IncomingInfo, session: Session, choice:
     ACTIVE.lock().unwrap().push(transfer.clone());
     let r = run_inner(ctx, &id, &inc, session, &choice, code);
     ACTIVE.lock().unwrap().retain(|t| *t != transfer);
+    if r.is_err() && !ctx.cancelled() && CANCELLED.lock().unwrap().contains(&transfer) {
+        // (`take_over`: the new transfer says how it goes)
+        ctx.ui(UiEvent::NetTakenOver);
+        return Ok(String::new());
+    }
     if r.is_err() {
         let gone = ctx.cancelled() || stored(&transfer).is_none();
         if gone {
@@ -785,6 +790,7 @@ fn run_inner(ctx: &Ctx, id: &Identity, inc: &IncomingInfo, session: Session, cho
         let code = code.ok_or("no pairing code")?;
         pair_receiver(ctx, &mut ch, id, &code, &inc.name, transfer, choice.trust)?;
     }
+    take_over(transfer, &hex(&ch.remote), &inc.offer, choice);
     // kept, so a transfer cut off can be taken up again
     std::fs::create_dir_all(dir.join("files")).map_err(|e| format!("{}: {e}", dir.display()))?;
     let _ = std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o700));
@@ -838,6 +844,8 @@ fn run_inner(ctx: &Ctx, id: &Identity, inc: &IncomingInfo, session: Session, cho
                     return Err(t!("the connection to {name} kept being cut off", name = inc.name));
                 }
                 ctx.progress(None);
+                // (it may be closed, and send the same as something new: `take_over`)
+                done_asking(&inc.id);
                 // the sender comes back, saying the offer again: it's told yes, and goes on
                 let mut c = wait_for_sender(ctx, transfer, &inc.name, &mut hello)?;
                 let d = Decision { pair: false, ..decision.clone() };
@@ -868,6 +876,40 @@ pub(super) enum Stop {
     Shut(super::family::Shut),
 }
 
+/// The same games were sent once before by the same computer, and it was closed, or gave up, on the way: what arrived then is
+/// this transfer's now, and nothing waits for the rest any more.
+fn take_over(transfer: &str, key: &str, offer: &Offer, choice: &Choice) {
+    // (what goes where in the bundle is as the games offered and those taken are. What they run on doesn't matter: some of it
+    // may have come here in another way since, and each has its checksum for a name)
+    let what = |o: &Offer, c: &Choice| (o.what.clone(), o.games.iter().map(|g| (g.id.clone(), g.kind.clone())).collect::<Vec<_>>(), c.games.clone());
+    let same = |s: &Stored| s.transfer != transfer && s.key == key && what(&s.offer, &s.choice) == what(offer, choice);
+    let mut old: Vec<Stored> = std::fs::read_dir(incoming_dir()).into_iter().flatten().flatten().filter_map(|e| stored(e.file_name().to_str()?)).filter(same).collect();
+    old.sort_by_key(|s| std::cmp::Reverse(s.time));
+    let to = incoming_dir().join(transfer);
+    for s in old {
+        let waited = WAITING.lock().unwrap().as_mut().is_some_and(|m| m.remove(&s.transfer).is_some());
+        if !waited && ACTIVE.lock().unwrap().contains(&s.transfer) {
+            continue;
+        }
+        cancelled(&s.transfer);
+        let from = incoming_dir().join(&s.transfer);
+        if !to.join("files").exists() && std::fs::create_dir_all(&to).is_ok() && std::fs::rename(from.join("files"), to.join("files")).is_ok() {
+            let _ = std::fs::rename(from.join("done.log"), to.join("done.log"));
+        }
+        let _ = std::fs::remove_dir_all(from);
+    }
+}
+
+/// What an earlier try left that isn't in this list of files.
+fn sweep(st: &Staging, files: &[FileEntry]) {
+    let listed: HashSet<&str> = files.iter().map(|f| f.p.as_str()).collect();
+    for (p, name) in crate::bundle::files_in(&st.files()) {
+        if !listed.contains(name.as_str()) {
+            let _ = std::fs::remove_file(p);
+        }
+    }
+}
+
 fn wait_for_sender(ctx: &Ctx, transfer: &str, name: &str, _hello: &mut Hello) -> Result<Channel, String> {
     ctx.step(t!("Waiting for {name} to come back", name = name));
     let (tx, rx): (Sender<Session>, Receiver<Session>) = std::sync::mpsc::channel();
@@ -879,6 +921,8 @@ fn wait_for_sender(ctx: &Ctx, transfer: &str, name: &str, _hello: &mut Hello) ->
         }
         match rx.recv_timeout(Duration::from_millis(300)) {
             Ok(s) => break Ok(s.ch),
+            // (`take_over`)
+            Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => break Err(t!("Cancelled").to_string()),
             Err(_) if start.elapsed() > RESUME_WAIT => break Err(t!("{name} didn't come back", name = name)),
             Err(_) => {}
         }

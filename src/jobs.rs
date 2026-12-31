@@ -72,6 +72,8 @@ pub enum UiEvent {
     NewPogue,
     /// Games received from another Pogue, to set up.
     NetReceived(Box<crate::net::receive::Received>),
+    /// The transfer this job waited for goes on in another one: nothing is said of it any more.
+    NetTakenOver,
 }
 
 #[derive(Debug, Clone)]

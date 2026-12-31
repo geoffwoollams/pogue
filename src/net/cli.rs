@@ -46,6 +46,7 @@ fn printing_ctx(code_file: Option<String>, received: Option<std::sync::mpsc::Sen
                         let _ = t.send(*r);
                     }
                 }
+                Event::Ui(UiEvent::NetTakenOver) => println!("the first one is over"),
                 Event::Ui(_) => {}
             }
         }
@@ -119,19 +120,27 @@ pub fn receive(args: &[String]) -> i32 {
         let session = inc.session.lock().unwrap().take().expect("session");
         let (rtx, rrx) = std::sync::mpsc::channel();
         let ctx = printing_ctx(None, Some(rtx));
-        let r = super::receive::run(&ctx, svc.id.clone(), inc.info(), session, choice, code);
-        let _ = std::fs::remove_file(&code_file);
-        println!("received: {r:?}");
-        if r.is_ok() {
-            if let Ok(rec) = rrx.recv_timeout(Duration::from_secs(5)) {
-                let rt = crate::runtime::Runtime::current(&crate::settings::Settings::load());
-                println!("installed: {:?}", super::receive::install(&ctx, &rt, rec));
+        let (id, code_file) = (svc.id.clone(), code_file.clone());
+        let work = move || {
+            let r = super::receive::run(&ctx, id, inc.info(), session, choice, code);
+            let _ = std::fs::remove_file(&code_file);
+            println!("received: {r:?}");
+            if r.is_ok() {
+                if let Ok(rec) = rrx.recv_timeout(Duration::from_secs(5)) {
+                    let rt = crate::runtime::Runtime::current(&crate::settings::Settings::load());
+                    println!("installed: {:?}", super::receive::install(&ctx, &rt, rec));
+                }
             }
+            r.is_ok()
+        };
+        // (as in the window: others may come while one waits for its sender)
+        if std::env::var("POGUE_TEST_ONCE").is_err() {
+            std::thread::spawn(work);
+            continue;
         }
-        if std::env::var("POGUE_TEST_ONCE").is_ok() {
-            std::thread::sleep(Duration::from_millis(300));
-            return if r.is_ok() { 0 } else { 1 };
-        }
+        let ok = work();
+        std::thread::sleep(Duration::from_millis(300));
+        return if ok { 0 } else { 1 };
     }
 }
 

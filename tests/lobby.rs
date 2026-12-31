@@ -2542,3 +2542,51 @@ fn a_consoles_game_brings_its_saves() {
     let o = ana.with(&["--net-test-send", "Ben PC", "code", "--saves-only", "ps2:sles-12345"], &good).output().unwrap();
     assert!(!o.status.success() && ben.read(CARD) == "ana 3", "{o:?}");
 }
+
+/// The sender was closed on the way: the same games sent again go on from what is there, and nothing waits for the first try.
+#[test]
+fn sent_again_after_the_sender_was_closed() {
+    if !inside("sent_again_after_the_sender_was_closed") {
+        return;
+    }
+    let mut net = Net::new("again");
+    let [ana, ben, _] = &mut net.all[..] else { unreachable!() };
+    let iso = ana.game("Kites 000001", 60_000_000);
+    ben.called("Ben PC");
+    let code = ben.home.join("code");
+    let at = code.display().to_string();
+    let mut there = ben.pogue(&["--net-test-receive", &at]).env("POGUE_TEST_TRUST", "1").stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn().unwrap();
+    let send = |cut: bool| {
+        let mut c = ana.pogue(&["--net-test-send", "Ben PC", &at, "psp:kites-000001"]);
+        if cut {
+            c.env("POGUE_TEST_CUT_AFTER", "20000000");
+        }
+        c.stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn().unwrap()
+    };
+    let waiting = || std::fs::read_dir(ben.data("incoming")).into_iter().flatten().flatten().map(|e| e.path()).collect::<Vec<_>>();
+    let mut first = send(true);
+    let end = Instant::now() + Duration::from_secs(60);
+    while waiting().iter().flat_map(|d| files(&d.join("files"))).filter_map(|f| f.metadata().ok()).map(|m| m.len()).max().unwrap_or(0) < 20_000_000 {
+        assert!(Instant::now() < end, "{:?}", waiting());
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    first.kill().unwrap();
+    first.wait().unwrap();
+    std::thread::sleep(Duration::from_secs(1));
+    let old = waiting();
+    assert_eq!(old.len(), 1);
+    // (that some of what games run on was missing then doesn't matter)
+    let told = old[0].join("transfer.json");
+    let mut stored: serde_json::Value = serde_json::from_slice(&std::fs::read(&told).unwrap()).unwrap();
+    stored["choice"]["parts"] = serde_json::json!([{ "name": "psp/runtime", "version": "1", "sha256": "0".repeat(64), "size": 9 }]);
+    std::fs::write(&told, stored.to_string()).unwrap();
+    let o = send(false).wait_with_output().unwrap();
+    std::thread::sleep(Duration::from_secs(2));
+    let _ = there.kill();
+    let said = format!("{}\n{}", String::from_utf8_lossy(&o.stdout), String::from_utf8_lossy(&there.wait_with_output().unwrap().stdout));
+    assert!(o.status.success(), "{said}");
+    let got = files(&ben.received());
+    assert!(got.len() == 1 && std::fs::read(&got[0]).unwrap() == std::fs::read(&iso).unwrap(), "{got:?} {said}");
+    assert!(waiting().iter().all(|d| !old.contains(d)), "{said}");
+    assert!(said.contains("the first one is over"), "{said}");
+}
