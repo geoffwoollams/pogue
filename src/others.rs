@@ -864,6 +864,44 @@ pub fn to_app(g: &Game) -> App {
     }
 }
 
+/// Two editions of a game that are called the same, as the discs of two languages are: what is in brackets in the names of their
+/// files or folders tells them apart. `named`: the player gave it its name.
+pub fn tell_apart(all: &mut [App], named: impl Fn(&App) -> bool) {
+    tell_apart_by(all, named, |a| match a.other.as_ref()? {
+        g if g.source == Source::Windows => wingames::load(g.native_id()).map(|g| g.exe),
+        g => crate::consoles::Console::of(g.source).and_then(|c| c.known(g.native_id())).map(|k| k.path),
+    })
+}
+
+fn tell_apart_by(all: &mut [App], named: impl Fn(&App) -> bool, file: impl Fn(&App) -> Option<PathBuf>) {
+    let mut same: std::collections::BTreeMap<(String, String), Vec<usize>> = Default::default();
+    for (i, a) in all.iter().enumerate() {
+        if let Some(g) = a.other.as_ref().filter(|g| g.is_own() && g.extras.is_empty() && !named(a)) {
+            same.entry((g.source.key().to_string(), a.title().to_lowercase())).or_default().push(i);
+        }
+    }
+    for its in same.into_values().filter(|s| s.len() > 1) {
+        let marks: Vec<String> = its.iter().map(|i| file(&all[*i]).map(|p| edition(&p)).unwrap_or_default()).collect();
+        if marks.iter().all(|m| *m == marks[0]) {
+            continue;
+        }
+        for (i, mark) in its.into_iter().zip(marks).filter(|(_, m)| !m.is_empty()) {
+            let title = all[i].title();
+            if !title.ends_with(&mark) {
+                all[i].display_name = Some(format!("{title} {mark}"));
+            }
+        }
+    }
+}
+
+/// What is in brackets at the end of a file's name, or of the folder it is in: "(German)".
+fn edition(p: &Path) -> String {
+    let of = |name: String| name.strip_prefix(&wingames::title_from_folder(Path::new(&name))).map(|m| m.trim().to_string()).unwrap_or_default();
+    let stem = p.file_stem().map(|n| n.to_string_lossy().to_string());
+    let folders = p.ancestors().skip(1).take(2).filter_map(|d| d.file_name()).map(|n| n.to_string_lossy().to_string());
+    stem.into_iter().chain(folders).map(of).find(|m| !m.is_empty()).unwrap_or_default()
+}
+
 // ----------------------------------------------------------------------------------------------------------- launchers
 
 pub fn launcher_file(id: &str) -> PathBuf {
@@ -1046,6 +1084,28 @@ pub fn run(g: &Game) -> play::Outcome {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn two_editions_are_told_apart() {
+        let game = |id: &str, source, title: &str| to_app(&Game { id: id.into(), source, title: title.into(), icon: None, cover: None, wide: None, dir: None, prefix: None, launch: vec![], uninstall: None,
+            open_launcher: None, matcher: Default::default(), kind: None, system: None, known: None, version: None, extras: vec![] });
+        let mut all = vec![game("win:a", Source::Windows, "Kites"), game("win:b", Source::Windows, "Kites"), game("win:c", Source::Windows, "Boats"), game("win:d", Source::Windows, "Boats"),
+                           game("win:e", Source::Windows, "Ponds"), game("win:f", Source::Windows, "Ponds"), game("win:g", Source::Windows, "Hills")];
+        let at = |a: &App| Some(PathBuf::from(match a.name.as_str() {
+            "win:a" => "/g/Kites (German)/kites.exe",
+            "win:b" => "/g/Kites (1999)(French)/bin/kites.exe",
+            "win:c" => "/g/Boats/boats.exe",
+            "win:d" => "/g/Boats [v2]/boats.exe",
+            "win:g" => "/g/Hills (German)/hills.exe",
+            _ => "/g/x/ponds.exe",
+        }));
+        tell_apart_by(&mut all, |_| false, at);
+        assert_eq!(all.iter().map(App::title).collect::<Vec<_>>(), ["Kites (German)", "Kites (1999)(French)", "Boats", "Boats [v2]", "Ponds", "Ponds", "Hills"]);
+        // one that the player named is left alone, and then the other needs nothing
+        let mut all = vec![game("win:a", Source::Windows, "Kites"), game("win:b", Source::Windows, "Kites")];
+        tell_apart_by(&mut all, |a| a.name == "win:a", at);
+        assert_eq!(all[1].title(), "Kites");
+    }
 
     #[test]
     fn steam_vdf() {

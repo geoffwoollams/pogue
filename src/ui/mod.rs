@@ -1408,6 +1408,7 @@ impl Gui {
         };
         let mut all: Vec<App> = self.uwp_apps.clone();
         all.extend(self.other_apps.iter().filter(|a| !dup(a)).cloned());
+        crate::others::tell_apart(&mut all, |a| self.state.renamed.contains_key(&a.name));
         all.sort_by_key(|a| (self.title_of(a).to_lowercase(), a.version.clone().unwrap_or_default()));
         self.apps = all;
         self.apps_rev += 1;

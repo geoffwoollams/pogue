@@ -1043,6 +1043,15 @@ fn dropped_archives_go_where_they_belong() {
     now(&["Windows/Mires/mires.exe", "Windows/Mires/mires.cfg"], "a changed copy");
     assert!(good(&["in/Mires.zip"]).contains("Mires is in the library already"));
 
+    // another edition of a game that is there is called as its archive, and is known again
+    for (name, more) in [("Gulls (German)", b"de"), ("Gulls (French)", b"fr")] {
+        h.put(&format!("in/{name}.zip"), &zip_of(&[("gulls.exe", &exe("PE")), ("gulls.txt", more)]));
+        good(&[&format!("in/{name}.zip")]);
+    }
+    now(&["Windows/Gulls/gulls.exe", "Windows/Gulls/gulls.txt", "Windows/Gulls (French)/gulls.exe", "Windows/Gulls (French)/gulls.txt"], "two editions");
+    assert!(good(&["in/Gulls (French).zip"]).contains("library already"));
+    now(&[], "two editions again");
+
     // programs beside a console's game of which none is clear are named, and come by themselves if the game is there
     let more = ("More/one.exe", exe("PE"));
     let other = ("More/other.exe", exe("PE"));

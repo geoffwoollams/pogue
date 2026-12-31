@@ -514,12 +514,16 @@ fn settle(ctx: &Ctx, from: &Path, home: &Path, title: &str, name: &str, one: boo
     };
     let taken = gamesdir::is_for_many(title.as_ref()) || [UPDATES, EXTRA].iter().any(|t| title.eq_ignore_ascii_case(t));
     let title = if taken { format!("{title} game") } else { title };
-    if let Some(there) = (1u32..).map(|n| home.join(numbered(&title, n))).take_while(|d| d.symlink_metadata().is_ok()).find(|d| same(ctx, from, d)) {
+    // (another edition of a game there is called as its archive: "Kites (French)" says more than "Kites (2)")
+    let edition = Some(folder_name(name, "")).filter(|n| one && n.len() > title.len() && wingames::title_from_folder(n.as_ref()) == title);
+    let there = (1u32..).map(|n| home.join(numbered(&title, n))).take_while(|d| d.symlink_metadata().is_ok());
+    if let Some(there) = there.chain(edition.iter().map(|e| home.join(e))).find(|d| same(ctx, from, d)) {
         return Ok((there, false));
     }
     if ctx.cancelled() {
         return Err(t!("cancelled").into());
     }
+    let title = edition.filter(|_| home.join(&title).symlink_metadata().is_ok()).unwrap_or(title);
     Ok((archives::settle(ctx, from, home, &title, one)?, true))
 }
 
