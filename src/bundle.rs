@@ -29,7 +29,7 @@ use crate::{paths, util};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::fs::File;
-use std::io::{Read, Write};
+use std::io::{Read, Seek, SeekFrom, Write};
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Component, Path, PathBuf};
 
@@ -207,7 +207,7 @@ pub fn is_system(a: &App) -> bool {
 pub fn size(a: &App) -> u64 {
     let of = |p: &Path| if p.is_dir() { crate::sizes::folder_size(p) } else { p.metadata().map_or(0, |m| m.len()) };
     if let Some((c, k)) = console_game(a) {
-        let disk = size_of(&c.goes_along(&k));
+        let disk: u64 = c.goes_along(&k).iter().map(|a| a.size()).sum();
         return disk + if is_inside(c, &k) {
             0
         } else if let Some(d) = k.path.is_dir().then_some(&k.path).or(linux_folder(c, &k).as_ref()) {
@@ -227,7 +227,7 @@ pub fn size(a: &App) -> u64 {
 pub fn changed(a: &App) -> String {
     let (mut files, mut set) = (Vec::new(), vec![crate::arcade::contents::title(a)]);
     if let Some((c, k)) = console_game(a) {
-        files.extend(c.goes_along(&k).into_iter().map(|(p, _)| p));
+        files.extend(c.goes_along(&k).into_iter().map(|a| a.file));
         if !is_inside(c, &k) {
             match k.path.is_dir().then(|| k.path.clone()).or_else(|| linux_folder(c, &k)) {
                 Some(d) => files.push(d),
@@ -285,7 +285,7 @@ fn can_travel(c: crate::consoles::Console, k: &crate::consoles::Known) -> Result
     }
     if is_inside(c, k) || ["installed", "package"].contains(&k.kind.as_str()) {
         let along = c.goes_along(k);
-        if !along.iter().any(|(p, _)| p.starts_with(&k.path)) {
+        if !along.iter().any(|a| a.file.starts_with(&k.path)) {
             return Err(t!("It is installed on the console, and only games on a disc or in a file can be sent").into());
         }
     }
@@ -394,6 +394,8 @@ fn size_of(files: &[(PathBuf, String)]) -> u64 {
 /// What goes in the bundle: (file on disk, bytes or an empty folder; path in the bundle).
 pub(crate) enum Entry {
     File(PathBuf),
+    /// A part of a file: where it starts, and how long it is.
+    Part(PathBuf, u64, u64),
     Bytes(Vec<u8>),
     /// An empty folder (one Wine links to the home folder's, a temporary files' folder).
     Dir,
@@ -403,6 +405,7 @@ impl Entry {
     fn size(&self) -> u64 {
         match self {
             Entry::File(p) => std::fs::metadata(p).map(|m| m.len()).unwrap_or(0),
+            Entry::Part(.., size) => *size,
             Entry::Bytes(b) => b.len() as u64,
             Entry::Dir => 0,
         }
@@ -453,6 +456,11 @@ impl Plan {
         }
         let size = std::fs::metadata(p).map(|m| m.len()).unwrap_or(0);
         self.entries.push((Entry::File(p.to_path_buf()), into));
+        size
+    }
+
+    fn add_part_of(&mut self, p: &Path, at: u64, size: u64, into: String) -> u64 {
+        self.entries.push((Entry::Part(p.to_path_buf(), at, size), into));
         size
     }
 
@@ -663,11 +671,7 @@ pub(crate) fn add_part(plan: &mut Plan, dir: &Path, into: &str, kind: &str, vers
 pub(crate) fn export(ctx: &Ctx, rt: &Runtime, apps: &[App], dest: &Path, options: Options) -> Result<String, String> {
     ctx.step(t!("Gathering the games' files"));
     let plan = plan(rt, apps, options)?;
-    let total: u64 = plan.entries.iter().map(|(e, _)| match e {
-        Entry::File(p) => std::fs::metadata(p).map(|m| m.len()).unwrap_or(0),
-        Entry::Bytes(b) => b.len() as u64,
-        Entry::Dir => 0,
-    }).sum::<u64>().max(1);
+    let total: u64 = plan.entries.iter().map(|(e, _)| e.size()).sum::<u64>().max(1);
     let n = plan.manifest.games.len();
     ctx.line(tn!(n, "{n} game, {size}", "{n} games, {size}", size = util::human_size(total)));
     if let Some(free) = free_space(dest.parent().unwrap_or(Path::new("/"))) {
@@ -698,7 +702,7 @@ pub(crate) fn export(ctx: &Ctx, rt: &Runtime, apps: &[App], dest: &Path, options
                 Entry::Dir => {
                     z.add_directory(name, opts(0o755, false)).map_err(|e| e.to_string())?;
                 }
-                Entry::File(p) => {
+                Entry::File(p) | Entry::Part(p, ..) => {
                     let mut f = File::open(p).map_err(|e| format!("{}: {e}", p.display()))?;
                     let meta = f.metadata().map_err(|e| format!("{}: {e}", p.display()))?;
                     let mut o = opts(meta.permissions().mode() & 0o777, compressible(p));
@@ -706,6 +710,13 @@ pub(crate) fn export(ctx: &Ctx, rt: &Runtime, apps: &[App], dest: &Path, options
                         o = o.last_modified_time(t);
                     }
                     z.start_file(name, o).map_err(|e| e.to_string())?;
+                    let mut f: Box<dyn Read> = match entry {
+                        Entry::Part(_, at, size) => {
+                            f.seek(SeekFrom::Start(*at)).map_err(|e| format!("{}: {e}", p.display()))?;
+                            Box::new(f.take(*size))
+                        }
+                        _ => Box::new(f),
+                    };
                     loop {
                         let k = f.read(&mut buf).map_err(|e| format!("{}: {e}", p.display()))?;
                         if k == 0 {
@@ -769,8 +780,12 @@ fn plan_console(plan: &mut Plan, a: &App, c: crate::consoles::Console, k: &crate
     let n = plan.manifest.games.len();
     item.dir = format!("games/{n}/");
     item.id = if plan.manifest.games.iter().any(|g| g.id == slug) { format!("{slug}-{n}") } else { slug };
-    for (p, place) in c.goes_along(k) {
-        item.size += plan.add_file(&p, format!("{}disk/{place}", item.dir));
+    for a in c.goes_along(k) {
+        let into = format!("{}disk/{}", item.dir, a.place);
+        item.size += match a.part {
+            Some((at, size)) => plan.add_part_of(&a.file, at, size, into),
+            None => plan.add_file(&a.file, into),
+        };
     }
     if let Some(o) = a.id().split_once(':').and_then(|(_, id)| crate::consoles::Options::changed(c, id)) {
         plan.entries.push((Entry::Bytes(serde_json::to_vec_pretty(&o).map_err(|e| e.to_string())?), format!("{}options.json", item.dir)));

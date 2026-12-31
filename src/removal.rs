@@ -398,7 +398,9 @@ fn extra_files(w: &World, title: &str, all: &[Extra], game: &[PathBuf]) -> (Choi
     let mut here = BTreeMap::new();
     crate::reach::each(&all.iter().map(|e| e.path.clone()).collect::<Vec<_>>(), crate::reach::How::patient(), move |_, p| is_here(p), |p, a| { here.insert(p, a); });
     let (mut out, mut refused, mut why) = (Choice::default(), Vec::new(), None);
-    for e in all {
+    let mut seen = BTreeSet::new();
+    // (several can be on one disc)
+    for e in all.iter().filter(|e| seen.insert(&e.path)) {
         out.keep.extend(stays(&e.path));
         match here.get(&e.path) {
             Some(Ok(Some(true))) => {}

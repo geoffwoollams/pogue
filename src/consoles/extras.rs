@@ -29,6 +29,12 @@ pub struct Extra {
     pub place: String,
     /// The disk it is on.
     pub disk: u64,
+    /// Of one that is a file on a disc, whose image `path` is: which one, and where in the image it starts and how long it is, if
+    /// it lies there in one piece. An image can have several.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub inside: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub part: Option<(u64, u64)>,
     /// The games, by where they are, that were asked whether they take this update, and their answers. (Two can have one id.)
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub answers: BTreeMap<PathBuf, Takes>,
@@ -50,6 +56,10 @@ pub struct Extra {
 }
 
 impl Extra {
+    /// The same file, or the same one on a disc.
+    pub fn is(&self, o: &Extra) -> bool {
+        self.path == o.path && self.inside == o.inside
+    }
     pub fn is_for(&self, k: &Known) -> bool {
         if self.games.is_empty() {
             return self.title_id.eq_ignore_ascii_case(&k.title_id);
@@ -106,11 +116,11 @@ pub fn added(c: Console, found: &[Extra]) -> Vec<String> {
     games.iter().for_each(|k| settle(&mut now, k));
     // (of an update that came for several editions, the one that is used matters)
     let quiet = |e: &Extra| !e.gives_way.is_empty() && e.game_in(&games).is_some_and(|k| e.is_refused_by(k))
-        && now.iter().any(|o| o.answers.values().any(|a| *a == Takes::Exact) && o.title_id.eq_ignore_ascii_case(&e.title_id) && found.iter().any(|f| f.path == o.path));
+        && now.iter().any(|o| o.answers.values().any(|a| *a == Takes::Exact) && o.title_id.eq_ignore_ascii_case(&e.title_id) && found.iter().any(|f| f.is(o)));
     let (mut said, mut odd): (Vec<String>, Vec<String>) = Default::default();
     let mut away = std::collections::HashSet::new();
     for e in found {
-        let e = now.iter().find(|n| n.path == e.path).unwrap_or(e);
+        let e = now.iter().find(|n| n.is(e)).unwrap_or(e);
         // (nor is a game that isn't here named for every edition)
         if quiet(e) || e.is_update() && !games.iter().any(|k| e.is_for(k)) && !away.insert(e.title_id.to_lowercase()) {
             continue;
@@ -151,6 +161,9 @@ pub struct Content {
     pub name: String,
     pub game: String,
     pub path: PathBuf,
+    /// As in `Extra`, and where it starts there.
+    pub inside: String,
+    pub offset: Option<u64>,
     pub file: String,
     pub size: u64,
     pub whole: bool,
@@ -162,8 +175,16 @@ pub struct Content {
 
 /// What is at a place, and whether it fits the game that is at another. (An older runner doesn't know the command.)
 pub fn content(c: Console, place: &Path, game: Option<&Path>) -> Result<Vec<Content>, String> {
+    content_in(c, place, game, false)
+}
+
+/// The same; `disc`: the place is a disc, and what is on it counts.
+pub fn content_in(c: Console, place: &Path, game: Option<&Path>, disc: bool) -> Result<Vec<Content>, String> {
     let mut cmd = c.command();
     cmd.args(["content", "list"]).arg(place);
+    if disc {
+        cmd.arg("--discs");
+    }
     if let Some(g) = game {
         cmd.arg("--game").arg(g);
     }
@@ -189,8 +210,8 @@ pub enum Takes {
 }
 
 pub fn fits(c: Console, k: &Known, e: &Extra) -> Option<Takes> {
-    let all = content(c, &e.path, Some(&k.path)).ok()?;
-    let x = all.first()?;
+    let all = content_in(c, &e.path, Some(&k.path), !e.inside.is_empty()).ok()?;
+    let x = all.iter().find(|x| x.inside == e.inside)?;
     match x.fits.as_str() {
         "yes" if x.exact => Some(Takes::Exact),
         "yes" => Some(Takes::Yes),
@@ -202,7 +223,14 @@ pub fn fits(c: Console, k: &Known, e: &Extra) -> Option<Takes> {
 
 /// What a game is started with: each from where it is.
 pub fn given(c: Console, k: &Known) -> Vec<OsString> {
-    c.extras_to_start(k).into_iter().flat_map(|e| ["--content".into(), e.path.into()]).collect()
+    // (a disc is given once, for all that is on it)
+    let mut paths: Vec<PathBuf> = Vec::new();
+    for e in c.extras_to_start(k) {
+        if !paths.contains(&e.path) {
+            paths.push(e.path);
+        }
+    }
+    paths.into_iter().flat_map(|p| ["--content".into(), p.into()]).collect()
 }
 
 // Consoles whose runners use them from anywhere, and have no place of their own for them: what comes with a game from
@@ -354,13 +382,17 @@ impl Console {
         let mut all: Vec<Extra> = util::json_to_change(&self.extras_file())?;
         let before = all.clone();
         for e in found {
-            match all.iter_mut().find(|a| a.path == e.path) {
+            match all.iter_mut().find(|a| a.is(e)) {
                 Some(a) if a.place == e.place => *a = Extra { answers: std::mem::take(&mut a.answers), ..e.clone() },
                 Some(a) => *a = e.clone(),
                 None => all.push(e.clone()),
             }
         }
-        all.retain(|a| found.iter().any(|e| e.path == a.path) || !gone.contains(&a.path));
+        // (nor is what another disc had that was there before)
+        all.retain(|a| match found.iter().any(|e| e.path == a.path) {
+            true => a.inside.is_empty() || found.iter().any(|e| e.is(a)),
+            false => !gone.contains(&a.path),
+        });
         if all != before { write_json(&self.extras_file(), &all) } else { Ok(()) }
     }
 
@@ -376,7 +408,7 @@ impl Console {
             let Some(takes) = self.runner().takes_update(self, k, e) else { continue };
             let _one = lock_games();
             let Ok(mut all) = util::json_to_change::<Vec<Extra>>(&self.extras_file()) else { return };
-            if let Some(a) = all.iter_mut().find(|a| a.path == e.path) {
+            if let Some(a) = all.iter_mut().find(|a| a.is(e)) {
                 // (of a game that is there no longer)
                 a.answers.retain(|p, _| copies.iter().any(|k| k.path == *p));
                 a.answers.insert(k.path.clone(), takes);
@@ -393,8 +425,25 @@ impl Console {
             }
             Vec::new()
         });
+        self.take_these(ctx, all, failed)
+    }
+
+    /// Those on a disc that only installs them, kept.
+    pub(super) fn take_extras_on(self, ctx: &Ctx, disc: &Path, failed: &mut Vec<String>) -> Vec<Extra> {
+        match crate::xbox360::extras_on(self, disc) {
+            Ok(all) => self.take_these(ctx, all, failed),
+            Err(e) => {
+                failed.push(t!("{name}: {message}", name = file_name(disc), message = e));
+                Vec::new()
+            }
+        }
+    }
+
+    fn take_these(self, ctx: &Ctx, all: Vec<Extra>, failed: &mut Vec<String>) -> Vec<Extra> {
         let (good, bad): (Vec<Extra>, Vec<Extra>) = all.into_iter().partition(|e| !e.place.is_empty());
-        failed.extend(bad.iter().map(|e| t!("{name}: {message}", name = file_name(&e.path), message = t!("its files are damaged or incomplete"))));
+        let mut bad: Vec<String> = bad.iter().map(|e| t!("{name}: {message}", name = file_name(&e.path), message = t!("its files are damaged or incomplete"))).collect();
+        bad.dedup();
+        failed.extend(bad);
         if let Err(e) = self.keep_extras(&good) {
             ctx.warning(e.clone());
             failed.push(e);

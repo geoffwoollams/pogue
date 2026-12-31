@@ -57,13 +57,7 @@ impl Runner for XeniaPogue {
     }
 
     fn extras(&self, c: Console, place: &Path) -> Result<Vec<Extra>, String> {
-        use std::os::unix::fs::MetadataExt;
-        Ok(extras::content(c, place, None)?.into_iter().map(|x| {
-            let kind = if x.kind == "update" { UPDATE } else { EXTRA };
-            let known = x.whole && !x.file.is_empty();
-            Extra { place: if known { format!("{EVERYBODYS}/{}/{kind}/{}", x.title_id, x.file) } else { String::new() },
-                    disk: x.path.metadata().map_or(0, |m| m.dev()), path: x.path, kind: x.kind, title_id: x.title_id, name: x.name, game: x.game, ..Default::default() }
-        }).collect())
+        Ok(described(extras::content(c, place, None)?))
     }
     fn takes_update(&self, c: Console, k: &Known, e: &Extra) -> Option<extras::Takes> {
         extras::fits(c, k, e)
@@ -187,6 +181,72 @@ impl Runner for XeniaPogue {
     }
 }
 
+fn described(all: Vec<extras::Content>) -> Vec<Extra> {
+    all.into_iter().map(|x| {
+        let kind = if x.kind == "update" { UPDATE } else { EXTRA };
+        let known = x.whole && !x.file.is_empty();
+        Extra { place: if known { format!("{EVERYBODYS}/{}/{kind}/{}", x.title_id, x.file) } else { String::new() },
+                disk: x.path.metadata().map_or(0, |m| m.dev()), part: x.offset.map(|at| (at, x.size)), inside: x.inside,
+                path: x.path, kind: x.kind, title_id: x.title_id, name: x.name, game: x.game, ..Default::default() }
+    }).collect()
+}
+
+// ------------------------------------------------------------------------------------------- discs that only install content
+
+/// Whether a disc is only there to install extra content for a game: it starts the same program, but isn't a copy of the
+/// game's disc, and of the two only it has some.
+fn installs_for(k: &Known, game: &Known) -> bool {
+    let one = |k: &Known| k.disc_count < 2 && !k.hash.is_empty() && !k.media_id.is_empty();
+    one(k) && one(game) && title_key(k) == title_key(game) && k.hash == game.hash && !k.media_id.eq_ignore_ascii_case(&game.media_id)
+        && k.disc_extras > Some(0) && game.disc_extras == Some(0)
+}
+
+/// Take the discs that only install extra content out of what was found. Alone such a disc can't be told from a game, and
+/// is one in the library until its game comes, which takes its place (`Fit::Installer`): it is among them then, too.
+pub fn installers(c: Console, some: &mut Vec<Known>) -> Vec<PathBuf> {
+    know_media(c, some);
+    let (all, known, found) = (c.games(), c.known_extras(), some.clone());
+    let mut discs = Vec::new();
+    some.retain(|k| {
+        // (one that is known as such stays that, also while its game isn't here)
+        let is = k.disc_extras > Some(0) && (known.iter().any(|e| is_on(e, k)) || found.iter().chain(all.values()).any(|g| installs_for(k, g)));
+        if is {
+            discs.push(k.path.clone());
+        }
+        !is
+    });
+    for o in all.values().filter(|o| some.iter().any(|k| installs_for(o, k))) {
+        if !discs.contains(&o.path) {
+            discs.push(o.path.clone());
+        }
+    }
+    discs
+}
+
+/// Whether some extra content is on this disc: in its image, or in its folder if it is unpacked.
+fn is_on(e: &Extra, disc: &Known) -> bool {
+    let of_folder = || disc.path.parent().filter(|_| disc.path.extension().is_some_and(|x| x.eq_ignore_ascii_case("xex")))
+        .and_then(|d| e.path.strip_prefix(d).ok()?.iter().next()).is_some_and(|f| f.eq_ignore_ascii_case("content"));
+    e.path == disc.path || of_folder()
+}
+
+/// Ask about the games of the library from before this was known of them, where one that was found may belong to them.
+fn know_media(c: Console, some: &[Known]) {
+    let may = |o: &Known| o.disc_extras.is_none() && some.iter().any(|k| k.disc_extras.is_some() && k.path != o.path && k.hash == o.hash && title_key(k) == title_key(o));
+    let todo: Vec<(String, Known)> = c.games().into_iter().filter(|(_, o)| may(o)).collect();
+    // (a runner that is asked about a disk that doesn't answer never ends)
+    let there = crate::reach::look(&todo.iter().map(|(_, o)| o.path.clone()).collect::<Vec<_>>(), crate::reach::How::patient());
+    for (id, o) in todo.into_iter().filter(|(_, o)| there.get(&o.path).is_some_and(|a| a.as_ref().is_ok_and(|a| a.here))) {
+        let Some(now) = c.info(&o.path).ok().and_then(|all| all.into_iter().find(|k| k.path == o.path && k.hash == o.hash)) else { continue };
+        let _ = c.change(&id, |k| if k.path == o.path { (k.media_id, k.disc_extras) = (now.media_id, now.disc_extras) });
+    }
+}
+
+/// The extra content on a disc.
+pub fn extras_on(c: Console, disc: &Path) -> Result<Vec<Extra>, String> {
+    Ok(described(extras::content_in(c, disc, None, true)?))
+}
+
 // ------------------------------------------------------------------------------------------------- which files are one game
 
 /// What a game that was found is to one in the library.
@@ -195,6 +255,8 @@ enum Fit {
     Same,
     /// It has a disc, or discs, of that game.
     Disc,
+    /// The one in the library only installs extra content for it.
+    Installer,
 }
 
 fn files(k: &Known) -> Vec<PathBuf> {
@@ -212,6 +274,9 @@ fn fit(old: &Known, k: &Known, here: &dyn Fn(&Path) -> bool) -> Option<Fit> {
     if files(old).contains(&k.path) {
         // (one of several that comes again takes the place of none of the others)
         return Some(if files(k).len().max(files(old).len()) > 1 { Fit::Disc } else { Fit::Same });
+    }
+    if installs_for(old, k) {
+        return Some(Fit::Installer);
     }
     let Some(new) = numbered(k) else {
         // (an older runner, which doesn't say)
@@ -273,7 +338,7 @@ pub fn join(all: &mut BTreeMap<String, Known>, k: Known, here: &dyn Fn(&str, &Pa
     let now = match fit {
         Fit::Disc => with_discs(&old, &k, false, &here),
         Fit::Same if files(&old).iter().any(|p| here(p)) => return (id, false),
-        Fit::Same => Known { icon: k.icon.clone().or(old.icon.clone()), ..k },
+        Fit::Same | Fit::Installer => Known { icon: k.icon.clone().or(old.icon.clone()), ..k },
     };
     all.insert(id.clone(), now);
     (id, false)
@@ -406,6 +471,42 @@ mod tests {
         // options kept by a Pogue without these
         assert!(serde_json::from_str::<Options>(r#"{"windowed":true}"#).unwrap().vibration);
         assert_eq!(title_key(&Known { name: "My Game".into(), title_id: "00000000".into(), ..Default::default() }), crate::util::slug("My Game"));
+    }
+
+    #[test]
+    fn a_disc_that_installs_content_is_no_game() {
+        let d = std::env::temp_dir().join(format!("pogue-xbox360-installs-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        let disc = |file: &str, media: &str, extras: Option<u32>| {
+            std::fs::write(d.join(file), file).unwrap();
+            Known { path: d.join(file), name: file.into(), title_id: "4D530001".into(), hash: "9A08".into(), media_id: media.into(), disc_extras: extras,
+                    discs: vec![d.join(file)], disc_numbers: vec![1], disc_count: 1, ..Default::default() }
+        };
+        let (plays, installs, copy) = (disc("plays", "0A", Some(0)), disc("installs", "0B", Some(2)), disc("copy", "0a", Some(0)));
+        assert!(installs_for(&installs, &plays) && !installs_for(&plays, &installs) && !installs_for(&copy, &plays));
+        for other in [Known { hash: "9A09".into(), ..installs.clone() }, Known { disc_count: 2, ..installs.clone() }, Known { title_id: "4D530002".into(), ..installs.clone() },
+                      Known { media_id: "0A".into(), ..installs.clone() }, Known { media_id: String::new(), ..installs.clone() }, Known { disc_extras: None, ..installs.clone() }] {
+            assert!(!installs_for(&other, &plays), "{other:?}");
+        }
+        // (a runner that doesn't say, and a game that has some on its own disc)
+        assert!([None, Some(1)].iter().all(|n| !installs_for(&installs, &Known { disc_extras: *n, ..plays.clone() })));
+        // the game takes the place of the disc that came first, whose file is there, and a copy that of nothing
+        for dropped in [true, false] {
+            let add = |all: &mut BTreeMap<String, Known>, k: &Known| if dropped { XeniaPogue.keep(all, k.clone()) } else { join(all, k.clone(), &|_, p| p.exists()).0 };
+            let mut all = BTreeMap::new();
+            for k in [&installs, &plays] {
+                assert_eq!((add(&mut all, k).as_str(), &all["4d530001"].path, all.len()), ("4d530001", &k.path, 1));
+            }
+            add(&mut all, &copy);
+            assert_eq!((all.len(), all["4d530001"].path == plays.path), (1, !dropped));
+        }
+        // what is on a disc: in its image, or in the folder of an unpacked one
+        let of = |path: &str| Extra { path: path.into(), ..Default::default() };
+        let at = |path: &str| Known { path: path.into(), ..Default::default() };
+        assert!(is_on(&of("/g/a.iso"), &at("/g/a.iso")) && is_on(&of("/g/a/Content/0/pack"), &at("/g/a/default.xex")));
+        assert!(!is_on(&of("/g/b.iso"), &at("/g/a.iso")) && !is_on(&of("/g/a/dlc/pack"), &at("/g/a/default.xex")) && !is_on(&of("/g/content/pack"), &at("/g/a.iso")));
+        std::fs::remove_dir_all(&d).unwrap();
     }
 
     #[test]

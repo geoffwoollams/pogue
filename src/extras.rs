@@ -25,7 +25,7 @@ fn entries(c: Console, all: &[Extra], out: &BTreeSet<(String, String)>) -> Vec<G
     for (id, e) in all {
         let its = e.games.iter().map(|g| game_of(c, &Extra { games: vec![g.clone()], ..e.clone() })).find(|g| games.contains_key(g));
         let of = games.entry(its.unwrap_or(id)).or_default();
-        if !of.iter().any(|o| o.path == e.path) {
+        if !of.iter().any(|o| o.is(e)) {
             of.push(e.clone());
         }
     }

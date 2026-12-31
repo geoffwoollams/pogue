@@ -118,6 +118,8 @@ struct Memory {
     /// What can be installed, as the list shows it.
     install: Vec<PathBuf>,
     more: bool,
+    /// What Xbox 360 games ran on when their copies here were last given to the library.
+    copies: String,
 }
 
 /// What a thread tells about its folder after each look.
@@ -729,7 +731,7 @@ fn look(mem: &mut Memory, root: &Path, now: i64, scope: &Scope, judge: &mut dyn 
     if real.metadata().map_or(true, |m| m.dev() != device) {
         return Err(Away);
     }
-    *mem = Memory { edition: edition(), root: real, device, places, arriving, whole, install: below.install, more };
+    *mem = Memory { edition: edition(), root: real, device, places, arriving, whole, install: below.install, more, copies: std::mem::take(&mut mem.copies) };
     Ok(Looked { dirs, again })
 }
 
@@ -1183,6 +1185,14 @@ impl Eye {
                 if p.ids.iter().any(lost) {
                     p.done = false;
                 }
+            }
+            // what an older runner couldn't tell from a copy of a game may be a disc with content for it
+            if let Some(now) = Console::Xbox360.version().filter(|v| *v != self.mem.copies) {
+                let games = Console::Xbox360.places_of_discs();
+                for (path, p) in self.mem.places.iter_mut().filter(|(_, p)| p.done && p.failed.is_none()) {
+                    p.done = !p.ids.iter().any(|id| games.get(id).is_some_and(|discs| !discs.iter().any(|d| d.starts_with(path))));
+                }
+                self.mem.copies = now;
             }
         }
         let is = |p: &Place| match &p.what {

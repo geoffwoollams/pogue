@@ -12,7 +12,7 @@ use crate::bundle::{self, Entry, Options, Plan};
 use crate::jobs::{Ctx, UiEvent};
 use crate::runtime::{Runtime, RunnerKind};
 use sha2::Digest;
-use std::io::Read;
+use std::io::{Read, Seek, SeekFrom};
 use std::os::unix::fs::MetadataExt;
 use std::path::Path;
 use std::sync::mpsc::Sender;
@@ -296,6 +296,7 @@ pub(super) fn entry_of(e: &Entry, p: &str) -> FileEntry {
             FileEntry { p: p.to_string(), s: m.as_ref().map(|m| m.len()).unwrap_or(0), m: m.as_ref().map(|m| m.mode() & 0o777).unwrap_or(0o644),
                         t: m.as_ref().map(|m| m.mtime()).unwrap_or(0), d: false }
         }
+        Entry::Part(f, _, size) => FileEntry { p: p.to_string(), s: *size, m: 0o644, t: std::fs::metadata(f).map_or(0, |m| m.mtime()), d: false },
         Entry::Bytes(b) => FileEntry { p: p.to_string(), s: b.len() as u64, m: 0o644, t: super::now() as i64, d: false },
         Entry::Dir => FileEntry { p: p.to_string(), d: true, m: 0o755, ..Default::default() },
     }
@@ -308,6 +309,11 @@ fn send_file(ch: &mut Channel, i: u32, e: &Entry, f: &FileEntry, from: u64, comp
     let mut hash = sha2::Sha256::new();
     let mut reader: Box<dyn Read> = match e {
         Entry::File(p) => Box::new(std::fs::File::open(p).map_err(|e| Stop::Fatal(format!("{}: {e}", p.display())))?),
+        Entry::Part(p, at, size) => {
+            let mut f = std::fs::File::open(p).map_err(|e| Stop::Fatal(format!("{}: {e}", p.display())))?;
+            f.seek(SeekFrom::Start(*at)).map_err(|e| Stop::Fatal(format!("{}: {e}", p.display())))?;
+            Box::new(f.take(*size))
+        }
         Entry::Bytes(b) => Box::new(std::io::Cursor::new(b.clone())),
         Entry::Dir => return Ok(()),
     };

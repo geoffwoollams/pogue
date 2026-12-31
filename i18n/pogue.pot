@@ -916,7 +916,7 @@ msgstr ""
 #: src/ui/windows.rs:1427
 #: src/ui/windows.rs:1513
 #: src/xbox.rs:88
-#: src/xbox360.rs:105
+#: src/xbox360.rs:99
 msgid "Automatic"
 msgstr ""
 
@@ -1102,8 +1102,8 @@ msgstr ""
 #: src/net/receive.rs:940
 #: src/net/send.rs:170
 #: src/net/send.rs:206
-#: src/net/send.rs:322
-#: src/net/send.rs:549
+#: src/net/send.rs:328
+#: src/net/send.rs:555
 #: src/ui/folders.rs:323
 msgid "Cancelled"
 msgstr ""
@@ -1519,13 +1519,13 @@ msgstr ""
 #: src/net/family.rs:435
 #: src/net/family.rs:1323
 #: src/net/lobby.rs:1348
-#: src/net/send.rs:476
+#: src/net/send.rs:482
 msgid "Connecting to {name}"
 msgstr ""
 
 #: src/net/family.rs:1358
 #: src/net/lobby.rs:1373
-#: src/net/send.rs:543
+#: src/net/send.rs:549
 msgid "Connecting to {name} again"
 msgstr ""
 
@@ -1556,7 +1556,7 @@ msgid "Console's own, 480p (fastest)"
 msgstr ""
 
 #: src/ps3.rs:30
-#: src/xbox360.rs:105
+#: src/xbox360.rs:99
 msgid "Console's own, 720p (fastest)"
 msgstr ""
 
@@ -1678,7 +1678,7 @@ msgstr ""
 msgid "Couldn't read the library: {e}"
 msgstr ""
 
-#: src/removal.rs:841
+#: src/removal.rs:843
 msgid "Couldn't remove {title}: {e}"
 msgstr ""
 
@@ -2625,9 +2625,9 @@ msgstr ""
 msgid "Games you receive go here. It has a folder for each console: games you put there are added to the library. Changing it doesn't move anything."
 msgstr ""
 
-#: src/bundle.rs:664
-#: src/net/send.rs:479
-#: src/net/send.rs:511
+#: src/bundle.rs:672
+#: src/net/send.rs:485
+#: src/net/send.rs:517
 msgid "Gathering the games' files"
 msgstr ""
 
@@ -3002,7 +3002,7 @@ msgid "In a window"
 msgstr ""
 
 #: src/net/family.rs:534
-#: src/net/send.rs:472
+#: src/net/send.rs:478
 msgid "In arcade mode games come and go through the owner's desk only."
 msgstr ""
 
@@ -3841,7 +3841,7 @@ msgstr ""
 msgid "Looking at what is there…"
 msgstr ""
 
-#: src/consoles.rs:997
+#: src/consoles.rs:1017
 msgid "Looking at {name}"
 msgstr ""
 
@@ -3919,7 +3919,7 @@ msgstr ""
 msgid "Made by {who}."
 msgstr ""
 
-#: src/consoles/extras.rs:447
+#: src/consoles/extras.rs:496
 msgid "Made for another edition of the game, and not used: {names}"
 msgstr ""
 
@@ -4084,7 +4084,7 @@ msgstr ""
 msgid "Mouse pointer"
 msgstr ""
 
-#: src/removal.rs:881
+#: src/removal.rs:883
 msgid "Moving {folder} to the Trash"
 msgstr ""
 
@@ -4292,7 +4292,7 @@ msgstr ""
 msgid "No network: Windows 3.0's setup finds one in DOSBox-X that isn't there, and warns about it at each start"
 msgstr ""
 
-#: src/consoles/extras.rs:450
+#: src/consoles/extras.rs:499
 msgid "No newer than the game, and not used: {names}"
 msgstr ""
 
@@ -4463,11 +4463,11 @@ msgstr ""
 msgid "Nothing to remove"
 msgstr ""
 
-#: src/removal.rs:769
+#: src/removal.rs:771
 msgid "Nothing was removed. {why}"
 msgstr ""
 
-#: src/removal.rs:803
+#: src/removal.rs:805
 msgid "Nothing was removed: the game's folders have changed since you were asked. Try it again."
 msgstr ""
 
@@ -4659,7 +4659,7 @@ msgstr ""
 msgid "Only games I don't have"
 msgstr ""
 
-#: src/bundle.rs:737
+#: src/bundle.rs:748
 msgid "Only games set up in Pogue itself can be sent"
 msgstr ""
 
@@ -4901,7 +4901,7 @@ msgid "Package folder missing"
 msgstr ""
 
 #: src/appx.rs:200
-#: src/bundle.rs:689
+#: src/bundle.rs:693
 msgid "Packing"
 msgstr ""
 
@@ -5134,7 +5134,7 @@ msgstr ""
 msgid "Player profile"
 msgstr ""
 
-#: src/consoles.rs:1953
+#: src/consoles.rs:2010
 #: src/instances.rs:705
 #: src/ui/consoles.rs:686
 #: src/ui/consoles.rs:813
@@ -5437,9 +5437,9 @@ msgid "Putting DXVK and vkd3d-proton (Direct3D 10 to 12 on Vulkan) in the prefix
 msgstr ""
 
 #: src/android.rs:1278
-#: src/bundle.rs:1445
-#: src/bundle.rs:1506
-#: src/bundle.rs:1550
+#: src/bundle.rs:1460
+#: src/bundle.rs:1521
+#: src/bundle.rs:1565
 msgid "Putting back {title}'s saves"
 msgstr ""
 
@@ -5710,7 +5710,7 @@ msgstr ""
 msgid "Remove…"
 msgstr ""
 
-#: src/removal.rs:970
+#: src/removal.rs:972
 msgid "Removing its prefix"
 msgstr ""
 
@@ -5750,9 +5750,9 @@ msgid "Removing {runner}"
 msgstr ""
 
 #: src/android.rs:1307
-#: src/removal.rs:834
-#: src/removal.rs:847
-#: src/removal.rs:1005
+#: src/removal.rs:836
+#: src/removal.rs:849
+#: src/removal.rs:1007
 #: src/ui/android.rs:274
 #: src/ui/removal.rs:147
 msgid "Removing {title}"
@@ -5941,7 +5941,7 @@ msgstr ""
 msgid "Saved {file}"
 msgstr ""
 
-#: src/bundle.rs:730
+#: src/bundle.rs:741
 msgid "Saved {file} ({size}, {n} game)"
 msgid_plural "Saved {file} ({size}, {n} games)"
 msgstr[0] ""
@@ -6129,11 +6129,11 @@ msgstr ""
 msgid "Send {what} to another Pogue"
 msgstr ""
 
-#: src/net/send.rs:438
+#: src/net/send.rs:444
 msgid "Sending"
 msgstr ""
 
-#: src/net/send.rs:444
+#: src/net/send.rs:450
 msgid "Sending ({n} of {of}): {what}"
 msgstr ""
 
@@ -6149,7 +6149,7 @@ msgstr ""
 msgid "Sending to {name}"
 msgstr ""
 
-#: src/net/send.rs:573
+#: src/net/send.rs:579
 msgid "Sent {n} game to {name}"
 msgid_plural "Sent {n} games to {name}"
 msgstr[0] ""
@@ -6579,7 +6579,7 @@ msgstr ""
 msgid "Some games only play at the right web address, and others only without one. Change it if this one says that it can't be played here, or waits forever."
 msgstr ""
 
-#: src/consoles.rs:1084
+#: src/consoles.rs:1110
 msgid "Some games were added, but not all: {why}"
 msgstr ""
 
@@ -7538,7 +7538,7 @@ msgstr ""
 msgid "These aren't set up yet. Their files stay where they are and are only linked."
 msgstr ""
 
-#: src/consoles/extras.rs:442
+#: src/consoles/extras.rs:491
 msgid "These aren't where they were, and the game starts without them: {names}"
 msgstr ""
 
@@ -7994,13 +7994,13 @@ msgid "Unpacking {file}"
 msgstr ""
 
 #: src/archives.rs:434
-#: src/bundle.rs:905
-#: src/bundle.rs:1527
+#: src/bundle.rs:920
+#: src/bundle.rs:1542
 #: src/ui/folders.rs:305
 msgid "Unpacking {title}"
 msgstr ""
 
-#: src/bundle.rs:1598
+#: src/bundle.rs:1613
 msgid "Unpacking {title} into {folder}"
 msgstr ""
 
@@ -8018,7 +8018,7 @@ msgstr ""
 msgid "Update"
 msgstr ""
 
-#: src/consoles/extras.rs:68
+#: src/consoles/extras.rs:78
 msgid "Update ({title})"
 msgstr ""
 
@@ -8074,7 +8074,7 @@ msgstr ""
 msgid "Updates Complete"
 msgstr ""
 
-#: src/consoles/extras.rs:439
+#: src/consoles/extras.rs:488
 msgid "Updates and extra content: {names}"
 msgstr ""
 
@@ -8403,7 +8403,7 @@ msgstr ""
 msgid "Waiting for your password"
 msgstr ""
 
-#: src/net/send.rs:500
+#: src/net/send.rs:506
 msgid "Waiting for {name} to accept"
 msgstr ""
 
@@ -9104,9 +9104,9 @@ msgstr ""
 
 #: src/archives.rs:445
 #: src/archives.rs:523
-#: src/bundle.rs:907
-#: src/bundle.rs:962
-#: src/consoles.rs:1344
+#: src/bundle.rs:922
+#: src/bundle.rs:977
+#: src/consoles.rs:1401
 #: src/net/receive.rs:530
 #: src/net/receive.rs:541
 msgid "a file that can't be put anywhere safe: {file}"
@@ -9306,7 +9306,7 @@ msgstr ""
 msgid "couldn't add a launcher: {e}"
 msgstr ""
 
-#: src/bundle.rs:1413
+#: src/bundle.rs:1428
 msgid "couldn't back up the saves in {folder}"
 msgstr ""
 
@@ -9340,7 +9340,7 @@ msgstr ""
 msgid "couldn't create {folder}: {e}"
 msgstr ""
 
-#: src/removal.rs:973
+#: src/removal.rs:975
 #: src/runtime.rs:967
 #: src/util.rs:184
 msgid "couldn't delete {folder}: {e}"
@@ -9518,7 +9518,7 @@ msgstr ""
 #: src/consoles.rs:644
 #: src/consoles.rs:675
 #: src/consoles.rs:686
-#: src/consoles.rs:1962
+#: src/consoles.rs:2019
 #: src/instances.rs:725
 #: src/jobs.rs:187
 #: src/runners.rs:336
@@ -9574,7 +9574,7 @@ msgstr ""
 msgid "e.g. a black screen after the intro; it closes when I press Continue"
 msgstr ""
 
-#: src/net/send.rs:467
+#: src/net/send.rs:473
 msgid "files kept arriving wrong"
 msgstr ""
 
@@ -9681,7 +9681,7 @@ msgstr ""
 msgid "it is for other computers"
 msgstr ""
 
-#: src/consoles.rs:1856
+#: src/consoles.rs:1913
 msgid "it isn't in the library any more"
 msgstr ""
 
@@ -9754,7 +9754,7 @@ msgstr ""
 msgid "its file set descriptor isn't where the volume says"
 msgstr ""
 
-#: src/consoles/extras.rs:397
+#: src/consoles/extras.rs:444
 #: src/incoming.rs:223
 #: src/playstation.rs:14
 #: src/ps3.rs:233
@@ -9770,7 +9770,7 @@ msgstr ""
 msgid "its files aren't where they were"
 msgstr ""
 
-#: src/consoles.rs:1866
+#: src/consoles.rs:1923
 msgid "its files aren't where they were: {path}"
 msgstr ""
 
@@ -9782,7 +9782,7 @@ msgstr ""
 msgid "its files can't be read: check their permissions"
 msgstr ""
 
-#: src/consoles.rs:1909
+#: src/consoles.rs:1966
 #: src/copies.rs:37
 msgid "its files couldn't be made ready: {error}"
 msgstr ""
@@ -9884,7 +9884,7 @@ msgstr ""
 msgid "no game was found on this disc"
 msgstr ""
 
-#: src/bundle.rs:1665
+#: src/bundle.rs:1680
 #: src/wingames.rs:1372
 #: src/wingames.rs:1398
 #: src/wingames.rs:1445
@@ -9900,9 +9900,9 @@ msgstr ""
 msgid "no one answered"
 msgstr ""
 
-#: src/consoles.rs:1031
-#: src/consoles.rs:1101
-#: src/consoles.rs:1149
+#: src/consoles.rs:1051
+#: src/consoles.rs:1127
+#: src/consoles.rs:1180
 #: src/incoming.rs:264
 #: src/playstation.rs:13
 #: src/standard.rs:347
@@ -9919,7 +9919,7 @@ msgstr ""
 msgid "none yet"
 msgstr ""
 
-#: src/bundle.rs:1066
+#: src/bundle.rs:1081
 #: src/uwp.rs:357
 #: src/uwp.rs:730
 msgid "not a package name: '{name}'"
@@ -9952,7 +9952,7 @@ msgstr ""
 msgid "nothing to run"
 msgstr ""
 
-#: src/bundle.rs:1673
+#: src/bundle.rs:1688
 msgid "nothing was added"
 msgstr ""
 
@@ -10288,7 +10288,7 @@ msgstr ""
 msgid "there's only {free} free here, and {size} to receive"
 msgstr ""
 
-#: src/bundle.rs:675
+#: src/bundle.rs:679
 msgid "there's only {free} free where the bundle goes ({size} of games to pack)"
 msgstr ""
 
@@ -10339,7 +10339,7 @@ msgstr ""
 msgid "this disc image is damaged or incomplete"
 msgstr ""
 
-#: src/folders.rs:1206
+#: src/folders.rs:1216
 msgid "this disc image is damaged or incomplete, or has no game"
 msgstr ""
 
@@ -10475,7 +10475,7 @@ msgstr ""
 msgid "uwptool.py {what} failed: {message}"
 msgstr ""
 
-#: src/removal.rs:909
+#: src/removal.rs:911
 msgid "version {slot} is removed"
 msgstr ""
 
@@ -10515,7 +10515,7 @@ msgstr ""
 msgid "what {console} games run on can't be downloaded at the moment: try again later"
 msgstr ""
 
-#: src/consoles/extras.rs:175
+#: src/consoles/extras.rs:196
 #: src/incoming.rs:218
 msgid "what {console} games run on has to be updated first: add it again after that"
 msgstr ""
@@ -10524,7 +10524,7 @@ msgstr ""
 msgid "what {console} games run on isn't here"
 msgstr ""
 
-#: src/consoles.rs:1862
+#: src/consoles.rs:1919
 msgid "what {console} games run on isn't here: open Pogue and start it from there"
 msgstr ""
 
@@ -10704,7 +10704,7 @@ msgstr ""
 msgid "{file} changed while being packed"
 msgstr ""
 
-#: src/net/send.rs:329
+#: src/net/send.rs:335
 msgid "{file} changed while it was being sent"
 msgstr ""
 
@@ -10789,11 +10789,11 @@ msgstr ""
 msgid "{file} isn't a Minecraft skin: it has to be a PNG of 64×64, 64×32 or 128×128 pixels."
 msgstr ""
 
-#: src/bundle.rs:1051
+#: src/bundle.rs:1066
 msgid "{file} isn't a Pogue bundle"
 msgstr ""
 
-#: src/bundle.rs:1053
+#: src/bundle.rs:1068
 msgid "{file} isn't a Pogue bundle (it has no {manifest})"
 msgstr ""
 
@@ -10845,11 +10845,11 @@ msgstr ""
 msgid "{file} names no package"
 msgstr ""
 
-#: src/bundle.rs:1058
+#: src/bundle.rs:1073
 msgid "{file} was made by a newer Pogue ({version}): update Pogue to open it"
 msgstr ""
 
-#: src/bundle.rs:1056
+#: src/bundle.rs:1071
 msgid "{file}'s {manifest} can't be read: {e}"
 msgstr ""
 
@@ -10859,7 +10859,7 @@ msgid "{folder} already exists: choose another folder, or move it away first"
 msgstr ""
 
 #: src/android.rs:1341
-#: src/removal.rs:950
+#: src/removal.rs:952
 msgid "{folder} couldn't be moved to the Trash and stays: {e}"
 msgstr ""
 
@@ -11022,7 +11022,7 @@ msgstr ""
 msgid "{name} can't be reached"
 msgstr ""
 
-#: src/net/send.rs:552
+#: src/net/send.rs:558
 msgid "{name} can't be reached any more"
 msgstr ""
 
@@ -11046,13 +11046,13 @@ msgid "{name} couldn't prove it's the computer the code came from"
 msgstr ""
 
 #: src/net/family.rs:443
-#: src/net/send.rs:509
+#: src/net/send.rs:515
 msgid "{name} declined"
 msgstr ""
 
 #: src/net/family.rs:443
-#: src/net/send.rs:509
-#: src/net/send.rs:561
+#: src/net/send.rs:515
+#: src/net/send.rs:567
 msgid "{name} declined: {reason}"
 msgstr ""
 
@@ -11102,11 +11102,11 @@ msgstr ""
 msgid "{name} is a framework package (a runtime apps depend on), not an app: importing it, so the apps that need it find it."
 msgstr ""
 
-#: src/consoles/extras.rs:92
+#: src/consoles/extras.rs:102
 msgid "{name} is added to {title}"
 msgstr ""
 
-#: src/consoles/extras.rs:93
+#: src/consoles/extras.rs:103
 msgid "{name} is added, but its game isn't in your library yet: {title}"
 msgstr ""
 
@@ -11131,7 +11131,7 @@ msgstr ""
 msgid "{name} is in arcade mode, where libraries aren't shared."
 msgstr ""
 
-#: src/consoles/extras.rs:90
+#: src/consoles/extras.rs:100
 msgid "{name} is no newer than {title}: the game starts without it"
 msgstr ""
 
@@ -11191,7 +11191,7 @@ msgstr ""
 msgid "{name} wants to send you saves for games you have."
 msgstr ""
 
-#: src/consoles/extras.rs:91
+#: src/consoles/extras.rs:101
 msgid "{name} was made for another edition of {title}: the game starts without it"
 msgstr ""
 
@@ -11215,11 +11215,11 @@ msgstr ""
 msgid "{name} {version} — another version of {title}"
 msgstr ""
 
-#: src/net/send.rs:484
+#: src/net/send.rs:490
 msgid "{name}'s Pogue can't take consoles' games: update it"
 msgstr ""
 
-#: src/net/send.rs:481
+#: src/net/send.rs:487
 msgid "{name}'s Pogue can't take saves without their game: update it"
 msgstr ""
 
@@ -11240,12 +11240,13 @@ msgid "{name}'s lobby for {title}"
 msgstr ""
 
 #: src/android.rs:1043
-#: src/consoles/extras.rs:392
-#: src/consoles/extras.rs:397
-#: src/consoles.rs:1014
-#: src/consoles.rs:1022
-#: src/consoles.rs:1031
-#: src/consoles.rs:1045
+#: src/consoles/extras.rs:424
+#: src/consoles/extras.rs:436
+#: src/consoles/extras.rs:444
+#: src/consoles.rs:1034
+#: src/consoles.rs:1042
+#: src/consoles.rs:1051
+#: src/consoles.rs:1065
 #: src/incoming.rs:63
 #: src/ui/consoles.rs:106
 #: src/ui/consoles.rs:107
@@ -11336,13 +11337,13 @@ msgid_plural "{n} games are in the library: {games}"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/bundle.rs:1675
+#: src/bundle.rs:1690
 msgid "{n} game is in the library: {titles}"
 msgid_plural "{n} games are in the library: {titles}"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/consoles.rs:1087
+#: src/consoles.rs:1113
 msgid "{n} game is in your library"
 msgid_plural "{n} games are in your library"
 msgstr[0] ""
@@ -11366,7 +11367,7 @@ msgid_plural "{n} games you removed aren't added again."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/bundle.rs:672
+#: src/bundle.rs:676
 msgid "{n} game, {size}"
 msgid_plural "{n} games, {size}"
 msgstr[0] ""
@@ -11445,7 +11446,7 @@ msgid_plural "{n} programs"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/consoles/extras.rs:130
+#: src/consoles/extras.rs:140
 msgid "{n} update or extra content file was added"
 msgid_plural "{n} updates and extra content files were added"
 msgstr[0] ""
@@ -11465,7 +11466,7 @@ msgstr ""
 msgid "{path} doesn't exist."
 msgstr ""
 
-#: src/bundle.rs:1253
+#: src/bundle.rs:1268
 #: src/net/receive.rs:654
 msgid "{path}: a folder is in the way"
 msgstr ""
@@ -11602,7 +11603,7 @@ msgstr ""
 msgid "{title} for several players"
 msgstr ""
 
-#: src/bundle.rs:1566
+#: src/bundle.rs:1581
 msgid "{title} has no folder in the bundle"
 msgstr ""
 
@@ -11622,7 +11623,7 @@ msgstr ""
 msgid "{title} is a program for Linux. When it runs, it can do whatever you can do on this computer. Start it only if you know where it comes from."
 msgstr ""
 
-#: src/bundle.rs:533
+#: src/bundle.rs:541
 msgid "{title} is a whole Windows installation: only Pogue Manager can take it, for your own computers."
 msgstr ""
 
@@ -11634,13 +11635,13 @@ msgstr ""
 msgid "{title} is being removed"
 msgstr ""
 
-#: src/bundle.rs:903
+#: src/bundle.rs:918
 #: src/net/receive.rs:490
 msgid "{title} is for a console this Pogue doesn't know: update Pogue"
 msgstr ""
 
-#: src/bundle.rs:1674
-#: src/folders.rs:297
+#: src/bundle.rs:1689
+#: src/folders.rs:299
 #: src/wingames.rs:1376
 #: src/wingames.rs:1402
 msgid "{title} is in the library"
@@ -11655,11 +11656,11 @@ msgstr ""
 msgid "{title} is in the library: start it to install Windows"
 msgstr ""
 
-#: src/consoles.rs:1086
+#: src/consoles.rs:1112
 msgid "{title} is in your library"
 msgstr ""
 
-#: src/consoles.rs:1044
+#: src/consoles.rs:1064
 msgid "{title} is installed"
 msgstr ""
 
@@ -11672,13 +11673,13 @@ msgid "{title} is installed."
 msgstr ""
 
 #: src/android.rs:1326
-#: src/removal.rs:875
-#: src/removal.rs:910
+#: src/removal.rs:877
+#: src/removal.rs:912
 msgid "{title} is removed"
 msgstr ""
 
-#: src/removal.rs:875
-#: src/removal.rs:906
+#: src/removal.rs:877
+#: src/removal.rs:908
 msgid "{title} is removed, but not all of its files: {why}"
 msgstr ""
 
@@ -11688,8 +11689,8 @@ msgstr ""
 
 #: src/export/games.rs:28
 #: src/export.rs:156
-#: src/removal.rs:766
-#: src/removal.rs:807
+#: src/removal.rs:768
+#: src/removal.rs:809
 msgid "{title} is running: close it first"
 msgstr ""
 
@@ -11697,7 +11698,7 @@ msgstr ""
 msgid "{title} is running: shut it down first"
 msgstr ""
 
-#: src/bundle.rs:1642
+#: src/bundle.rs:1657
 msgid "{title} is set to run with {runner}, which isn't here: until you download it in Settings, it runs with wine-pogue's Wine"
 msgstr ""
 
@@ -11711,7 +11712,7 @@ msgid_plural "{title} is set up already, in {n} versions."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/bundle.rs:1522
+#: src/bundle.rs:1537
 msgid "{title} is set up here already: left as it is"
 msgstr ""
 
@@ -11719,7 +11720,7 @@ msgstr ""
 msgid "{title} is still being installed: finish that first"
 msgstr ""
 
-#: src/removal.rs:811
+#: src/removal.rs:813
 #: src/ui/android.rs:277
 msgid "{title} is still in Steam: {e}"
 msgstr ""
@@ -11741,12 +11742,12 @@ msgstr ""
 msgid "{title} isn't installed yet"
 msgstr ""
 
-#: src/bundle.rs:529
-#: src/removal.rs:848
+#: src/bundle.rs:537
+#: src/removal.rs:850
 msgid "{title} isn't set up any more"
 msgstr ""
 
-#: src/bundle.rs:1503
+#: src/bundle.rs:1518
 msgid "{title} isn't set up here any more"
 msgstr ""
 
@@ -11754,7 +11755,7 @@ msgstr ""
 msgid "{title} needs Wine Mono (.NET), which isn't in its prefix: the copy may not start"
 msgstr ""
 
-#: src/bundle.rs:1637
+#: src/bundle.rs:1652
 msgid "{title} ran with Proton (umu-run), which isn't installed here: it runs with wine-pogue's Wine"
 msgstr ""
 
@@ -11816,32 +11817,32 @@ msgid "{title} {version} is installed."
 msgstr ""
 
 #: src/bundle.rs:305
-#: src/bundle.rs:800
+#: src/bundle.rs:815
 #: src/removal.rs:57
 msgid "{title}'s files aren't there"
 msgstr ""
 
-#: src/bundle.rs:1567
+#: src/bundle.rs:1582
 msgid "{title}'s folder isn't in the bundle"
 msgstr ""
 
-#: src/bundle.rs:632
+#: src/bundle.rs:640
 msgid "{title}'s package folder ({folder}) has no AppxManifest.xml"
 msgstr ""
 
-#: src/bundle.rs:1646
+#: src/bundle.rs:1661
 msgid "{title}'s program isn't in the bundle ({file})"
 msgstr ""
 
-#: src/bundle.rs:540
+#: src/bundle.rs:548
 msgid "{title}'s program, {file}, isn't there"
 msgstr ""
 
-#: src/bundle.rs:1563
+#: src/bundle.rs:1578
 msgid "{title}'s settings aren't in the bundle"
 msgstr ""
 
-#: src/bundle.rs:1564
+#: src/bundle.rs:1579
 msgid "{title}'s settings can't be read: {e}"
 msgstr ""
 

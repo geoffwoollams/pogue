@@ -745,6 +745,11 @@ pub struct Known {
     /// The PlayStations and the Xbox 360: how many discs the game has.
     #[serde(skip_serializing_if = "is_zero")]
     pub disc_count: u32,
+    /// The Xbox 360: which pressing of the game its disc is, and how much extra content that disc has (an older runner doesn't say).
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub media_id: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub disc_extras: Option<u32>,
     #[serde(skip_serializing_if = "String::is_empty")]
     pub region: String,
     /// Of an adventure: how far it can be played.
@@ -782,6 +787,21 @@ pub struct Known {
 /// (another console's runner has something else under that name)
 fn edition<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<u32>, D::Error> {
     Ok(serde_json::Value::deserialize(d)?.as_u64().and_then(|n| n.try_into().ok()))
+}
+
+/// A file that goes to another computer with a game: its place in the data folder there, and which part of the file here it is
+/// (where that starts, and how long it is), if not all of it.
+pub struct Along {
+    pub file: PathBuf,
+    pub place: String,
+    pub part: Option<(u64, u64)>,
+}
+
+impl Along {
+    pub fn size(&self) -> u64 {
+        let there = self.file.metadata().map_or(0, |m| m.len());
+        self.part.map_or(there, |(_, n)| n.min(there))
+    }
 }
 
 fn is_zero(n: &u32) -> bool {
@@ -1046,6 +1066,7 @@ impl Console {
                 }
             }
             self.sort_out(&some);
+            let discs = self.installers(&mut some);
             let one = lock_games();
             let mut all = self.games_to_change()?;
             for k in some {
@@ -1058,6 +1079,11 @@ impl Console {
             }
             write_json(&self.games_file(), &all)?;
             drop(one);
+            for d in discs {
+                let more = self.take_extras_on(ctx, &d, &mut failed);
+                crate::extras::back(self, &more);
+                extras.extend(more);
+            }
         }
         for g in added.iter().filter(|_| launcher) {
             if let Err(e) = crate::others::write_launcher(&g.id, &g.title, g.icon.as_deref()) {
@@ -1116,6 +1142,11 @@ impl Console {
         self.games().into_iter().map(|(id, k)| (format!("{}:{id}", self.source().key()), k.path)).collect()
     }
 
+    /// The same with every disc of each.
+    pub fn places_of_discs(self) -> BTreeMap<String, Vec<PathBuf>> {
+        self.games().into_iter().map(|(id, k)| (format!("{}:{id}", self.source().key()), if k.discs.is_empty() { vec![k.path] } else { k.discs })).collect()
+    }
+
     /// What a game is called by when no other is in the library.
     pub fn base(self, k: &Known) -> String {
         self.runner().keep(&mut BTreeMap::new(), k.clone())
@@ -1150,11 +1181,17 @@ impl Console {
             }
             let fresh: Vec<Extra> = extras.iter().filter(|e| !before.iter().any(|b| b.path == e.path || b.place == e.place)).cloned().collect();
             crate::extras::back(self, &fresh);
-            let extra = !extras.is_empty() && found.as_ref().is_ok_and(|f| f.is_empty());
-            let found = found.unwrap_or_else(|e| {
+            let mut extra = !extras.is_empty() && found.as_ref().is_ok_and(|f| f.is_empty());
+            let mut found = found.unwrap_or_else(|e| {
                 failed = Some(e);
                 Vec::new()
             });
+            // (nothing comes back with a game that the player took out)
+            let mut left: Vec<Known> = found.clone();
+            let out = crate::folders::Kept::load();
+            left.retain(|k| !out.has(key, &self.base(k)) && !out.has(key, &self.out_as(k)));
+            let discs = self.installers(&mut left);
+            found.retain(|k| !discs.contains(&k.path));
             let alone = found.len() == 1 && self == Console::Linux && place.is_dir();
             for mut k in found {
                 k.within = alone.then(|| place.clone());
@@ -1194,6 +1231,19 @@ impl Console {
                 ids.push(format!("{key}:{id}"));
                 new.extend(is_new.then_some(name));
             }
+            for d in discs {
+                let mut wrong = Vec::new();
+                let on_it = self.take_extras_on(&Ctx::quiet(), &d, &mut wrong);
+                let fresh: Vec<Extra> = on_it.iter().filter(|e| !before.iter().any(|b| b.is(e) || b.place == e.place)).cloned().collect();
+                crate::extras::back(self, &fresh);
+                if ids.is_empty() {
+                    extra |= !on_it.is_empty();
+                    failed = failed.or(wrong.into_iter().next());
+                } else if d != place {
+                    // (it was a game until now)
+                    each(crate::folders::Took { place: d, ids: Vec::new(), failed: wrong.into_iter().next(), extra: true }, Vec::new());
+                }
+            }
             each(crate::folders::Took { place: p.clone(), ids, failed, extra }, new);
         }
         self.ask_about_updates();
@@ -1209,6 +1259,11 @@ impl Console {
         if self == Console::Xbox360 && !with.is_empty() {
             crate::xbox360::sort_out(self, &with.iter().map(|k| k.title_id.clone()).collect::<Vec<_>>());
         }
+    }
+
+    /// Those of these that aren't games, but discs that only install extra content for one.
+    fn installers(self, some: &mut Vec<Known>) -> Vec<PathBuf> {
+        if self == Console::Xbox360 && !some.is_empty() { crate::xbox360::installers(self, some) } else { Vec::new() }
     }
 
     /// Put a game that was found among those there are. Its id, and whether it is new. `there`: whether a game's file is.
@@ -1306,26 +1361,28 @@ impl Console {
         self.dir().join("data")
     }
 
-    /// What goes along from the console's hard disk when a game goes to another computer: files, and their places in the
-    /// data folder.
-    pub fn goes_along(self, k: &Known) -> Vec<(PathBuf, String)> {
+    /// What goes along from the console's hard disk when a game goes to another computer.
+    pub fn goes_along(self, k: &Known) -> Vec<Along> {
         let data = self.own_data();
         if !self.runner().names_folders(k) {
             return Vec::new();
         }
         let real = data.canonicalize().unwrap_or_default();
-        let mut all: Vec<(PathBuf, String)> = self.runner().goes_along(&data, k).into_iter().filter(|p| self.takes_in(p)).filter_map(|p| {
+        let whole = |(file, place): (PathBuf, String)| Along { file, place, part: None };
+        let mut all: Vec<Along> = self.runner().goes_along(&data, k).into_iter().filter(|p| self.takes_in(p)).filter_map(|p| {
             let f = data.join(&p);
             // (no link, and in no folder that is one)
             let its_own = f.canonicalize().is_ok_and(|f| f == real.join(&p) && f.is_file());
-            its_own.then(|| Some((f, p.to_str()?.to_string())))?
+            its_own.then(|| Some(whole((f, p.to_str()?.to_string()))))?
         }).collect();
         // (those that are files of the player's are installed there)
         for e in self.extras_to_start(k) {
-            if self.takes_in(Path::new(&e.place)) && !all.iter().any(|a| a.1.eq_ignore_ascii_case(&e.place)) {
+            if self.takes_in(Path::new(&e.place)) && !all.iter().any(|a| a.place.eq_ignore_ascii_case(&e.place)) {
                 match e.path.is_dir() {
-                    true => all.extend(crate::bundle::files_in(&e.path).into_iter().map(|(p, r)| (p, format!("{}/{r}", e.place)))),
-                    false => all.push((e.path, e.place)),
+                    true => all.extend(crate::bundle::files_in(&e.path).into_iter().map(|(p, r)| whole((p, format!("{}/{r}", e.place))))),
+                    // (of a disc, only what is known to lie on it in one piece)
+                    false if !e.inside.is_empty() => all.extend(e.part.map(|part| Along { file: e.path, place: e.place, part: Some(part) })),
+                    false => all.push(whole((e.path, e.place))),
                 }
             }
         }
