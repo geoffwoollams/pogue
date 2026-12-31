@@ -2729,6 +2729,9 @@ impl eframe::App for Gui {
         if self.frames == 2 {
             crate::focus::started();
         }
+        if let Some(first) = self.to_empty.take() {
+            ctx.memory_mut(|m| m.request_focus(first));
+        }
         let (inner, outer, ppp, maximized, fullscreen) = ctx.input(|i| {
             let v = i.viewport();
             (v.inner_rect, v.outer_rect, v.native_pixels_per_point, v.maximized.unwrap_or(false), v.fullscreen.unwrap_or(false))
@@ -3143,12 +3146,13 @@ impl Gui {
 
     /// The notices, floating over the foot of the library (`area`): they never move the library or the sidebar.
     fn notices(&mut self, ctx: &egui::Context, area: egui::Rect) {
+        self.notices_high = 0.0;
         if !self.has_banners() {
             return;
         }
         let width = (area.width() - 32.0).clamp(200.0, ready::CARD);
         // over the panels, under the dialogs (egui's modals and windows are in the foreground)
-        egui::Area::new(egui::Id::new("notices")).order(egui::Order::Middle)
+        let r = egui::Area::new(egui::Id::new("notices")).order(egui::Order::Middle)
             .pivot(egui::Align2::CENTER_BOTTOM).fixed_pos(egui::pos2(area.center().x, area.bottom() - 16.0))
             .show(ctx, |ui| {
                 ui.set_width(width);
@@ -3159,6 +3163,7 @@ impl Gui {
                 self.giving_ui(ui);
                 self.banners_ui(ui);
             });
+        self.notices_high = r.response.rect.height();
     }
 
     fn folder_unusable(&self) -> String {

@@ -160,16 +160,21 @@ impl Gui {
     pub(super) fn library(&mut self, ctx: &egui::Context) {
         let frame = egui::Frame::default().inner_margin(egui::Margin { left: 9, right: 1, top: 4, bottom: 4 });
         egui::CentralPanel::default().frame(frame.fill(ctx.style().visuals.panel_fill)).show(ctx, |ui| {
+            self.empty_first = None;
+            // (what floats over the foot of the library covers none of what there is to do in it)
+            let under = self.notices_high + if self.notices_high > 0.0 { 32.0 } else { 0.0 };
             if !self.rt.installed() && self.apps.is_empty() {
                 // while it downloads, the Updating popup says so
                 if self.runtime_job.is_none() {
                     ui.vertical_centered(|ui| {
-                        ui.add_space((ui.available_height() * 0.4).max(20.0));
+                        ui.add_space(((ui.available_height() - under) * 0.4).max(20.0));
                         ui.label(egui::RichText::new(t!("wine-pogue isn't installed yet.")).size(theme::LARGE));
                         if self.arcade.is_none() {
                             ui.add_space(8.0);
                             ui.label(t!("No internet here? Another computer in your home that has Pogue can give this one its games, and what they run on."));
-                            if ui.add(egui::Button::new(t!("Get it from another computer…")).min_size(egui::vec2(theme::WIDE, theme::HIGH))).clicked() {
+                            let get = ui.add(egui::Button::new(t!("Get it from another computer…")).min_size(egui::vec2(theme::WIDE, theme::HIGH)));
+                            self.empty_first = Some(get.id);
+                            if get.clicked() {
                                 self.open_family();
                             }
                         }
@@ -186,7 +191,7 @@ impl Gui {
                 if self.apps_loading {
                     ui.centered_and_justified(|ui| super::shade::turning(ui, None));
                 } else if self.apps.is_empty() || !self.looked_for() {
-                    self.empty_state(ui);
+                    self.empty_state(ui, under);
                 } else {
                     self.none_found(ui);
                 }
@@ -266,7 +271,9 @@ impl Gui {
             let text = if self.search.is_empty() { t!("There are no games of this kind here.") } else { t!("No game matches your search.") };
             ui.label(egui::RichText::new(text).size(theme::SUBTITLE));
             ui.add_space(8.0);
-            if ui.button(t!("Show all games")).clicked() {
+            let all = ui.button(t!("Show all games"));
+            self.empty_first = Some(all.id);
+            if all.clicked() {
                 self.search.clear();
                 (self.settings.filter, self.settings.filter_only) = Default::default();
                 self.settings.save();
@@ -274,7 +281,7 @@ impl Gui {
         });
     }
 
-    fn empty_state(&mut self, ui: &mut egui::Ui) {
+    fn empty_state(&mut self, ui: &mut egui::Ui, under: f32) {
         use super::Pick;
         let scan = t!("Look for UWP games already on this PC");
         // (each with what is chosen for it)
@@ -293,15 +300,21 @@ impl Gui {
         let font = egui::TextStyle::Button.resolve(ui.style());
         let widest = ways.iter().map(|(text, _)| ui.painter().layout_no_wrap(text.to_string(), font.clone(), Color32::WHITE).size().x).fold(0.0, f32::max);
         let size = egui::vec2((widest.ceil() + 2.0 * theme::BUTTON_PAD.x).max(theme::WIDE), theme::HIGH);
-        ui.vertical_centered(|ui| {
+        // (higher up where the room for it is small, and scrolled where that isn't enough)
+        let room = (ui.available_height() - under).max(120.0);
+        let above = (room - self.empty_high).clamp(12.0, 80.0);
+        egui::ScrollArea::vertical().auto_shrink([false; 2]).max_height(room).drag_to_scroll(false).show(ui, |ui| super::in_view(ui, |ui| ui.vertical_centered(|ui| {
             ui.set_max_width(ui.available_width().min(640.0));
-            ui.add_space(80.0);
+            ui.add_space(above);
+            let top = ui.cursor().min.y;
             ui.label(egui::RichText::new(t!("No games yet")).size(theme::HEADING).title());
-            ui.label(t!("Install a UWP app or game, add a Windows game, or add the UWP games already on this PC. \
+            ui.label(t!("Add games for Windows, consoles, Linux, Android and DOS, and Store (UWP) apps. \
                       Games from Steam, Lutris, Heroic and Bottles can show here too: tick them in Settings."));
             ui.add_space(16.0);
             for (text, pick) in ways {
-                if ui.add(egui::Button::new(text).min_size(size)).clicked() {
+                let r = ui.add(egui::Button::new(text).min_size(size));
+                self.empty_first.get_or_insert(r.id);
+                if r.clicked() {
                     match pick {
                         Some(p) => self.pick(p),
                         None if text == scan => self.scan_existing(),
@@ -311,7 +324,8 @@ impl Gui {
             }
             ui.add_space(10.0);
             ui.dim(t!("You can also drop a package file, a Windows installer or program, a Linux, Android or console game, a folder or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg) on this window."));
-        });
+            self.empty_high = ui.cursor().min.y - top;
+        })));
     }
 
     fn tile_color(ui: &egui::Ui, a: &App) -> Color32 {

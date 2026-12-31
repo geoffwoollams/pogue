@@ -177,6 +177,12 @@ impl Gui {
         self.scroll_to_selected = true;
     }
 
+    /// To the first button of a library that shows no games: with the next picture, or this press would go on to the one after it.
+    fn into_empty(&mut self, ctx: &egui::Context) {
+        self.to_empty = self.empty_first;
+        ctx.request_repaint();
+    }
+
     /// In the top bar the arrows go along it, left to right as it's laid out (the search's cursor first moves through
     /// its text), and Down goes back to the games. Done before egui reads the keys, whose own guess at the nearest
     /// control can land elsewhere. True when the focus is in the top bar.
@@ -226,6 +232,7 @@ impl Gui {
                 None => {
                     ctx.memory_mut(|m| m.surrender_focus(f));
                     self.back_to_games();
+                    self.into_empty(ctx);
                 }
             }
         }
@@ -381,6 +388,10 @@ impl Gui {
             self.settings.last_selected = self.selected.clone();
             self.scroll_to_selected = true;
             return;
+        }
+        // (without games the arrows are for the buttons there: from the first on, egui goes to the nearest)
+        if step.is_some() && focused.is_none() {
+            self.into_empty(ctx);
         }
         if focused.is_some() {
             return; // Enter presses the focused button
