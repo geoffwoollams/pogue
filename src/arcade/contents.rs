@@ -335,7 +335,7 @@ pub fn install(file: &Path, busy: &dyn Fn() -> bool, stop: &dyn Fn() -> bool) ->
         Ok(m) => m,
         Err(e) => return Got::Failed(crate::i18n::to_english(&e)),
     };
-    m.games.iter_mut().for_each(|g| g.saves.clear());
+    m.games.iter_mut().for_each(|g| (g.saves, g.progress) = (Vec::new(), None));
     // (never the desk's: a station has its own, brought up to date by itself)
     (m.runner, m.dosbox) = (None, None);
     let before = all();

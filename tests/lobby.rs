@@ -2543,6 +2543,109 @@ fn a_consoles_game_brings_its_saves() {
     assert!(!o.status.success() && ben.read(CARD) == "ana 3", "{o:?}");
 }
 
+/// Saves sent again before the first ones are set up: both are set up from what came for them, and what was there is kept.
+#[test]
+fn sent_again_before_it_was_set_up() {
+    if !inside("sent_again_before_it_was_set_up") {
+        return;
+    }
+    let mut net = Net::new("twice");
+    let (good, none) = (net.ps2("good"), net.dir.join("srv/none"));
+    let [ana, ben, _] = &mut net.all[..] else { unreachable!() };
+    ana.ps2_game(&good);
+    ben.called("Ben PC");
+    const CARD: &str = "ps2/data/cards/SLES-12345/card1.ps2";
+    let code = ben.home.join("code");
+    let at = code.display().to_string();
+    let (ok, said) = sent(&mut ana.with(&["--net-test-send", "Ben PC", &at, "ps2:sles-12345"], &good), ben.with(&["--net-test-receive", &at], &none).env("POGUE_TEST_TRUST", "1"), &code);
+    assert!(ok, "{said}");
+    ana.write(CARD, "ana 1");
+    ben.write(CARD, "ben 1");
+    let _ = std::fs::remove_file(&code);
+    let mut there = ben.with(&["--net-test-receive", &at], &none).env("POGUE_TEST_INSTALL_AFTER", "12").stdout(Stdio::piped()).stderr(Stdio::null()).spawn().unwrap();
+    for _ in 0..2 {
+        let o = ana.with(&["--net-test-send", "Ben PC", &at, "--saves-only", "ps2:sles-12345"], &good).output().unwrap();
+        assert!(o.status.success(), "{o:?}");
+    }
+    let came = || files(&ben.data("incoming")).iter().filter(|f| f.ends_with("card1.ps2")).count();
+    let both = came();
+    let end = Instant::now() + Duration::from_secs(40);
+    while !files(&ben.data("incoming")).is_empty() && Instant::now() < end {
+        std::thread::sleep(Duration::from_millis(200));
+    }
+    std::thread::sleep(Duration::from_millis(500));
+    let _ = there.kill();
+    let said = String::from_utf8_lossy(&there.wait_with_output().unwrap().stdout).to_string();
+    assert_eq!(both, 2, "{said}");
+    assert_eq!(said.matches("installed: Ok(\"Saves in place: Kites").count(), 2, "{said}");
+    assert_eq!(ben.read(CARD), "ana 1", "{said}");
+    assert!(files(&ben.data("save-backups")).iter().any(|f| std::fs::read_to_string(f).unwrap() == "ben 1"), "{said}");
+}
+
+/// Saves left here from a game that isn't, two of the same game at once, and a game that is running: nothing is lost, what was
+/// done is said, and the others' saves come all the same.
+#[test]
+fn saves_that_are_in_the_way() {
+    if !inside("saves_that_are_in_the_way") {
+        return;
+    }
+    let mut net = Net::new("way");
+    let (good, none) = (net.ps2("good"), net.dir.join("srv/none"));
+    let [ana, ben, cleo] = &mut net.all[..] else { unreachable!() };
+    let disc = ana.ps2_game(&good);
+    ben.called("Ben PC");
+    cleo.called("Cleo PC");
+    let card = |id: &str| format!("ps2/data/cards/{id}/card1.ps2");
+    let add = |name: &str, disc: &[u8]| {
+        let iso = ana.home.join(format!("games/{name}.iso"));
+        std::fs::write(&iso, disc).unwrap();
+        run(&mut ana.with(&["--test-ps2-add", &iso.display().to_string()], &good));
+    };
+    let send = |to: &Station, name: &str, args: &[&str]| {
+        let code = to.home.join("code");
+        let at = code.display().to_string();
+        let args: Vec<&str> = ["--net-test-send", name, &at].iter().chain(args).copied().collect();
+        let (ok, said) = sent(&mut ana.with(&args, &good), &mut to.with(&["--net-test-receive", &at], &none), &code);
+        assert!(ok, "{said}");
+        said
+    };
+    let backups = |s: &Station| files(&s.data("save-backups"));
+
+    // the same disc twice, and saves from before
+    let again = ana.home.join("games/Kites again.iso");
+    std::fs::write(&again, &disc).unwrap();
+    let mut games: serde_json::Value = serde_json::from_str(&ana.read("ps2/games.json")).unwrap();
+    games["sles-12345-2"] = games["sles-12345"].clone();
+    games["sles-12345-2"]["path"] = serde_json::json!(again);
+    ana.write("ps2/games.json", games.to_string());
+    ana.write(&card("SLES-12345"), "ana 1");
+    cleo.write(&card("SLES-12345"), "from before");
+    let said = send(cleo, "Cleo PC", &["--saves", "ps2:sles-12345", "ps2:sles-12345-2"]);
+    assert_eq!(cleo.read(&card("SLES-12345")), "ana 1", "{said}");
+    assert!(said.contains("The saves of Kites that were here before are now in "), "{said}");
+    let kept = backups(cleo);
+    assert!(kept.len() == 2 && kept.iter().all(|f| f.ends_with("cards/SLES-12345/card1.ps2") && f.components().filter(|c| c.as_os_str() == "SLES-12345").count() == 1), "{kept:?}");
+    assert!(kept.iter().any(|f| std::fs::read_to_string(f).unwrap() == "from before"), "{said}");
+
+    // the first of two is running
+    let mut other = disc.clone();
+    for (from, to) in [(&b"SLES_123.45"[..], &b"SLES_543.21"[..]), (b"SLES-12345", b"SLES-54321"), (b"Kites", b"Boats")] {
+        let i = other.windows(from.len()).position(|w| w == from).unwrap();
+        other[i..i + from.len()].copy_from_slice(to);
+    }
+    add("Boats", &other);
+    send(ben, "Ben PC", &["ps2:sles-12345", "ps2:sles-54321"]);
+    ana.write(&card("SLES-54321"), "ana's boats");
+    ben.write(&card("SLES-12345"), "ben plays");
+    let mut game = Command::new("sh").args(["-c", "sleep 60; true", "--run"]).stdout(Stdio::null()).stderr(Stdio::null()).spawn().unwrap();
+    ben.write("play/ps2:sles-12345.running", format!("pid={}\n", game.id()));
+    let said = send(ben, "Ben PC", &["--saves-only", "ps2:sles-12345", "ps2:sles-54321"]);
+    let _ = game.kill();
+    let _ = game.wait();
+    assert!(said.contains("Kites: close the game first") && said.contains("Saves in place: Boats"), "{said}");
+    assert_eq!((ben.read(&card("SLES-12345")).as_str(), ben.read(&card("SLES-54321")).as_str()), ("ben plays", "ana's boats"), "{said}");
+}
+
 /// The sender was closed on the way: the same games sent again go on from what is there, and nothing waits for the first try.
 #[test]
 fn sent_again_after_the_sender_was_closed() {

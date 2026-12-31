@@ -1482,7 +1482,7 @@ fn try_one(ctx: &Ctx, hub: &Arc<Hub>, who: &Connected, w: Wanted, transfer: &str
             if !names.is_empty() {
                 ctx.warning(cant(names));
             }
-            Ok(Received { dir: dir.into(), manifest, choice, from: who.name.clone() })
+            Ok(Received { dir: dir.into(), manifest, choice, from: who.name.clone(), active: None })
         }
         Err(receive::Stop::Cut(e)) => Err(Trouble::Away(e)),
         Err(receive::Stop::Shut(why)) => {

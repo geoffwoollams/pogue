@@ -125,8 +125,28 @@ pub fn clean_old() {
 static CANCELLED: Mutex<Vec<String>> = Mutex::new(Vec::new());
 /// Jobs waiting for their sender to come back, by transfer.
 static WAITING: Mutex<Option<HashMap<String, Sender<Session>>>> = Mutex::new(None);
-/// Transfers with a job receiving them.
+/// Transfers with a job receiving them, or setting up what came.
 static ACTIVE: Mutex<Vec<String>> = Mutex::new(Vec::new());
+
+/// A transfer's place in ACTIVE, for as long as this is there.
+#[derive(Debug)]
+pub struct Active(String);
+
+impl Active {
+    fn new(transfer: &str) -> Arc<Active> {
+        ACTIVE.lock().unwrap().push(transfer.into());
+        Arc::new(Active(transfer.into()))
+    }
+}
+
+impl Drop for Active {
+    fn drop(&mut self) {
+        let mut all = ACTIVE.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some(i) = all.iter().position(|t| *t == self.0) {
+            all.remove(i);
+        }
+    }
+}
 /// Offers being asked about (by the sender's fingerprint), and senders declined lately (fingerprint or address), and
 /// when offers came lately.
 static ASKING: Mutex<Vec<String>> = Mutex::new(Vec::new());
@@ -325,7 +345,8 @@ fn answer(s: std::net::TcpStream, id: &Identity, hub: &Arc<super::lobby::Hub>, e
         return decline(&mut ch, &t!("the transfer was cancelled"));
     }
     // a transfer cut off, from the same sender: taken up again without asking
-    if let Some(st) = stored(&offer.transfer).filter(|s| s.key == hex(&ch.remote)) {
+    let cut_off = |ch: &Channel| stored(&offer.transfer).filter(|s| s.key == hex(&ch.remote));
+    if cut_off(&ch).is_some() {
         // its job is still here: handed over once it notices the connection it had is gone
         let start = Instant::now();
         loop {
@@ -345,6 +366,9 @@ fn answer(s: std::net::TcpStream, id: &Identity, hub: &Arc<super::lobby::Hub>, e
                 ch.send_json(&Msg::Wait)?;
             }
         }
+    }
+    // (not one that was set up meanwhile)
+    if let Some(st) = cut_off(&ch) {
         let inc = check(offer, &name, trusted, &fp).map(|mut i| {
             // (as it was accepted)
             i.offer = st.offer.clone();
@@ -510,6 +534,11 @@ fn check(mut offer: Offer, name: &str, trusted: bool, fp: &str) -> Result<Incomi
     let apps = crate::apps::load(&rt).unwrap_or_default();
     let win = crate::wingames::load_all();
     let here: Vec<Option<String>> = offer.games.iter().map(|g| here_as(g, &apps, &win)).collect();
+    for (g, here) in offer.games.iter_mut().zip(&here) {
+        if g.saves > 0 && here.as_deref().is_some_and(crate::bundle::keeps_saves_elsewhere) {
+            (g.saves, g.saves_stay) = (0, "here".into());
+        }
+    }
     let saves_here = here.iter().map(|h| h.as_ref().and_then(|id| saves_newest(id, &apps))).collect();
     let icons = offer.games.iter().map(|g| icon(&g.icon)).collect();
     for g in &mut offer.games {
@@ -750,9 +779,7 @@ pub(super) fn pair_receiver(ctx: &Ctx, ch: &mut Channel, id: &Identity, code: &s
 /// was told yes already).
 pub fn run(ctx: &Ctx, id: Identity, inc: IncomingInfo, session: Session, choice: Choice, code: Option<String>) -> Result<String, String> {
     let transfer = inc.transfer.clone();
-    ACTIVE.lock().unwrap().push(transfer.clone());
-    let r = run_inner(ctx, &id, &inc, session, &choice, code);
-    ACTIVE.lock().unwrap().retain(|t| *t != transfer);
+    let r = run_inner(ctx, &id, &inc, session, &choice, code, Active::new(&transfer));
     if r.is_err() && !ctx.cancelled() && CANCELLED.lock().unwrap().contains(&transfer) {
         // (`take_over`: the new transfer says how it goes)
         ctx.ui(UiEvent::NetTakenOver);
@@ -787,7 +814,7 @@ impl Incoming {
     }
 }
 
-fn run_inner(ctx: &Ctx, id: &Identity, inc: &IncomingInfo, session: Session, choice: &Choice, code: Option<String>) -> Result<String, String> {
+fn run_inner(ctx: &Ctx, id: &Identity, inc: &IncomingInfo, session: Session, choice: &Choice, code: Option<String>, active: Arc<Active>) -> Result<String, String> {
     let Session { mut ch, hello } = session;
     let transfer = &inc.transfer;
     let dir = incoming_dir().join(transfer);
@@ -826,7 +853,7 @@ fn run_inner(ctx: &Ctx, id: &Identity, inc: &IncomingInfo, session: Session, cho
         match receive_files(ctx, &mut c, inc, choice, allowed, &dir) {
             Ok(manifest) => {
                 ctx.step(t!("Setting up what {name} sent", name = inc.name));
-                ctx.ui(UiEvent::NetReceived(Box::new(Received { dir: dir.clone(), manifest, choice: choice.clone(), from: inc.name.clone() })));
+                ctx.ui(UiEvent::NetReceived(Box::new(Received { dir: dir.clone(), manifest, choice: choice.clone(), from: inc.name.clone(), active: Some(active) })));
                 let n = choice.games.iter().filter(|(_, w)| *w == Want::All).count();
                 if n == 0 && choice.games.iter().any(|(_, w)| *w == Want::Saves) {
                     return Ok(t!("Received saves from {name}", name = inc.name));
@@ -873,6 +900,8 @@ pub struct Received {
     pub manifest: crate::bundle::Manifest,
     pub choice: Choice,
     pub from: String,
+    /// Nobody else takes the files away until they are set up.
+    pub active: Option<Arc<Active>>,
 }
 
 pub(super) enum Stop {

@@ -1023,6 +1023,7 @@ impl Gui {
         }
         self.dev_due = true;
         self.withdraw(&About::update("wine-pogue"));
+        self.withdraw(&About::update(notes::GAMES_RUN_ON));
         self.checks_handled = (false, false);
         #[cfg(feature = "dev")]
         if !self.dev_checks(asked) {

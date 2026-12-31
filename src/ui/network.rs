@@ -274,9 +274,9 @@ impl Gui {
                                         } else {
                                             ui.dim(t!("{kind}, {size}", kind, size));
                                         }
-                                        if let Some(why) = crate::bundle::why_saves_stay(&g.saves_stay) {
-                                            ui.dim(crate::i18n::tr(why));
-                                        }
+                                    }
+                                    if let Some(why) = crate::bundle::why_saves_stay(&g.saves_stay) {
+                                        ui.dim(crate::i18n::tr(why));
                                     }
                                 });
                             });

@@ -1394,7 +1394,7 @@ pub fn fetch(ctx: &Ctx, hub: &Arc<Hub>, inv: &Invitation) -> Result<String, Stri
         return Err(e);
     }
     ctx.step(t!("Setting up what {name} sent", name = inv.name));
-    ctx.ui(UiEvent::NetReceived(Box::new(Received { dir, manifest, choice, from: inv.name.clone() })));
+    ctx.ui(UiEvent::NetReceived(Box::new(Received { dir, manifest, choice, from: inv.name.clone(), active: None })));
     Ok(t!("Received {title} from {name}", title, name = inv.name))
 }
 

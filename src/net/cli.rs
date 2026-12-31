@@ -127,6 +127,8 @@ pub fn receive(args: &[String]) -> i32 {
             println!("received: {r:?}");
             if r.is_ok() {
                 if let Ok(rec) = rrx.recv_timeout(Duration::from_secs(5)) {
+                    // (as when other jobs come first)
+                    std::thread::sleep(Duration::from_secs(std::env::var("POGUE_TEST_INSTALL_AFTER").ok().and_then(|v| v.parse().ok()).unwrap_or(0)));
                     let rt = crate::runtime::Runtime::current(&crate::settings::Settings::load());
                     println!("installed: {:?}", super::receive::install(&ctx, &rt, rec));
                 }
