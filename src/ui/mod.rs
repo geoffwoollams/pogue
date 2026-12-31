@@ -3134,7 +3134,8 @@ impl Gui {
         let Some(dialog) = ctx.memory(|m| m.top_modal_layer()) else { return };
         let at = ctx.input(|i| i.pointer.interact_pos().filter(|_| i.pointer.primary_clicked()));
         let covers = |p| ctx.memory(|m| m.area_rect(dialog.id)).is_some_and(|r| r.contains(p));
-        if at.is_some_and(|p| self.arcade.is_none() && self.close_rect.contains(p) && !covers(p)) {
+        // (a list that is open over the dialog has a layer of its own; the dialog's own is everywhere, also beside it)
+        if at.is_some_and(|p| self.arcade.is_none() && self.close_rect.contains(p) && ctx.layer_id_at(p) == Some(dialog) && !covers(p)) {
             ctx.send_viewport_cmd(egui::ViewportCommand::Close);
         }
     }
