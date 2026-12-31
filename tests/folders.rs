@@ -997,7 +997,7 @@ fn dropped_archives_go_where_they_belong() {
     assert!(said.contains("Ponds is in the library") && said.contains("taken out of the disk image ponds.vhd") && !said.contains("needed any more"), "{said}");
     now(&["DOS/Ponds/RUNGAME.BAT", "DOS/Ponds/P.EXE", "DOS/Ponds/OTHER.EXE", "DOS/Ponds/ponds.chd"], "a DOS hard disk");
     let said = good(&["in/Ponds.zip"]);
-    assert!(said.contains("Ponds is in the library already") && !said.contains("needed any more"), "{said}");
+    assert!(said.contains("Ponds is in the library already") && !said.contains("needed any more") && !said.contains("taken out of"), "{said}");
     let ponds: Value = serde_json::from_slice(&std::fs::read(h.p(".local/share/pogue/windows/ponds.json")).unwrap()).unwrap();
     assert!(ponds["exe"].as_str().unwrap().ends_with("/P.EXE") && ponds["args"] == "/fast" && ponds["kind"] == "Dos", "{ponds}");
 

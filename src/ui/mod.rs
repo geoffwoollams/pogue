@@ -1536,7 +1536,10 @@ impl Gui {
                 UiEvent::Incoming(archive) => self.take_archive(archive),
                 UiEvent::Taken(archive) => self.archive_taken(archive),
                 UiEvent::Archive { archive, size: Ok(Some(size)), free } => self.ask_to_unpack(archive, size, free),
-                UiEvent::Archive { archive, size: Ok(None), .. } => self.not_ours(&archive),
+                UiEvent::Archive { archive, size: Ok(None), .. } => {
+                    let text = t!("{file} has no games in it.", file = archive.file_name().unwrap_or_default().to_string_lossy());
+                    self.banner(About::File(archive), Level::Warning, text);
+                }
                 UiEvent::Archive { archive, size: Err(why), .. } => self.banner(About::File(archive), Level::Error, why),
                 UiEvent::Looked { paths, seen } => {
                     self.looked = seen;

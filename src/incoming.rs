@@ -50,6 +50,8 @@ pub fn take(ctx: &Ctx, rt: &Runtime, next: &mut dyn FnMut() -> Option<PathBuf>, 
     // (how many there were, and those of which nothing is needed any more)
     let (mut n, mut free): (usize, Vec<String>) = Default::default();
     let mut extras: BTreeMap<&str, (Console, Vec<PathBuf>)> = BTreeMap::new();
+    // (the one that was being unpacked as the player stopped it, and where one went of which that is said by itself)
+    let (mut stopped, mut told) = (None, None);
     while let Some(p) = next() {
         // (nobody else takes what is only half there)
         let _putting = gamesdir::putting();
@@ -58,14 +60,18 @@ pub fn take(ctx: &Ctx, rt: &Runtime, next: &mut dyn FnMut() -> Option<PathBuf>, 
         n += 1;
         let put = match archives::unpack_in(ctx, &p, &base, &|from, name, cut| sort(ctx, &base, from, name, hint, &mut homes.borrow_mut()).map(|put| Put { links: put.links || cut, ..put })) {
             Ok(put) => put,
-            Err(_) if ctx.cancelled() => break,
+            Err(_) if ctx.cancelled() => {
+                stopped = Some(name);
+                break;
+            }
             Err(e) => {
                 failed.push(t!("{name}: {message}", name, message = e));
                 continue;
             }
         };
         said.extend(put.known.iter().map(|title| t!("{title} is in the library already.", title).to_string()));
-        said.extend(put.left.as_ref().map(|image| t!("The game was taken out of the disk image {image}. The image isn't kept with it, so keep the archive if you want that too.", image).to_string()));
+        // (nothing was taken out of it if the library has the game)
+        said.extend(put.left.as_ref().filter(|_| put.known.is_empty()).map(|image| t!("The game was taken out of the disk image {image}. The image isn't kept with it, so keep the archive if you want that too.", image).to_string()));
         said.extend(put.beside.iter().map(|d| t!("There are also programs in {folder}.", folder = util::short(d)).to_string()));
         if put.links {
             said.push(t!("Links in {name} that lead to somewhere else were left out.", name).to_string());
@@ -92,6 +98,7 @@ pub fn take(ctx: &Ctx, rt: &Runtime, next: &mut dyn FnMut() -> Option<PathBuf>, 
             }
             if nobodys {
                 said.push(t!("{name} went to {folder}: it isn't clear what it is for.", name, folder = util::short(&dir)).to_string());
+                told = Some(dir.clone());
             }
             places.push(dir);
         }
@@ -105,7 +112,9 @@ pub fn take(ctx: &Ctx, rt: &Runtime, next: &mut dyn FnMut() -> Option<PathBuf>, 
         files.dedup();
         said.push(c.add(ctx, &files, false).unwrap_or_else(|e| e));
     }
-    if !places.is_empty() {
+    // (one folder isn't named twice)
+    let twice = told.is_some_and(|t| places == [t]);
+    if !places.is_empty() && !twice {
         let folder = util::short(&common(&places));
         said.insert(0, match (n, free.is_empty()) {
             (1, false) => t!("It is unpacked in {folder}: the archive isn't needed any more, and can be deleted or moved.", folder),
@@ -113,12 +122,15 @@ pub fn take(ctx: &Ctx, rt: &Runtime, next: &mut dyn FnMut() -> Option<PathBuf>, 
             _ => t!("Unpacked in {folder}.", folder),
         }.to_string());
     }
-    if !free.is_empty() && (n > 1 || places.is_empty()) {
+    if !free.is_empty() && (n > 1 || places.is_empty() || twice) {
         said.push(t!("Not needed any more, and can be deleted or moved: {names}", names = some(&free)).to_string());
     }
     // (the player knows why)
     if ctx.cancelled() {
-        said.push(t!("Cancelled").to_string());
+        said.push(match stopped {
+            Some(name) if n > 1 => t!("{name}: {message}", name, message = t!("Cancelled")).to_string(),
+            _ => t!("Cancelled").to_string(),
+        });
     }
     if said.is_empty() {
         return Err(failed.join("\n"));
