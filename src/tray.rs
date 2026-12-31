@@ -199,7 +199,10 @@ impl Tray {
     pub fn new(shown: Shown, did: Sender<Did>) -> Result<Tray, String> {
         let state = Arc::new(Mutex::new(State { shown, revision: 1 }));
         let e = |e: zbus::Error| e.to_string();
-        let name = format!("org.kde.StatusNotifierItem-{}-1", std::process::id());
+        // (the window and what is left without it are one process: GNOME would take the new one's icon away with the old one's, were
+        // they called the same)
+        let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(1, |t| t.as_secs());
+        let name = format!("org.kde.StatusNotifierItem-{}-{now}", std::process::id());
         let conn = Builder::session().map_err(e)?.serve_at(ITEM_PATH, Item(did.clone(), state.clone())).map_err(e)?
             .serve_at(MENU_PATH, Menu(did, state.clone())).map_err(e)?.name(name.clone()).map_err(e)?.build().map_err(e)?;
         // (again when the panel comes back, or comes later)

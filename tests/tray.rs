@@ -483,8 +483,9 @@ fn the_icon_is_there_while_the_window_is() {
         let child = w.pogue(&[]).env("POGUE_TEST_FASTER", "1").env("LIBGL_ALWAYS_SOFTWARE", "1").env("ALL_PROXY", "http://127.0.0.1:9").spawn().unwrap();
         let pid = child.id();
         w.first = Some(child);
-        let name = format!("org.kde.StatusNotifierItem-{pid}-1");
-        let icon = || zbus::blocking::fdo::DBusProxy::new(&bus).unwrap().name_has_owner(name.as_str().try_into().unwrap()).unwrap();
+        let start = format!("org.kde.StatusNotifierItem-{pid}-");
+        let named = || zbus::blocking::fdo::DBusProxy::new(&bus).unwrap().list_names().unwrap().into_iter().map(|n| n.to_string()).find(|n| n.starts_with(&start));
+        let icon = || named().is_some();
         let window = w.window(&conn, root);
         if there {
             wait("the icon", icon);
@@ -497,6 +498,7 @@ fn the_icon_is_there_while_the_window_is() {
             c.wait().unwrap();
             continue;
         }
+        let name = named().unwrap_or_default();
         if there {
             // a click on it leaves the window as it is
             let item = zbus::blocking::Proxy::new(&bus, name.as_str(), "/StatusNotifierItem", "org.kde.StatusNotifierItem").unwrap();
@@ -512,6 +514,9 @@ fn the_icon_is_there_while_the_window_is() {
         std::thread::sleep(Duration::from_secs(1));
         assert_eq!(icon(), there);
         if there {
+            // (called the same, GNOME takes it away with the one before)
+            assert_ne!(named().unwrap(), name);
+            let name = named().unwrap();
             // "Quit" in its menu
             let menu = zbus::blocking::Proxy::new(&bus, name.as_str(), "/MenuBar", "com.canonical.dbusmenu").unwrap();
             // (it may be gone before it answers)
