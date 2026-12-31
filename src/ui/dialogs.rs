@@ -413,7 +413,7 @@ impl Gui {
                     ui.label(t!("You have {version}.", version = selfinstall::version()));
                     if let Some(body) = rel.body.as_ref().filter(|b| !b.trim().is_empty()) {
                         egui::ScrollArea::vertical().drag_to_scroll(false).max_height(220.0).show(ui, |ui| super::in_view(ui, |ui| {
-                            ui.add(egui::Label::new(body.as_str()).wrap());
+                            super::markdown::show(ui, body);
                         }));
                     }
                     theme::buttons(ui, |ui| {

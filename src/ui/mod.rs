@@ -17,6 +17,7 @@ pub(crate) mod fonts;
 mod backdrop;
 mod dialogs;
 mod library;
+mod markdown;
 pub(crate) mod mirror;
 mod pictures;
 pub(crate) mod theme;
