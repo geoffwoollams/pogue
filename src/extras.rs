@@ -135,6 +135,13 @@ mod tests {
         assert_eq!(is(&[]), [one("szbe", "SZAE", 2), one("wtsp", "WTSP", 1)]);
         assert_eq!(is(&[("gamecube", "szae"), ("gamecube", "szbe")]), [one("wtsp", "WTSP", 1)]);
         assert_eq!(is(&[("gamecube", "szbe")])[0], one("szae", "SZAE", 1));
+        // taken out, they stay out, until the player lets all come back
+        assert_eq!(entries(Console::Nintendo, &all, &Out::load().0).len(), 2);
+        put_out(Console::Nintendo, "szbe", &all[..2]);
+        assert_eq!(entries(Console::Nintendo, &all, &Out::load().0).iter().map(|g| g.id.as_str()).collect::<Vec<_>>(), ["gamecube:wtsp"]);
+        all_back();
+        assert_eq!(entries(Console::Nintendo, &all, &Out::load().0).len(), 2);
+        let _ = std::fs::remove_file(file());
         // and it can't be played
         let apps: Vec<crate::apps::App> = got.iter().map(crate::others::to_app).collect();
         assert!(apps.iter().all(|a| crate::playable::why(a) == Some(crate::playable::Why::Extras)));

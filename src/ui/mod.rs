@@ -462,6 +462,13 @@ pub struct Gui {
     grid_cols: usize,
     /// The top bar as last drawn: Down from a control in it goes back to the games.
     top_rect: egui::Rect,
+    /// Where the button that closes Pogue is.
+    close_rect: egui::Rect,
+    /// What can be pressed first in a library that shows no games, how high its page is, and how high the notices over its foot are.
+    empty_first: Option<egui::Id>,
+    to_empty: Option<egui::Id>,
+    empty_high: f32,
+    notices_high: f32,
     /// The app the sidebar shows, and when it started showing it: its content fades in.
     sidebar_for: Option<String>,
     sidebar_since: f64,
@@ -688,6 +695,11 @@ impl Gui {
             settings_step: 0,
             grid_cols: 1,
             top_rect: egui::Rect::NOTHING,
+            close_rect: egui::Rect::NOTHING,
+            empty_first: None,
+            to_empty: None,
+            empty_high: 0.0,
+            notices_high: 0.0,
             sidebar_for: None,
             sidebar_since: 0.0,
             top_items: Vec::new(),
@@ -2794,6 +2806,7 @@ impl eframe::App for Gui {
         } else {
             ctx.request_repaint();
         }
+        self.close_beside_dialog(ctx);
         if self.frames > 5 {
             self.net_poll(ctx);
             self.net_windows(ctx);
@@ -2911,6 +2924,7 @@ impl Gui {
                     if self.arcade.is_none() {
                         let r = close_button(ui, t!("Close Pogue"));
                         item(&r);
+                        self.close_rect = r.rect;
                         if r.clicked() {
                             ui.ctx().send_viewport_cmd(egui::ViewportCommand::Close);
                         }
@@ -3106,6 +3120,16 @@ impl Gui {
         }
         items.sort_by(|a, b| a.0.total_cmp(&b.0));
         self.top_items = items.into_iter().map(|(_, id)| id).collect();
+    }
+
+    /// A dialog takes every click beside it, but the window can still be closed, as with the desktop's own way.
+    fn close_beside_dialog(&self, ctx: &egui::Context) {
+        let Some(dialog) = ctx.memory(|m| m.top_modal_layer()) else { return };
+        let at = ctx.input(|i| i.pointer.interact_pos().filter(|_| i.pointer.primary_clicked()));
+        let covers = |p| ctx.memory(|m| m.area_rect(dialog.id)).is_some_and(|r| r.contains(p));
+        if at.is_some_and(|p| self.arcade.is_none() && self.close_rect.contains(p) && !covers(p)) {
+            ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+        }
     }
 
     /// Anything to show under the top bar (what banners_ui shows).

@@ -2,29 +2,50 @@
 //! (removal.rs), all off when it opens.
 use super::{Dim, Gui};
 use crate::apps::App;
-use crate::removal::{self, Choice, Kind, Offer, Ticked};
+use crate::removal::{self, Choice, Kind, Offer, Ticked, Why};
 use crate::util;
 use eframe::egui::{self, RichText};
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
 
 pub struct Boxes {
     pub ticked: Ticked,
     /// What each would take: looked for in the background as the window opens.
     offer: Arc<Mutex<Option<Offer>>>,
+    look: Arc<dyn Fn() + Send + Sync>,
+    looked: Instant,
 }
 
 impl Boxes {
     /// `slot`: only this version of a Store app.
     pub fn new(gui: &Gui, app: &App, slot: Option<&str>) -> Boxes {
         let offer: Arc<Mutex<Option<Offer>>> = Default::default();
-        let (to, wake, app, slot) = (offer.clone(), gui.wake(), app.clone(), slot.map(str::to_string));
-        std::thread::spawn(move || {
-            let found = removal::offer(&app, slot.as_deref());
-            *to.lock().unwrap() = Some(found);
-            wake();
+        let (to, wake, app, slot) = (offer.clone(), Arc::new(gui.wake()), app.clone(), slot.map(str::to_string));
+        let look = Arc::new(move || {
+            let (to, wake, app, slot) = (to.clone(), wake.clone(), app.clone(), slot.clone());
+            std::thread::spawn(move || {
+                let found = removal::offer(&app, slot.as_deref());
+                *to.lock().unwrap() = Some(found);
+                wake();
+            });
         });
-        Boxes { ticked: Ticked::default(), offer }
+        look();
+        Boxes { ticked: Ticked::default(), offer, look, looked: Instant::now() }
+    }
+
+    /// Files that weren't there may be back, as when their disk is plugged in while the window is open.
+    fn look_again(&mut self, ctx: &egui::Context) {
+        const EVERY: Duration = Duration::from_secs(3);
+        let gone = self.offer.lock().unwrap().as_ref().is_some_and(|o| [&o.files, &o.saves, &o.extras].iter().any(|c| c.why == Some(Why::Gone)));
+        if !gone {
+            return;
+        }
+        if self.looked.elapsed() >= EVERY {
+            self.looked = Instant::now();
+            (self.look)();
+        }
+        ctx.request_repaint_after(EVERY);
     }
 }
 
@@ -91,6 +112,7 @@ fn about(ui: &mut egui::Ui, c: &Choice, title: &str, what: &str) {
 impl Gui {
     /// `saves`: what the second box says.
     pub(super) fn removal_boxes(&mut self, ui: &mut egui::Ui, title: &str, boxes: &mut Boxes, saves: &str) {
+        boxes.look_again(ui.ctx());
         let offer = boxes.offer.lock().unwrap().clone();
         let there = offer.is_some();
         let o = offer.unwrap_or_default();
