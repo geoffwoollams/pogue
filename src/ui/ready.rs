@@ -558,6 +558,10 @@ impl Gui {
     /// What a tile says once nothing is left to do for it, or when that failed.
     fn word(&self, k: Kind, now: &Now) -> &'static str {
         if matches!(now, Now::Failed(_)) {
+            // (wine-pogue is there, and what isn't is only some of what it can use)
+            if k == Kind::Windows && self.ready.showing && !self.ready.updating && self.rt.installed() {
+                return t!("Not complete");
+            }
             return if self.ready.showing && !self.ready.updating { t!("Not downloaded") } else { t!("Not updated") };
         }
         if self.ready.showing && !self.ready.updating {
@@ -1033,6 +1037,7 @@ fn tile(ui: &mut egui::Ui, kind: Kind, now: &Now, word: &str, width: f32, low: b
     let hover = match now {
         Now::Busy(_, step) => step.as_str(),
         Now::Available => t!("Click to update"),
+        Now::Failed(why) | Now::Again(why) if super::notes::is_offline(why) => super::notes::offline(),
         Now::Failed(why) | Now::Again(why) | Now::Never(why) | Now::Needs(why) => why.as_str(),
         _ => "",
     };

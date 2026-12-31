@@ -77,6 +77,19 @@ pub(super) fn updates_shown(all: &mut Vec<Banner>) {
     all.retain(|b| !matches!(&b.about, About::Update(what) if what != "Pogue"));
 }
 
+/// Whether a job failed because nothing could be reached: as ureq says it, with the address and the system's own words.
+pub(super) fn is_offline(why: &str) -> bool {
+    ["Dns Failed", "Connection Failed", "Network Error"].iter().any(|w| why.contains(w))
+}
+pub(super) fn offline() -> &'static str {
+    t!("Where it is downloaded from can't be reached. Is this computer connected to the internet?")
+}
+
+/// What a notice says of a job that failed. (All of it is in the job's output.)
+pub(super) fn failed(title: &str, e: &str) -> String {
+    t!("{title} failed: {e}", title, e = if is_offline(e) { offline() } else { e }).into()
+}
+
 #[cfg(test)]
 mod tests {
     use super::super::Level;
@@ -113,6 +126,13 @@ mod tests {
         assert_eq!(texts(&all), ["not saved"]);
         withdraw(&mut all, &About::Game("a".into()));
         assert_eq!(all.len(), 1);
+    }
+
+    #[test]
+    fn without_internet_it_is_said_plainly() {
+        let said = failed("Getting ready", "couldn't download runtime: download failed: example.com: a.tar.xz: Dns Failed: resolve dns name 'example.com:443': failed to lookup address");
+        assert!(said.starts_with("Getting ready failed: ") && said.contains("connected to the internet") && !said.contains("Dns"), "{said}");
+        assert_eq!(failed("Getting ready", "the disk is full"), "Getting ready failed: the disk is full");
     }
 
     #[test]

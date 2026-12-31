@@ -1617,7 +1617,7 @@ impl Gui {
                     }
                     // (whatever it was tried with, it is about the same)
                     let about = if wine { About::update("wine-pogue") } else { About::Job(title.clone()) };
-                    let mut b = Banner::new(about, Level::Error, t!("{title} failed: {e}", title = crate::i18n::tr(&title), e), more);
+                    let mut b = Banner::new(about, Level::Error, notes::failed(crate::i18n::tr(&title), e), more);
                     b.output = id;
                     notes::put(&mut self.banners, b);
                 }
