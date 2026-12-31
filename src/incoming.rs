@@ -528,8 +528,8 @@ fn settle(ctx: &Ctx, from: &Path, home: &Path, title: &str, name: &str, one: boo
     let title = if taken { format!("{title} game") } else { title };
     // (another edition of a game there is called as its archive: "Kites (French)" says more than "Kites (2)")
     let edition = Some(folder_name(name, "")).filter(|n| one && n.len() > title.len() && wingames::title_from_folder(n.as_ref()) == title);
-    let there = (1u32..).map(|n| home.join(numbered(&title, n))).take_while(|d| d.symlink_metadata().is_ok());
-    if let Some(there) = there.chain(edition.iter().map(|e| home.join(e))).find(|d| same(ctx, from, d)) {
+    let there = |t: &String| (1u32..).map(|n| home.join(numbered(t, n))).take_while(|d| d.symlink_metadata().is_ok()).find(|d| same(ctx, from, d));
+    if let Some(there) = there(&title).or_else(|| there(edition.as_ref()?)) {
         return Ok((there, false));
     }
     if ctx.cancelled() {

@@ -1051,6 +1051,12 @@ fn dropped_archives_go_where_they_belong() {
     now(&["Windows/Gulls/gulls.exe", "Windows/Gulls/gulls.txt", "Windows/Gulls (French)/gulls.exe", "Windows/Gulls (French)/gulls.txt"], "two editions");
     assert!(good(&["in/Gulls (French).zip"]).contains("library already"));
     now(&[], "two editions again");
+    // a third by the same name gets a number, and is known again too
+    h.put("in/Gulls (French).zip", &zip_of(&[("gulls.exe", &exe("PE")), ("gulls.txt", b"qc")]));
+    good(&["in/Gulls (French).zip"]);
+    now(&["Windows/Gulls (French) (2)/gulls.exe", "Windows/Gulls (French) (2)/gulls.txt"], "another by that name");
+    assert!(good(&["in/Gulls (French).zip"]).contains("library already"));
+    now(&[], "another by that name again");
 
     // programs beside a console's game of which none is clear are named, and come by themselves if the game is there
     let more = ("More/one.exe", exe("PE"));

@@ -1567,6 +1567,7 @@ impl Gui {
                 UiEvent::Renamed { name, title } => {
                     self.state.renamed.insert(name, title);
                     self.state.save();
+                    self.rebuild_apps();
                 }
                 UiEvent::ExportedAppx(p) => {
                     let dir = p.parent().map(Path::to_path_buf).unwrap_or_default();

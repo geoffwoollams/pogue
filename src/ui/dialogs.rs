@@ -373,11 +373,13 @@ impl Gui {
                             let t = text.trim().to_string();
                             if t.is_empty() { self.state.renamed.remove(&name); } else { self.state.renamed.insert(name.clone(), t); }
                             self.state.save();
+                            self.rebuild_apps();
                             return Outcome::Close;
                         }
                         if ui.button(t!("Use the app's own name")).clicked() {
                             self.state.renamed.remove(&name);
                             self.state.save();
+                            self.rebuild_apps();
                             return Outcome::Close;
                         }
                         if ui.button(t!("Cancel")).clicked() { Outcome::Close } else { Outcome::Keep }
