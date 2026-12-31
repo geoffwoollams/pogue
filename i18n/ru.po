@@ -7181,10 +7181,6 @@ msgstr "Изображение заполняет экран при любых �
 msgid "The problem report is on the clipboard."
 msgstr "Отчёт о проблеме скопирован в буфер обмена."
 
-#: src/ui/network.rs:434
-msgid "The saves Pogue finds for each game (a Store app's, and folders named after a Windows game in its Documents and AppData). DOS and Windows 3.x games keep theirs in their own folder, which always goes."
-msgstr "Сохранения, которые Pogue находит для каждой игры (у приложения Store — его собственные, у игры Windows — папки с её названием в Documents и AppData). Игры DOS и Windows 3.x хранят свои в собственной папке, которая отправляется всегда."
-
 #: src/ui/history.rs:95
 msgid "The saves couldn't be put back: {why}"
 msgstr "Не удалось вернуть сохранения: {why}"
@@ -11813,3 +11809,30 @@ msgstr "Не удалось установить {name}"
 
 msgid "{title} wasn't updated"
 msgstr "Не удалось обновить {title}"
+
+msgid "The saves Pogue finds for each game: a Store app's, folders named after a Windows game in its Documents and AppData, and a console game's with its save states. DOS and Windows 3.x games keep theirs in their own folder, which always goes."
+msgstr "Сохранения, которые Pogue находит для каждой игры: у приложения Store — его собственные, у игры Windows — папки с её названием в Documents и AppData, у консольной игры — её сохранения вместе с сохранёнными состояниями. Игры DOS и Windows 3.x хранят свои в собственной папке, которая отправляется всегда."
+
+msgid "Its saves aren't sent: they are on the memory card that all games share."
+msgstr "Сохранения этой игры не отправляются: они на карте памяти, общей для всех игр."
+
+msgid "Its saves aren't sent: Pogue can't move them to another computer."
+msgstr "Сохранения этой игры не отправляются: Pogue не может перенести их на другой компьютер."
+
+msgid "{title}'s save states were left out: they need the version of the {console} runner that they were made with"
+msgstr "{title}: сохранённые состояния пропущены, для них нужна та версия раннера {console}, в которой они созданы"
+
+msgid "{title} uses the memory card that all games share here. The saves that came are on its own card: choose that in the game's options."
+msgstr "{title} использует здесь карту памяти, общую для всех игр. Полученные сохранения — на собственной карте игры: выберите её в параметрах игры."
+
+msgid "{name}'s Pogue can't take the saves of consoles' games: update it"
+msgstr "Pogue на {name} не может принять сохранения консольных игр: обновите его"
+
+msgid "Received saves from {name}"
+msgstr "Получены сохранения с {name}"
+
+msgid "Sent saves to {name}"
+msgstr "Сохранения отправлены на {name}"
+
+msgid "Saves in place: {titles}"
+msgstr "Сохранения на месте: {titles}"

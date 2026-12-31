@@ -7131,10 +7131,6 @@ msgstr "화면 비율과 관계없이 화면 전체를 채웁니다."
 msgid "The problem report is on the clipboard."
 msgstr "문제 보고서를 클립보드에 복사했습니다."
 
-#: src/ui/network.rs:434
-msgid "The saves Pogue finds for each game (a Store app's, and folders named after a Windows game in its Documents and AppData). DOS and Windows 3.x games keep theirs in their own folder, which always goes."
-msgstr "Pogue가 게임마다 찾은 저장 데이터(스토어 앱의 저장 데이터, 그리고 Documents와 AppData에 있는 Windows 게임 이름의 폴더). DOS와 Windows 3.x 게임은 저장 데이터를 게임 폴더 안에 두므로 항상 함께 보내집니다."
-
 #: src/ui/history.rs:95
 msgid "The saves couldn't be put back: {why}"
 msgstr "저장 데이터를 되돌리지 못했습니다: {why}"
@@ -11681,3 +11677,30 @@ msgstr "{name}이(가) 설치되지 않았습니다"
 
 msgid "{title} wasn't updated"
 msgstr "{title}이(가) 업데이트되지 않았습니다"
+
+msgid "The saves Pogue finds for each game: a Store app's, folders named after a Windows game in its Documents and AppData, and a console game's with its save states. DOS and Windows 3.x games keep theirs in their own folder, which always goes."
+msgstr "Pogue가 게임마다 찾은 저장 데이터: 스토어 앱의 저장 데이터, Documents와 AppData에 있는 Windows 게임 이름의 폴더, 콘솔 게임의 저장 데이터와 저장된 상태. DOS와 Windows 3.x 게임은 저장 데이터를 게임 폴더 안에 두므로 항상 함께 보내집니다."
+
+msgid "Its saves aren't sent: they are on the memory card that all games share."
+msgstr "저장 데이터는 보내지 않습니다: 모든 게임이 공유하는 메모리 카드에 있습니다."
+
+msgid "Its saves aren't sent: Pogue can't move them to another computer."
+msgstr "저장 데이터는 보내지 않습니다: Pogue가 다른 컴퓨터로 옮길 수 없습니다."
+
+msgid "{title}'s save states were left out: they need the version of the {console} runner that they were made with"
+msgstr "{title}의 저장된 상태는 제외했습니다: 만들 때와 같은 버전의 {console} 러너가 필요합니다"
+
+msgid "{title} uses the memory card that all games share here. The saves that came are on its own card: choose that in the game's options."
+msgstr "여기서 {title}은(는) 모든 게임이 공유하는 메모리 카드를 사용합니다. 받은 저장 데이터는 이 게임 전용 카드에 있습니다. 게임 옵션에서 그 카드를 선택하세요."
+
+msgid "{name}'s Pogue can't take the saves of consoles' games: update it"
+msgstr "{name}의 Pogue는 콘솔 게임의 저장 데이터를 받을 수 없습니다. 업데이트하세요"
+
+msgid "Received saves from {name}"
+msgstr "{name}에서 저장 데이터를 받았습니다"
+
+msgid "Sent saves to {name}"
+msgstr "{name}에 저장 데이터를 보냈습니다"
+
+msgid "Saves in place: {titles}"
+msgstr "저장 데이터를 넣었습니다: {titles}"

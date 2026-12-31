@@ -446,6 +446,9 @@ fn saves_newest(id: &str, apps: &[crate::apps::App]) -> Option<u64> {
         let n = crate::saves::find(&w).iter().map(|s| crate::saves::size_and_newest(&s.path).1).max()?;
         return (n > 0).then_some(n);
     }
+    if let Some((c, id)) = id.split_once(':').and_then(|(s, id)| Some((Console::of(crate::others::Source::from_key(s)?)?, id))) {
+        return crate::bundle::newest_progress(c, id);
+    }
     let a = apps.iter().find(|a| a.id() == id)?;
     let (size, newest) = crate::saves::size_and_newest(&a.data_dir);
     (size > 0).then_some(newest)
@@ -808,7 +811,10 @@ fn run_inner(ctx: &Ctx, id: &Identity, inc: &IncomingInfo, session: Session, cho
             Ok(manifest) => {
                 ctx.step(t!("Setting up what {name} sent", name = inc.name));
                 ctx.ui(UiEvent::NetReceived(Box::new(Received { dir: dir.clone(), manifest, choice: choice.clone(), from: inc.name.clone() })));
-                let n = choice.games.iter().filter(|(_, w)| *w != Want::None).count();
+                let n = choice.games.iter().filter(|(_, w)| *w == Want::All).count();
+                if n == 0 && choice.games.iter().any(|(_, w)| *w == Want::Saves) {
+                    return Ok(t!("Received saves from {name}", name = inc.name));
+                }
                 return Ok(tn!(n, "Received {n} game from {name}", "Received {n} games from {name}", name = inc.name));
             }
             Err(Stop::Fatal(e)) => {

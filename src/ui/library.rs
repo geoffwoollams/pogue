@@ -578,7 +578,7 @@ impl Gui {
                     self.ask_send(ids.clone(), false);
                     ui.close_menu();
                 }
-                let with_saves = sendable && ids.iter().all(|id| self.apps.iter().any(|a| a.id() == *id && crate::bundle::can_bundle(a)));
+                let with_saves = sendable && ids.iter().all(|id| self.apps.iter().any(|a| a.id() == *id && crate::bundle::has_saves_to_send(a)));
                 if with_saves && ui.button(t!("Send saves to another Pogue…")).clicked() {
                     self.ask_send(ids, true);
                     ui.close_menu();

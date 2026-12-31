@@ -292,7 +292,7 @@ fn title_of(id: &str) -> String {
 /// What the games of a console share goes by its name and this.
 const SHARED: &str = ":+shared";
 
-fn version_of(c: Console) -> String {
+pub(crate) fn version_of(c: Console) -> String {
     Installed::load(c.dir()).parts.get(crate::consoles::RUNTIME).map(|p| p.version.clone()).unwrap_or_default()
 }
 
@@ -345,7 +345,7 @@ fn same(a: &Path, b: &Path) -> bool {
 }
 
 /// The folders and files of a console game's progress in a data folder, its saved states among them.
-fn units(c: Console, data: &Path, k: &Known) -> Vec<String> {
+pub(crate) fn units(c: Console, data: &Path, k: &Known) -> Vec<String> {
     let r = c.runner();
     if !r.names_folders(k) {
         return Vec::new();

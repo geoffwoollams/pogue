@@ -232,7 +232,7 @@ msgstr ""
 msgid "A file"
 msgstr ""
 
-#: src/ui/network.rs:591
+#: src/ui/network.rs:601
 msgid "A game is a program that somebody else gives you: it can do on this computer what you can."
 msgstr ""
 
@@ -338,7 +338,7 @@ msgstr ""
 msgid "Accented letters and other alphabets take more room, so fewer of them fit."
 msgstr ""
 
-#: src/ui/network.rs:324
+#: src/ui/network.rs:327
 msgid "Accept {n} game ({size})"
 msgid_plural "Accept {n} games ({size})"
 msgstr[0] ""
@@ -433,7 +433,7 @@ msgid "Add it to the login screen…"
 msgstr ""
 
 #: src/ui/bundle.rs:103
-#: src/ui/network.rs:305
+#: src/ui/network.rs:308
 #: src/ui/windows.rs:419
 msgid "Add launchers to the applications menu"
 msgstr ""
@@ -651,7 +651,7 @@ msgstr ""
 msgid "Always hidden"
 msgstr ""
 
-#: src/ui/network.rs:308
+#: src/ui/network.rs:311
 msgid "Always trust this computer (no code next time)"
 msgstr ""
 
@@ -822,7 +822,7 @@ msgstr ""
 msgid "As fast as this computer can emulate: for late DOS games (Quake, Duke Nukem 3D)"
 msgstr ""
 
-#: src/ui/network.rs:536
+#: src/ui/network.rs:546
 msgid "As for all games ({level})"
 msgstr ""
 
@@ -1074,8 +1074,8 @@ msgstr ""
 #: src/ui/mod.rs:3234
 #: src/ui/nearby.rs:698
 #: src/ui/nearby.rs:769
-#: src/ui/network.rs:396
-#: src/ui/network.rs:458
+#: src/ui/network.rs:399
+#: src/ui/network.rs:468
 #: src/ui/runners.rs:123
 #: src/ui/theme.rs:472
 #: src/ui/windows.rs:250
@@ -1097,13 +1097,13 @@ msgstr ""
 #: src/net/family.rs:1319
 #: src/net/family.rs:1458
 #: src/net/lobby.rs:1352
-#: src/net/receive.rs:801
-#: src/net/receive.rs:872
-#: src/net/receive.rs:940
-#: src/net/send.rs:170
-#: src/net/send.rs:206
-#: src/net/send.rs:328
-#: src/net/send.rs:555
+#: src/net/receive.rs:804
+#: src/net/receive.rs:878
+#: src/net/receive.rs:946
+#: src/net/send.rs:173
+#: src/net/send.rs:209
+#: src/net/send.rs:332
+#: src/net/send.rs:570
 #: src/ui/folders.rs:323
 msgid "Cancelled"
 msgstr ""
@@ -1149,7 +1149,7 @@ msgid "Changes to this game made by its players. They count from its next start.
 msgstr ""
 
 #: src/ui/folders.rs:442
-#: src/ui/network.rs:300
+#: src/ui/network.rs:303
 msgid "Change…"
 msgstr ""
 
@@ -1477,7 +1477,7 @@ msgstr ""
 msgid "Colours"
 msgstr ""
 
-#: src/ui/network.rs:575
+#: src/ui/network.rs:585
 msgid "Comes along, as it is missing here:"
 msgstr ""
 
@@ -1519,13 +1519,13 @@ msgstr ""
 #: src/net/family.rs:435
 #: src/net/family.rs:1323
 #: src/net/lobby.rs:1348
-#: src/net/send.rs:482
+#: src/net/send.rs:486
 msgid "Connecting to {name}"
 msgstr ""
 
 #: src/net/family.rs:1358
 #: src/net/lobby.rs:1373
-#: src/net/send.rs:549
+#: src/net/send.rs:564
 msgid "Connecting to {name} again"
 msgstr ""
 
@@ -1755,7 +1755,7 @@ msgstr ""
 msgid "DOS and old Windows"
 msgstr ""
 
-#: src/bundle.rs:164
+#: src/bundle.rs:178
 #: src/wingames.rs:109
 msgid "DOS game"
 msgstr ""
@@ -1780,7 +1780,7 @@ msgstr ""
 msgid "Dark"
 msgstr ""
 
-#: src/ui/network.rs:350
+#: src/ui/network.rs:353
 msgid "Decline"
 msgstr ""
 
@@ -1793,7 +1793,7 @@ msgstr ""
 msgid "Default (the manifest's)"
 msgstr ""
 
-#: src/ui/network.rs:545
+#: src/ui/network.rs:555
 #: src/ui/sidebar.rs:639
 msgid "Default ({program})"
 msgstr ""
@@ -1993,7 +1993,7 @@ msgstr ""
 msgid "Each comes with its name, pictures, options and controller layout as it was set up. Games installed in Wine go back into Pogue's own prefix; the others into a folder of their own in {folder}."
 msgstr ""
 
-#: src/ui/network.rs:488
+#: src/ui/network.rs:498
 msgid "Each file that Pogue and the games need is downloaded from the internet once, and then passed on between the computers here. Your games, saves, settings and BIOS files are never passed on this way."
 msgstr ""
 
@@ -2335,7 +2335,7 @@ msgstr ""
 msgid "For games from 1992 on, and most DOS/4GW games"
 msgstr ""
 
-#: src/ui/network.rs:471
+#: src/ui/network.rs:481
 msgid "For games from their next start; a game's options can say otherwise. Pogue's own downloads, updates and sharing go on as usual."
 msgstr ""
 
@@ -2448,7 +2448,7 @@ msgstr ""
 msgid "GNOME's file manager needs one change for this that only an administrator can make. Your desktop asks for your password then; Pogue never sees it."
 msgstr ""
 
-#: src/bundle.rs:161
+#: src/bundle.rs:175
 #: src/ui/dialogs.rs:614
 #: src/ui/windows.rs:76
 msgid "Game"
@@ -2564,7 +2564,7 @@ msgstr ""
 msgid "Games from {name}"
 msgstr ""
 
-#: src/ui/network.rs:299
+#: src/ui/network.rs:302
 msgid "Games go into {folder}"
 msgstr ""
 
@@ -2593,7 +2593,7 @@ msgstr ""
 msgid "Games start full screen: this starts it in a window instead. Its title bar's button switches either way."
 msgstr ""
 
-#: src/ui/network.rs:473
+#: src/ui/network.rs:483
 msgid "Games that Steam or another launcher starts can't be limited. Pogue asks before it starts one."
 msgstr ""
 
@@ -2625,9 +2625,9 @@ msgstr ""
 msgid "Games you receive go here. It has a folder for each console: games you put there are added to the library. Changing it doesn't move anything."
 msgstr ""
 
-#: src/bundle.rs:673
-#: src/net/send.rs:485
-#: src/net/send.rs:517
+#: src/bundle.rs:722
+#: src/net/send.rs:489
+#: src/net/send.rs:532
 msgid "Gathering the games' files"
 msgstr ""
 
@@ -3002,7 +3002,7 @@ msgid "In a window"
 msgstr ""
 
 #: src/net/family.rs:534
-#: src/net/send.rs:478
+#: src/net/send.rs:482
 msgid "In arcade mode games come and go through the owner's desk only."
 msgstr ""
 
@@ -3026,7 +3026,7 @@ msgstr ""
 msgid "In its options in Pogue you can let it start all the same."
 msgstr ""
 
-#: src/net/receive.rs:1043
+#: src/net/receive.rs:1049
 msgid "In place now: {what}"
 msgstr ""
 
@@ -3253,7 +3253,7 @@ msgstr ""
 msgid "It is added to your account."
 msgstr ""
 
-#: src/bundle.rs:289
+#: src/bundle.rs:336
 msgid "It is installed on the console, and only games on a disc or in a file can be sent"
 msgstr ""
 
@@ -3285,7 +3285,7 @@ msgstr ""
 msgid "It needs KWin or Mutter, and neither is on this computer. KDE Plasma brings KWin; on GNOME, install the package called mutter."
 msgstr ""
 
-#: src/bundle.rs:284
+#: src/bundle.rs:331
 msgid "It needs the licence or key it has on this computer, which isn't sent"
 msgstr ""
 
@@ -3321,7 +3321,7 @@ msgstr ""
 msgid "It was locked from the desk."
 msgstr ""
 
-#: src/ui/network.rs:514
+#: src/ui/network.rs:524
 msgid "It will need a code again next time it sends"
 msgstr ""
 
@@ -3416,6 +3416,14 @@ msgstr ""
 msgid "Its saves are kept, and are there again once you install it again."
 msgstr ""
 
+#: src/bundle.rs:227
+msgid "Its saves aren't sent: Pogue can't move them to another computer."
+msgstr ""
+
+#: src/bundle.rs:226
+msgid "Its saves aren't sent: they are on the memory card that all games share."
+msgstr ""
+
 #: src/ui/windows.rs:533
 msgid "Its setup disk: its files are copied into one folder on a new C: drive, and its Setup runs from there in DOSBox-X when you start it, without swapping disks."
 msgid_plural "Its {n} setup disks: their files are copied into one folder on a new C: drive, and its Setup runs from there in DOSBox-X when you start it, without swapping disks."
@@ -3491,11 +3499,11 @@ msgstr ""
 msgid "Keep running when closed"
 msgstr ""
 
-#: src/ui/network.rs:293
+#: src/ui/network.rs:296
 msgid "Keep the newer of each file"
 msgstr ""
 
-#: src/ui/network.rs:294
+#: src/ui/network.rs:297
 msgid "Keep the ones here"
 msgstr ""
 
@@ -3677,7 +3685,7 @@ msgstr ""
 msgid "Let its files be modded"
 msgstr ""
 
-#: src/ui/network.rs:481
+#: src/ui/network.rs:491
 msgid "Let other Pogues on this network find me"
 msgstr ""
 
@@ -3876,7 +3884,7 @@ msgstr ""
 #: src/net/source/together.rs:196
 #: src/net/source/together.rs:251
 #: src/ui/family.rs:351
-#: src/ui/network.rs:421
+#: src/ui/network.rs:424
 msgid "Looking for other Pogues on this network…"
 msgstr ""
 
@@ -4149,7 +4157,7 @@ msgstr[1] ""
 msgid "Network"
 msgstr ""
 
-#: src/ui/network.rs:464
+#: src/ui/network.rs:474
 msgid "Network for games"
 msgstr ""
 
@@ -4349,7 +4357,7 @@ msgstr ""
 msgid "None of your apps declares file types or links."
 msgstr ""
 
-#: src/ui/network.rs:507
+#: src/ui/network.rs:517
 msgid "None yet. A computer is trusted when you tick \"Always trust this computer\" while accepting from it."
 msgstr ""
 
@@ -4419,7 +4427,7 @@ msgid "Not ready yet"
 msgstr ""
 
 #: src/net/family.rs:1448
-#: src/ui/network.rs:587
+#: src/ui/network.rs:597
 msgid "Not taken from {name}, as it isn't what its makers publish: {what}. Pogue downloads it itself."
 msgstr ""
 
@@ -4451,7 +4459,7 @@ msgstr ""
 msgid "Nothing came from {name}: there is nothing in it that this computer can use now."
 msgstr ""
 
-#: src/ui/network.rs:493
+#: src/ui/network.rs:503
 msgid "Nothing is shared while other Pogues can't find this one."
 msgstr ""
 
@@ -4659,7 +4667,7 @@ msgstr ""
 msgid "Only games I don't have"
 msgstr ""
 
-#: src/bundle.rs:749
+#: src/bundle.rs:798
 msgid "Only games set up in Pogue itself can be sent"
 msgstr ""
 
@@ -4824,7 +4832,7 @@ msgstr ""
 msgid "Other Android games that may not use the internet couldn't be kept from it, so this game wasn't started: {e}"
 msgstr ""
 
-#: src/ui/network.rs:482
+#: src/ui/network.rs:492
 msgid "Other Pogues on this network see this computer by its name and can offer it games and saves. Nothing comes without you accepting it here."
 msgstr ""
 
@@ -4901,7 +4909,7 @@ msgid "Package folder missing"
 msgstr ""
 
 #: src/appx.rs:200
-#: src/bundle.rs:694
+#: src/bundle.rs:743
 msgid "Packing"
 msgstr ""
 
@@ -4926,7 +4934,7 @@ msgstr ""
 msgid "Page Up"
 msgstr ""
 
-#: src/ui/network.rs:392
+#: src/ui/network.rs:395
 msgid "Pair"
 msgstr ""
 
@@ -4934,7 +4942,7 @@ msgstr ""
 msgid "Pair with the control app…"
 msgstr ""
 
-#: src/ui/network.rs:375
+#: src/ui/network.rs:378
 msgid "Pair with {name}"
 msgstr ""
 
@@ -5216,7 +5224,7 @@ msgstr ""
 msgid "Pogue can show you who else is there and what they play, invite them to a game, and send it to those who don't have it."
 msgstr ""
 
-#: src/ui/network.rs:583
+#: src/ui/network.rs:593
 msgid "Pogue can't check this at the moment, as it needs the internet for that: {what}. Take it only if you trust {name}."
 msgstr ""
 
@@ -5294,7 +5302,7 @@ msgstr ""
 msgid "Pogue normally compares what games run on with the lists of those who make it. Without the internet it can't do that for these:"
 msgstr ""
 
-#: src/bundle.rs:293
+#: src/bundle.rs:340
 msgid "Pogue only knows its program: add the game's whole folder, and it can be sent"
 msgstr ""
 
@@ -5335,7 +5343,7 @@ msgstr ""
 msgid "Pogue {version} · {wine}"
 msgstr ""
 
-#: src/ui/network.rs:432
+#: src/ui/network.rs:435
 msgid "Pogue {version}, ID {id}"
 msgstr ""
 
@@ -5437,9 +5445,10 @@ msgid "Putting DXVK and vkd3d-proton (Direct3D 10 to 12 on Vulkan) in the prefix
 msgstr ""
 
 #: src/android.rs:1278
-#: src/bundle.rs:1461
-#: src/bundle.rs:1522
-#: src/bundle.rs:1566
+#: src/bundle.rs:1064
+#: src/bundle.rs:1630
+#: src/bundle.rs:1693
+#: src/bundle.rs:1737
 msgid "Putting back {title}'s saves"
 msgstr ""
 
@@ -5574,8 +5583,12 @@ msgstr ""
 msgid "Received from {name}, and put in place next"
 msgstr ""
 
+#: src/net/receive.rs:816
+msgid "Received saves from {name}"
+msgstr ""
+
 #: src/net/family.rs:1258
-#: src/net/receive.rs:812
+#: src/net/receive.rs:818
 msgid "Received {n} game from {name}"
 msgid_plural "Received {n} games from {name}"
 msgstr[0] ""
@@ -5585,13 +5598,13 @@ msgstr[1] ""
 msgid "Received {title} from {name}"
 msgstr ""
 
-#: src/net/receive.rs:890
+#: src/net/receive.rs:896
 #: src/ui/network.rs:89
-#: src/ui/network.rs:336
+#: src/ui/network.rs:339
 msgid "Receiving from {name}"
 msgstr ""
 
-#: src/net/receive.rs:975
+#: src/net/receive.rs:981
 msgid "Receiving from {name} ({n} of {of}): {what}"
 msgstr ""
 
@@ -5620,7 +5633,7 @@ msgstr ""
 #: src/ui/dialogs.rs:204
 #: src/ui/dialogs.rs:464
 #: src/ui/folders.rs:473
-#: src/ui/network.rs:514
+#: src/ui/network.rs:524
 #: src/ui/runners.rs:88
 #: src/ui/runners.rs:115
 #: src/ui/windows.rs:1070
@@ -5771,7 +5784,7 @@ msgstr ""
 msgid "Replace a desktop program's shortcuts"
 msgstr ""
 
-#: src/ui/network.rs:292
+#: src/ui/network.rs:295
 msgid "Replace them (the ones here are backed up first)"
 msgstr ""
 
@@ -5941,7 +5954,7 @@ msgstr ""
 msgid "Saved {file}"
 msgstr ""
 
-#: src/bundle.rs:742
+#: src/bundle.rs:791
 msgid "Saved {file} ({size}, {n} game)"
 msgid_plural "Saved {file} ({size}, {n} games)"
 msgstr[0] ""
@@ -5955,7 +5968,7 @@ msgstr ""
 msgid "Saves"
 msgstr ""
 
-#: src/ui/network.rs:288
+#: src/ui/network.rs:291
 msgid "Saves already here"
 msgstr ""
 
@@ -5965,6 +5978,10 @@ msgstr ""
 
 #: src/ui/network.rs:216
 msgid "Saves from {name}"
+msgstr ""
+
+#: src/bundle.rs:1865
+msgid "Saves in place: {titles}"
 msgstr ""
 
 #: src/ui/bundle.rs:44
@@ -6067,7 +6084,7 @@ msgid "Sega games"
 msgstr ""
 
 #: src/ui/dialogs.rs:224
-#: src/ui/network.rs:446
+#: src/ui/network.rs:456
 msgid "Send"
 msgstr ""
 
@@ -6108,11 +6125,11 @@ msgstr ""
 msgid "Send the last log to Pogue's developer, for a game that went wrong without an error"
 msgstr ""
 
-#: src/ui/network.rs:416
+#: src/ui/network.rs:419
 msgid "Send the saves of {what} to another Pogue"
 msgstr ""
 
-#: src/ui/network.rs:439
+#: src/ui/network.rs:442
 msgid "Send their saves too"
 msgstr ""
 
@@ -6121,19 +6138,19 @@ msgstr ""
 msgid "Send to another Pogue…"
 msgstr ""
 
-#: src/ui/network.rs:426
+#: src/ui/network.rs:429
 msgid "Send to:"
 msgstr ""
 
-#: src/ui/network.rs:416
+#: src/ui/network.rs:419
 msgid "Send {what} to another Pogue"
 msgstr ""
 
-#: src/net/send.rs:444
+#: src/net/send.rs:448
 msgid "Sending"
 msgstr ""
 
-#: src/net/send.rs:450
+#: src/net/send.rs:454
 msgid "Sending ({n} of {of}): {what}"
 msgstr ""
 
@@ -6141,15 +6158,19 @@ msgstr ""
 msgid "Sending and accepting friend requests"
 msgstr ""
 
-#: src/ui/network.rs:453
+#: src/ui/network.rs:463
 msgid "Sending saves to {name}"
 msgstr ""
 
-#: src/ui/network.rs:453
+#: src/ui/network.rs:463
 msgid "Sending to {name}"
 msgstr ""
 
-#: src/net/send.rs:579
+#: src/net/send.rs:594
+msgid "Sent saves to {name}"
+msgstr ""
+
+#: src/net/send.rs:594
 msgid "Sent {n} game to {name}"
 msgid_plural "Sent {n} games to {name}"
 msgstr[0] ""
@@ -6201,7 +6222,7 @@ msgid "Setting up this computer for Android games"
 msgstr ""
 
 #: src/net/lobby.rs:1396
-#: src/net/receive.rs:809
+#: src/net/receive.rs:812
 #: src/ui/network.rs:160
 msgid "Setting up what {name} sent"
 msgstr ""
@@ -6270,7 +6291,7 @@ msgstr ""
 msgid "Share and broadcast"
 msgstr ""
 
-#: src/ui/network.rs:487
+#: src/ui/network.rs:497
 msgid "Share what games run on with other Pogues on this network"
 msgstr ""
 
@@ -6591,7 +6612,7 @@ msgstr ""
 msgid "Some of your time expires on {time}"
 msgstr ""
 
-#: src/ui/network.rs:290
+#: src/ui/network.rs:293
 msgid "Some saves here are newer than those coming."
 msgstr ""
 
@@ -6799,7 +6820,7 @@ msgstr ""
 msgid "Stop ignoring"
 msgstr ""
 
-#: src/bundle.rs:162
+#: src/bundle.rs:176
 msgid "Store app"
 msgstr ""
 
@@ -6954,7 +6975,7 @@ msgstr ""
 msgid "Thanks: the log has been sent."
 msgstr ""
 
-#: src/ui/network.rs:378
+#: src/ui/network.rs:381
 msgid "That code was wrong: {n} try left."
 msgid_plural "That code was wrong: {n} tries left."
 msgstr[0] ""
@@ -7309,11 +7330,11 @@ msgstr ""
 #: src/net/family.rs:1105
 #: src/net/family.rs:1415
 #: src/net/lobby.rs:1388
-#: src/net/receive.rs:552
-#: src/net/receive.rs:826
-#: src/net/receive.rs:970
-#: src/net/receive.rs:984
-#: src/net/send.rs:211
+#: src/net/receive.rs:555
+#: src/net/receive.rs:832
+#: src/net/receive.rs:976
+#: src/net/receive.rs:990
+#: src/net/send.rs:214
 #: src/net/wire.rs:251
 #: src/net/wire.rs:261
 #: src/net/wire.rs:269
@@ -7369,8 +7390,8 @@ msgstr ""
 msgid "The problem report is on the clipboard."
 msgstr ""
 
-#: src/ui/network.rs:440
-msgid "The saves Pogue finds for each game (a Store app's, and folders named after a Windows game in its Documents and AppData). DOS and Windows 3.x games keep theirs in their own folder, which always goes."
+#: src/ui/network.rs:443
+msgid "The saves Pogue finds for each game: a Store app's, folders named after a Windows game in its Documents and AppData, and a console game's with its save states. DOS and Windows 3.x games keep theirs in their own folder, which always goes."
 msgstr ""
 
 #: src/ui/history.rs:97
@@ -7500,7 +7521,7 @@ msgid "There isn't room: unpacked, it takes about {size}, and {free} are free."
 msgstr ""
 
 #: src/ui/family.rs:470
-#: src/ui/network.rs:319
+#: src/ui/network.rs:322
 msgid "There isn't room: {size} to receive, {free} free."
 msgstr ""
 
@@ -7587,7 +7608,7 @@ msgid "They need Pogue open, or kept running, with \"Visible to other players\" 
 msgstr ""
 
 #: src/ui/family.rs:354
-#: src/ui/network.rs:423
+#: src/ui/network.rs:426
 msgid "They need to be open, on the same network, with \"Let other Pogues on this network find me\" on in Settings, Network."
 msgstr ""
 
@@ -7595,7 +7616,7 @@ msgstr ""
 msgid "They see each other's names and what the others play, and can invite each other. Only computers in arcade mode that allow this see one another. No games are copied: the other computer needs the game too."
 msgstr ""
 
-#: src/ui/network.rs:499
+#: src/ui/network.rs:509
 msgid "This Pogue's ID: {id}"
 msgstr ""
 
@@ -7642,7 +7663,7 @@ msgstr ""
 msgid "This computer's Linux can't limit what a game reaches ({e}), so the game wasn't started. Choose \"Internet\" as its network setting to play it."
 msgstr ""
 
-#: src/ui/network.rs:495
+#: src/ui/network.rs:505
 msgid "This computer's name"
 msgstr ""
 
@@ -7812,7 +7833,7 @@ msgstr ""
 msgid "True colours"
 msgstr ""
 
-#: src/ui/network.rs:504
+#: src/ui/network.rs:514
 msgid "Trusted computers"
 msgstr ""
 
@@ -7881,7 +7902,7 @@ msgstr ""
 msgid "Type DOSBox's own cycles setting (\"fixed 3000\", \"auto 8000 limit 50000\", \"max\")"
 msgstr ""
 
-#: src/net/send.rs:203
+#: src/net/send.rs:206
 msgid "Type the code {name} shows"
 msgstr ""
 
@@ -7994,13 +8015,13 @@ msgid "Unpacking {file}"
 msgstr ""
 
 #: src/archives.rs:434
-#: src/bundle.rs:921
-#: src/bundle.rs:1543
+#: src/bundle.rs:1013
+#: src/bundle.rs:1714
 #: src/ui/folders.rs:305
 msgid "Unpacking {title}"
 msgstr ""
 
-#: src/bundle.rs:1614
+#: src/bundle.rs:1785
 msgid "Unpacking {title} into {folder}"
 msgstr ""
 
@@ -8371,7 +8392,7 @@ msgid "Waiting for somebody at {name} to say yes"
 msgstr ""
 
 #: src/net/family.rs:461
-#: src/net/receive.rs:781
+#: src/net/receive.rs:784
 msgid "Waiting for the code to be typed on {name}"
 msgstr ""
 
@@ -8403,11 +8424,11 @@ msgstr ""
 msgid "Waiting for your password"
 msgstr ""
 
-#: src/net/send.rs:506
+#: src/net/send.rs:521
 msgid "Waiting for {name} to accept"
 msgstr ""
 
-#: src/net/receive.rs:866
+#: src/net/receive.rs:872
 msgid "Waiting for {name} to come back"
 msgstr ""
 
@@ -8486,7 +8507,7 @@ msgid "What games may do online. Games that check Xbox Live's privileges (most d
 msgstr ""
 
 #: src/ui/dialogs.rs:1271
-#: src/ui/network.rs:539
+#: src/ui/network.rs:549
 msgid "What games run on"
 msgstr ""
 
@@ -8629,7 +8650,7 @@ msgstr ""
 msgid "While this is off and \"Each app gets its own prefix\" is on, only the prefixes that games share are updated without a game starting."
 msgstr ""
 
-#: src/bundle.rs:165
+#: src/bundle.rs:179
 msgid "Whole Windows installation"
 msgstr ""
 
@@ -8698,7 +8719,7 @@ msgstr ""
 msgid "Windows 3.1"
 msgstr ""
 
-#: src/bundle.rs:163
+#: src/bundle.rs:177
 #: src/wingames.rs:108
 msgid "Windows 3.x game"
 msgstr ""
@@ -8748,7 +8769,7 @@ msgstr ""
 msgid "Windows and DOS games, Store apps, and old Windows installations"
 msgstr ""
 
-#: src/bundle.rs:166
+#: src/bundle.rs:180
 #: src/others.rs:57
 #: src/wingames.rs:107
 msgid "Windows game"
@@ -9104,11 +9125,11 @@ msgstr ""
 
 #: src/archives.rs:445
 #: src/archives.rs:523
-#: src/bundle.rs:923
-#: src/bundle.rs:978
+#: src/bundle.rs:1015
+#: src/bundle.rs:1135
 #: src/consoles.rs:1401
-#: src/net/receive.rs:530
-#: src/net/receive.rs:541
+#: src/net/receive.rs:533
+#: src/net/receive.rs:544
 msgid "a file that can't be put anywhere safe: {file}"
 msgstr ""
 
@@ -9120,11 +9141,11 @@ msgstr ""
 msgid "a game is running on {runner}: close it first"
 msgstr ""
 
-#: src/net/receive.rs:558
+#: src/net/receive.rs:561
 msgid "a game that wasn't accepted"
 msgstr ""
 
-#: src/net/receive.rs:572
+#: src/net/receive.rs:575
 msgid "a game that would go among Windows' own files"
 msgstr ""
 
@@ -9179,17 +9200,17 @@ msgstr ""
 msgid "an allocation extent descriptor runs past its extent"
 msgstr ""
 
-#: src/net/receive.rs:477
+#: src/net/receive.rs:480
 msgid "an offer of {n} game"
 msgid_plural "an offer of {n} games"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/net/receive.rs:487
+#: src/net/receive.rs:490
 msgid "an offer that can't be read"
 msgstr ""
 
-#: src/net/receive.rs:480
+#: src/net/receive.rs:483
 msgid "an offer this Pogue doesn't understand: update Pogue"
 msgstr ""
 
@@ -9256,13 +9277,13 @@ msgstr ""
 #: src/dosgame.rs:334
 #: src/incoming.rs:521
 #: src/incoming.rs:573
-#: src/net/send.rs:169
-#: src/net/send.rs:205
+#: src/net/send.rs:172
+#: src/net/send.rs:208
 msgid "cancelled"
 msgstr ""
 
-#: src/net/receive.rs:799
-#: src/net/receive.rs:939
+#: src/net/receive.rs:802
+#: src/net/receive.rs:945
 msgid "cancelled on the other computer"
 msgstr ""
 
@@ -9282,6 +9303,7 @@ msgstr ""
 msgid "classic adventure"
 msgstr ""
 
+#: src/bundle.rs:1073
 #: src/history.rs:370
 msgid "close the game first"
 msgstr ""
@@ -9306,7 +9328,7 @@ msgstr ""
 msgid "couldn't add a launcher: {e}"
 msgstr ""
 
-#: src/bundle.rs:1429
+#: src/bundle.rs:1577
 msgid "couldn't back up the saves in {folder}"
 msgstr ""
 
@@ -9574,7 +9596,7 @@ msgstr ""
 msgid "e.g. a black screen after the intro; it closes when I press Continue"
 msgstr ""
 
-#: src/net/send.rs:473
+#: src/net/send.rs:477
 msgid "files kept arriving wrong"
 msgstr ""
 
@@ -9843,11 +9865,11 @@ msgstr ""
 msgid "metadata block {block} is past the metadata file's end"
 msgstr ""
 
-#: src/net/receive.rs:955
+#: src/net/receive.rs:961
 msgid "more of {file} than its size"
 msgstr ""
 
-#: src/net/receive.rs:548
+#: src/net/receive.rs:551
 msgid "more was sent ({sent}) than was offered ({offered})"
 msgstr ""
 
@@ -9884,7 +9906,7 @@ msgstr ""
 msgid "no game was found on this disc"
 msgstr ""
 
-#: src/bundle.rs:1681
+#: src/bundle.rs:1852
 #: src/wingames.rs:1372
 #: src/wingames.rs:1398
 #: src/wingames.rs:1445
@@ -9919,7 +9941,7 @@ msgstr ""
 msgid "none yet"
 msgstr ""
 
-#: src/bundle.rs:1082
+#: src/bundle.rs:1239
 #: src/uwp.rs:357
 #: src/uwp.rs:730
 msgid "not a package name: '{name}'"
@@ -9952,7 +9974,7 @@ msgstr ""
 msgid "nothing to run"
 msgstr ""
 
-#: src/bundle.rs:1689
+#: src/bundle.rs:1860
 msgid "nothing was added"
 msgstr ""
 
@@ -9988,7 +10010,7 @@ msgstr ""
 msgid "registering {name} in the copy failed (regedit: {s})"
 msgstr ""
 
-#: src/net/receive.rs:564
+#: src/net/receive.rs:567
 msgid "saves that would go outside the game's places"
 msgstr ""
 
@@ -10029,7 +10051,7 @@ msgstr ""
 msgid "the computer wasn't allowed to be set up for Android games"
 msgstr ""
 
-#: src/net/receive.rs:832
+#: src/net/receive.rs:838
 msgid "the connection to {name} kept being cut off"
 msgstr ""
 
@@ -10051,7 +10073,7 @@ msgstr ""
 msgid "the file isn't what it should be"
 msgstr ""
 
-#: src/net/receive.rs:670
+#: src/net/receive.rs:673
 msgid "the file to go on with isn't as far as that: {file}"
 msgstr ""
 
@@ -10175,8 +10197,8 @@ msgstr ""
 msgid "the package's manifest names no app"
 msgstr ""
 
-#: src/net/receive.rs:729
-#: src/net/send.rs:234
+#: src/net/receive.rs:732
+#: src/net/send.rs:237
 msgid "the pairing code was typed wrong three times"
 msgstr ""
 
@@ -10284,11 +10306,11 @@ msgstr ""
 msgid "there's no AppxManifest.xml in {folder}"
 msgstr ""
 
-#: src/net/receive.rs:906
+#: src/net/receive.rs:912
 msgid "there's only {free} free here, and {size} to receive"
 msgstr ""
 
-#: src/bundle.rs:680
+#: src/bundle.rs:729
 msgid "there's only {free} free where the bundle goes ({size} of games to pack)"
 msgstr ""
 
@@ -10408,7 +10430,7 @@ msgstr ""
 msgid "today"
 msgstr ""
 
-#: src/net/receive.rs:519
+#: src/net/receive.rs:522
 msgid "too many files"
 msgstr ""
 
@@ -10704,7 +10726,7 @@ msgstr ""
 msgid "{file} changed while being packed"
 msgstr ""
 
-#: src/net/send.rs:335
+#: src/net/send.rs:339
 msgid "{file} changed while it was being sent"
 msgstr ""
 
@@ -10789,11 +10811,11 @@ msgstr ""
 msgid "{file} isn't a Minecraft skin: it has to be a PNG of 64×64, 64×32 or 128×128 pixels."
 msgstr ""
 
-#: src/bundle.rs:1067
+#: src/bundle.rs:1224
 msgid "{file} isn't a Pogue bundle"
 msgstr ""
 
-#: src/bundle.rs:1069
+#: src/bundle.rs:1226
 msgid "{file} isn't a Pogue bundle (it has no {manifest})"
 msgstr ""
 
@@ -10845,11 +10867,11 @@ msgstr ""
 msgid "{file} names no package"
 msgstr ""
 
-#: src/bundle.rs:1074
+#: src/bundle.rs:1231
 msgid "{file} was made by a newer Pogue ({version}): update Pogue to open it"
 msgstr ""
 
-#: src/bundle.rs:1072
+#: src/bundle.rs:1229
 msgid "{file}'s {manifest} can't be read: {e}"
 msgstr ""
 
@@ -10936,7 +10958,7 @@ msgstr ""
 #: src/ui/bundle.rs:94
 #: src/ui/family.rs:663
 #: src/ui/network.rs:275
-#: src/ui/network.rs:577
+#: src/ui/network.rs:587
 msgid "{kind}, {size}"
 msgstr ""
 
@@ -11000,7 +11022,7 @@ msgstr ""
 msgid "{name} (from {how})"
 msgstr ""
 
-#: src/ui/network.rs:376
+#: src/ui/network.rs:379
 msgid "{name} accepted. Type the code it shows, so it knows this is your computer."
 msgstr ""
 
@@ -11022,7 +11044,7 @@ msgstr ""
 msgid "{name} can't be reached"
 msgstr ""
 
-#: src/net/send.rs:558
+#: src/net/send.rs:573
 msgid "{name} can't be reached any more"
 msgstr ""
 
@@ -11034,29 +11056,29 @@ msgstr ""
 msgid "{name} can't give this: {what}. It didn't keep the files as they were downloaded, and couldn't get them again. Pogue downloads it once there's internet."
 msgstr ""
 
-#: src/net/receive.rs:702
-#: src/net/receive.rs:710
-#: src/net/receive.rs:895
-#: src/net/receive.rs:1022
+#: src/net/receive.rs:705
+#: src/net/receive.rs:713
+#: src/net/receive.rs:901
+#: src/net/receive.rs:1028
 msgid "{name} cancelled: {reason}"
 msgstr ""
 
-#: src/net/send.rs:221
+#: src/net/send.rs:224
 msgid "{name} couldn't prove it's the computer the code came from"
 msgstr ""
 
 #: src/net/family.rs:443
-#: src/net/send.rs:515
+#: src/net/send.rs:530
 msgid "{name} declined"
 msgstr ""
 
 #: src/net/family.rs:443
-#: src/net/send.rs:515
-#: src/net/send.rs:567
+#: src/net/send.rs:530
+#: src/net/send.rs:582
 msgid "{name} declined: {reason}"
 msgstr ""
 
-#: src/net/receive.rs:876
+#: src/net/receive.rs:882
 msgid "{name} didn't come back"
 msgstr ""
 
@@ -11215,12 +11237,16 @@ msgstr ""
 msgid "{name} {version} — another version of {title}"
 msgstr ""
 
-#: src/net/send.rs:490
+#: src/net/send.rs:494
 msgid "{name}'s Pogue can't take consoles' games: update it"
 msgstr ""
 
-#: src/net/send.rs:487
+#: src/net/send.rs:491
 msgid "{name}'s Pogue can't take saves without their game: update it"
+msgstr ""
+
+#: src/net/send.rs:498
+msgid "{name}'s Pogue can't take the saves of consoles' games: update it"
 msgstr ""
 
 #: src/net/receive.rs:289
@@ -11240,6 +11266,7 @@ msgid "{name}'s lobby for {title}"
 msgstr ""
 
 #: src/android.rs:1043
+#: src/bundle.rs:1073
 #: src/consoles/extras.rs:424
 #: src/consoles/extras.rs:436
 #: src/consoles/extras.rs:444
@@ -11312,7 +11339,7 @@ msgid_plural "{n} files couldn't be added"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/net/receive.rs:1011
+#: src/net/receive.rs:1017
 msgid "{n} file didn't arrive right"
 msgid_plural "{n} files didn't arrive right"
 msgstr[0] ""
@@ -11325,7 +11352,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/ui/folders.rs:586
-#: src/ui/network.rs:414
+#: src/ui/network.rs:417
 msgid "{n} game"
 msgid_plural "{n} games"
 msgstr[0] ""
@@ -11337,7 +11364,7 @@ msgid_plural "{n} games are in the library: {games}"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/bundle.rs:1691
+#: src/bundle.rs:1863
 msgid "{n} game is in the library: {titles}"
 msgid_plural "{n} games are in the library: {titles}"
 msgstr[0] ""
@@ -11367,7 +11394,7 @@ msgid_plural "{n} games you removed aren't added again."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/bundle.rs:677
+#: src/bundle.rs:726
 msgid "{n} game, {size}"
 msgid_plural "{n} games, {size}"
 msgstr[0] ""
@@ -11466,8 +11493,8 @@ msgstr ""
 msgid "{path} doesn't exist."
 msgstr ""
 
-#: src/bundle.rs:1269
-#: src/net/receive.rs:654
+#: src/bundle.rs:1426
+#: src/net/receive.rs:657
 msgid "{path}: a folder is in the way"
 msgstr ""
 
@@ -11603,7 +11630,7 @@ msgstr ""
 msgid "{title} for several players"
 msgstr ""
 
-#: src/bundle.rs:1582
+#: src/bundle.rs:1753
 msgid "{title} has no folder in the bundle"
 msgstr ""
 
@@ -11623,7 +11650,7 @@ msgstr ""
 msgid "{title} is a program for Linux. When it runs, it can do whatever you can do on this computer. Start it only if you know where it comes from."
 msgstr ""
 
-#: src/bundle.rs:541
+#: src/bundle.rs:590
 msgid "{title} is a whole Windows installation: only Pogue Manager can take it, for your own computers."
 msgstr ""
 
@@ -11635,12 +11662,12 @@ msgstr ""
 msgid "{title} is being removed"
 msgstr ""
 
-#: src/bundle.rs:919
-#: src/net/receive.rs:490
+#: src/bundle.rs:1011
+#: src/net/receive.rs:493
 msgid "{title} is for a console this Pogue doesn't know: update Pogue"
 msgstr ""
 
-#: src/bundle.rs:1690
+#: src/bundle.rs:1862
 #: src/folders.rs:299
 #: src/wingames.rs:1376
 #: src/wingames.rs:1402
@@ -11698,7 +11725,7 @@ msgstr ""
 msgid "{title} is running: shut it down first"
 msgstr ""
 
-#: src/bundle.rs:1658
+#: src/bundle.rs:1829
 msgid "{title} is set to run with {runner}, which isn't here: until you download it in Settings, it runs with wine-pogue's Wine"
 msgstr ""
 
@@ -11712,7 +11739,7 @@ msgid_plural "{title} is set up already, in {n} versions."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/bundle.rs:1538
+#: src/bundle.rs:1709
 msgid "{title} is set up here already: left as it is"
 msgstr ""
 
@@ -11738,16 +11765,16 @@ msgstr ""
 msgid "{title} isn't a Windows installation"
 msgstr ""
 
-#: src/bundle.rs:302
+#: src/bundle.rs:349
 msgid "{title} isn't installed yet"
 msgstr ""
 
-#: src/bundle.rs:537
+#: src/bundle.rs:586
 #: src/removal.rs:850
 msgid "{title} isn't set up any more"
 msgstr ""
 
-#: src/bundle.rs:1519
+#: src/bundle.rs:1688
 msgid "{title} isn't set up here any more"
 msgstr ""
 
@@ -11755,7 +11782,7 @@ msgstr ""
 msgid "{title} needs Wine Mono (.NET), which isn't in its prefix: the copy may not start"
 msgstr ""
 
-#: src/bundle.rs:1653
+#: src/bundle.rs:1824
 msgid "{title} ran with Proton (umu-run), which isn't installed here: it runs with wine-pogue's Wine"
 msgstr ""
 
@@ -11784,6 +11811,10 @@ msgstr ""
 
 #: src/ui/mod.rs:1798
 msgid "{title} stopped: {e}."
+msgstr ""
+
+#: src/bundle.rs:1086
+msgid "{title} uses the memory card that all games share here. The saves that came are on its own card: choose that in the game's options."
 msgstr ""
 
 #: src/removal.rs:54
@@ -11816,33 +11847,37 @@ msgstr ""
 msgid "{title} {version} is installed."
 msgstr ""
 
-#: src/bundle.rs:305
-#: src/bundle.rs:816
+#: src/bundle.rs:352
+#: src/bundle.rs:876
 #: src/removal.rs:57
 msgid "{title}'s files aren't there"
 msgstr ""
 
-#: src/bundle.rs:1583
+#: src/bundle.rs:1754
 msgid "{title}'s folder isn't in the bundle"
 msgstr ""
 
-#: src/bundle.rs:641
+#: src/bundle.rs:690
 msgid "{title}'s package folder ({folder}) has no AppxManifest.xml"
 msgstr ""
 
-#: src/bundle.rs:1662
+#: src/bundle.rs:1833
 msgid "{title}'s program isn't in the bundle ({file})"
 msgstr ""
 
-#: src/bundle.rs:548
+#: src/bundle.rs:597
 msgid "{title}'s program, {file}, isn't there"
 msgstr ""
 
-#: src/bundle.rs:1579
+#: src/bundle.rs:1083
+msgid "{title}'s save states were left out: they need the version of the {console} runner that they were made with"
+msgstr ""
+
+#: src/bundle.rs:1750
 msgid "{title}'s settings aren't in the bundle"
 msgstr ""
 
-#: src/bundle.rs:1580
+#: src/bundle.rs:1751
 msgid "{title}'s settings can't be read: {e}"
 msgstr ""
 

@@ -7131,10 +7131,6 @@ msgstr "ภาพจะเต็มหน้าจอไม่ว่าจอจ
 msgid "The problem report is on the clipboard."
 msgstr "รายงานปัญหาอยู่ในคลิปบอร์ดแล้ว"
 
-#: src/ui/network.rs:434
-msgid "The saves Pogue finds for each game (a Store app's, and folders named after a Windows game in its Documents and AppData). DOS and Windows 3.x games keep theirs in their own folder, which always goes."
-msgstr "เซฟที่ Pogue พบสำหรับแต่ละเกม (ของแอป Store และโฟลเดอร์ที่ชื่อตามเกม Windows ใน Documents และ AppData) เกม DOS และ Windows 3.x เก็บเซฟไว้ในโฟลเดอร์ของเกมเอง ซึ่งส่งไปด้วยเสมอ"
-
 #: src/ui/history.rs:95
 msgid "The saves couldn't be put back: {why}"
 msgstr "นำเซฟกลับมาไม่ได้: {why}"
@@ -11681,3 +11677,30 @@ msgstr "ติดตั้ง {name} ไม่สำเร็จ"
 
 msgid "{title} wasn't updated"
 msgstr "อัปเดต {title} ไม่สำเร็จ"
+
+msgid "The saves Pogue finds for each game: a Store app's, folders named after a Windows game in its Documents and AppData, and a console game's with its save states. DOS and Windows 3.x games keep theirs in their own folder, which always goes."
+msgstr "เซฟที่ Pogue พบสำหรับแต่ละเกม: ของแอป Store โฟลเดอร์ที่ชื่อตามเกม Windows ใน Documents และ AppData และของเกมคอนโซลพร้อมเซฟสเตท เกม DOS และ Windows 3.x เก็บเซฟไว้ในโฟลเดอร์ของเกมเอง ซึ่งส่งไปด้วยเสมอ"
+
+msgid "Its saves aren't sent: they are on the memory card that all games share."
+msgstr "ไม่ส่งเซฟของเกมนี้: เซฟอยู่ในเมมโมรีการ์ดที่ทุกเกมใช้ร่วมกัน"
+
+msgid "Its saves aren't sent: Pogue can't move them to another computer."
+msgstr "ไม่ส่งเซฟของเกมนี้: Pogue ย้ายเซฟไปยังคอมพิวเตอร์เครื่องอื่นไม่ได้"
+
+msgid "{title}'s save states were left out: they need the version of the {console} runner that they were made with"
+msgstr "ไม่ได้นำเซฟสเตทของ {title} มาด้วย: ต้องใช้รันเนอร์ {console} เวอร์ชันเดียวกับที่สร้างเซฟสเตทนั้น"
+
+msgid "{title} uses the memory card that all games share here. The saves that came are on its own card: choose that in the game's options."
+msgstr "ที่นี่ {title} ใช้เมมโมรีการ์ดที่ทุกเกมใช้ร่วมกัน เซฟที่ได้รับอยู่ในการ์ดของเกมเอง: เลือกการ์ดนั้นในตัวเลือกของเกม"
+
+msgid "{name}'s Pogue can't take the saves of consoles' games: update it"
+msgstr "Pogue ของ {name} รับเซฟของเกมคอนโซลไม่ได้: อัปเดต Pogue ที่เครื่องนั้น"
+
+msgid "Received saves from {name}"
+msgstr "ได้รับเซฟจาก {name} แล้ว"
+
+msgid "Sent saves to {name}"
+msgstr "ส่งเซฟให้ {name} แล้ว"
+
+msgid "Saves in place: {titles}"
+msgstr "เซฟเข้าที่แล้ว: {titles}"

@@ -86,7 +86,7 @@ fn folder_name(key: &str) -> String {
 }
 
 /// Held by one process at a time: a history while it changes, and a base folder while saves are put back in it.
-struct Lock(#[allow(dead_code)] std::fs::File);
+pub(crate) struct Lock(#[allow(dead_code)] std::fs::File);
 
 impl Lock {
     fn of(file: PathBuf) -> Result<Lock, String> {
@@ -102,7 +102,7 @@ impl Lock {
             }
         }
     }
-    fn base(base: &Path) -> Result<Lock, String> {
+    pub(crate) fn base(base: &Path) -> Result<Lock, String> {
         let hash = hex(&Sha256::digest(base.as_os_str().as_encoded_bytes()));
         Lock::of(top().join("locks").join(&hash[..16]))
     }

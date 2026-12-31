@@ -274,6 +274,9 @@ impl Gui {
                                         } else {
                                             ui.dim(t!("{kind}, {size}", kind, size));
                                         }
+                                        if let Some(why) = crate::bundle::why_saves_stay(&g.saves_stay) {
+                                            ui.dim(crate::i18n::tr(why));
+                                        }
                                     }
                                 });
                             });
@@ -437,8 +440,15 @@ impl Gui {
         }
         if !saves_only {
             super::check(ui, saves, t!("Send their saves too"))
-                .on_hover_text(t!("The saves Pogue finds for each game (a Store app's, and folders named after a Windows game in its \
-                                   Documents and AppData). DOS and Windows 3.x games keep theirs in their own folder, which always goes."));
+                .on_hover_text(t!("The saves Pogue finds for each game: a Store app's, folders named after a Windows game in its Documents and \
+                                   AppData, and a console game's with its save states. DOS and Windows 3.x games keep theirs in their own folder, which always goes."));
+            if *saves {
+                for a in &apps {
+                    if let Some(why) = crate::bundle::why_saves_stay(crate::bundle::saves_that_stay(a)) {
+                        ui.dim(format!("{}: {}", self.title_of(a), crate::i18n::tr(why)));
+                    }
+                }
+            }
         }
         ui.add_space(6.0);
         let chosen = peer.as_ref().and_then(|id| peers.iter().find(|p| &p.id == id)).cloned();

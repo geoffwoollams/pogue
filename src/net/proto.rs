@@ -30,7 +30,7 @@ pub const MIN_PROTOCOL: u32 = 1;
 
 /// What this Pogue can do: whole prefixes, saves, saves on their own, resuming, compressed data, runners and DOSBox-X
 /// sent along.
-pub const CAPS: &[&str] = &["games", "store", "prefix", "saves", "saves-only", "resume", "zstd", "runner", "dosbox", "lobby", PARTS, RUNNERS, LIBRARY, SOURCE];
+pub const CAPS: &[&str] = &["games", "store", "prefix", "saves", "saves-only", "resume", "zstd", "runner", "dosbox", "lobby", PARTS, RUNNERS, LIBRARY, SOURCE, CONSOLE_SAVES];
 
 /// Consoles' games, and what games run on as its makers publish it (parts.rs). Two that both can don't send runners and
 /// DOSBox-X as they lie unpacked in their folders ("runner" and "dosbox"), which nobody can check.
@@ -38,6 +38,9 @@ pub const PARTS: &str = "parts";
 
 /// Among those parts, the other runners (runners.rs): one that doesn't say so takes them for something else.
 pub const RUNNERS: &str = "runners";
+
+/// Consoles' games' saves and saved states.
+pub const CONSOLE_SAVES: &str = "console-saves";
 
 /// Shared libraries (family.rs). It says what this Pogue could do, never whether it is connected with any other.
 pub const LIBRARY: &str = "library";
@@ -109,6 +112,8 @@ pub struct OfferGame {
     /// Bytes of its saves (0: none found, or none sent), and their newest file's time (seconds since 1970).
     pub saves: u64,
     pub saves_newest: u64,
+    /// Why its saves aren't sent, though they were asked for (bundle::why_saves_stay). Empty: they are, or weren't.
+    pub saves_stay: String,
     /// A small PNG, in hex.
     pub icon: String,
     /// A Store app's package name and version.

@@ -7156,10 +7156,6 @@ msgstr "Ka kapi te mata i te whakaahua, ahakoa tōna āhuahanga."
 msgid "The problem report is on the clipboard."
 msgstr "Kei te papatopenga te pūrongo raruraru."
 
-#: src/ui/network.rs:434
-msgid "The saves Pogue finds for each game (a Store app's, and folders named after a Windows game in its Documents and AppData). DOS and Windows 3.x games keep theirs in their own folder, which always goes."
-msgstr "Ngā tiakinga ka kitea e Pogue mō ia kēmu (ō tētahi taupānga Store, me ngā kōpaki e tapaina ana ki te ingoa o tētahi kēmu Windows i ōna Documents me AppData). Ka puritia e ngā kēmu DOS me Windows 3.x ō rātou ki tō rātou ake kōpaki, ā, ka tukuna tērā kōpaki i ngā wā katoa."
-
 #: src/ui/history.rs:95
 msgid "The saves couldn't be put back: {why}"
 msgstr "Kāore i taea te whakahoki i ngā tiakinga: {why}"
@@ -11747,3 +11743,30 @@ msgstr "Kāore a {name} i tāutahia"
 
 msgid "{title} wasn't updated"
 msgstr "Kāore a {title} i whakahoungia"
+
+msgid "The saves Pogue finds for each game: a Store app's, folders named after a Windows game in its Documents and AppData, and a console game's with its save states. DOS and Windows 3.x games keep theirs in their own folder, which always goes."
+msgstr "Ngā tiakinga ka kitea e Pogue mō ia kēmu: ō tētahi taupānga Store, ngā kōpaki e tapaina ana ki te ingoa o tētahi kēmu Windows i ōna Documents me AppData, me ō tētahi kēmu pūrere kēmu me ōna tūnga kua tiakina. Ka puritia e ngā kēmu DOS me Windows 3.x ō rātou ki tō rātou ake kōpaki, ā, ka tukuna tērā kōpaki i ngā wā katoa."
+
+msgid "Its saves aren't sent: they are on the memory card that all games share."
+msgstr "Kāore ōna tiakinga e tukuna: kei te kāri pūmahara e tiria ana e ngā kēmu katoa."
+
+msgid "Its saves aren't sent: Pogue can't move them to another computer."
+msgstr "Kāore ōna tiakinga e tukuna: kāore e taea e Pogue te neke ki tētahi atu rorohiko."
+
+msgid "{title}'s save states were left out: they need the version of the {console} runner that they were made with"
+msgstr "Kāore i whakaurua ngā tūnga o {title} kua tiakina: me mātua whai i te putanga o te pūwhakahaere {console} i hangaia ai rātou"
+
+msgid "{title} uses the memory card that all games share here. The saves that came are on its own card: choose that in the game's options."
+msgstr "Kei te whakamahi a {title} i konei i te kāri pūmahara e tiria ana e ngā kēmu katoa. Kei tōna ake kāri ngā tiakinga kua tae mai: kōwhiria tērā i ngā kōwhiringa o te kēmu."
+
+msgid "{name}'s Pogue can't take the saves of consoles' games: update it"
+msgstr "Kāore e taea e te Pogue o {name} te whiwhi i ngā tiakinga o ngā kēmu pūrere kēmu: whakahoungia"
+
+msgid "Received saves from {name}"
+msgstr "Kua tae mai ngā tiakinga i tukuna mai e {name}"
+
+msgid "Sent saves to {name}"
+msgstr "Kua tukuna ngā tiakinga ki a {name}"
+
+msgid "Saves in place: {titles}"
+msgstr "Kua whakanohoia ngā tiakinga: {titles}"

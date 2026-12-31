@@ -7156,10 +7156,6 @@ msgstr "L'immagine riempie lo schermo, qualunque sia il suo formato."
 msgid "The problem report is on the clipboard."
 msgstr "La segnalazione del problema è negli appunti."
 
-#: src/ui/network.rs:434
-msgid "The saves Pogue finds for each game (a Store app's, and folders named after a Windows game in its Documents and AppData). DOS and Windows 3.x games keep theirs in their own folder, which always goes."
-msgstr "I salvataggi che Pogue trova per ogni gioco (quelli di un'app dello Store e le cartelle con il nome di un gioco Windows nei suoi Documenti e AppData). I giochi DOS e Windows 3.x tengono i loro nella propria cartella, che viene sempre inviata."
-
 #: src/ui/history.rs:95
 msgid "The saves couldn't be put back: {why}"
 msgstr "Impossibile ripristinare i salvataggi: {why}"
@@ -11747,3 +11743,30 @@ msgstr "{name} non è stato installato"
 
 msgid "{title} wasn't updated"
 msgstr "{title} non è stato aggiornato"
+
+msgid "The saves Pogue finds for each game: a Store app's, folders named after a Windows game in its Documents and AppData, and a console game's with its save states. DOS and Windows 3.x games keep theirs in their own folder, which always goes."
+msgstr "I salvataggi che Pogue trova per ogni gioco: quelli di un'app dello Store, le cartelle con il nome di un gioco Windows nei suoi Documenti e AppData, e quelli di un gioco per console con i suoi stati salvati. I giochi DOS e Windows 3.x tengono i loro nella propria cartella, che viene sempre inviata."
+
+msgid "Its saves aren't sent: they are on the memory card that all games share."
+msgstr "I suoi salvataggi non vengono inviati: sono sulla memory card condivisa da tutti i giochi."
+
+msgid "Its saves aren't sent: Pogue can't move them to another computer."
+msgstr "I suoi salvataggi non vengono inviati: Pogue non può trasferirli su un altro computer."
+
+msgid "{title}'s save states were left out: they need the version of the {console} runner that they were made with"
+msgstr "Gli stati salvati di {title} sono stati esclusi: richiedono la versione del runner {console} con cui sono stati creati"
+
+msgid "{title} uses the memory card that all games share here. The saves that came are on its own card: choose that in the game's options."
+msgstr "Qui {title} usa la memory card condivisa da tutti i giochi. I salvataggi ricevuti sono sulla sua memory card: sceglila nelle opzioni del gioco."
+
+msgid "{name}'s Pogue can't take the saves of consoles' games: update it"
+msgstr "Il Pogue di {name} non può ricevere i salvataggi dei giochi per console: aggiornalo"
+
+msgid "Received saves from {name}"
+msgstr "Salvataggi ricevuti da {name}"
+
+msgid "Sent saves to {name}"
+msgstr "Salvataggi inviati a {name}"
+
+msgid "Saves in place: {titles}"
+msgstr "Salvataggi al loro posto: {titles}"

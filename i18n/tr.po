@@ -7156,10 +7156,6 @@ msgstr "Görüntü, oranı ne olursa olsun ekranı doldurur."
 msgid "The problem report is on the clipboard."
 msgstr "Sorun raporu panoda."
 
-#: src/ui/network.rs:434
-msgid "The saves Pogue finds for each game (a Store app's, and folders named after a Windows game in its Documents and AppData). DOS and Windows 3.x games keep theirs in their own folder, which always goes."
-msgstr "Pogue'un her oyun için bulduğu kayıtlar (bir Store uygulamasının kendi kayıtları; bir Windows oyunu için Documents ve AppData içinde oyunun adını taşıyan klasörler). DOS ve Windows 3.x oyunları kayıtlarını kendi klasörlerinde tutar; o klasör her zaman gönderilir."
-
 #: src/ui/history.rs:95
 msgid "The saves couldn't be put back: {why}"
 msgstr "Kayıtlar geri yüklenemedi: {why}"
@@ -11747,3 +11743,30 @@ msgstr "{name} yüklenmedi"
 
 msgid "{title} wasn't updated"
 msgstr "{title} güncellenmedi"
+
+msgid "The saves Pogue finds for each game: a Store app's, folders named after a Windows game in its Documents and AppData, and a console game's with its save states. DOS and Windows 3.x games keep theirs in their own folder, which always goes."
+msgstr "Pogue'un her oyun için bulduğu kayıtlar: bir Store uygulamasının kendi kayıtları; bir Windows oyunu için Documents ve AppData içinde oyunun adını taşıyan klasörler; bir konsol oyununun kayıtları ve kaydedilmiş durumları. DOS ve Windows 3.x oyunları kayıtlarını kendi klasörlerinde tutar; o klasör her zaman gönderilir."
+
+msgid "Its saves aren't sent: they are on the memory card that all games share."
+msgstr "Kayıtları gönderilmiyor: tüm oyunların paylaştığı hafıza kartındalar."
+
+msgid "Its saves aren't sent: Pogue can't move them to another computer."
+msgstr "Kayıtları gönderilmiyor: Pogue onları başka bir bilgisayara taşıyamıyor."
+
+msgid "{title}'s save states were left out: they need the version of the {console} runner that they were made with"
+msgstr "{title} oyununun kaydedilmiş durumları alınmadı: {console} çalıştırıcısının, bu durumlar oluşturulurken kullanılan sürümü gerekiyor"
+
+msgid "{title} uses the memory card that all games share here. The saves that came are on its own card: choose that in the game's options."
+msgstr "{title} burada tüm oyunların paylaştığı hafıza kartını kullanıyor. Gelen kayıtlar oyunun kendi kartında: oyunun seçeneklerinden o kartı seçin."
+
+msgid "{name}'s Pogue can't take the saves of consoles' games: update it"
+msgstr "{name} bilgisayarındaki Pogue konsol oyunlarının kayıtlarını alamıyor: onu güncelleyin"
+
+msgid "Received saves from {name}"
+msgstr "{name} bilgisayarından kayıtlar alındı"
+
+msgid "Sent saves to {name}"
+msgstr "Kayıtlar {name} bilgisayarına gönderildi"
+
+msgid "Saves in place: {titles}"
+msgstr "Kayıtlar yerinde: {titles}"

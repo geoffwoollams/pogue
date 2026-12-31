@@ -7131,10 +7131,6 @@ msgstr "画面の縦横比にかかわらず、映像を画面いっぱいに広
 msgid "The problem report is on the clipboard."
 msgstr "問題レポートをクリップボードにコピーしました。"
 
-#: src/ui/network.rs:434
-msgid "The saves Pogue finds for each game (a Store app's, and folders named after a Windows game in its Documents and AppData). DOS and Windows 3.x games keep theirs in their own folder, which always goes."
-msgstr "Pogue が各ゲームについて見つけたセーブデータ（ストアアプリのもの、および Documents と AppData 内の Windows ゲーム名のフォルダー）。DOS と Windows 3.x のゲームはセーブデータをゲーム自体のフォルダーに保存するため、常に一緒に送られます。"
-
 #: src/ui/history.rs:95
 msgid "The saves couldn't be put back: {why}"
 msgstr "セーブデータを元に戻せませんでした：{why}"
@@ -11681,3 +11677,30 @@ msgstr "{name} はインストールされませんでした"
 
 msgid "{title} wasn't updated"
 msgstr "{title} は更新されませんでした"
+
+msgid "The saves Pogue finds for each game: a Store app's, folders named after a Windows game in its Documents and AppData, and a console game's with its save states. DOS and Windows 3.x games keep theirs in their own folder, which always goes."
+msgstr "Pogue が各ゲームについて見つけたセーブデータ：ストアアプリのもの、Documents と AppData 内の Windows ゲーム名のフォルダー、家庭用ゲーム機のゲームのもの（ステートセーブを含む）。DOS と Windows 3.x のゲームはセーブデータをゲーム自体のフォルダーに保存するため、常に一緒に送られます。"
+
+msgid "Its saves aren't sent: they are on the memory card that all games share."
+msgstr "セーブデータは送られません：全ゲーム共有のメモリーカードにあります。"
+
+msgid "Its saves aren't sent: Pogue can't move them to another computer."
+msgstr "セーブデータは送られません：Pogue では別のコンピューターに移せません。"
+
+msgid "{title}'s save states were left out: they need the version of the {console} runner that they were made with"
+msgstr "{title} のステートセーブは取り込みませんでした：作成時と同じバージョンの {console} ランナーが必要です"
+
+msgid "{title} uses the memory card that all games share here. The saves that came are on its own card: choose that in the game's options."
+msgstr "ここでは {title} は全ゲーム共有のメモリーカードを使っています。届いたセーブデータはこのゲーム専用のカードにあります。ゲームのオプションでそのカードを選んでください。"
+
+msgid "{name}'s Pogue can't take the saves of consoles' games: update it"
+msgstr "{name} の Pogue は家庭用ゲーム機のセーブデータを受け取れません。更新してください"
+
+msgid "Received saves from {name}"
+msgstr "{name} からセーブデータを受け取りました"
+
+msgid "Sent saves to {name}"
+msgstr "{name} にセーブデータを送りました"
+
+msgid "Saves in place: {titles}"
+msgstr "セーブデータを配置しました：{titles}"

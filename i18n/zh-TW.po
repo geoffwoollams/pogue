@@ -7131,10 +7131,6 @@ msgstr "畫面會填滿螢幕，不論螢幕形狀。"
 msgid "The problem report is on the clipboard."
 msgstr "問題報告已複製到剪貼簿。"
 
-#: src/ui/network.rs:434
-msgid "The saves Pogue finds for each game (a Store app's, and folders named after a Windows game in its Documents and AppData). DOS and Windows 3.x games keep theirs in their own folder, which always goes."
-msgstr "Pogue 為每個遊戲找到的存檔（Microsoft Store 應用程式的存檔，以及 Windows 遊戲在「文件」和 AppData 中以遊戲命名的資料夾）。DOS 和 Windows 3.x 遊戲的存檔在各自的資料夾中，一律會一併傳送。"
-
 #: src/ui/history.rs:95
 msgid "The saves couldn't be put back: {why}"
 msgstr "無法還原存檔：{why}"
@@ -11681,3 +11677,30 @@ msgstr "無法安裝 {name}"
 
 msgid "{title} wasn't updated"
 msgstr "無法更新 {title}"
+
+msgid "The saves Pogue finds for each game: a Store app's, folders named after a Windows game in its Documents and AppData, and a console game's with its save states. DOS and Windows 3.x games keep theirs in their own folder, which always goes."
+msgstr "Pogue 為每個遊戲找到的存檔：Microsoft Store 應用程式的存檔、Windows 遊戲在「文件」和 AppData 中以遊戲命名的資料夾，以及主機遊戲的存檔和即時存檔。DOS 和 Windows 3.x 遊戲的存檔在各自的資料夾中，一律會一併傳送。"
+
+msgid "Its saves aren't sent: they are on the memory card that all games share."
+msgstr "不會傳送它的存檔：存檔在所有遊戲共用的記憶卡上。"
+
+msgid "Its saves aren't sent: Pogue can't move them to another computer."
+msgstr "不會傳送它的存檔：Pogue 無法將其移到另一台電腦。"
+
+msgid "{title}'s save states were left out: they need the version of the {console} runner that they were made with"
+msgstr "未放入 {title} 的即時存檔：它們需要建立時所用版本的 {console} 執行器"
+
+msgid "{title} uses the memory card that all games share here. The saves that came are on its own card: choose that in the game's options."
+msgstr "{title} 在這裡使用所有遊戲共用的記憶卡。收到的存檔在它自己專屬的記憶卡上：請在遊戲選項中選擇該卡。"
+
+msgid "{name}'s Pogue can't take the saves of consoles' games: update it"
+msgstr "{name} 上的 Pogue 無法接收主機遊戲的存檔：請更新它"
+
+msgid "Received saves from {name}"
+msgstr "已從 {name} 收到存檔"
+
+msgid "Sent saves to {name}"
+msgstr "已將存檔傳送到 {name}"
+
+msgid "Saves in place: {titles}"
+msgstr "存檔已就位：{titles}"

@@ -108,6 +108,8 @@ fn make_offer(transfer: &str, req: &Request, plan: &Plan, theirs: &Hello, parts:
     for (item, a) in plan.manifest.games.iter().zip(&req.apps) {
         let (saves, newest) = if item.kind == "store" {
             if req.saves || req.saves_only { crate::saves::size_and_newest(&a.data_dir) } else { (0, 0) }
+        } else if let Some(p) = &item.progress {
+            (p.size, p.newest)
         } else {
             (item.saves.iter().map(|s| s.size).sum(), item.saves.iter().map(|s| s.newest).max().unwrap_or(0))
         };
@@ -131,6 +133,7 @@ fn make_offer(transfer: &str, req: &Request, plan: &Plan, theirs: &Hello, parts:
             size: if req.saves_only { 0 } else { item.size.saturating_sub(saves) },
             saves,
             saves_newest: newest,
+            saves_stay: if req.saves { bundle::saves_that_stay(a).into() } else { String::new() },
             icon: icon_of(a).map(|p| small_icon(&p)).unwrap_or_default(),
             package: item.package.clone(),
             version: item.version.clone(),
@@ -243,7 +246,7 @@ pub(super) fn pair_sender(ctx: &Ctx, ch: &mut Channel, id: &Identity, transfer: 
 /// The games without anything of the player's (bundle/clean.rs) but their saves, if they want that.
 fn options(req: &Request, theirs: &Hello) -> Options {
     Options { saves: (req.saves || req.saves_only) && theirs.can("saves"), prefixes: !req.saves_only && theirs.can("prefix"), saves_only: req.saves_only,
-              clean: true, systems: false }
+              clean: true, systems: false, console_saves: theirs.can(proto::CONSOLE_SAVES) }
 }
 
 fn games_of(rt: &Runtime, apps: &[App], o: Options) -> Result<Plan, String> {
@@ -271,7 +274,8 @@ fn chosen_plan(rt: &Runtime, req: &Request, d: &Decision, theirs: &Hello, offer:
         plan.manifest.games.iter_mut().zip(&whole).for_each(|(g, a)| g.id = id(a));
     }
     if !saves.is_empty() && theirs.can("saves-only") {
-        let p = bundle::plan(rt, &saves, Options { saves: true, prefixes: false, saves_only: true, clean: true, systems: false })?;
+        let mut p = bundle::plan(rt, &saves, Options { saves: true, prefixes: false, saves_only: true, clean: true, systems: false, console_saves: theirs.can(proto::CONSOLE_SAVES) })?;
+        p.manifest.games.iter_mut().zip(&saves).for_each(|(g, a)| g.id = id(a));
         plan.manifest.games.extend(p.manifest.games);
         plan.entries.extend(p.entries);
     }
@@ -477,7 +481,7 @@ pub fn run(ctx: &Ctx, rt: &Runtime, id: Identity, mut req: Request) -> Result<St
     if crate::arcade::is_on() {
         return Err(t!("In arcade mode games come and go through the owner's desk only.").into());
     }
-    req.apps.retain(|a| if req.saves_only { bundle::can_bundle(a) } else { bundle::goes_along(a) });
+    req.apps.retain(|a| if req.saves_only { bundle::has_saves_to_send(a) } else { bundle::goes_along(a) });
     let peer = req.peer.name.clone();
     ctx.step(t!("Connecting to {name}", name = peer));
     let (mut ch, theirs) = connect(&id, &req.peer, &req.name)?;
@@ -488,6 +492,17 @@ pub fn run(ctx: &Ctx, rt: &Runtime, id: Identity, mut req: Request) -> Result<St
     }
     if !theirs.can(proto::PARTS) && !req.apps.iter().all(bundle::can_bundle) {
         return Err(t!("{name}'s Pogue can't take consoles' games: update it", name = peer));
+    }
+    let mut besides = None;
+    if (req.saves || req.saves_only) && !theirs.can(proto::CONSOLE_SAVES) && req.apps.iter().any(bundle::has_progress) {
+        let text = t!("{name}'s Pogue can't take the saves of consoles' games: update it", name = peer);
+        if req.saves_only {
+            req.apps.retain(bundle::can_bundle);
+            if req.apps.is_empty() {
+                return Err(text);
+            }
+        }
+        besides = Some(text);
     }
     // everything that could go, for the offer's sizes
     let all = games_of(rt, &req.apps, options(&req, &theirs))?;
@@ -575,6 +590,7 @@ pub fn run(ctx: &Ctx, rt: &Runtime, id: Identity, mut req: Request) -> Result<St
     }
     let size: u64 = files.iter().map(|f| f.s).sum();
     ctx.line(format!("Sent {} in {:.0} s", crate::util::human_size(size), started.elapsed().as_secs_f64()));
-    let n = plan.manifest.games.len();
-    Ok(tn!(n, "Sent {n} game to {name}", "Sent {n} games to {name}", name = peer))
+    let n = d.games.iter().filter(|(_, w)| *w == Want::All).count();
+    let sent = if req.saves_only || n == 0 { t!("Sent saves to {name}", name = peer) } else { tn!(n, "Sent {n} game to {name}", "Sent {n} games to {name}", name = peer) };
+    Ok(std::iter::once(sent).chain(besides).collect::<Vec<_>>().join("\n"))
 }

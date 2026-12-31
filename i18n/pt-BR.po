@@ -7156,10 +7156,6 @@ msgstr "A imagem preenche a tela, seja qual for o formato dela."
 msgid "The problem report is on the clipboard."
 msgstr "O relatório de problema está na área de transferência."
 
-#: src/ui/network.rs:434
-msgid "The saves Pogue finds for each game (a Store app's, and folders named after a Windows game in its Documents and AppData). DOS and Windows 3.x games keep theirs in their own folder, which always goes."
-msgstr "Os jogos salvos que o Pogue encontra para cada jogo (os de um app da Store e as pastas com o nome de um jogo de Windows nas pastas Documents e AppData dele). Jogos DOS e de Windows 3.x guardam os seus na própria pasta, que sempre vai junto."
-
 #: src/ui/history.rs:95
 msgid "The saves couldn't be put back: {why}"
 msgstr "Não foi possível restaurar os jogos salvos: {why}"
@@ -11747,3 +11743,30 @@ msgstr "{name} não foi instalado"
 
 msgid "{title} wasn't updated"
 msgstr "{title} não foi atualizado"
+
+msgid "The saves Pogue finds for each game: a Store app's, folders named after a Windows game in its Documents and AppData, and a console game's with its save states. DOS and Windows 3.x games keep theirs in their own folder, which always goes."
+msgstr "Os jogos salvos que o Pogue encontra para cada jogo: os de um app da Store, as pastas com o nome de um jogo de Windows nas pastas Documents e AppData dele e os de um jogo de console, com seus estados salvos. Jogos DOS e de Windows 3.x guardam os seus na própria pasta, que sempre vai junto."
+
+msgid "Its saves aren't sent: they are on the memory card that all games share."
+msgstr "Os jogos salvos dele não são enviados: estão no cartão de memória que todos os jogos compartilham."
+
+msgid "Its saves aren't sent: Pogue can't move them to another computer."
+msgstr "Os jogos salvos dele não são enviados: o Pogue não consegue passá-los para outro computador."
+
+msgid "{title}'s save states were left out: they need the version of the {console} runner that they were made with"
+msgstr "Os estados salvos de {title} ficaram de fora: eles precisam da versão do runner de {console} com que foram criados"
+
+msgid "{title} uses the memory card that all games share here. The saves that came are on its own card: choose that in the game's options."
+msgstr "Aqui, {title} usa o cartão de memória que todos os jogos compartilham. Os jogos salvos que chegaram estão no próprio cartão dele: escolha esse cartão nas opções do jogo."
+
+msgid "{name}'s Pogue can't take the saves of consoles' games: update it"
+msgstr "O Pogue de {name} não consegue receber os jogos salvos de jogos de console: atualize-o"
+
+msgid "Received saves from {name}"
+msgstr "Jogos salvos recebidos de {name}"
+
+msgid "Sent saves to {name}"
+msgstr "Jogos salvos enviados para {name}"
+
+msgid "Saves in place: {titles}"
+msgstr "Jogos salvos no lugar: {titles}"

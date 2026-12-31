@@ -7156,10 +7156,6 @@ msgstr "Das Bild füllt den Bildschirm aus, egal welches Format er hat."
 msgid "The problem report is on the clipboard."
 msgstr "Der Problembericht ist in der Zwischenablage."
 
-#: src/ui/network.rs:434
-msgid "The saves Pogue finds for each game (a Store app's, and folders named after a Windows game in its Documents and AppData). DOS and Windows 3.x games keep theirs in their own folder, which always goes."
-msgstr "Die Spielstände, die Pogue zu jedem Spiel findet (die einer Store-App sowie Ordner, die nach einem Windows-Spiel benannt sind, in seinen Ordnern Dokumente und AppData). DOS- und Windows-3.x-Spiele speichern in ihrem eigenen Ordner, der immer mitgeht."
-
 #: src/ui/history.rs:95
 msgid "The saves couldn't be put back: {why}"
 msgstr "Die Spielstände konnten nicht wiederhergestellt werden: {why}"
@@ -11747,3 +11743,30 @@ msgstr "{name} wurde nicht installiert"
 
 msgid "{title} wasn't updated"
 msgstr "{title} wurde nicht aktualisiert"
+
+msgid "The saves Pogue finds for each game: a Store app's, folders named after a Windows game in its Documents and AppData, and a console game's with its save states. DOS and Windows 3.x games keep theirs in their own folder, which always goes."
+msgstr "Die Spielstände, die Pogue zu jedem Spiel findet: die einer Store-App, Ordner, die nach einem Windows-Spiel benannt sind, in seinen Ordnern Dokumente und AppData, und die eines Konsolenspiels mit seinen Savestates. DOS- und Windows-3.x-Spiele speichern in ihrem eigenen Ordner, der immer mitgeht."
+
+msgid "Its saves aren't sent: they are on the memory card that all games share."
+msgstr "Die Spielstände werden nicht gesendet: Sie sind auf der Memory Card, die sich alle Spiele teilen."
+
+msgid "Its saves aren't sent: Pogue can't move them to another computer."
+msgstr "Die Spielstände werden nicht gesendet: Pogue kann sie nicht auf einen anderen Computer übertragen."
+
+msgid "{title}'s save states were left out: they need the version of the {console} runner that they were made with"
+msgstr "Die Savestates von {title} wurden weggelassen: Sie brauchen die Version des {console}-Runners, mit der sie erstellt wurden"
+
+msgid "{title} uses the memory card that all games share here. The saves that came are on its own card: choose that in the game's options."
+msgstr "{title} verwendet hier die Memory Card, die sich alle Spiele teilen. Die angekommenen Spielstände sind auf der eigenen Karte des Spiels: Wählen Sie diese in den Optionen des Spiels."
+
+msgid "{name}'s Pogue can't take the saves of consoles' games: update it"
+msgstr "Das Pogue von {name} kann keine Spielstände von Konsolenspielen annehmen: Aktualisieren Sie es"
+
+msgid "Received saves from {name}"
+msgstr "Spielstände von {name} empfangen"
+
+msgid "Sent saves to {name}"
+msgstr "Spielstände an {name} gesendet"
+
+msgid "Saves in place: {titles}"
+msgstr "Spielstände eingerichtet: {titles}"

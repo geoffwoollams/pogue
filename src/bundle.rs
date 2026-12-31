@@ -135,6 +135,20 @@ pub struct Item {
     /// A Windows game's saves folders (sent over the network when asked for). A Store app's are its data/ folder.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub saves: Vec<Saves>,
+    /// A console's game's saves and saved states (sent over the network when asked for).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub progress: Option<Progress>,
+}
+
+/// What a player reached in a console's game, in the folder saves/ of its own, laid out as in the console's data folder.
+#[derive(Serialize, Deserialize, Clone, Debug, Default)]
+#[serde(default)]
+pub struct Progress {
+    pub size: u64,
+    /// Its newest file's time (seconds since 1970).
+    pub newest: u64,
+    /// The version of the console's runner there: only that one can load its saved states.
+    pub made_with: String,
 }
 
 impl Item {
@@ -180,6 +194,39 @@ pub fn can_bundle(a: &App) -> bool {
 /// Can it be saved as a .pogue file? Those, and consoles' games that are on a disc or in a file.
 pub fn can_export(a: &App) -> bool {
     can_bundle(a) || !a.broken() && console_game(a).is_some_and(|(c, k)| can_travel(c, &k).is_ok())
+}
+
+/// Can its saves be sent without it?
+pub fn has_saves_to_send(a: &App) -> bool {
+    can_bundle(a) || !a.broken() && console_game(a).is_some_and(|(c, k)| saves_stay(c, &k, a.id().split_once(':').map_or("", |i| i.1)).is_empty())
+}
+
+/// Why a console's game's saves aren't sent, for `why_saves_stay`. Empty: they are.
+fn saves_stay(c: crate::consoles::Console, k: &crate::consoles::Known, id: &str) -> &'static str {
+    use crate::consoles::Console;
+    let chosen = |set: &str, value: &str| crate::consoles::Options::load(c, id).set.get(set).is_some_and(|v| v == value);
+    if chosen("memory_cards", "shared") || chosen("memory_card", "shared") {
+        "card"
+    } else if c == Console::Xbox360 || c == Console::Linux && !chosen("home", "own") || !c.runner().names_folders(k) {
+        // (an Xbox 360's are in the folder of a player's profile, which is another one on every computer)
+        "here"
+    } else {
+        ""
+    }
+}
+
+/// The same of a game in the library.
+pub fn saves_that_stay(a: &App) -> &'static str {
+    console_game(a).map_or("", |(c, k)| saves_stay(c, &k, a.id().split_once(':').map_or("", |i| i.1)))
+}
+
+/// What the player is told of it.
+pub fn why_saves_stay(why: &str) -> Option<&'static str> {
+    match why {
+        "card" => Some(n!("Its saves aren't sent: they are on the memory card that all games share.")),
+        "here" => Some(n!("Its saves aren't sent: Pogue can't move them to another computer.")),
+        _ => None,
+    }
 }
 
 /// How a game goes to arcade mode's stations: whether with all that its installer did (None: that isn't a question for it),
@@ -432,13 +479,15 @@ pub(crate) struct Options {
     pub clean: bool,
     /// Whole Windows installations too: only for the stations of their owner.
     pub systems: bool,
+    /// With `saves`, those of consoles' games too.
+    pub console_saves: bool,
 }
 
 impl Options {
     /// A .pogue bundle: the Store apps' saves, the Windows games' folders.
-    pub const BUNDLE: Options = Options { saves: true, prefixes: false, saves_only: false, clean: false, systems: false };
+    pub const BUNDLE: Options = Options { saves: true, prefixes: false, saves_only: false, clean: false, systems: false, console_saves: false };
     /// What the owner's desk gives arcade mode's stations.
-    pub const STATIONS: Options = Options { saves: false, prefixes: true, saves_only: false, clean: true, systems: true };
+    pub const STATIONS: Options = Options { saves: false, prefixes: true, saves_only: false, clean: true, systems: true, console_saves: false };
 }
 
 impl Plan {
@@ -651,7 +700,7 @@ pub(crate) fn plan(rt: &Runtime, apps: &[App], opts: Options) -> Result<Plan, St
             plan.manifest.games.push(Item { kind: "store".into(), title, id: a.name.clone(), dir,
                                             package: Some(a.name.clone()), version: a.version.clone(), size, ..Default::default() });
         } else if let Some((c, k)) = console_game(a) {
-            plan_console(&mut plan, a, c, &k)?;
+            plan_console(&mut plan, a, c, &k, opts)?;
             while roots.len() < plan.manifest.folders.len() {
                 roots.push(k.path.clone());
             }
@@ -748,7 +797,7 @@ pub(crate) fn plan_to_give(rt: &Runtime, a: &App) -> Result<Plan, String> {
     if !goes_along(a) {
         return Err(t!("Only games set up in Pogue itself can be sent").into());
     }
-    let mut plan = plan(rt, std::slice::from_ref(a), Options { saves: false, prefixes: true, saves_only: false, clean: true, systems: false })?;
+    let mut plan = plan(rt, std::slice::from_ref(a), Options { saves: false, prefixes: true, saves_only: false, clean: true, systems: false, console_saves: false })?;
     no_links(&mut plan, std::slice::from_ref(a));
     let size = plan.entries.iter().map(|(e, _)| e.size()).sum();
     for n in plan.manifest.folders.iter_mut().map(|f| &mut f.size).chain(plan.manifest.games.iter_mut().map(|g| &mut g.size)) {
@@ -772,15 +821,26 @@ pub(crate) fn no_links(plan: &mut Plan, apps: &[App]) {
 }
 
 /// A console's game: its folder, or its files with those they name.
-fn plan_console(plan: &mut Plan, a: &App, c: crate::consoles::Console, k: &crate::consoles::Known) -> Result<(), String> {
-    can_travel(c, k)?;
+fn plan_console(plan: &mut Plan, a: &App, c: crate::consoles::Console, k: &crate::consoles::Known, opts: Options) -> Result<(), String> {
+    if !opts.saves_only {
+        can_travel(c, k)?;
+    }
     let slug = util::slug(a.title());
     let title = crate::settings::State::load().renamed.remove(&a.name);
     let mut item = Item { kind: "console".into(), title: title.clone().unwrap_or_else(|| a.title().to_string()), renamed: title.is_some(),
                           console: Some(c.source().key().into()), system: k.system.clone(), ..Default::default() };
     let n = plan.manifest.games.len();
-    item.dir = format!("games/{n}/");
+    // (saves on their own may be sent beside other games)
+    item.dir = if opts.saves_only { format!("games/{n}-saves/") } else { format!("games/{n}/") };
     item.id = if plan.manifest.games.iter().any(|g| g.id == slug) { format!("{slug}-{n}") } else { slug };
+    if opts.saves && opts.console_saves && saves_that_stay(a) != "here" {
+        item.progress = add_progress(plan, c, k, &format!("{}saves/", item.dir), saves_that_stay(a) == "card");
+        item.size += item.progress.as_ref().map_or(0, |p| p.size);
+    }
+    if opts.saves_only {
+        plan.manifest.games.push(item);
+        return Ok(());
+    }
     for a in c.goes_along(k) {
         let into = format!("{}disk/{}", item.dir, a.place);
         item.size += match a.part {
@@ -829,6 +889,38 @@ fn plan_console(plan: &mut Plan, a: &App, c: crate::consoles::Console, k: &crate
     item.size += size;
     plan.manifest.games.push(item);
     Ok(())
+}
+
+/// A console's game's saves and saved states. `states`: only those.
+fn add_progress(plan: &mut Plan, c: crate::consoles::Console, k: &crate::consoles::Known, into: &str, states: bool) -> Option<Progress> {
+    use crate::arcade::saves::{units, version_of};
+    let data = c.own_data();
+    let mut p = Progress { made_with: version_of(c), ..Default::default() };
+    for u in units(c, &data, k).into_iter().filter(|u| !states || is_state(u)) {
+        let at = data.join(&u);
+        let all = if at.is_dir() { files_in(&at).into_iter().map(|(f, r)| (f, format!("{into}{u}/{r}"))).collect() } else { vec![(at, format!("{into}{u}"))] };
+        for (f, name) in all {
+            let Some(m) = f.symlink_metadata().ok().filter(|m| m.is_file()) else { continue };
+            p.newest = p.newest.max(m.modified().ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map_or(0, |t| t.as_secs()));
+            p.size += plan.add_file(&f, name);
+        }
+    }
+    (p.size > 0).then_some(p)
+}
+
+fn is_state(unit: &str) -> bool {
+    unit.starts_with("states/")
+}
+
+/// Whether it is a console's game with saves that are sent.
+pub fn has_progress(a: &App) -> bool {
+    has_saves_to_send(a) && a.id().split_once(':').is_some_and(|(_, id)| console_game(a).is_some_and(|(c, _)| newest_progress(c, id).is_some()))
+}
+
+/// The time of the newest of a console's game's saves here (seconds since 1970).
+pub(crate) fn newest_progress(c: crate::consoles::Console, id: &str) -> Option<u64> {
+    let mut found = Plan::default();
+    add_progress(&mut found, c, &c.known(id)?, "", false).map(|p| p.newest)
 }
 
 /// A whole Windows installation: its disk image, or the folder that is its drive C.
@@ -930,7 +1022,8 @@ fn put_console(ctx: &Ctx, src: &mut dyn Source, m: &Manifest, item: &Item, title
         let place = c.own_data().join(place);
         target.made(item, &place, false);
         c.add(ctx, std::slice::from_ref(&place), launcher)?;
-        return settle(src, c, item, title, &place, None);
+        settle(src, c, item, title, &place, None)?;
+        return c.game_at(&std::fs::canonicalize(&place).unwrap_or(place)).map_or(Ok(()), |id| put_progress(ctx, src, c, &id, item, title, target, done, total));
     };
     let to = new_folder(&target.base, target.place(item, None).join(util::slug(title)))?;
     target.made(item, &to, true);
@@ -951,13 +1044,77 @@ fn put_console(ctx: &Ctx, src: &mut dyn Source, m: &Manifest, item: &Item, title
         }
         came.put(c, &place)?;
         c.add(ctx, std::slice::from_ref(&place), launcher)?;
-        settle(src, c, item, title, &place, Some(&to))
+        settle(src, c, item, title, &place, Some(&to))?;
+        c.game_at(&std::fs::canonicalize(&place).unwrap_or(place)).map_or(Ok(()), |id| put_progress(ctx, src, c, &id, item, title, target, done, total))
     })();
     if added.is_err() {
         // (its files stay: the player has waited for them)
         ctx.line(format!("{} is in {}", title, to.display()));
     }
     added
+}
+
+/// The saves and saved states that came for a console's game, put where it keeps them. What is there already is never lost: it
+/// stays, or goes to a backup folder first.
+#[allow(clippy::too_many_arguments)]
+fn put_progress(ctx: &Ctx, src: &mut dyn Source, c: crate::consoles::Console, id: &str, item: &Item, title: &str, target: &Target, done: &mut u64, total: u64)
+                -> Result<(), String> {
+    use crate::arcade::saves::{units, version_of};
+    let (Some(p), Some(k)) = (&item.progress, c.known(id)) else { return Ok(()) };
+    ctx.step(t!("Putting back {title}'s saves", title));
+    if !c.installed() {
+        c.set_up(ctx)?;
+    }
+    let data = c.own_data();
+    std::fs::create_dir_all(&data).map_err(|e| format!("{}: {e}", data.display()))?;
+    // (no game starts there meanwhile)
+    let _held = crate::history::Lock::base(&data)?;
+    if crate::play::running(&format!("{}:{id}", c.source().key())).is_some() {
+        return Err(t!("{name}: {message}", name = title, message = t!("close the game first")));
+    }
+    let part = data.join(".coming-saves");
+    let _ = std::fs::remove_dir_all(&part);
+    let keep = backup_folder(title);
+    let r = src.unpack(ctx, &format!("{}saves/", item.dir), &part, Put::All, done, total).and_then(|()| {
+        // (nothing but what is this game's gets out of that folder)
+        let came: Vec<String> = units(c, &part, &k).into_iter().filter(|u| part.join(u).symlink_metadata().is_ok()).collect();
+        let fits = |u: &String| !is_state(u) || p.made_with == version_of(c);
+        if !came.iter().all(fits) {
+            target.made.borrow_mut().notes.push(t!("{title}'s save states were left out: they need the version of the {console} runner that they were made with", title, console = c.name()));
+        }
+        if saves_stay(c, &k, id) == "card" && came.iter().any(|u| !is_state(u)) {
+            target.made.borrow_mut().notes.push(t!("{title} uses the memory card that all games share here. The saves that came are on its own card: choose that in the game's options.", title));
+        }
+        came.iter().filter(|u| fits(u)).try_for_each(|u| put_unit(ctx, &part.join(u), &data.join(u), target.saves, &keep.join(u)))
+    });
+    let _ = std::fs::remove_dir_all(&part);
+    r
+}
+
+/// A file or folder of saves put in its place. `keep`: where what is there goes, if it does.
+fn put_unit(ctx: &Ctx, from: &Path, to: &Path, policy: SavesPolicy, keep: &Path) -> Result<(), String> {
+    let move_all = |only_newer: bool| {
+        let all = if from.is_dir() { files_in(from).into_iter().map(|(f, r)| (f, to.join(&r), keep.join(r))).collect() } else { vec![(from.to_path_buf(), to.to_path_buf(), keep.to_path_buf())] };
+        for (f, to, keep) in all {
+            if let Ok(there) = to.symlink_metadata() {
+                if only_newer && matches!((there.modified(), f.metadata().and_then(|m| m.modified())), (Ok(a), Ok(b)) if a >= b) {
+                    continue;
+                }
+                set_aside(ctx, &to, &keep)?;
+            }
+            crate::consoles::move_in(&f, &to)?;
+        }
+        Ok(())
+    };
+    match policy {
+        _ if !to.is_file() && !has_files(to) => move_all(false),
+        SavesPolicy::Skip => {
+            ctx.line(format!("Kept the saves in {}", to.display()));
+            Ok(())
+        }
+        SavesPolicy::Newer => move_all(true),
+        SavesPolicy::Replace => set_aside(ctx, to, keep).and_then(|()| move_all(false)),
+    }
 }
 
 /// What came for the console's own hard disk, in a folder of its own until it was looked through.
@@ -1315,6 +1472,8 @@ pub(crate) struct Made {
     pub folders: Vec<PathBuf>,
     /// Where each game is, by the bundle's id.
     pub places: Vec<(String, PathBuf)>,
+    /// What the player is told of it besides.
+    pub notes: Vec<String>,
 }
 
 impl Target {
@@ -1403,6 +1562,26 @@ fn has_files(dir: &Path) -> bool {
     std::fs::read_dir(dir).map(|mut d| d.next().is_some()).unwrap_or(false)
 }
 
+/// Where the saves a game had go before others take their place.
+fn backup_folder(title: &str) -> PathBuf {
+    let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
+    paths::gui_data().join("save-backups").join(util::slug(title)).join(stamp.to_string())
+}
+
+/// Saves moved to their backup.
+fn set_aside(ctx: &Ctx, from: &Path, keep: &Path) -> Result<(), String> {
+    let _ = std::fs::create_dir_all(keep.parent().unwrap_or(Path::new("/")));
+    if std::fs::rename(from, keep).is_err() {
+        let c = std::process::Command::new("cp").arg("-a").arg(from).arg(keep).status();
+        if !c.is_ok_and(|s| s.success()) {
+            return Err(t!("couldn't back up the saves in {folder}", folder = from.display()));
+        }
+        if from.is_dir() { std::fs::remove_dir_all(from) } else { std::fs::remove_file(from) }.map_err(|e| format!("{}: {e}", from.display()))?;
+    }
+    ctx.line(format!("The saves that were in {} are in {}", from.display(), keep.display()));
+    Ok(())
+}
+
 /// Saves put where a game keeps them, as `policy` says when it has some already. `backup`: the game's name, for its
 /// backup folder.
 fn put_saves(ctx: &Ctx, src: &mut dyn Source, from: &str, to: &Path, policy: SavesPolicy, backup: &str, done: &mut u64, total: u64)
@@ -1417,20 +1596,10 @@ fn put_saves(ctx: &Ctx, src: &mut dyn Source, from: &str, to: &Path, policy: Sav
         }
         SavesPolicy::Newer => src.unpack(ctx, from, to, Put::Newer, done, total),
         SavesPolicy::Replace => {
-            let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
             // the folder's place under the game's backup folder, so two folders of the same name don't meet
-            let keep = free_folder(paths::gui_data().join("save-backups").join(util::slug(backup)).join(stamp.to_string())
-                .join(to.file_name().unwrap_or_default()));
-            let _ = std::fs::create_dir_all(keep.parent().unwrap_or(Path::new("/")));
+            let keep = free_folder(backup_folder(backup).join(to.file_name().unwrap_or_default()));
             let real = std::fs::canonicalize(to).unwrap_or_else(|_| to.to_path_buf());
-            if std::fs::rename(&real, &keep).is_err() {
-                let c = std::process::Command::new("cp").arg("-a").arg(&real).arg(&keep).status();
-                if !c.is_ok_and(|s| s.success()) {
-                    return Err(t!("couldn't back up the saves in {folder}", folder = to.display()));
-                }
-                std::fs::remove_dir_all(&real).map_err(|e| format!("{}: {e}", real.display()))?;
-            }
-            ctx.line(format!("The saves that were in {} are in {}", to.display(), keep.display()));
+            set_aside(ctx, &real, &keep)?;
             src.unpack(ctx, from, &real, Put::All, done, total)
         }
     }
@@ -1509,7 +1678,7 @@ pub(crate) fn import_from(ctx: &Ctx, rt: &Runtime, m: &Manifest, src: &mut dyn S
     let own_prefixes = target.own_prefixes || crate::settings::Settings::load().own_prefixes;
     let mut own_of = std::collections::HashMap::new();
     let mut unpacked: BTreeMap<usize, PathBuf> = BTreeMap::new();
-    let mut added = Vec::new();
+    let (mut added, mut saved) = (Vec::new(), Vec::new());
     let mut select = None;
     let apps_here = || crate::apps::load(rt).unwrap_or_default();
     for (item, title) in chosen {
@@ -1518,13 +1687,15 @@ pub(crate) fn import_from(ctx: &Ctx, rt: &Runtime, m: &Manifest, src: &mut dyn S
             if let Some(id) = here.strip_prefix("win:") {
                 let g = wingames::load(id).ok_or_else(|| t!("{title} isn't set up here any more", title))?;
                 put_win_saves(ctx, src, item, &g.prefix, target.saves, &mut done, total)?;
+            } else if let Some((c, id)) = here.split_once(':').and_then(|(s, id)| Some((crate::consoles::Console::of(crate::others::Source::from_key(s)?)?, id))) {
+                put_progress(ctx, src, c, id, item, title, target, &mut done, total)?;
             } else if let Some(app) = apps_here().into_iter().find(|a| a.id() == *here) {
                 ctx.step(t!("Putting back {title}'s saves", title));
                 let data = std::fs::canonicalize(&app.data_dir).unwrap_or(app.data_dir.clone());
                 put_saves(ctx, src, &format!("{}data/", item.dir), &data, target.saves, title, &mut done, total)?;
             }
             select = Some(here.clone());
-            added.push(title.clone());
+            saved.push(title.clone());
             continue;
         }
         if item.kind == "console" {
@@ -1685,11 +1856,14 @@ pub(crate) fn import_from(ctx: &Ctx, rt: &Runtime, m: &Manifest, src: &mut dyn S
         added.push(title.clone());
     }
     ctx.ui(UiEvent::RefreshApps { select });
-    match added.len() {
-        0 => Err(t!("nothing was added").into()),
-        1 => Ok(t!("{title} is in the library", title = added[0])),
-        n => Ok(tn!(n, "{n} game is in the library: {titles}", "{n} games are in the library: {titles}", titles = added.join(", "))),
-    }
+    let games = match added.len() {
+        0 if saved.is_empty() => return Err(t!("nothing was added").into()),
+        0 => None,
+        1 => Some(t!("{title} is in the library", title = added[0])),
+        n => Some(tn!(n, "{n} game is in the library: {titles}", "{n} games are in the library: {titles}", titles = added.join(", "))),
+    };
+    let saves = (!saved.is_empty()).then(|| t!("Saves in place: {titles}", titles = saved.join(", ")));
+    Ok(games.into_iter().chain(saves).chain(target.made.borrow().notes.iter().cloned()).collect::<Vec<_>>().join("\n"))
 }
 
 #[cfg(test)]

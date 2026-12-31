@@ -2476,3 +2476,69 @@ fn games_sent_together_bring_all_their_saves() {
     let said = run(cleo.pogue(&["--test-unbundle", &file]).env("WINE_UWP_DIR", &wine).stdin(Stdio::null()));
     there(cleo, &said);
 }
+
+/// A console's game with its memory card and saved states: they go where the console keeps them; what is there already is kept
+/// or set aside, never lost; and saved states only go to the version of the runner that made them.
+#[test]
+fn a_consoles_game_brings_its_saves() {
+    if !inside("a_consoles_game_brings_its_saves") {
+        return;
+    }
+    let mut net = Net::new("progress");
+    let (good, newer, none) = (net.ps2("good"), net.ps2("newer"), net.dir.join("srv/none"));
+    std::fs::write(&newer, std::fs::read_to_string(&newer).unwrap().replace(" v1 ", " v2 ")).unwrap();
+    let [ana, ben, cleo] = &mut net.all[..] else { unreachable!() };
+    ana.ps2_game(&good);
+    cleo.bios(&newer, "Japan", "beef");
+    ben.called("Ben PC");
+    cleo.called("Cleo PC");
+    const CARD: &str = "ps2/data/cards/SLES-12345/card1.ps2";
+    const STATE: &str = "ps2/data/states/SLES-12345/1.state";
+    let send = |to: &Station, name: &str, list: &Path, how: &str, policy: &str| {
+        let code = to.home.join("code");
+        let at = code.display().to_string();
+        let (ok, said) = sent(&mut ana.with(&["--net-test-send", name, &at, how, "ps2:sles-12345"], &good), &mut to.with(&["--net-test-receive", &at, "--policy", policy], list), &code);
+        assert!(ok, "{said}");
+        said
+    };
+    ana.write(CARD, "ana 1");
+    ana.write(STATE, "ana's state");
+    ana.write("ps2/data/cards/SLES-99999/card1.ps2", "another game's");
+    let said = send(ben, "Ben PC", &none, "--saves", "replace");
+    assert_eq!((ben.read(CARD).as_str(), ben.read(STATE).as_str()), ("ana 1", "ana's state"), "{said}");
+    assert!(!ben.data("ps2/data/cards/SLES-99999").exists() && !ben.data("ps2/data/.coming-saves").exists());
+    ben.has_nothing_private();
+
+    // Ben played on: the older ones don't take their place, nor any when they are to stay
+    ben.write(CARD, "ben 2");
+    send(ben, "Ben PC", &none, "--saves-only", "newer");
+    assert_eq!(ben.read(CARD), "ben 2");
+    std::thread::sleep(Duration::from_millis(1100));
+    ana.write(CARD, "ana 3");
+    send(ben, "Ben PC", &none, "--saves-only", "skip");
+    assert_eq!(ben.read(CARD), "ben 2");
+    // and what they had is kept when others do
+    let said = send(ben, "Ben PC", &none, "--saves-only", "newer");
+    assert_eq!(ben.read(CARD), "ana 3", "{said}");
+    let kept = |text: &str| files(&ben.data("save-backups")).iter().any(|f| std::fs::read_to_string(f).unwrap() == text);
+    assert!(kept("ben 2"), "{said}");
+    ben.write(CARD, "ben 4");
+    send(ben, "Ben PC", &none, "--saves-only", "replace");
+    assert_eq!(ben.read(CARD), "ana 3");
+    assert!(kept("ben 4"));
+
+    let said = send(cleo, "Cleo PC", &newer, "--saves", "replace");
+    assert!(said.contains("save states were left out") && cleo.read(CARD) == "ana 3" && !cleo.data(STATE).exists(), "{said}");
+
+    // an older Pogue doesn't know what to do with them
+    let code = ben.home.join("code");
+    let at = code.display().to_string();
+    let (ok, said) = sent(&mut ana.with(&["--net-test-send", "Ben PC", &at, "--saves-only", "ps2:sles-12345"], &good),
+                          ben.with(&["--net-test-receive", &at], &none).env("POGUE_TEST_WITHOUT", "console-saves"), &code);
+    assert!(!ok && said.contains("can't take the saves of consoles' games"), "{said}");
+
+    // on the card that all games share, they can't be told from the others'
+    ana.write("ps2/options.json", r#"{"sles-12345":{"set":{"memory_cards":"shared"}}}"#);
+    let o = ana.with(&["--net-test-send", "Ben PC", "code", "--saves-only", "ps2:sles-12345"], &good).output().unwrap();
+    assert!(!o.status.success() && ben.read(CARD) == "ana 3", "{o:?}");
+}
