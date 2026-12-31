@@ -9,7 +9,7 @@ use crate::arch::Arch;
 use super::parts::{self, Sifted, Stages};
 use super::proto::{self, Decision, FileEntry, Hello, Msg, Offer, Want};
 use super::wire::{Channel, Frame};
-use super::{clean_name, clean_title, ways, Event};
+use super::{clean_name, clean_title, ways, Event, Pace};
 use crate::bundle::SavesPolicy;
 use crate::jobs::{Ctx, UiEvent};
 use crate::consoles::Console;
@@ -32,6 +32,8 @@ pub const CHUNK: usize = 256 << 10;
 const RESUME_WAIT: Duration = Duration::from_secs(300);
 /// How long the player has to answer an offer.
 const ANSWER_WAIT: Duration = Duration::from_secs(600);
+/// Room that has to stay free beside what is received.
+pub const SPARE: u64 = 512 << 20;
 /// Connections being greeted at once, and from one address.
 const MAX_CONNECTIONS: usize = 48;
 const MAX_FROM_ONE: usize = 6;
@@ -165,6 +167,14 @@ fn too_many(id: &str, ip: &str) -> bool {
     }
     recent.push(Instant::now());
     false
+}
+
+/// Why somebody isn't let to (that they are ignored isn't told).
+fn not_now(id: &str, ip: &str, me: &str) -> String {
+    if muted(id, ip) && !super::ignore::is_ignored(id) {
+        return t!("your last offer was declined: try again in a minute").into();
+    }
+    t!("{name} is busy: try again in a minute", name = me)
 }
 
 /// Listen for other Pogues: on PORT if it's free, else any port. Returns the port.
@@ -351,7 +361,7 @@ fn answer(s: std::net::TcpStream, id: &Identity, hub: &Arc<super::lobby::Hub>, e
         return Ok(());
     }
     if too_many(&fp, &ip_s) {
-        return decline(&mut ch, &t!("{name} is busy: try again in a minute", name = mine.name));
+        return decline(&mut ch, &not_now(&fp, &ip_s, &mine.name));
     }
     let mut inc = match check(offer, &name, trusted, &fp) {
         Ok(i) => i,
@@ -401,7 +411,7 @@ fn asked_to_connect(mut ch: Channel, theirs: Hello, hub: &super::lobby::Hub, me:
     let fp = identity::fingerprint(&ch.remote);
     let ip = ch.peer_addr().map(|a| a.ip().to_string()).unwrap_or_default();
     if !hub.family.can_ask() || too_many(&fp, &ip) {
-        return decline(&mut ch, &t!("{name} is busy: try again in a minute", name = me));
+        return decline(&mut ch, &not_now(&fp, &ip, me));
     }
     ch.send_json(&Msg::Wait)?;
     let name = clean_name(&theirs.name);
@@ -950,13 +960,7 @@ pub(super) fn receive_files(ctx: &Ctx, ch: &mut Channel, inc: &IncomingInfo, cho
     check_files(&files, &manifest, allowed, choice).map_err(Stop::Fatal)?;
     let total: u64 = files.iter().filter(|f| !f.d).map(|f| f.s).fold(0, u64::saturating_add);
     let mut st = Staging::load(dir.to_path_buf(), &files);
-    let need: u64 = files.iter().filter(|f| !f.d && !st.is_done(f)).map(|f| f.s).fold(0, u64::saturating_add);
-    if let Some(free) = free_space(dir) {
-        if free < need.saturating_add(512 << 20) {
-            return Err(Stop::Fatal(t!("there's only {free} free here, and {size} to receive", free = crate::util::human_size(free),
-                                      size = crate::util::human_size(need))));
-        }
-    }
+    sweep(&st, &files);
     for f in files.iter().filter(|f| f.d) {
         make_dirs(&st.files(), &f.p).map_err(Stop::Fatal)?;
     }
@@ -974,9 +978,18 @@ pub(super) fn receive_files(ctx: &Ctx, ch: &mut Channel, inc: &IncomingInfo, cho
             }
         }
     }
+    let need: u64 = files.iter().filter(|f| !f.d && !st.is_done(f)).map(|f| f.s).fold(0, u64::saturating_add).saturating_sub(partial.iter().map(|(_, n)| *n).sum());
+    if let Some(free) = free_space(dir) {
+        let need = need.saturating_add(SPARE);
+        if free < need {
+            return Err(Stop::Fatal(t!("there isn't enough room on {name}: {size} needed, {free} free", name = super::shown_name(&crate::settings::Settings::load()),
+                                      size = crate::util::human_size(need), free = crate::util::human_size(free))));
+        }
+    }
     let mut got: u64 = files.iter().filter(|f| !f.d && st.is_done(f)).map(|f| f.s).sum::<u64>()
         + partial.iter().map(|(_, n)| *n).sum::<u64>();
     ch.send_json(&Msg::Have { done: done_list, partial }).map_err(cut)?;
+    let mut pace = Pace::new(got, t!("Receiving from {name}", name = inc.name));
     let mut open: Option<Open> = None;
     let mut bad: Vec<u32> = Vec::new();
     let mut rounds = 0;
@@ -1010,7 +1023,7 @@ pub(super) fn receive_files(ctx: &Ctx, ch: &mut Channel, inc: &IncomingInfo, cho
                 got += data.len() as u64;
                 if last.elapsed() > Duration::from_millis(250) {
                     last = Instant::now();
-                    ctx.progress(Some((got as f64 / total.max(1) as f64).min(1.0) as f32));
+                    pace.far(ctx, got, total);
                 }
             }
             Frame::Json(b) => {
@@ -1022,7 +1035,7 @@ pub(super) fn receive_files(ctx: &Ctx, ch: &mut Channel, inc: &IncomingInfo, cho
                             return Err(Stop::Fatal("a file started twice".into()));
                         }
                         if let Some((what, n, of)) = stages.next(i as usize) {
-                            ctx.step(t!("Receiving from {name} ({n} of {of}): {what}", what, name = inc.name, n, of));
+                            pace.step(ctx, t!("Receiving from {name} ({n} of {of}): {what}", what, name = inc.name, n, of));
                         }
                         // what was there of it counted already: less, if it starts again nearer the start
                         let there = std::fs::symlink_metadata(st.path(&f.p)).map(|m| m.len()).unwrap_or(0);

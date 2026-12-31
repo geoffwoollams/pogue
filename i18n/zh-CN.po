@@ -7226,10 +7226,6 @@ msgstr "空间不足，放不下它。"
 msgid "There isn't room: unpacked, it takes about {size}, and {free} are free."
 msgstr "空间不足：解包后约占 {size}，而可用空间为 {free}。"
 
-#: src/ui/network.rs:317
-msgid "There isn't room: {size} to receive, {free} free."
-msgstr "空间不足：需接收 {size}，可用 {free}。"
-
 #: src/ui/mod.rs:1923
 msgid "There's no AppxManifest.xml in {folder}."
 msgstr "{folder} 中没有 AppxManifest.xml。"
@@ -9899,10 +9895,6 @@ msgstr "磁盘空间不足"
 msgid "there's no AppxManifest.xml in {folder}"
 msgstr "{folder} 中没有 AppxManifest.xml"
 
-#: src/net/receive.rs:825
-msgid "there's only {free} free here, and {size} to receive"
-msgstr "这里只有 {free} 可用，而需要接收 {size}"
-
 #: src/bundle.rs:652
 msgid "there's only {free} free where the bundle goes ({size} of games to pack)"
 msgstr "包所在位置只有 {free} 可用空间（需打包 {size} 的游戏）"
@@ -11691,3 +11683,12 @@ msgstr "存档已就位：{titles}"
 
 msgid "Updates are available for what games run on: {names}"
 msgstr "游戏的运行环境有可用更新：{names}"
+
+msgid "your last offer was declined: try again in a minute"
+msgstr "你上一次的发送被拒绝：请稍后再试"
+
+msgid "there isn't enough room on {name}: {size} needed, {free} free"
+msgstr "{name} 空间不足：需要 {size}，可用 {free}"
+
+msgid "There isn't room: {size} needed, {free} free."
+msgstr "空间不足：需要 {size}，可用 {free}。"

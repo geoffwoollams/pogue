@@ -7252,10 +7252,6 @@ msgstr "इसके लिए पर्याप्त जगह नहीं �
 msgid "There isn't room: unpacked, it takes about {size}, and {free} are free."
 msgstr "जगह कम है: अनपैक होने पर इसे लगभग {size} चाहिए, और {free} खाली है."
 
-#: src/ui/network.rs:317
-msgid "There isn't room: {size} to receive, {free} free."
-msgstr "जगह कम है: {size} आना है, {free} खाली है."
-
 #: src/ui/mod.rs:1923
 msgid "There's no AppxManifest.xml in {folder}."
 msgstr "{folder} में AppxManifest.xml नहीं है."
@@ -9931,10 +9927,6 @@ msgstr "डिस्क पर पर्याप्त जगह नहीं �
 msgid "there's no AppxManifest.xml in {folder}"
 msgstr "{folder} में AppxManifest.xml नहीं है"
 
-#: src/net/receive.rs:825
-msgid "there's only {free} free here, and {size} to receive"
-msgstr "यहाँ सिर्फ़ {free} खाली है और {size} आना है"
-
 #: src/bundle.rs:652
 msgid "there's only {free} free where the bundle goes ({size} of games to pack)"
 msgstr "बंडल जहाँ रखा जाना है, वहाँ सिर्फ़ {free} खाली है (पैक करने के लिए {size} के गेम हैं)"
@@ -11757,3 +11749,12 @@ msgstr "सेव फ़ाइलें अपनी जगह पर हैं:
 
 msgid "Updates are available for what games run on: {names}"
 msgstr "गेम जिस पर चलते हैं, उसके अपडेट उपलब्ध हैं: {names}"
+
+msgid "your last offer was declined: try again in a minute"
+msgstr "आपकी पिछली पेशकश ठुकराई गई थी: एक मिनट बाद दोबारा कोशिश करें"
+
+msgid "there isn't enough room on {name}: {size} needed, {free} free"
+msgstr "{name} पर जगह कम है: {size} चाहिए, {free} खाली है"
+
+msgid "There isn't room: {size} needed, {free} free."
+msgstr "जगह कम है: {size} चाहिए, {free} खाली है."

@@ -7226,10 +7226,6 @@ msgstr "空き容量が足りません。"
 msgid "There isn't room: unpacked, it takes about {size}, and {free} are free."
 msgstr "空き容量が足りません。展開すると約 {size} になりますが、空きは {free} です。"
 
-#: src/ui/network.rs:317
-msgid "There isn't room: {size} to receive, {free} free."
-msgstr "空き容量が足りません：受信 {size}、空き {free}。"
-
 #: src/ui/mod.rs:1923
 msgid "There's no AppxManifest.xml in {folder}."
 msgstr "{folder} に AppxManifest.xml がありません。"
@@ -9899,10 +9895,6 @@ msgstr "ディスクの空き容量が足りません"
 msgid "there's no AppxManifest.xml in {folder}"
 msgstr "{folder} に AppxManifest.xml がありません"
 
-#: src/net/receive.rs:825
-msgid "there's only {free} free here, and {size} to receive"
-msgstr "空きが {free} しかなく、受信するのは {size} です"
-
 #: src/bundle.rs:652
 msgid "there's only {free} free where the bundle goes ({size} of games to pack)"
 msgstr "バンドルの保存先の空き容量が {free} しかありません（まとめるゲームは {size}）"
@@ -11691,3 +11683,12 @@ msgstr "セーブデータを配置しました：{titles}"
 
 msgid "Updates are available for what games run on: {names}"
 msgstr "ゲームの実行環境の更新があります：{names}"
+
+msgid "your last offer was declined: try again in a minute"
+msgstr "前回の申し出は断られました。少ししてからもう一度お試しください"
+
+msgid "there isn't enough room on {name}: {size} needed, {free} free"
+msgstr "{name} の空き容量が足りません：必要 {size}、空き {free}"
+
+msgid "There isn't room: {size} needed, {free} free."
+msgstr "空き容量が足りません：必要 {size}、空き {free}。"

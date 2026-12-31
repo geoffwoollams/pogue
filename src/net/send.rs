@@ -6,7 +6,7 @@ use super::proto::{self, Decision, Extra, FileEntry, Hello, Msg, Offer, OfferGam
 use super::receive::{my_hello, compatible, CHUNK};
 use super::wire::{Channel, MAX_PAYLOAD};
 use super::parts::{self, Stages};
-use super::{clean_title, Peer};
+use super::{clean_title, Pace, Peer};
 use crate::apps::App;
 use crate::bundle::{self, Entry, Options, Plan};
 use crate::jobs::{Ctx, UiEvent};
@@ -307,7 +307,7 @@ pub(super) fn entry_of(e: &Entry, p: &str) -> FileEntry {
 }
 
 /// Send one file from `from`: its contents (compressed where that helps and the receiver can take it), then its SHA-256.
-fn send_file(ch: &mut Channel, i: u32, e: &Entry, f: &FileEntry, from: u64, compress: bool, gentle: bool, sent: &mut u64, total: u64, ctx: &Ctx,
+fn send_file(ch: &mut Channel, i: u32, e: &Entry, f: &FileEntry, from: u64, compress: bool, gentle: bool, sent: &mut u64, total: u64, pace: &mut Pace, ctx: &Ctx,
              last: &mut Instant) -> Result<(), Stop> {
     ch.send_json(&Msg::File { i, from })?;
     let mut hash = sha2::Sha256::new();
@@ -383,7 +383,7 @@ fn send_file(ch: &mut Channel, i: u32, e: &Entry, f: &FileEntry, from: u64, comp
         }
         if last.elapsed() > Duration::from_millis(250) {
             *last = Instant::now();
-            ctx.progress(Some((*sent as f64 / total.max(1) as f64).min(1.0) as f32));
+            pace.far(ctx, *sent, total);
         }
     }
     ch.send_json(&Msg::End { i, sha256: hex(&hash.finalize()) })?;
@@ -446,14 +446,15 @@ pub(super) fn send_files(ctx: &Ctx, ch: &mut Channel, plan: &Plan, files: &[File
         ctx.line(format!("{} files already there, {} partly", done.len(), partial.len()));
     }
     ctx.step(t!("Sending"));
+    let mut pace = Pace::new(sent, t!("Sending").into());
     let mut stages = Stages::new(files, &plan.manifest, parts);
     for _round in 0..3 {
         for (i, from) in &todo {
             let (e, _) = &plan.entries[*i as usize];
             if let Some((what, n, of)) = stages.next(*i as usize) {
-                ctx.step(t!("Sending ({n} of {of}): {what}", what, n, of));
+                pace.step(ctx, t!("Sending ({n} of {of}): {what}", what, n, of));
             }
-            send_file(ch, *i, e, &files[*i as usize], *from, compress, gentle, &mut sent, total, ctx, &mut last)?;
+            send_file(ch, *i, e, &files[*i as usize], *from, compress, gentle, &mut sent, total, &mut pace, ctx, &mut last)?;
         }
         ch.send_json(&Msg::Done)?;
         let bad = loop {

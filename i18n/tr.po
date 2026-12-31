@@ -7252,10 +7252,6 @@ msgstr "Onun için yeterli yer yok."
 msgid "There isn't room: unpacked, it takes about {size}, and {free} are free."
 msgstr "Yeterli yer yok: paketi açılınca yaklaşık {size} yer kaplıyor, boş yer ise {free}."
 
-#: src/ui/network.rs:317
-msgid "There isn't room: {size} to receive, {free} free."
-msgstr "Yer yok: alınacak {size}, boş {free}."
-
 #: src/ui/mod.rs:1923
 msgid "There's no AppxManifest.xml in {folder}."
 msgstr "{folder} içinde AppxManifest.xml yok."
@@ -9931,10 +9927,6 @@ msgstr "diskte yeterli yer yok"
 msgid "there's no AppxManifest.xml in {folder}"
 msgstr "{folder} içinde AppxManifest.xml yok"
 
-#: src/net/receive.rs:825
-msgid "there's only {free} free here, and {size} to receive"
-msgstr "burada yalnızca {free} boş yer var, alınacak olan ise {size}"
-
 #: src/bundle.rs:652
 msgid "there's only {free} free where the bundle goes ({size} of games to pack)"
 msgstr "arşivin konacağı yerde yalnızca {free} boş alan var (paketlenecek {size} oyun verisi)"
@@ -11757,3 +11749,12 @@ msgstr "Kayıtlar yerinde: {titles}"
 
 msgid "Updates are available for what games run on: {names}"
 msgstr "Oyunların çalışma ortamı için güncellemeler var: {names}"
+
+msgid "your last offer was declined: try again in a minute"
+msgstr "son gönderme isteğiniz reddedildi: bir dakika sonra yeniden deneyin"
+
+msgid "there isn't enough room on {name}: {size} needed, {free} free"
+msgstr "{name} bilgisayarında yeterli yer yok: gereken {size}, boş {free}"
+
+msgid "There isn't room: {size} needed, {free} free."
+msgstr "Yeterli yer yok: gereken {size}, boş {free}."

@@ -94,7 +94,7 @@ fn span(secs: u64) -> String {
 }
 
 /// What the bar over the games says: minutes, and from two hours on the same as the account's window.
-pub(super) fn time_left(secs: u64) -> String {
+pub(crate) fn time_left(secs: u64) -> String {
     let n = secs.div_ceil(60);
     if n >= 120 { t!("Time left: {time}", time = span(secs)) } else { tn!(n, "{n} minute left", "{n} minutes left") }
 }

@@ -401,7 +401,8 @@ impl eframe::App for ErrorWindow {
 }
 
 pub fn show_error(title: String, text: String, log: Option<PathBuf>, crash: Option<PathBuf>, report: Option<Report>) {
-    let tail = crash.as_ref().map(|c| crate::crash_report::tail(c, 25)).or_else(|| log.as_ref().map(|l| crate::crash_report::tail(l, 25))).unwrap_or_default();
+    // (what a runner says went wrong for Pogue to read is in the text, in words)
+    let tail = crash.as_ref().map(|c| crate::crash_report::tail(c, 25)).or_else(|| log.as_ref().map(|l| crate::consoles::without_error(&crate::crash_report::tail(l, 25)))).unwrap_or_default();
     let opts = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_title(title.clone())

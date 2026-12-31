@@ -112,6 +112,35 @@ pub fn shown_name(settings: &crate::settings::Settings) -> String {
     if settings.network_visible { computer_name(settings) } else { lobby::player_name(settings) }
 }
 
+/// How a transfer comes along: what is under way, how far it is, and the time that is left.
+pub(super) struct Pace {
+    step: String,
+    begun: std::time::Instant,
+    /// Bytes that were there already then.
+    from: u64,
+    said: std::time::Instant,
+}
+
+impl Pace {
+    fn new(from: u64, step: String) -> Pace {
+        let now = std::time::Instant::now();
+        Pace { step, begun: now, from, said: now }
+    }
+    fn step(&mut self, ctx: &crate::jobs::Ctx, step: String) {
+        ctx.step(step.as_str());
+        self.step = step;
+    }
+    fn far(&mut self, ctx: &crate::jobs::Ctx, done: u64, total: u64) {
+        ctx.progress(Some((done as f64 / total.max(1) as f64).min(1.0) as f32));
+        let (since, came) = (self.begun.elapsed().as_secs_f64(), done.saturating_sub(self.from));
+        if since > 5.0 && came > 0 && self.said.elapsed().as_secs() >= 2 {
+            self.said = std::time::Instant::now();
+            let left = total.saturating_sub(done) as f64 * since / came as f64;
+            ctx.step_now(format!("{} · {}", self.step, crate::ui::time_left(left as u64)));
+        }
+    }
+}
+
 /// Whether an address is on a local network: a private, link-local or loopback one (see reach.rs for those besides).
 pub fn is_local(ip: IpAddr) -> bool {
     match ip {

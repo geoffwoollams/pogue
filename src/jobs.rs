@@ -160,6 +160,10 @@ impl Ctx {
         self.send(Event::Line(format!("==> {s}")));
         self.send(Event::Step(s));
     }
+    /// The same step in other words: not in the output once more.
+    pub fn step_now(&self, s: impl Into<String>) {
+        self.send(Event::Step(s.into()));
+    }
     pub fn progress(&self, p: Option<f32>) {
         self.send(Event::Progress(p));
     }

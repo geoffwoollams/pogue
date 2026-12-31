@@ -7278,10 +7278,6 @@ msgstr "Для неё недостаточно места."
 msgid "There isn't room: unpacked, it takes about {size}, and {free} are free."
 msgstr "Не хватает места: в распакованном виде это займёт около {size}, а свободно {free}."
 
-#: src/ui/network.rs:317
-msgid "There isn't room: {size} to receive, {free} free."
-msgstr "Не хватает места: нужно принять {size}, свободно {free}."
-
 #: src/ui/mod.rs:1923
 msgid "There's no AppxManifest.xml in {folder}."
 msgstr "В {folder} нет AppxManifest.xml."
@@ -9963,10 +9959,6 @@ msgstr "недостаточно места на диске"
 msgid "there's no AppxManifest.xml in {folder}"
 msgstr "в {folder} нет AppxManifest.xml"
 
-#: src/net/receive.rs:825
-msgid "there's only {free} free here, and {size} to receive"
-msgstr "здесь свободно только {free}, а принять нужно {size}"
-
 #: src/bundle.rs:652
 msgid "there's only {free} free where the bundle goes ({size} of games to pack)"
 msgstr "там, куда сохраняется архив, свободно только {free} (игр для упаковки: {size})"
@@ -11823,3 +11815,12 @@ msgstr "Сохранения на месте: {titles}"
 
 msgid "Updates are available for what games run on: {names}"
 msgstr "Доступны обновления среды для игр: {names}"
+
+msgid "your last offer was declined: try again in a minute"
+msgstr "прошлое предложение было отклонено: попробуйте через минуту"
+
+msgid "there isn't enough room on {name}: {size} needed, {free} free"
+msgstr "на {name} не хватает места: нужно {size}, свободно {free}"
+
+msgid "There isn't room: {size} needed, {free} free."
+msgstr "Не хватает места: нужно {size}, свободно {free}."

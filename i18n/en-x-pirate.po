@@ -7252,10 +7252,6 @@ msgstr "There ain't enough room in the hold fer it."
 msgid "There isn't room: unpacked, it takes about {size}, and {free} are free."
 msgstr "There ain't room: unpacked, it takes about {size}, an' {free} be free."
 
-#: src/ui/network.rs:317
-msgid "There isn't room: {size} to receive, {free} free."
-msgstr "There ain't room in the hold: {size} to receive, {free} free."
-
 #: src/ui/mod.rs:1923
 msgid "There's no AppxManifest.xml in {folder}."
 msgstr "There be no AppxManifest.xml in {folder}."
@@ -9931,10 +9927,6 @@ msgstr "there ain't enough room on the disk"
 msgid "there's no AppxManifest.xml in {folder}"
 msgstr "there be no AppxManifest.xml in {folder}"
 
-#: src/net/receive.rs:825
-msgid "there's only {free} free here, and {size} to receive"
-msgstr "there be only {free} free here, an' {size} to receive"
-
 #: src/bundle.rs:652
 msgid "there's only {free} free where the bundle goes ({size} of games to pack)"
 msgstr "there be only {free} free where the bundle goes ({size} o' games to pack)"
@@ -11757,3 +11749,12 @@ msgstr "Saves stowed: {titles}"
 
 msgid "Updates are available for what games run on: {names}"
 msgstr "Land ho! There be updates fer what games run on: {names}"
+
+msgid "your last offer was declined: try again in a minute"
+msgstr "yer last offer was turned away: try again in a minute"
+
+msgid "there isn't enough room on {name}: {size} needed, {free} free"
+msgstr "there ain't enough room on {name}: {size} needed, {free} free"
+
+msgid "There isn't room: {size} needed, {free} free."
+msgstr "There ain't room in the hold: {size} needed, {free} free."

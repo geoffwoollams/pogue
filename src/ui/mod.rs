@@ -48,6 +48,7 @@ use crate::github::Release;
 use crate::install::{self, SameName};
 use crate::jobs::{JobState, Jobs, UiEvent};
 use notes::About;
+pub(crate) use account::time_left;
 use crate::runtime::{self, Runtime};
 use crate::settings::{Settings, State};
 use crate::sizes::Sizes;

@@ -7252,10 +7252,6 @@ msgstr "Não há espaço suficiente para o jogo."
 msgid "There isn't room: unpacked, it takes about {size}, and {free} are free."
 msgstr "Não há espaço: descompactado, ocupa cerca de {size}, e há {free} livres."
 
-#: src/ui/network.rs:317
-msgid "There isn't room: {size} to receive, {free} free."
-msgstr "Não há espaço: {size} para receber, {free} livres."
-
 #: src/ui/mod.rs:1923
 msgid "There's no AppxManifest.xml in {folder}."
 msgstr "Não há AppxManifest.xml em {folder}."
@@ -9931,10 +9927,6 @@ msgstr "não há espaço suficiente no disco"
 msgid "there's no AppxManifest.xml in {folder}"
 msgstr "não há AppxManifest.xml em {folder}"
 
-#: src/net/receive.rs:825
-msgid "there's only {free} free here, and {size} to receive"
-msgstr "só há {free} livres aqui, e {size} para receber"
-
 #: src/bundle.rs:652
 msgid "there's only {free} free where the bundle goes ({size} of games to pack)"
 msgstr "só há {free} livres onde o pacote vai ficar ({size} de jogos para empacotar)"
@@ -11757,3 +11749,12 @@ msgstr "Jogos salvos no lugar: {titles}"
 
 msgid "Updates are available for what games run on: {names}"
 msgstr "Há atualizações do ambiente dos jogos: {names}"
+
+msgid "your last offer was declined: try again in a minute"
+msgstr "seu último envio foi recusado: tente de novo em um minuto"
+
+msgid "there isn't enough room on {name}: {size} needed, {free} free"
+msgstr "não há espaço suficiente em {name}: {size} necessários, {free} livres"
+
+msgid "There isn't room: {size} needed, {free} free."
+msgstr "Não há espaço: {size} necessários, {free} livres."

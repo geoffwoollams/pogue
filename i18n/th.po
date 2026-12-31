@@ -7226,10 +7226,6 @@ msgstr "พื้นที่ไม่พอ"
 msgid "There isn't room: unpacked, it takes about {size}, and {free} are free."
 msgstr "พื้นที่ไม่พอ: เมื่อแตกไฟล์แล้วต้องใช้ประมาณ {size} แต่ว่าง {free}"
 
-#: src/ui/network.rs:317
-msgid "There isn't room: {size} to receive, {free} free."
-msgstr "พื้นที่ไม่พอ: ต้องรับ {size} แต่ว่าง {free}"
-
 #: src/ui/mod.rs:1923
 msgid "There's no AppxManifest.xml in {folder}."
 msgstr "ไม่มี AppxManifest.xml ใน {folder}"
@@ -9899,10 +9895,6 @@ msgstr "พื้นที่บนดิสก์ไม่พอ"
 msgid "there's no AppxManifest.xml in {folder}"
 msgstr "ไม่มี AppxManifest.xml ใน {folder}"
 
-#: src/net/receive.rs:825
-msgid "there's only {free} free here, and {size} to receive"
-msgstr "ที่นี่ว่างเพียง {free} แต่ต้องรับ {size}"
-
 #: src/bundle.rs:652
 msgid "there's only {free} free where the bundle goes ({size} of games to pack)"
 msgstr "ที่เก็บบันเดิลว่างเพียง {free} (มีเกมที่ต้องรวม {size})"
@@ -11691,3 +11683,12 @@ msgstr "เซฟเข้าที่แล้ว: {titles}"
 
 msgid "Updates are available for what games run on: {names}"
 msgstr "มีอัปเดตสำหรับสิ่งที่เกมใช้รัน: {names}"
+
+msgid "your last offer was declined: try again in a minute"
+msgstr "คำขอส่งครั้งก่อนของคุณถูกปฏิเสธ: ลองอีกครั้งในอีกหนึ่งนาที"
+
+msgid "there isn't enough room on {name}: {size} needed, {free} free"
+msgstr "พื้นที่ใน {name} ไม่พอ: ต้องใช้ {size} แต่ว่าง {free}"
+
+msgid "There isn't room: {size} needed, {free} free."
+msgstr "พื้นที่ไม่พอ: ต้องใช้ {size} แต่ว่าง {free}"

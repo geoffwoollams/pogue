@@ -317,9 +317,10 @@ impl Gui {
                     Want::None => 0,
                 }).chain(taking.then(|| o.inc.parts.size())).fold(0u64, u64::saturating_add);
                 let free = free_space(&o.base);
-                let room = free.is_none_or(|f| f > size.saturating_add(512 << 20));
+                let needed = size.saturating_add(crate::net::receive::SPARE);
+                let room = free.is_none_or(|f| f > needed);
                 if !room {
-                    ui.colored_label(super::theme::red(ui), t!("There isn't room: {size} to receive, {free} free.", size = crate::util::human_size(size),
+                    ui.colored_label(super::theme::red(ui), t!("There isn't room: {size} needed, {free} free.", size = crate::util::human_size(needed),
                                                                free = crate::util::human_size(free.unwrap_or(0))));
                 }
                 ui.add_space(4.0);
@@ -427,6 +428,9 @@ impl Gui {
             ui.ctx().request_repaint_after(std::time::Duration::from_millis(500));
         } else {
             ui.label(t!("Send to:"));
+            if let ([p], None) = (peers.as_slice(), &peer) {
+                *peer = Some(p.id.clone());
+            }
             let trusted = crate::net::identity::trusted();
             for p in &peers {
                 let mine = trusted.iter().any(|t| crate::net::identity::unhex(&t.key).is_some_and(|k| crate::net::identity::fingerprint(&k) == p.id));

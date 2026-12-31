@@ -7356,10 +7356,6 @@ msgstr "لا توجد مساحة كافية لها."
 msgid "There isn't room: unpacked, it takes about {size}, and {free} are free."
 msgstr "لا توجد مساحة كافية: تشغل بعد فكها نحو {size}، والمتوفر {free}."
 
-#: src/ui/network.rs:317
-msgid "There isn't room: {size} to receive, {free} free."
-msgstr "لا توجد مساحة كافية: المطلوب استلامه {size}، والمتوفر {free}."
-
 #: src/ui/mod.rs:1923
 msgid "There's no AppxManifest.xml in {folder}."
 msgstr "لا يوجد AppxManifest.xml في {folder}."
@@ -10059,10 +10055,6 @@ msgstr "لا توجد مساحة كافية على القرص"
 msgid "there's no AppxManifest.xml in {folder}"
 msgstr "لا يوجد AppxManifest.xml في {folder}"
 
-#: src/net/receive.rs:825
-msgid "there's only {free} free here, and {size} to receive"
-msgstr "المساحة الفارغة هنا {free} فقط، والمطلوب استلامه {size}"
-
 #: src/bundle.rs:652
 msgid "there's only {free} free where the bundle goes ({size} of games to pack)"
 msgstr "المساحة الفارغة في مكان الحزمة {free} فقط (وحجم الألعاب المطلوب تحزيمها {size})"
@@ -12021,3 +12013,12 @@ msgstr "ملفات الحفظ في مكانها: {titles}"
 
 msgid "Updates are available for what games run on: {names}"
 msgstr "تتوفر تحديثات لما تعمل به الألعاب: {names}"
+
+msgid "your last offer was declined: try again in a minute"
+msgstr "رُفض طلب الإرسال الأخير: يُرجى إعادة المحاولة بعد دقيقة"
+
+msgid "there isn't enough room on {name}: {size} needed, {free} free"
+msgstr "لا توجد مساحة كافية على {name}: المطلوب {size}، والمتوفر {free}"
+
+msgid "There isn't room: {size} needed, {free} free."
+msgstr "لا توجد مساحة كافية: المطلوب {size}، والمتوفر {free}."

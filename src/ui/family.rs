@@ -465,9 +465,10 @@ impl Gui {
         let free = super::network::free_space(&crate::paths::games_dir());
         // (a game is here twice while it is set up)
         let largest = picked.iter().map(|g| g.size).max().unwrap_or(0);
-        let room = free.is_none_or(|f| f > size.saturating_add(largest).saturating_add(512 << 20));
+        let needed = size.saturating_add(largest).saturating_add(512 << 20);
+        let room = free.is_none_or(|f| f > needed);
         if !room {
-            ui.colored_label(super::theme::red(ui), t!("There isn't room: {size} to receive, {free} free.", size = human_size(size), free = human_size(free.unwrap_or(0))));
+            ui.colored_label(super::theme::red(ui), t!("There isn't room: {size} needed, {free} free.", size = human_size(needed), free = human_size(free.unwrap_or(0))));
         }
         if picked.iter().any(|g| matches!(g.game.kind.as_str(), "dos" | "win3x")) {
             ui.dim(t!("DOS and Windows 3.x games keep their saves in their own folder: those come along with the game."));

@@ -7226,10 +7226,6 @@ msgstr "Không đủ dung lượng trống."
 msgid "There isn't room: unpacked, it takes about {size}, and {free} are free."
 msgstr "Không đủ dung lượng: sau khi giải nén cần khoảng {size}, còn trống {free}."
 
-#: src/ui/network.rs:317
-msgid "There isn't room: {size} to receive, {free} free."
-msgstr "Không đủ dung lượng: cần nhận {size}, còn trống {free}."
-
 #: src/ui/mod.rs:1923
 msgid "There's no AppxManifest.xml in {folder}."
 msgstr "Không có AppxManifest.xml trong {folder}."
@@ -9899,10 +9895,6 @@ msgstr "ổ đĩa không đủ dung lượng trống"
 msgid "there's no AppxManifest.xml in {folder}"
 msgstr "không có AppxManifest.xml trong {folder}"
 
-#: src/net/receive.rs:825
-msgid "there's only {free} free here, and {size} to receive"
-msgstr "ở đây chỉ còn trống {free}, mà cần nhận {size}"
-
 #: src/bundle.rs:652
 msgid "there's only {free} free where the bundle goes ({size} of games to pack)"
 msgstr "nơi để gói chỉ còn trống {free} (cần đóng gói {size} game)"
@@ -11691,3 +11683,12 @@ msgstr "Bản lưu đã được đưa vào dùng: {titles}"
 
 msgid "Updates are available for what games run on: {names}"
 msgstr "Có bản cập nhật cho phần mềm chạy game: {names}"
+
+msgid "your last offer was declined: try again in a minute"
+msgstr "lần gửi trước của bạn đã bị từ chối: hãy thử lại sau một phút"
+
+msgid "there isn't enough room on {name}: {size} needed, {free} free"
+msgstr "{name} không đủ dung lượng: cần {size}, còn trống {free}"
+
+msgid "There isn't room: {size} needed, {free} free."
+msgstr "Không đủ dung lượng: cần {size}, còn trống {free}."

@@ -2087,6 +2087,17 @@ pub fn error_code(said: &str) -> Option<String> {
     Some(json["error"]["code"].as_str()?.to_string())
 }
 
+/// What a runner printed, without that error.
+pub fn without_error(said: &str) -> String {
+    let at = said.rmatch_indices("\"error\"").find_map(|(i, _)| said[..i].rfind('{'));
+    let Some((before, json)) = at.map(|at| said.split_at(at)) else { return said.into() };
+    let mut all = serde_json::Deserializer::from_str(json).into_iter::<serde_json::Value>();
+    match all.next() {
+        Some(Ok(_)) => format!("{}{}", before.trim_end(), &json[all.byte_offset()..]).trim().into(),
+        _ => said.into(),
+    }
+}
+
 /// The last line a runner wrote about itself: what comes after its name.
 pub fn last_line<'a>(program: &str, said: &'a str) -> &'a str {
     said.lines().rev().find_map(|l| l.trim().strip_prefix(program)?.strip_prefix(": ")).unwrap_or("")
@@ -2095,6 +2106,13 @@ pub fn last_line<'a>(program: &str, said: &'a str) -> &'a str {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_error_for_pogue() {
+        let said = "linux-pogue: it may not run {yet}\n{\n  \"error\": {\n    \"code\": \"not-executable\",\n    \"message\": \"x\"\n  }\n}\n";
+        assert_eq!((error_code(said).as_deref(), without_error(said).as_str()), (Some("not-executable"), "linux-pogue: it may not run {yet}"));
+        assert_eq!(without_error("an \"error\" { of a game"), "an \"error\" { of a game");
+    }
 
     #[test]
     fn who_plays_with_what() {

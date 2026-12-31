@@ -7252,10 +7252,6 @@ msgstr "Kāore i te rawaka te wāhi wātea mōna."
 msgid "There isn't room: unpacked, it takes about {size}, and {free} are free."
 msgstr "Kāore i te rawaka te wāhi: ina wetekina, ka eke pea ki te {size}, ā, e {free} te wāhi wātea."
 
-#: src/ui/network.rs:317
-msgid "There isn't room: {size} to receive, {free} free."
-msgstr "Kāore i te rawaka te wāhi: {size} hei whiwhi, {free} te wāhi wātea."
-
 #: src/ui/mod.rs:1923
 msgid "There's no AppxManifest.xml in {folder}."
 msgstr "Kāore he AppxManifest.xml i te kōpaki {folder}."
@@ -9931,10 +9927,6 @@ msgstr "kāore i te rawaka te wāhi wātea i te kōpae mārō"
 msgid "there's no AppxManifest.xml in {folder}"
 msgstr "kāore he AppxManifest.xml i te kōpaki {folder}"
 
-#: src/net/receive.rs:825
-msgid "there's only {free} free here, and {size} to receive"
-msgstr "ko {free} anake te wāhi wātea i konei, ā, {size} hei whiwhi"
-
 #: src/bundle.rs:652
 msgid "there's only {free} free where the bundle goes ({size} of games to pack)"
 msgstr "ko {free} anake te wāhi wātea ki te wāhi ka tukuna te paihere ({size} o ngā kēmu hei tākai)"
@@ -11757,3 +11749,12 @@ msgstr "Kua whakanohoia ngā tiakinga: {titles}"
 
 msgid "Updates are available for what games run on: {names}"
 msgstr "Kua puta he whakahoutanga mō te pūnaha o ngā kēmu: {names}"
+
+msgid "your last offer was declined: try again in a minute"
+msgstr "i whakakāhoretia tāu tāpaetanga o mua: ngana anō ā tētahi meneti"
+
+msgid "there isn't enough room on {name}: {size} needed, {free} free"
+msgstr "kāore i te rawaka te wāhi wātea i te rorohiko {name}: me wātea te {size}, ā, ko {free} te wāhi wātea"
+
+msgid "There isn't room: {size} needed, {free} free."
+msgstr "Kāore i te rawaka te wāhi: me wātea te {size}, ā, ko {free} te wāhi wātea."

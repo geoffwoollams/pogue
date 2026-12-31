@@ -7278,10 +7278,6 @@ msgstr "Для неї недостатньо місця."
 msgid "There isn't room: unpacked, it takes about {size}, and {free} are free."
 msgstr "Бракує місця: у розпакованому вигляді це займе приблизно {size}, а вільно {free}."
 
-#: src/ui/network.rs:317
-msgid "There isn't room: {size} to receive, {free} free."
-msgstr "Не вистачає місця: треба прийняти {size}, вільно {free}."
-
 #: src/ui/mod.rs:1923
 msgid "There's no AppxManifest.xml in {folder}."
 msgstr "У {folder} немає AppxManifest.xml."
@@ -9963,10 +9959,6 @@ msgstr "недостатньо місця на диску"
 msgid "there's no AppxManifest.xml in {folder}"
 msgstr "у {folder} немає AppxManifest.xml"
 
-#: src/net/receive.rs:825
-msgid "there's only {free} free here, and {size} to receive"
-msgstr "тут вільно лише {free}, а прийняти треба {size}"
-
 #: src/bundle.rs:652
 msgid "there's only {free} free where the bundle goes ({size} of games to pack)"
 msgstr "там, де буде набір, вільно лише {free} (а пакувати ігор на {size})"
@@ -11823,3 +11815,12 @@ msgstr "Збереження на місці: {titles}"
 
 msgid "Updates are available for what games run on: {names}"
 msgstr "Доступні оновлення середовища для ігор: {names}"
+
+msgid "your last offer was declined: try again in a minute"
+msgstr "попередню пропозицію було відхилено: спробуйте за хвилину"
+
+msgid "there isn't enough room on {name}: {size} needed, {free} free"
+msgstr "на {name} не вистачає місця: треба {size}, вільно {free}"
+
+msgid "There isn't room: {size} needed, {free} free."
+msgstr "Не вистачає місця: треба {size}, вільно {free}."
