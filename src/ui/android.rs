@@ -21,6 +21,17 @@ pub(super) struct AndroidUi {
     /// The game whose options the sidebar shows: its package name, its options, and what allows it the internet again, if the
     /// player keeps it from that with waydroid-pogue itself (looked up in the background).
     edit: Option<(String, Options, Arc<Mutex<Option<String>>>)>,
+    files_shown: FilesShown,
+}
+
+/// What Settings says of games' files in the file manager.
+#[derive(Default)]
+struct FilesShown {
+    /// The pass that showed it last: it is looked up again when it comes back.
+    pass: u64,
+    /// Whether they open with Pogue, and their icons, if there is something here that draws them.
+    now: Arc<Mutex<Option<(bool, Option<android::Icons>)>>>,
+    job: Option<usize>,
 }
 
 impl AndroidUi {
@@ -112,6 +123,64 @@ impl Gui {
         self.ready.available.android = false;
         if let Some(id) = self.android_job().filter(|_| before.is_none()) {
             self.show_update(|r| r.android = Some(id));
+        }
+    }
+
+    /// Settings: whether games' files open with Pogue, and have their own icons, in file managers.
+    pub(super) fn android_files_settings(&mut self, ui: &mut egui::Ui) {
+        if crate::paths::DEV {
+            return;
+        }
+        let working = self.android.files_shown.job.is_some_and(|id| self.jobs.list.iter().any(|j| j.id == id && matches!(j.state, JobState::Queued | JobState::Running)));
+        let (pass, wake) = (ui.ctx().cumulative_pass_nr(), self.wake());
+        let shown = &mut self.android.files_shown;
+        let done = !working && shown.job.take().is_some();
+        if done || pass > shown.pass + 1 {
+            let now = shown.now.clone();
+            std::thread::spawn(move || {
+                let found = (crate::selfinstall::opens_android_games(), android::icons());
+                *now.lock().unwrap() = Some(found);
+                wake();
+            });
+        }
+        shown.pass = pass;
+        let now = *shown.now.lock().unwrap();
+        super::theme::headline(ui, t!("Android games"));
+        let Some((opens, icons)) = now else {
+            super::shade::turning(ui, None);
+            return;
+        };
+        let row = |ui: &mut egui::Ui, what: &str, on: bool| ui.horizontal_wrapped(|ui| {
+            ui.label(what);
+            ui.dim(if on { t!("On") } else { t!("Off") });
+            // (one that is greyed out meanwhile would lose the focus)
+            ui.button(if on { t!("Set up again") } else { t!("Set up") }).clicked() && !working
+        }).inner;
+        let mut job = None;
+        if row(ui, t!("Open Android games with Pogue"), opens) {
+            job = Some(self.jobs.spawn(t!("Open Android games with Pogue"), |_| {
+                crate::selfinstall::open_android_games()?;
+                Ok(t!("Android games open with Pogue now").into())
+            }));
+        }
+        ui.dim(t!("Double-clicking an .apk, .xapk, .apks or .apkm plays the game, and adds it to the library first if it isn't there."));
+        ui.add_space(4.0);
+        match icons {
+            Some(i) => {
+                if row(ui, t!("Show games' own icons in the file manager"), i.shown && !i.setup) {
+                    job = Some(self.jobs.spawn(t!("Show games' own icons in the file manager"), android::show_icons));
+                }
+                if i.setup {
+                    ui.dim(t!("GNOME's file manager needs one change for this that only an administrator can make. Your desktop asks for your password then; Pogue never sees it."));
+                }
+            }
+            None => {
+                ui.label(t!("Show games' own icons in the file manager"));
+                ui.dim(t!("This needs the newest version of what Android games run on. Pogue downloads it by itself, or with Check for updates."));
+            }
+        }
+        if job.is_some() {
+            self.android.files_shown.job = job;
         }
     }
 

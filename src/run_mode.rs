@@ -66,8 +66,9 @@ fn pictures(app_dir: &std::path::Path, manifest: Option<&str>) -> (Option<PathBu
      named(&[("DefaultTile", "Wide310x150Logo"), ("DefaultTile", "WideLogo")]))
 }
 
-/// `--run` for a game that isn't a UWP app: one from another launcher, or a Windows game set up here.
-fn run_other(id: &str, from_gui: bool) -> i32 {
+/// `--run` for a game that isn't a UWP app: one from another launcher, or a Windows game set up here. `view`: what the player
+/// sees of a file that is being opened (open_android.rs).
+pub(crate) fn run_other(id: &str, from_gui: bool, view: Option<&crate::open_android::View>) -> i32 {
     let settings = Settings::load();
     // (player 2's copy is of the game in the library)
     let Some(game) = crate::controllers::as_player(1, || crate::others::find(id)) else {
@@ -81,7 +82,7 @@ fn run_other(id: &str, from_gui: bool) -> i32 {
         eprintln!("pogue: {e}");
         return 2;
     }
-    if let Some(exit) = cant_be_played(&as_app, from_gui) {
+    if let Some(exit) = cant_be_played(&as_app, from_gui, view) {
         return exit;
     }
     crate::arcade::log::starts(&as_app);
@@ -96,7 +97,8 @@ fn run_other(id: &str, from_gui: bool) -> i32 {
         }
         crate::wingames::run(&Runtime::current(&settings), &g, &crate::controllers::key(id))
     } else if game.source == crate::others::Source::Android {
-        crate::android::run(&game)
+        let up = view.map(|v| || v.close());
+        crate::android::run(&game, up.as_ref().map(|u| u as &dyn Fn()))
     } else if let Some(console) = crate::consoles::Console::of(game.source) {
         crate::consoles::run(console, &game)
     } else {
@@ -123,13 +125,16 @@ fn run_other(id: &str, from_gui: bool) -> i32 {
     if failed && !from_gui {
         let what = o.error.clone().unwrap_or_else(|| tn!(o.seconds, "{title} stopped after {n} second with exit status {status}.",
             "{title} stopped after {n} seconds with exit status {status}.", title = game.title, status = o.exit));
+        if view.is_some_and(|v| v.tell(&t!("{title} didn't run", title = game.title), &what)) {
+            return o.exit;
+        }
         show_error(t!("{title} didn't run", title = game.title), what, o.log, o.crash, None);
     }
     o.exit
 }
 
 /// A game whose files aren't there isn't started: the player is told why. The exit status if so.
-fn cant_be_played(app: &App, from_gui: bool) -> Option<i32> {
+fn cant_be_played(app: &App, from_gui: bool, view: Option<&crate::open_android::View>) -> Option<i32> {
     let why = crate::playable::ask_now(app)?;
     if from_gui {
         // (the library says it)
@@ -141,7 +146,9 @@ fn cant_be_played(app: &App, from_gui: bool) -> Option<i32> {
     let what = t!("{title} didn't run", title = app.title());
     // (also where no window can be opened)
     eprintln!("pogue: {what}: {}", why.text());
-    show_error(what, why.text().into(), None, None, None);
+    if !view.is_some_and(|v| v.tell(&what, why.text())) {
+        show_error(what, why.text().into(), None, None, None);
+    }
     Some(1)
 }
 
@@ -185,7 +192,7 @@ pub fn main(pkg: &str, from_gui: bool, open: Option<String>) -> i32 {
         return 1;
     }
     if crate::others::source_of(pkg).is_some() {
-        return run_other(pkg, from_gui);
+        return run_other(pkg, from_gui, None);
     }
     let settings = Settings::load();
     let rt = Runtime::current(&settings);
@@ -217,7 +224,7 @@ pub fn main(pkg: &str, from_gui: bool, open: Option<String>) -> i32 {
         eprintln!("pogue: {e}");
         return 2;
     }
-    if let Some(exit) = cant_be_played(&app, from_gui) {
+    if let Some(exit) = cant_be_played(&app, from_gui, None) {
         return exit;
     }
     crate::arcade::log::starts(&app);
@@ -251,28 +258,30 @@ pub fn without_text(title: &str, names: &[String]) -> [String; 3] {
      t!("If they are on another disk or a network share, connect that first. Without them, the game may not open your saves, or may harm them.").to_string()]
 }
 
-struct WithoutWindow {
-    text: [String; 3],
+struct QuestionWindow {
+    text: Vec<String>,
+    /// The buttons: yes, and no.
+    answers: [String; 2],
     yes: std::sync::Arc<std::sync::atomic::AtomicBool>,
 }
 
-impl eframe::App for WithoutWindow {
+impl eframe::App for QuestionWindow {
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
         crate::ui::mirror::input(ctx, raw);
         crate::ui::theme::letters(ctx, raw);
     }
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         egui::CentralPanel::default().frame(crate::ui::theme::page(ctx)).show(ctx, |ui| {
-            ui.heading(&self.text[0]);
-            ui.label(&self.text[1]);
-            ui.label(&self.text[2]);
+            for (i, t) in self.text.iter().enumerate() {
+                if i == 0 { ui.heading(t) } else { ui.label(t) };
+            }
             ui.add_space(8.0);
             ui.horizontal_wrapped(|ui| {
-                let yes = ui.button(t!("Start without them")).clicked();
+                let yes = ui.button(&self.answers[0]).clicked();
                 if yes {
                     self.yes.store(true, std::sync::atomic::Ordering::SeqCst);
                 }
-                if ui.button(t!("Not now")).clicked() || yes {
+                if ui.button(&self.answers[1]).clicked() || yes {
                     ctx.send_viewport_cmd(egui::ViewportCommand::Close);
                 }
             });
@@ -280,19 +289,24 @@ impl eframe::App for WithoutWindow {
     }
 }
 
-/// Ask that in a window of its own. No, where there can't be one.
 fn ask_without(title: &str, names: &[String]) -> bool {
+    ask(title, without_text(title, names).into(), [t!("Start without them").into(), t!("Not now").into()])
+}
+
+/// Ask something in a window of its own, which is the only one this process can have: the question, then what is to be said
+/// about it. No, where there can't be one.
+pub(crate) fn ask(title: &str, text: Vec<String>, answers: [String; 2]) -> bool {
     let yes = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
-    let (text, said) = (without_text(title, names), yes.clone());
+    let said = yes.clone();
     let opts = eframe::NativeOptions {
-        viewport: egui::ViewportBuilder::default().with_title(title).with_app_id(crate::selfinstall::APP_ID).with_inner_size([640.0, 260.0])
+        viewport: egui::ViewportBuilder::default().with_title(title).with_app_id(crate::selfinstall::APP_ID).with_inner_size([640.0, if text.len() > 2 { 260.0 } else { 180.0 }])
             .with_icon(std::sync::Arc::new(crate::ui::icon_data())),
         ..Default::default()
     };
     let shown = eframe::run_native(crate::paths::NAME, opts, Box::new(move |cc| {
         crate::ui::theme::setup(&cc.egui_ctx, Settings::load().theme);
         crate::ui::fonts::language_changed(&cc.egui_ctx);
-        Ok(Box::new(WithoutWindow { text, yes }))
+        Ok(Box::new(QuestionWindow { text, answers, yes }))
     }));
     if let Err(e) = shown {
         eprintln!("pogue: {e}");

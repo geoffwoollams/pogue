@@ -88,7 +88,7 @@ fn cache() -> PathBuf {
 // ----------------------------------------------------------------------------------------------------- what's in place
 
 /// The runtime is there, and for this kind of computer (not one in a home folder copied from another).
-fn program_here() -> bool {
+pub fn program_here() -> bool {
     // (one that shares its run folder could take or stop the regular Pogue's Android)
     #[cfg(feature = "dev")]
     if !keeps_apart(&binary()) {
@@ -263,10 +263,67 @@ const IMAGES: [&str; 2] = ["system", "vendor"];
 /// The part of the progress bar that is the downloads, when there is something to unpack after them.
 const DOWNLOADING: f32 = 0.85;
 
+/// The newest list there is, and its text where it came from the internet.
+fn newest_list() -> Result<(Option<String>, Vec<Entry>), String> {
+    // (the one that is here, when somebody near may have what it names)
+    online_text().map(|(t, l)| (Some(t), l)).or_else(|e| Some(list_here()).filter(|l| !l.is_empty() && crate::net::source::may_give()).map(|l| (None, l)).ok_or(e))
+        .map_err(|e| none_for_here().unwrap_or_else(|| t!("couldn't get the list of downloads: {e}", e)))
+}
+
+/// How much there is to download before the first game. 0: all of it lies ready.
+pub fn download_size() -> Result<u64, String> {
+    if offline_list().is_some() {
+        return Ok(0);
+    }
+    let (list, have, at) = (newest_list()?.1, Installed::load(dir()), cache());
+    let missing: Vec<&Entry> = needed(translator_guess()).iter().filter_map(|n| entry(&list, n).ok()).filter(|e| !have.has(e) && !at.join(&e.sha256).is_file()).collect();
+    let sizes = std::thread::scope(|s| {
+        let asked: Vec<_> = missing.iter().map(|e| s.spawn(|| e.sources.iter().find_map(|u| if u.contains("://") { github::size_of(u) } else { size_here(u) }))).collect();
+        asked.into_iter().map(|t| t.join().ok().flatten()).collect::<Vec<_>>()
+    });
+    Ok(missing.iter().zip(sizes).map(|(e, size)| size.unwrap_or_else(|| about_size(&e.name))).sum())
+}
+
+fn size_here(file: &str) -> Option<u64> {
+    Some(std::fs::metadata(file).ok()?.len())
+}
+
+/// What is downloaded and unpacked is one process's business at a time. None: cancelled.
+fn turn_to_set_up(ctx: &Ctx) -> Option<Option<util::Alone>> {
+    let said = Cell::new(false);
+    let waits = || {
+        if !said.replace(true) {
+            ctx.progress(None);
+            ctx.step(t!("Waiting for the job before it"));
+        }
+        ctx.cancelled()
+    };
+    match util::alone_unless(SETTING_UP, &waits) {
+        Ok(None) => None,
+        Ok(turn) => Some(turn),
+        Err(e) => {
+            ctx.line(e);
+            Some(None)
+        }
+    }
+}
+const SETTING_UP: &str = "android-setup";
+
+/// Whether a Pogue is at that now.
+pub fn is_being_set_up() -> bool {
+    matches!(util::alone_unless(SETTING_UP, &|| true), Ok(None))
+}
+
 /// Download and put in place what Android games need, or what is newer than what's here, or missing from it. Games
 /// keep starting while it downloads; it is put in place once none is running.
 pub fn set_up(ctx: &Ctx) -> Result<String, String> {
+    let was = installed();
+    let Some(_turn) = turn_to_set_up(ctx) else { return Err(t!("cancelled").into()) };
     let first = !installed();
+    if !was && !first {
+        // (another Pogue did it meanwhile)
+        return Ok(t!("Android games are ready to be added").into());
+    }
     ctx.step(t!("Looking for what to download"));
     if first && free_space(&home()).is_some_and(|f| f < ROOM) {
         return Err(t!("there isn't enough room in {folder}: Android games need {size} free to set up", folder = home().display(), size = util::human_size(ROOM)));
@@ -275,8 +332,7 @@ pub fn set_up(ctx: &Ctx) -> Result<String, String> {
     let offline = if first || incomplete() { offline_list() } else { None };
     let (text, list) = match offline {
         Some(l) => (None, l),
-        // (the newest list that is here, when somebody near may have what it names)
-        None => online_text().map(|(t, l)| (Some(t), l)).or_else(|e| Some(list_here()).filter(|l| !l.is_empty() && crate::net::source::may_give()).map(|l| (None, l)).ok_or(e)).map_err(|e| none_for_here().unwrap_or_else(|| t!("couldn't get the list of downloads: {e}", e)))?,
+        None => newest_list()?,
     };
     // the runtime says which translator this processor needs
     let guess = needed(translator_guess());
@@ -416,6 +472,7 @@ pub fn set_up(ctx: &Ctx) -> Result<String, String> {
         let _ = std::fs::create_dir_all(cache()).and_then(|()| util::write_atomic(&list_at(), t.as_bytes()));
     }
     look_again(ctx);
+    icons_at_start();
     // what an older list's downloads left half done
     for e in std::fs::read_dir(cache()).into_iter().flatten().flatten().filter(|e| e.path().extension().is_some_and(|x| x == "part")) {
         let _ = std::fs::remove_file(e.path());
@@ -429,10 +486,14 @@ fn look_again(ctx: &Ctx) {
         return;
     }
     let Ok(_lock) = lock_waiting(ctx) else { return };
+    // (the next time, then)
+    if !stop_unused() {
+        return;
+    }
     ctx.step(t!("Looking for Android games installed before"));
     ctx.progress(None);
     let r = call(ctx, &["apps".as_ref(), "--refresh".as_ref()], true);
-    stop_android();
+    stop_unused();
     match r {
         Ok(_) => ctx.ui(crate::jobs::UiEvent::RefreshApps { select: None }),
         Err(e) => ctx.warning(e),
@@ -650,9 +711,12 @@ pub fn allow(ctx: &Ctx) -> Result<String, String> {
 
 // ------------------------------------------------------------------------------------------------------------- calling
 
+/// Who calls the runtime: what a Pogue that was killed left behind doesn't count as a game outside Pogue (`stop --unused`).
+const BY_VAR: &str = "WAYDROID_POGUE_BY";
+
 fn command() -> Command {
     let mut c = Command::new(binary());
-    util::restore_env(&mut c).env(HOME_VAR, home()).env_remove(SYSTEM_VAR);
+    util::restore_env(&mut c).env(HOME_VAR, home()).env(BY_VAR, "pogue").env_remove(SYSTEM_VAR);
     if controllers::player() > 1 {
         c.env(SYSTEM_VAR, home_of(1));
     }
@@ -738,8 +802,10 @@ fn call_one(ctx: &Ctx, args: &[&std::ffi::OsStr], android: bool) -> Result<Strin
         }
         if android && ctx.cancelled() && !cancelled {
             cancelled = true;
-            stop_android();
+            // (it first: while it is there it could start Android again)
             let _ = child.kill();
+            let _ = child.wait();
+            stop_unused();
         }
         std::thread::sleep(Duration::from_millis(50));
     };
@@ -752,6 +818,17 @@ fn call_one(ctx: &Ctx, args: &[&std::ffi::OsStr], android: bool) -> Result<Strin
         return Err(last_message(&messages));
     }
     Ok(said)
+}
+
+/// Stop Android before Pogue starts it (one left by a Pogue that was killed) and when Pogue is done with it. False: a
+/// waydroid-pogue that isn't Pogue's plays or installs with it, and it stays. (An older runtime can't tell, and stops it.)
+fn stop_unused() -> bool {
+    const IN_USE: i32 = 3;
+    !binary().is_file() || command().args(["stop", "--unused"]).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status().map_or(true, |s| s.code() != Some(IN_USE))
+}
+
+fn in_use() -> String {
+    t!("an Android game that was started outside Pogue is running: close it first").to_string()
 }
 
 fn stop_android() {
@@ -808,7 +885,7 @@ pub fn stop_leftover() {
     if installed() {
         for n in if has_a_second() { 1..=2 } else { 1..=1 } {
             controllers::as_player(n, || if let Some(_lock) = try_lock() {
-                stop_android();
+                stop_unused();
             });
         }
     }
@@ -961,24 +1038,37 @@ pub fn find(id: &str) -> Option<Game> {
 /// Install these files, each a game (a bundle's parts are one). What came of it: the games installed, and what went wrong
 /// with the others, by file name.
 pub fn install(ctx: &Ctx, files: &[PathBuf], launcher: bool) -> Result<String, String> {
+    let (games, failed) = install_games(ctx, files, launcher, None)?;
+    if !failed.is_empty() {
+        return Err(failed.into_iter().map(|(name, e)| t!("{name}: {message}", name, message = e)).collect::<Vec<_>>().join("; "));
+    }
+    let titles = util::and_list(&games.iter().map(|g| g.title.clone()).collect::<Vec<_>>());
+    Ok(tn!(games.len(), "{titles} is installed.", "{titles} are installed.", titles))
+}
+
+/// The same: the games, and each file that couldn't be installed with why. `step`: what is said while each is, if not its name.
+pub fn install_games(ctx: &Ctx, files: &[PathBuf], launcher: bool, step: Option<&str>) -> Result<(Vec<Game>, Vec<(String, String)>), String> {
     let _lock = lock_waiting(ctx)?;
-    stop_android(); // one left by a Pogue that was killed
+    if !stop_unused() {
+        return Err(in_use());
+    }
     // (those that are here have newer saves than what was kept: not knowing them, nothing is installed)
     let before: Vec<String> = scan_now()?.into_iter().map(|g| g.id).collect();
-    let (mut games, mut failed): (Vec<Game>, Vec<String>) = (Vec::new(), Vec::new());
+    let (mut games, mut failed): (Vec<Game>, Vec<(String, String)>) = (Vec::new(), Vec::new());
     for (i, f) in files.iter().enumerate() {
         let name = f.file_name().unwrap_or_default().to_string_lossy().to_string();
-        ctx.step(t!("Installing {title}", title = name));
+        ctx.step(step.map_or_else(|| t!("Installing {title}", title = name), str::to_string));
         ctx.progress((files.len() > 1).then(|| i as f32 / files.len() as f32));
-        match call(ctx, &["install".as_ref(), f.as_os_str()], true).and_then(|out| read_games(&out)) {
+        match Plain::of(f).and_then(|f| call(ctx, &["install".as_ref(), f.path.as_os_str()], true)).and_then(|out| read_games(&out)) {
             Ok(g) => games.extend(g),
-            Err(e) => failed.push(t!("{name}: {message}", name, message = e)),
+            Err(e) => failed.push((name, e)),
         }
         if ctx.cancelled() {
             break;
         }
     }
-    // (not over those of a game that was there, and only once: later ones would be lost)
+    // (not over those of a game that was there, and only once: later ones would be lost. So this can't be cancelled)
+    let ctx = &ctx.clone().with_cancel(Default::default());
     for g in games.iter().filter(|g| !before.contains(&g.id)) {
         let kept = kept_saves(g.native_id());
         let r = put_saves_back(ctx, g.native_id(), &g.title);
@@ -990,7 +1080,7 @@ pub fn install(ctx: &Ctx, files: &[PathBuf], launcher: bool) -> Result<String, S
             ctx.warning(t!("{title} is installed, but its saves from before couldn't be put back: {e}. They are in {file}, and Pogue tries again the next time the game is uninstalled and installed.", title = g.title, e, file = kept.display()));
         }
     }
-    stop_android();
+    stop_unused();
     if !games.is_empty() {
         drop_images();
     }
@@ -1004,11 +1094,7 @@ pub fn install(ctx: &Ctx, files: &[PathBuf], launcher: bool) -> Result<String, S
     if let Some(g) = games.last() {
         ctx.ui(crate::jobs::UiEvent::RefreshApps { select: Some(g.id.clone()) });
     }
-    if !failed.is_empty() {
-        return Err(failed.join("; "));
-    }
-    let titles = util::and_list(&games.iter().map(|g| g.title.clone()).collect::<Vec<_>>());
-    Ok(tn!(games.len(), "{titles} is installed.", "{titles} are installed.", titles))
+    Ok((games, failed))
 }
 
 /// Where the saves of a game are that was uninstalled without them.
@@ -1213,7 +1299,9 @@ fn put_saves_back(ctx: &Ctx, package: &str, title: &str) -> Result<Option<PathBu
 /// Uninstall a game, and what Pogue kept of it. `saves`: they go to the Trash, else they are kept for when it is installed again.
 pub fn uninstall(ctx: &Ctx, id: &str, title: &str, saves: bool) -> Result<String, String> {
     let _lock = lock_waiting(ctx)?;
-    stop_android();
+    if !stop_unused() {
+        return Err(in_use());
+    }
     let package = id.split_once(':').map(|x| x.1).filter(|p| safe_package(p)).ok_or_else(|| id.to_string())?;
     out_of_the_second(ctx, package, saves).map_err(|e| t!("{title} wasn't uninstalled, because its saves couldn't be kept: {e}", title, e))?;
     ctx.step(t!("Removing {title}", title));
@@ -1241,7 +1329,7 @@ pub fn uninstall(ctx: &Ctx, id: &str, title: &str, saves: bool) -> Result<String
 /// The game goes out of this player's Android, once its saves are `kept`.
 fn take_out(ctx: &Ctx, package: &str, saves: bool, kept: Kept) -> Result<(), String> {
     let r = call(ctx, &["uninstall".as_ref(), package.as_ref()], true);
-    stop_android();
+    stop_unused();
     if let Err(e) = r {
         kept.undo_if_there(ctx, package);
         return Err(e);
@@ -1267,7 +1355,9 @@ fn out_of_the_second(ctx: &Ctx, package: &str, saves: bool) -> Result<(), String
         if !has_a_second() && all_kept(package).is_empty() {
             return Ok(());
         }
-        stop_android();
+        if !stop_unused() {
+            return Err(in_use());
+        }
         let there = if has_a_second() { scan_now()? } else { Vec::new() };
         if there.iter().any(|g| g.native_id() == package) {
             let kept = keep_saves(ctx, package, saves)?;
@@ -1356,7 +1446,12 @@ pub fn knows_local_network() -> bool {
 
 /// The same for the other one, which it says in its version.
 fn knows_internet_only() -> bool {
-    command().args(["version", "--json"]).stdin(Stdio::null()).output().is_ok_and(|o| can(&o.stdout, "internet-only"))
+    runtime_can("internet-only")
+}
+
+/// Whether the runtime that is here says that it has this.
+fn runtime_can(what: &str) -> bool {
+    command().args(["version", "--json"]).stdin(Stdio::null()).output().is_ok_and(|o| can(&o.stdout, what))
 }
 
 fn can(said: &[u8], what: &str) -> bool {
@@ -1516,7 +1611,8 @@ pub fn kept_out_elsewhere(package: &str) -> Option<String> {
 }
 
 /// Play a game from `--run`: Android starts, shows it, and stops when it ends.
-pub fn run(g: &Game) -> play::Outcome {
+/// `up`: told once the game is on the screen.
+pub fn run(g: &Game, up: Option<&dyn Fn()>) -> play::Outcome {
     let session = match play::begin(&controllers::key(&g.id), &g.title) {
         Ok(s) => s,
         Err(o) => return o,
@@ -1540,7 +1636,9 @@ pub fn run(g: &Game) -> play::Outcome {
         Ok(_) => {}
         Err(e) => return session.failed(1, e, None),
     }
-    stop_android(); // one left by a Pogue that was killed
+    if !stop_unused() {
+        return session.failed(1, in_use(), None);
+    }
     let (log, file) = play::new_log(&controllers::key(&g.id));
     let mut cmd = command();
     cmd.arg("launch").arg(g.native_id()).stdin(Stdio::null()).process_group(0);
@@ -1576,7 +1674,7 @@ pub fn run(g: &Game) -> play::Outcome {
     }
     if controllers::player() > 1 {
         if let Err(e) = ready_for_the_second(g) {
-            stop_android();
+            stop_unused();
             return session.failed(1, e, None);
         }
         if matches!(net, Net::Internet | Net::Lan) {
@@ -1594,6 +1692,12 @@ pub fn run(g: &Game) -> play::Outcome {
         Some((a, b)) => { cmd.stdout(a).stderr(b); }
         None => { cmd.stdout(Stdio::null()).stderr(Stdio::null()); }
     }
+    if play::stop_requested() {
+        if controllers::player() > 1 {
+            stop_unused();
+        }
+        return session.finish(0, true, None, None, None);
+    }
     let started = Instant::now();
     let mut child = match cmd.spawn() {
         Ok(c) => c,
@@ -1601,6 +1705,8 @@ pub fn run(g: &Game) -> play::Outcome {
     };
     session.started(child.id() as i32, None, None);
     let mut stopping: Option<Instant> = None;
+    let mut up = up;
+    let is_up = || std::fs::read_to_string(&log).is_ok_and(|l| is_up(&l, g.native_id()));
     let exit = loop {
         match child.try_wait() {
             Ok(Some(s)) => break s.code().unwrap_or(-1),
@@ -1610,19 +1716,30 @@ pub fn run(g: &Game) -> play::Outcome {
         match stopping {
             None if play::stop_requested() => {
                 stopping = Some(Instant::now());
-                stop_android();
+                if is_up() {
+                    stop_android();
+                } else {
+                    // (an Android stopped now could be one that `launch` hasn't started yet: it ends that by itself, or is ended
+                    // at once and leaves it to be stopped below)
+                    unsafe { libc::kill(child.id() as i32, libc::SIGTERM) };
+                }
             }
             Some(t) if t.elapsed() > STOP_WAIT => {
                 let _ = child.kill();
             }
             _ => {}
         }
+        if up.is_some() && is_up() {
+            if let Some(tell) = up.take() {
+                tell();
+            }
+        }
         std::thread::sleep(Duration::from_millis(100));
     };
     let stopped = stopping.is_some();
     // (player 2's was started before the game, to put it there: it doesn't end with it)
     if exit != 0 || controllers::player() > 1 {
-        stop_android();
+        stop_unused();
     } else {
         drop_images();
     }
@@ -1638,6 +1755,153 @@ pub fn run(g: &Game) -> play::Outcome {
         }
     }
     session.finish(if stopped { 0 } else { exit }, stopped, Some(log), None, None)
+}
+
+/// Whether the runtime says in this log that the game is on the screen.
+fn is_up(log: &str, package: &str) -> bool {
+    log.lines().any(|l| l.trim().strip_prefix("waydroid-pogue: ").and_then(|l| l.strip_prefix(package)).is_some_and(|l| l.starts_with(" launched ")))
+}
+
+// ----------------------------------------------------------------------------------------------- games in the file manager
+
+/// What there is to do with a game's file.
+#[derive(Deserialize, Clone, Copy, Debug, PartialEq)]
+#[serde(rename_all = "kebab-case")]
+pub enum Plan {
+    Install,
+    Update,
+    /// This version is installed.
+    Play,
+    /// A newer one is.
+    Keep,
+    /// It can't update the one that is installed: it isn't signed, or somebody else signed it.
+    Unsigned,
+    OtherMakers,
+}
+
+/// A game's file, as the runtime sees it. The package may be empty.
+#[derive(Deserialize, Debug)]
+pub struct About {
+    pub package: String,
+    pub plan: Plan,
+}
+
+/// A game's file by a name that the runtime can take: a link to it, for as long as this is there, where its own isn't UTF-8.
+struct Plain {
+    path: PathBuf,
+    folder: Option<PathBuf>,
+}
+
+impl Plain {
+    fn of(file: &Path) -> Result<Plain, String> {
+        static N: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+        if file.to_str().is_some() {
+            return Ok(Plain { path: file.to_path_buf(), folder: None });
+        }
+        let folder = cache().join(format!("file-{}-{}", std::process::id(), N.fetch_add(1, Ordering::Relaxed)));
+        let mut path = folder.join("game");
+        if let Some(kind) = file.extension().and_then(|e| e.to_str()) {
+            path.set_extension(kind);
+        }
+        let plain = Plain { path, folder: Some(folder.clone()) };
+        // (one of a Pogue that was killed)
+        let _ = std::fs::remove_dir_all(&folder);
+        std::fs::create_dir_all(&folder).and_then(|()| std::os::unix::fs::symlink(std::path::absolute(file)?, &plain.path))
+            .map_err(|e| format!("{}: {e}", folder.display()))?;
+        Ok(plain)
+    }
+}
+
+impl Drop for Plain {
+    fn drop(&mut self) {
+        if let Some(folder) = &self.folder {
+            let _ = std::fs::remove_dir_all(folder);
+        }
+    }
+}
+
+/// None: an older runtime can't tell, or this one couldn't. (Installing the file says why, if it can't be.)
+pub fn about(file: &Path) -> Option<About> {
+    if !runtime_can("about") {
+        return None;
+    }
+    let file = Plain::of(file).map_err(|e| eprintln!("pogue: {e}")).ok()?;
+    let out = command().arg("about").arg(&file.path).stdin(Stdio::null()).output().ok()?;
+    if !out.status.success() {
+        eprintln!("pogue: {}", String::from_utf8_lossy(&out.stderr).trim());
+        return None;
+    }
+    let about: About = serde_json::from_slice(&out.stdout).map_err(|e| eprintln!("pogue: waydroid-pogue about: {e}")).ok()?;
+    Some(about).filter(|a| a.package.is_empty() || safe_package(&a.package))
+}
+
+/// The runtime's small window, which counts as one of Pogue's. None: an older one has none.
+pub fn window() -> Option<Command> {
+    if !program_here() || !runtime_can("window") {
+        return None;
+    }
+    let mut c = command();
+    c.args(["window", "--class", crate::selfinstall::APP_ID]);
+    let icon = crate::selfinstall::icon_file();
+    if icon.is_file() {
+        c.arg("--icon").arg(icon);
+    }
+    Some(c)
+}
+
+/// The games' own icons in file managers.
+#[derive(Deserialize, Clone, Copy, Debug, Default, PartialEq)]
+#[serde(default)]
+pub struct Icons {
+    pub shown: bool,
+    /// GNOME's file manager needs `allow` for them.
+    pub setup: bool,
+}
+
+/// None: there is no runtime here that draws them.
+pub fn icons() -> Option<Icons> {
+    if paths::DEV || !program_here() || !runtime_can("icons") {
+        return None;
+    }
+    let out = command().arg("icons").stdin(Stdio::null()).output().ok().filter(|o| o.status.success())?;
+    serde_json::from_slice(&out.stdout).ok()
+}
+
+/// Have file managers show them, if they don't. Nobody is asked for a password for it.
+pub fn icons_at_start() {
+    if !crate::arcade::is_on() && icons().is_some_and(|i| !i.shown) {
+        if let Err(e) = set_icons(true) {
+            eprintln!("pogue: Android games' icons: {e}");
+        }
+    }
+}
+
+fn set_icons(on: bool) -> Result<(), String> {
+    let out = command().args(["icons", if on { "--register" } else { "--unregister" }]).stdin(Stdio::null()).output()
+        .map_err(|e| t!("couldn't start {command}: {error}", command = binary().display(), error = e))?;
+    if out.status.success() { Ok(()) } else { Err(last_message(&String::from_utf8_lossy(&out.stderr))) }
+}
+
+/// The same because the player wants it: with the password, where GNOME's file manager needs that.
+pub fn show_icons(ctx: &Ctx) -> Result<String, String> {
+    set_icons(true)?;
+    if icons().is_some_and(|i| i.setup) {
+        allow(ctx)?;
+        set_icons(true)?;
+        if icons().is_some_and(|i| i.setup) {
+            return Err(t!("the computer couldn't be set up for Android games ({left}): see Output", left = "icons"));
+        }
+    }
+    Ok(t!("File managers show Android games' own icons").into())
+}
+
+/// Pogue goes from this computer.
+pub fn forget_icons() {
+    if icons().is_some() {
+        if let Err(e) = set_icons(false) {
+            eprintln!("pogue: Android games' icons: {e}");
+        }
+    }
 }
 
 #[cfg(test)]
@@ -1667,6 +1931,15 @@ mod tests {
         assert_eq!(read(&t), Some(Net::Remote));
         assert_eq!(read(r#"{"block_net":false,"net":"none","net_level":"remote"}"#), Some(Net::Remote));
         assert!(can(br#"{"version":"9","can":["a","internet-only"]}"#, "internet-only") && !can(br#"{"version":"9"}"#, "internet-only") && !can(b"9", "internet-only"));
+    }
+
+    #[test]
+    fn files_as_the_runtime_sees_them() {
+        let plan = |w: &str| serde_json::from_str::<About>(&format!(r#"{{"package":"org.x","plan":"{w}"}}"#)).map(|a| a.plan).ok();
+        assert_eq!(["install", "update", "play", "keep", "unsigned", "other-makers", "something new"].map(plan),
+            [Some(Plan::Install), Some(Plan::Update), Some(Plan::Play), Some(Plan::Keep), Some(Plan::Unsigned), Some(Plan::OtherMakers), None]);
+        assert!(is_up("waydroid-pogue: Android booted\nwaydroid-pogue: org.x launched 812 ms after the request\n", "org.x"));
+        assert!(!is_up("waydroid-pogue: org.x.y launched 812 ms after the request\n", "org.x") && !is_up("org.x launched 1 ms", "org.x"));
     }
 
     #[test]

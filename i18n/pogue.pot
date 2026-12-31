@@ -31,7 +31,7 @@ msgstr ""
 msgid "(the program has no icon of its own: it has Wine's)"
 msgstr ""
 
-#: src/ui/mod.rs:2953
+#: src/ui/mod.rs:2956
 msgid "+ Install"
 msgstr ""
 
@@ -142,7 +142,7 @@ msgstr ""
 msgid "A PIN has 4 to 12 digits."
 msgstr ""
 
-#: src/ui/dialogs.rs:1206
+#: src/ui/dialogs.rs:1207
 msgid "A PNG of 64×64, 64×32 or 128×128 pixels."
 msgstr ""
 
@@ -182,15 +182,15 @@ msgstr ""
 msgid "A Windows game."
 msgstr ""
 
-#: src/ui/mod.rs:2977
+#: src/ui/mod.rs:2980
 msgid "A Windows game: its installed folder…"
 msgstr ""
 
-#: src/ui/mod.rs:2981
+#: src/ui/mod.rs:2984
 msgid "A Windows game: its program (.exe)…"
 msgstr ""
 
-#: src/ui/mod.rs:2973
+#: src/ui/mod.rs:2976
 msgid "A Windows game: run its installer (.exe, .msi)…"
 msgstr ""
 
@@ -208,7 +208,7 @@ msgstr[1] ""
 msgid "A computer you trust ({id})."
 msgstr ""
 
-#: src/ui/mod.rs:2990
+#: src/ui/mod.rs:2993
 msgid "A console game: its file, disc image or package…"
 msgstr ""
 
@@ -216,7 +216,7 @@ msgstr ""
 msgid "A controller that feels how it is moved points and swings the Wii Remote"
 msgstr ""
 
-#: src/ui/mod.rs:1809
+#: src/ui/mod.rs:1812
 msgid "A crash report was sent to Pogue's developer."
 msgstr ""
 
@@ -334,7 +334,7 @@ msgstr ""
 msgid "About keeping saves"
 msgstr ""
 
-#: src/ui/dialogs.rs:1115
+#: src/ui/dialogs.rs:1116
 msgid "Accented letters and other alphabets take more room, so fewer of them fit."
 msgstr ""
 
@@ -442,7 +442,7 @@ msgstr ""
 msgid "Add launchers to the applications menu and the desktop"
 msgstr ""
 
-#: src/ui/dialogs.rs:1036
+#: src/ui/dialogs.rs:1037
 msgid "Add new games to the applications menu"
 msgstr ""
 
@@ -500,13 +500,13 @@ msgstr ""
 msgid "Add-ons (DLC) for version {version}"
 msgstr ""
 
-#: src/ui/mod.rs:2524
+#: src/ui/mod.rs:2527
 msgid "Added {title} to Steam for {n} Steam user: it shows in the library when Steam starts."
 msgid_plural "Added {title} to Steam for {n} Steam users: it shows in the library when Steam starts."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/ui/mod.rs:2527
+#: src/ui/mod.rs:2530
 msgid "Added {title} to Steam: it shows in the library when Steam starts."
 msgstr ""
 
@@ -556,11 +556,11 @@ msgstr ""
 msgid "After a restart"
 msgstr ""
 
-#: src/ui/dialogs.rs:1041
+#: src/ui/dialogs.rs:1042
 msgid "After a wine-pogue update, each game's prefix is updated the next time you start that game, so that start takes longer."
 msgstr ""
 
-#: src/ui/dialogs.rs:1246
+#: src/ui/dialogs.rs:1247
 msgid "After wine-pogue is updated, update every game's prefix at once"
 msgstr ""
 
@@ -568,7 +568,7 @@ msgstr ""
 msgid "All"
 msgstr ""
 
-#: src/ui/dialogs.rs:1158
+#: src/ui/dialogs.rs:1159
 msgid "Allow everything"
 msgstr ""
 
@@ -576,7 +576,7 @@ msgstr ""
 msgid "Allow it…"
 msgstr ""
 
-#: src/ui/dialogs.rs:1162
+#: src/ui/dialogs.rs:1163
 msgid "Allow nothing"
 msgstr ""
 
@@ -588,7 +588,7 @@ msgstr ""
 msgid "Already here."
 msgstr ""
 
-#: src/ui/dialogs.rs:1048
+#: src/ui/dialogs.rs:1049
 msgid "Also games with \"Start in a window\" ticked. Menu launchers and Steam still use the game's own setting."
 msgstr ""
 
@@ -600,7 +600,7 @@ msgstr ""
 msgid "Also move its saves and settings to the Trash"
 msgstr ""
 
-#: src/ui/android.rs:185
+#: src/ui/android.rs:254
 #: src/ui/consoles.rs:237
 #: src/ui/windows.rs:1068
 msgid "Also move its saves to the Trash"
@@ -655,7 +655,7 @@ msgstr ""
 msgid "Always trust this computer (no code next time)"
 msgstr ""
 
-#: src/ui/mod.rs:2986
+#: src/ui/mod.rs:2989
 msgid "An Android game (.apk, .xapk, .apks, .apkm)…"
 msgstr ""
 
@@ -663,15 +663,15 @@ msgstr ""
 msgid "An IBM AT: for games from 1986 to 1988"
 msgstr ""
 
-#: src/ui/mod.rs:1136
+#: src/ui/mod.rs:1139
 msgid "An update for what Android games run on is available."
 msgstr ""
 
-#: src/ui/mod.rs:1144
+#: src/ui/mod.rs:1147
 msgid "An update for what {console} games run on is available."
 msgstr ""
 
-#: src/ui/mod.rs:1153
+#: src/ui/mod.rs:1156
 msgid "An update for {runner} is available."
 msgstr ""
 
@@ -696,25 +696,32 @@ msgstr ""
 msgid "Android game"
 msgstr ""
 
-#: src/ui/mod.rs:2077
+#: src/ui/android.rs:148
+#: src/ui/mod.rs:2080
 #: src/ui/ready.rs:65
 msgid "Android games"
 msgstr ""
 
-#: src/android.rs:423
+#: src/android.rs:325
+#: src/android.rs:480
 msgid "Android games are ready to be added"
 msgstr ""
 
-#: src/ui/android.rs:75
+#: src/open_android.rs:122
+#: src/ui/android.rs:86
 msgid "Android games can't run: {e}"
 msgstr ""
 
-#: src/android.rs:614
+#: src/android.rs:675
 msgid "Android games need {list}, which this computer doesn't have."
 msgstr ""
 
-#: src/android.rs:613
+#: src/android.rs:674
 msgid "Android games need {list}, which this computer doesn't have. Install it with: {command}"
+msgstr ""
+
+#: src/ui/android.rs:163
+msgid "Android games open with Pogue now"
 msgstr ""
 
 #: src/settings.rs:510
@@ -749,7 +756,7 @@ msgstr ""
 msgid "Any program, anywhere: the game takes that program's icon"
 msgstr ""
 
-#: src/ui/mod.rs:2089
+#: src/ui/mod.rs:2092
 msgid "App package"
 msgstr ""
 
@@ -757,7 +764,7 @@ msgstr ""
 msgid "Appear late"
 msgstr ""
 
-#: src/ui/dialogs.rs:1009
+#: src/ui/dialogs.rs:1010
 msgid "Appearance"
 msgstr ""
 
@@ -789,7 +796,7 @@ msgstr ""
 msgid "Arguments"
 msgstr ""
 
-#: src/ui/dialogs.rs:1195
+#: src/ui/dialogs.rs:1196
 msgid "Arms:"
 msgstr ""
 
@@ -819,7 +826,7 @@ msgstr ""
 msgid "As for all games ({level})"
 msgstr ""
 
-#: src/ui/mod.rs:3382
+#: src/ui/mod.rs:3385
 msgid "As in Settings ({level})"
 msgstr ""
 
@@ -844,7 +851,7 @@ msgstr ""
 msgid "As on Japanese consoles. Games made elsewhere may not follow it."
 msgstr ""
 
-#: src/ui/mod.rs:3382
+#: src/ui/mod.rs:3385
 msgid "As suggested for this game ({level})"
 msgstr ""
 
@@ -1003,7 +1010,7 @@ msgstr ""
 msgid "CD image"
 msgstr ""
 
-#: src/ui/mod.rs:2124
+#: src/ui/mod.rs:2127
 msgid "CD images"
 msgstr ""
 
@@ -1039,11 +1046,13 @@ msgstr ""
 msgid "Can't see {names} on the network. Enter their computer's address in Settings, Network."
 msgstr ""
 
+#: src/open_android.rs:129
+#: src/open_android.rs:179
 #: src/ui/account.rs:361
 #: src/ui/account.rs:459
 #: src/ui/account.rs:516
-#: src/ui/android.rs:176
-#: src/ui/android.rs:198
+#: src/ui/android.rs:245
+#: src/ui/android.rs:267
 #: src/ui/arcade.rs:467
 #: src/ui/arcade.rs:922
 #: src/ui/bundle.rs:130
@@ -1062,7 +1071,7 @@ msgstr ""
 #: src/ui/dialogs.rs:726
 #: src/ui/dialogs.rs:760
 #: src/ui/folders.rs:294
-#: src/ui/mod.rs:3231
+#: src/ui/mod.rs:3234
 #: src/ui/nearby.rs:698
 #: src/ui/nearby.rs:769
 #: src/ui/network.rs:396
@@ -1107,15 +1116,15 @@ msgstr ""
 msgid "Capture what is on the screen"
 msgstr ""
 
-#: src/ui/mod.rs:3857
+#: src/ui/mod.rs:3860
 msgid "Card size (Ctrl+0: the usual size)"
 msgstr ""
 
-#: src/ui/mod.rs:3869
+#: src/ui/mod.rs:3872
 msgid "Card size, for the grid view"
 msgstr ""
 
-#: src/ui/dialogs.rs:1022
+#: src/ui/dialogs.rs:1023
 msgid "Cards show what UWP apps put on their tiles, as the Start menu would: their news, weather, messages and badges, turning over every few seconds. Off: the app's logo."
 msgstr ""
 
@@ -1152,11 +1161,11 @@ msgstr ""
 msgid "Cheats"
 msgstr ""
 
-#: src/ui/mod.rs:3163
+#: src/ui/mod.rs:3166
 msgid "Check again"
 msgstr ""
 
-#: src/ui/dialogs.rs:1261
+#: src/ui/dialogs.rs:1262
 msgid "Check for updates"
 msgstr ""
 
@@ -1164,16 +1173,16 @@ msgstr ""
 msgid "Check its Store licence"
 msgstr ""
 
-#: src/ui/dialogs.rs:1267
+#: src/ui/dialogs.rs:1268
 #: src/ui/ready.rs:1007
 msgid "Checking…"
 msgstr ""
 
-#: src/ui/mod.rs:2107
+#: src/ui/mod.rs:2110
 msgid "Choose Windows' CD image, its first setup floppy, or a hard disk image with Windows on it"
 msgstr ""
 
-#: src/ui/mod.rs:2104
+#: src/ui/mod.rs:2107
 msgid "Choose Windows' setup disks, its CD's folder, or an installed Windows' C: folder"
 msgstr ""
 
@@ -1185,15 +1194,15 @@ msgstr ""
 msgid "Choose a code. With it you open the whole of Pogue while arcade mode is on. Pogue then also starts by itself when you log in to this computer."
 msgstr ""
 
-#: src/ui/mod.rs:2079
+#: src/ui/mod.rs:2082
 msgid "Choose a console game"
 msgstr ""
 
-#: src/ui/mod.rs:2080
+#: src/ui/mod.rs:2083
 msgid "Choose a console game's folder, or a folder of them"
 msgstr ""
 
-#: src/ui/mod.rs:2081
+#: src/ui/mod.rs:2084
 msgid "Choose a disc image"
 msgstr ""
 
@@ -1201,11 +1210,11 @@ msgstr ""
 msgid "Choose a folder and export…"
 msgstr ""
 
-#: src/ui/mod.rs:2083
+#: src/ui/mod.rs:2086
 msgid "Choose a folder of framework packages"
 msgstr ""
 
-#: src/ui/mod.rs:2075
+#: src/ui/mod.rs:2078
 msgid "Choose a folder with games"
 msgstr ""
 
@@ -1213,11 +1222,11 @@ msgstr ""
 msgid "Choose a folder with games…"
 msgstr ""
 
-#: src/ui/mod.rs:2074
+#: src/ui/mod.rs:2077
 msgid "Choose a framework package or mrt100.dll"
 msgstr ""
 
-#: src/ui/mod.rs:2072
+#: src/ui/mod.rs:2075
 msgid "Choose a package file"
 msgstr ""
 
@@ -1225,7 +1234,7 @@ msgstr ""
 msgid "Choose a package folder…"
 msgstr ""
 
-#: src/ui/dialogs.rs:1129
+#: src/ui/dialogs.rs:1130
 msgid "Choose a picture…"
 msgstr ""
 
@@ -1234,15 +1243,15 @@ msgstr ""
 msgid "Choose a program…"
 msgstr ""
 
-#: src/ui/dialogs.rs:1183
+#: src/ui/dialogs.rs:1184
 msgid "Choose a skin…"
 msgstr ""
 
-#: src/ui/mod.rs:2078
+#: src/ui/mod.rs:2081
 msgid "Choose an Android game"
 msgstr ""
 
-#: src/ui/mod.rs:2120
+#: src/ui/mod.rs:2123
 msgid "Choose an MS-DOS 3.1 to 4.01 boot floppy image"
 msgstr ""
 
@@ -1276,46 +1285,46 @@ msgstr ""
 msgid "Choose the file…"
 msgstr ""
 
-#: src/ui/mod.rs:2103
+#: src/ui/mod.rs:2106
 msgid "Choose the folder the game is installed in"
 msgstr ""
 
-#: src/ui/mod.rs:2082
+#: src/ui/mod.rs:2085
 msgid "Choose the folder with AppxManifest.xml"
 msgstr ""
 
-#: src/ui/mod.rs:2124
+#: src/ui/mod.rs:2127
 msgid "Choose the game's CD image (one per disc)"
 msgstr ""
 
-#: src/ui/mod.rs:2117
+#: src/ui/mod.rs:2120
 msgid "Choose the game's icon"
 msgstr ""
 
-#: src/ui/mod.rs:2100
+#: src/ui/mod.rs:2103
 msgid "Choose the game's installer"
 msgstr ""
 
-#: src/ui/mod.rs:2102
-#: src/ui/mod.rs:2109
+#: src/ui/mod.rs:2105
 #: src/ui/mod.rs:2112
+#: src/ui/mod.rs:2115
 msgid "Choose the game's program"
 msgstr ""
 
-#: src/ui/mod.rs:2088
+#: src/ui/mod.rs:2091
 msgid "Choose the installed game's folder (with AppxManifest.xml)"
 msgstr ""
 
-#: src/ui/mod.rs:2076
-#: src/ui/mod.rs:2091
+#: src/ui/mod.rs:2079
+#: src/ui/mod.rs:2094
 msgid "Choose where the games go"
 msgstr ""
 
-#: src/ui/mod.rs:2095
+#: src/ui/mod.rs:2098
 msgid "Choose where to put the AppImage"
 msgstr ""
 
-#: src/ui/mod.rs:2097
+#: src/ui/mod.rs:2100
 msgid "Choose where to put the standalone copy (a folder named after the game is made in it)"
 msgstr ""
 
@@ -1323,11 +1332,11 @@ msgstr ""
 msgid "Choose where to save it…"
 msgstr ""
 
-#: src/ui/mod.rs:2087
+#: src/ui/mod.rs:2090
 msgid "Choose your Minecraft skin"
 msgstr ""
 
-#: src/ui/mod.rs:2085
+#: src/ui/mod.rs:2088
 msgid "Choose your profile picture"
 msgstr ""
 
@@ -1340,7 +1349,7 @@ msgstr ""
 msgid "Circle confirms, and cross goes back"
 msgstr ""
 
-#: src/ui/dialogs.rs:1197
+#: src/ui/dialogs.rs:1198
 msgid "Classic"
 msgstr ""
 
@@ -1380,7 +1389,9 @@ msgstr ""
 msgid "Click to update"
 msgstr ""
 
-#: src/run_mode.rs:379
+#: src/open_android.rs:328
+#: src/open_android.rs:336
+#: src/run_mode.rs:393
 #: src/ui/account.rs:464
 #: src/ui/activity.rs:30
 #: src/ui/arcade.rs:446
@@ -1401,12 +1412,12 @@ msgstr ""
 msgid "Close"
 msgstr ""
 
-#: src/run_mode.rs:378
+#: src/run_mode.rs:392
 msgid "Close ({seconds})"
 msgstr ""
 
 #: src/ui/arcade.rs:248
-#: src/ui/mod.rs:2896
+#: src/ui/mod.rs:2899
 msgid "Close Pogue"
 msgstr ""
 
@@ -1414,7 +1425,7 @@ msgstr ""
 msgid "Close the game"
 msgstr ""
 
-#: src/ui/android.rs:194
+#: src/ui/android.rs:263
 #: src/ui/dialogs.rs:756
 #: src/ui/history.rs:140
 #: src/ui/sidebar.rs:610
@@ -1425,7 +1436,7 @@ msgstr ""
 msgid "Close the lobby"
 msgstr ""
 
-#: src/ui/dialogs.rs:882
+#: src/ui/dialogs.rs:883
 msgid "Close the settings"
 msgstr ""
 
@@ -1531,7 +1542,7 @@ msgstr ""
 msgid "Console games find other computers in your network, and in most VPNs, by themselves. If one isn't found, enter its address or name here."
 msgstr ""
 
-#: src/ui/mod.rs:2994
+#: src/ui/mod.rs:2997
 msgid "Console games: a folder with one or more…"
 msgstr ""
 
@@ -1553,7 +1564,9 @@ msgstr ""
 msgid "Consoles"
 msgstr ""
 
-#: src/ui/android.rs:169
+#: src/open_android.rs:129
+#: src/open_android.rs:179
+#: src/ui/android.rs:238
 #: src/ui/visitor.rs:201
 msgid "Continue"
 msgstr ""
@@ -1612,7 +1625,7 @@ msgstr ""
 msgid "Copies the game, Wine and everything they need into one AppImage file, to play without Pogue or move to another computer. Its saves and options are kept in a folder beside it, made when it first runs."
 msgstr ""
 
-#: src/ui/mod.rs:3160
+#: src/ui/mod.rs:3163
 msgid "Copy"
 msgstr ""
 
@@ -1648,8 +1661,8 @@ msgstr ""
 msgid "Copying the package to {folder}"
 msgstr ""
 
-#: src/ui/mod.rs:2456
-#: src/ui/mod.rs:2465
+#: src/ui/mod.rs:2459
+#: src/ui/mod.rs:2468
 msgid "Couldn't add the launcher: {e}"
 msgstr ""
 
@@ -1673,7 +1686,7 @@ msgstr ""
 msgid "Couldn't save the options: {error}"
 msgstr ""
 
-#: src/ui/android.rs:244
+#: src/ui/android.rs:313
 #: src/ui/consoles.rs:342
 #: src/ui/consoles.rs:746
 #: src/ui/consoles.rs:833
@@ -1681,7 +1694,7 @@ msgstr ""
 msgid "Couldn't save the options: {e}"
 msgstr ""
 
-#: src/ui/dialogs.rs:1052
+#: src/ui/dialogs.rs:1053
 msgid "Crash reports and analytics"
 msgstr ""
 
@@ -1763,7 +1776,7 @@ msgstr ""
 msgid "DOSBox-X's own window, with its menus, instead of Pogue's title bar"
 msgstr ""
 
-#: src/ui/dialogs.rs:1014
+#: src/ui/dialogs.rs:1015
 msgid "Dark"
 msgstr ""
 
@@ -1810,11 +1823,11 @@ msgstr ""
 msgid "Didn't come"
 msgstr ""
 
-#: src/ui/mod.rs:2106
+#: src/ui/mod.rs:2109
 msgid "Disc and disk images"
 msgstr ""
 
-#: src/ui/mod.rs:2081
+#: src/ui/mod.rs:2084
 msgid "Disc images"
 msgstr ""
 
@@ -1835,7 +1848,7 @@ msgstr ""
 msgid "Disk image"
 msgstr ""
 
-#: src/ui/mod.rs:3220
+#: src/ui/mod.rs:3223
 #: src/ui/ready.rs:728
 msgid "Dismiss"
 msgstr ""
@@ -1862,10 +1875,14 @@ msgstr ""
 msgid "Don't show this again"
 msgstr ""
 
-#: src/ui/dialogs.rs:980
+#: src/ui/dialogs.rs:981
 #: src/ui/tutorial.rs:248
 #: src/updates.rs:72
 msgid "Done"
+msgstr ""
+
+#: src/ui/android.rs:166
+msgid "Double-clicking an .apk, .xapk, .apks or .apkm plays the game, and adds it to the library first if it isn't there."
 msgstr ""
 
 #: src/ui/dialogs.rs:799
@@ -1876,6 +1893,7 @@ msgstr ""
 msgid "Down"
 msgstr ""
 
+#: src/open_android.rs:114
 #: src/ui/runners.rs:83
 #: src/ui/runners.rs:212
 msgid "Download ({size})"
@@ -1889,13 +1907,17 @@ msgstr ""
 msgid "Download and join"
 msgstr ""
 
-#: src/ui/mod.rs:1228
+#: src/open_android.rs:112
+msgid "Download what Android games run on?"
+msgstr ""
+
+#: src/ui/mod.rs:1231
 #: src/updates.rs:78
 msgid "Downloading"
 msgstr ""
 
-#: src/android.rs:307
-#: src/android.rs:318
+#: src/android.rs:363
+#: src/android.rs:374
 #: src/consoles.rs:575
 #: src/consoles.rs:582
 #: src/runners.rs:283
@@ -1959,11 +1981,11 @@ msgstr ""
 msgid "Dreamcast game"
 msgstr ""
 
-#: src/ui/mod.rs:2799
+#: src/ui/mod.rs:2802
 msgid "Drop a package, a Windows, DOS, Linux, Android or console game or installer, a folder or a disc image to add it"
 msgstr ""
 
-#: src/ui/dialogs.rs:1038
+#: src/ui/dialogs.rs:1039
 msgid "Each app gets its own prefix"
 msgstr ""
 
@@ -2000,7 +2022,7 @@ msgstr ""
 msgid "Email address or username"
 msgstr ""
 
-#: src/ui/dialogs.rs:1112
+#: src/ui/dialogs.rs:1113
 msgid "Empty: your first name"
 msgstr ""
 
@@ -2049,7 +2071,7 @@ msgstr ""
 msgid "Every game in the library"
 msgstr ""
 
-#: src/ui/mod.rs:1862
+#: src/ui/mod.rs:1865
 msgid "Every version is ready to play"
 msgstr ""
 
@@ -2125,21 +2147,21 @@ msgstr ""
 msgid "Export {title} to .appx"
 msgstr ""
 
-#: src/ui/mod.rs:1535
+#: src/ui/mod.rs:1538
 msgid "Exported to {file}: run it to play. Its saves and options (game.conf) are kept in {data}, made when it first runs."
+msgstr ""
+
+#: src/ui/mod.rs:2495
+#: src/ui/mod.rs:2506
+msgid "Exported to {folder}"
+msgstr ""
+
+#: src/ui/mod.rs:1541
+msgid "Exported to {folder}: start it with start.sh, options are in game.conf."
 msgstr ""
 
 #: src/ui/mod.rs:2492
 #: src/ui/mod.rs:2503
-msgid "Exported to {folder}"
-msgstr ""
-
-#: src/ui/mod.rs:1538
-msgid "Exported to {folder}: start it with start.sh, options are in game.conf."
-msgstr ""
-
-#: src/ui/mod.rs:2489
-#: src/ui/mod.rs:2500
 msgid "Exporting {title}"
 msgstr ""
 
@@ -2180,7 +2202,7 @@ msgstr ""
 msgid "Fetch this game's add-ons from the Microsoft Store again (it didn't list them: {error})"
 msgstr ""
 
-#: src/ui/dialogs.rs:1026
+#: src/ui/dialogs.rs:1027
 msgid "Fetch tile updates from the web"
 msgstr ""
 
@@ -2188,7 +2210,11 @@ msgstr ""
 msgid "Fetching the add-ons from the Microsoft Store…"
 msgstr ""
 
-#: src/ui/dialogs.rs:805
+#: src/android.rs:1895
+msgid "File managers show Android games' own icons"
+msgstr ""
+
+#: src/ui/dialogs.rs:806
 msgid "File types and links"
 msgstr ""
 
@@ -2241,7 +2267,7 @@ msgstr ""
 msgid "Flash game"
 msgstr ""
 
-#: src/ui/mod.rs:2119
+#: src/ui/mod.rs:2122
 msgid "Floppy images"
 msgstr ""
 
@@ -2257,7 +2283,7 @@ msgstr ""
 msgid "Folders with games"
 msgstr ""
 
-#: src/ui/dialogs.rs:1012
+#: src/ui/dialogs.rs:1013
 msgid "Follow the desktop"
 msgstr ""
 
@@ -2358,7 +2384,7 @@ msgstr ""
 msgid "Frame rate patches"
 msgstr ""
 
-#: src/ui/mod.rs:2073
+#: src/ui/mod.rs:2076
 msgid "Framework packages and DLLs"
 msgstr ""
 
@@ -2374,19 +2400,19 @@ msgstr ""
 msgid "From Pogue's list of games (the Microsoft Store didn't list them)."
 msgstr ""
 
-#: src/ui/mod.rs:2968
+#: src/ui/mod.rs:2971
 msgid "From a disc image (.iso, .cue/.bin, .mdf, .nrg…)…"
 msgstr ""
 
-#: src/ui/mod.rs:2955
+#: src/ui/mod.rs:2958
 msgid "From a package file (.appx, .msix, bundles)…"
 msgstr ""
 
-#: src/ui/mod.rs:2964
+#: src/ui/mod.rs:2967
 msgid "From a package folder…"
 msgstr ""
 
-#: src/ui/mod.rs:3014
+#: src/ui/mod.rs:3017
 msgid "From another computer in your home…"
 msgstr ""
 
@@ -2410,12 +2436,16 @@ msgstr ""
 msgid "Full screen"
 msgstr ""
 
-#: src/ui/mod.rs:3902
+#: src/ui/mod.rs:3905
 msgid "Fullscreen (F11)"
 msgstr ""
 
 #: src/ui/runners.rs:156
 msgid "GE-Proton isn't here yet: games run with wine-pogue. Pogue tries again when it next looks for updates."
+msgstr ""
+
+#: src/ui/android.rs:174
+msgid "GNOME's file manager needs one change for this that only an administrator can make. Your desktop asks for your password then; Pogue never sees it."
 msgstr ""
 
 #: src/bundle.rs:161
@@ -2470,11 +2500,11 @@ msgstr ""
 msgid "GameMode (gamemoderun) isn't installed"
 msgstr ""
 
-#: src/ui/dialogs.rs:1104
+#: src/ui/dialogs.rs:1105
 msgid "Gamertag"
 msgstr ""
 
-#: src/ui/dialogs.rs:1039
+#: src/ui/dialogs.rs:1040
 msgid "Games and apps added from now on each get a Wine prefix of their own, rather than sharing one. Each takes a few hundred MB more, and exports of them are cleaner."
 msgstr ""
 
@@ -2526,7 +2556,7 @@ msgstr ""
 msgid "Games found on this PC"
 msgstr ""
 
-#: src/ui/dialogs.rs:854
+#: src/ui/dialogs.rs:855
 msgid "Games from other launchers"
 msgstr ""
 
@@ -2554,7 +2584,7 @@ msgstr ""
 msgid "Games reach other computers in your network and in a VPN, but nothing on the internet."
 msgstr ""
 
-#: src/ui/dialogs.rs:1103
+#: src/ui/dialogs.rs:1104
 msgid "Games see you signed in to this Microsoft and Xbox account. Nothing reaches Microsoft: wine-pogue answers for it. Used from each game's next start."
 msgstr ""
 
@@ -2571,7 +2601,7 @@ msgstr ""
 msgid "Games that ask where you are get {place}"
 msgstr ""
 
-#: src/ui/dialogs.rs:806
+#: src/ui/dialogs.rs:807
 msgid "Games that open files or links (a save file, a game's own link scheme) can be the desktop's app for them."
 msgstr ""
 
@@ -2579,7 +2609,7 @@ msgstr ""
 msgid "Games to install from your folders"
 msgstr ""
 
-#: src/ui/dialogs.rs:1120
+#: src/ui/dialogs.rs:1121
 msgid "Games will see {name}."
 msgstr ""
 
@@ -2618,8 +2648,8 @@ msgid "Get games from another computer in your home…"
 msgstr ""
 
 #: src/ui/library.rs:172
-#: src/ui/mod.rs:1189
-#: src/ui/mod.rs:1591
+#: src/ui/mod.rs:1192
+#: src/ui/mod.rs:1594
 #: src/ui/ready.rs:730
 msgid "Get it from another computer…"
 msgstr ""
@@ -2659,11 +2689,13 @@ msgstr ""
 msgid "Getting games from {name}"
 msgstr ""
 
-#: src/ui/mod.rs:1216
+#: src/ui/mod.rs:1219
 msgid "Getting more from other computers here"
 msgstr ""
 
-#: src/ui/android.rs:105
+#: src/open_android.rs:120
+#: src/open_android.rs:142
+#: src/ui/android.rs:116
 msgid "Getting ready for Android games"
 msgstr ""
 
@@ -2704,11 +2736,11 @@ msgstr ""
 msgid "Getting: {what}"
 msgstr ""
 
-#: src/ui/dialogs.rs:1020
+#: src/ui/dialogs.rs:1021
 msgid "Give the sidebar the selected game's colours"
 msgstr ""
 
-#: src/android.rs:622
+#: src/android.rs:683
 msgid "Give your account spare user numbers, which keep Android games apart from your own files."
 msgstr ""
 
@@ -2745,7 +2777,7 @@ msgstr ""
 msgid "Green"
 msgstr ""
 
-#: src/ui/mod.rs:3030
+#: src/ui/mod.rs:3033
 msgid "Grid"
 msgstr ""
 
@@ -2783,7 +2815,7 @@ msgstr ""
 msgid "Hide it here instead"
 msgstr ""
 
-#: src/ui/mod.rs:3927
+#: src/ui/mod.rs:3930
 msgid "Hide the sidebar (Ctrl+B)"
 msgstr ""
 
@@ -2917,7 +2949,7 @@ msgstr ""
 msgid "If its whole Wine prefix goes, this goes too: {what} ({names})"
 msgstr ""
 
-#: src/run_mode.rs:251
+#: src/run_mode.rs:258
 msgid "If they are on another disk or a network share, connect that first. Without them, the game may not open your saves, or may harm them."
 msgstr ""
 
@@ -2978,11 +3010,11 @@ msgstr ""
 msgid "In arcade mode this computer never looks for updates by itself. The control app downloads them once for every computer and installs them when nobody plays. You can still look for them here yourself, under Updates in Settings."
 msgstr ""
 
-#: src/ui/dialogs.rs:1228
+#: src/ui/dialogs.rs:1229
 msgid "In arcade mode this computer only looks for updates when you press Check for updates. The control app installs them on every computer at once."
 msgstr ""
 
-#: src/ui/dialogs.rs:1054
+#: src/ui/dialogs.rs:1055
 msgid "In arcade mode, crash reports go to Pogue Manager. From there you can send them to Pogue's developer."
 msgstr ""
 
@@ -3072,7 +3104,7 @@ msgstr ""
 msgid "Install from {file}"
 msgstr ""
 
-#: src/ui/dialogs.rs:1232
+#: src/ui/dialogs.rs:1233
 msgid "Install new versions of Pogue and restart into them"
 msgstr ""
 
@@ -3090,11 +3122,11 @@ msgstr ""
 msgid "Install this game's update again: only player 1 has it, and players with different versions may not find each other."
 msgstr ""
 
-#: src/ui/dialogs.rs:1244
+#: src/ui/dialogs.rs:1245
 msgid "Install wine-pogue updates automatically"
 msgstr ""
 
-#: src/ui/mod.rs:3158
+#: src/ui/mod.rs:3161
 msgid "Install with:"
 msgstr ""
 
@@ -3118,12 +3150,16 @@ msgstr ""
 msgid "Installer running: finish it in its own window ({program})"
 msgstr ""
 
+#: src/open_android.rs:158
+msgid "Installing the game…"
+msgstr ""
+
 #: src/consoles.rs:599
 #: src/ps3.rs:213
 msgid "Installing the {console}'s own software"
 msgstr ""
 
-#: src/ui/mod.rs:1249
+#: src/ui/mod.rs:1252
 msgid "Installing wine-{version}"
 msgstr ""
 
@@ -3131,15 +3167,15 @@ msgstr ""
 msgid "Installing {name}"
 msgstr ""
 
-#: src/ui/android.rs:82
+#: src/ui/android.rs:93
 msgid "Installing {n} Android game"
 msgid_plural "Installing {n} Android games"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/android.rs:971
-#: src/ui/android.rs:81
-#: src/ui/mod.rs:865
+#: src/android.rs:1060
+#: src/ui/android.rs:92
+#: src/ui/mod.rs:868
 #: src/ui/windows.rs:267
 msgid "Installing {title}"
 msgstr ""
@@ -3149,7 +3185,7 @@ msgstr ""
 msgid "Installing {title} from its disc"
 msgstr ""
 
-#: src/ui/mod.rs:867
+#: src/ui/mod.rs:870
 msgid "Installing {title} {version}"
 msgstr ""
 
@@ -3237,11 +3273,11 @@ msgstr ""
 msgid "It logs on as Administrator by itself at each start, without Ctrl+Alt+Del (when Administrator has no password)"
 msgstr ""
 
-#: src/run_mode.rs:212
+#: src/run_mode.rs:219
 msgid "It may have been removed. Open Pogue to install it again."
 msgstr ""
 
-#: src/run_mode.rs:75
+#: src/run_mode.rs:76
 msgid "It may have been uninstalled. Open Pogue to see what is."
 msgstr ""
 
@@ -3336,7 +3372,7 @@ msgstr ""
 msgid "Its boot menu doesn't wait 30 seconds at each start (BOOT.INI)"
 msgstr ""
 
-#: src/ui/mod.rs:1804
+#: src/ui/mod.rs:1807
 msgid "Its crash report goes to Pogue Manager."
 msgstr ""
 
@@ -3376,7 +3412,7 @@ msgstr ""
 msgid "Its saves are among its files and go with them."
 msgstr ""
 
-#: src/ui/android.rs:189
+#: src/ui/android.rs:258
 msgid "Its saves are kept, and are there again once you install it again."
 msgstr ""
 
@@ -3451,7 +3487,7 @@ msgstr ""
 msgid "Keep running in the background without limits"
 msgstr ""
 
-#: src/ui/dialogs.rs:1076
+#: src/ui/dialogs.rs:1077
 msgid "Keep running when closed"
 msgstr ""
 
@@ -3554,18 +3590,18 @@ msgid "L and R"
 msgstr ""
 
 #: src/ui/account.rs:567
-#: src/ui/dialogs.rs:989
+#: src/ui/dialogs.rs:990
 msgid "Language"
 msgstr ""
 
-#: src/ui/mod.rs:3862
+#: src/ui/mod.rs:3865
 msgid "Larger cards (Ctrl and +, Ctrl and the mouse wheel, or a controller's right shoulder button)"
 msgstr ""
 
 #: src/ui/arcade.rs:519
 #: src/ui/arcade.rs:521
-#: src/ui/mod.rs:3038
 #: src/ui/mod.rs:3041
+#: src/ui/mod.rs:3044
 #: src/ui/sidebar.rs:348
 #: src/ui/sidebar.rs:364
 msgid "Last opened"
@@ -3580,7 +3616,7 @@ msgstr ""
 msgid "Launchers"
 msgstr ""
 
-#: src/ui/mod.rs:3902
+#: src/ui/mod.rs:3905
 msgid "Leave fullscreen (F11)"
 msgstr ""
 
@@ -3633,7 +3669,7 @@ msgstr ""
 msgid "Left stick click (L3)"
 msgstr ""
 
-#: src/android.rs:624
+#: src/android.rs:685
 msgid "Let Android games use the graphics card."
 msgstr ""
 
@@ -3645,7 +3681,7 @@ msgstr ""
 msgid "Let other Pogues on this network find me"
 msgstr ""
 
-#: src/android.rs:623
+#: src/android.rs:684
 msgid "Let the program that runs Android games keep them in a space of their own."
 msgstr ""
 
@@ -3661,11 +3697,11 @@ msgstr ""
 msgid "Library"
 msgstr ""
 
-#: src/ui/dialogs.rs:1034
+#: src/ui/dialogs.rs:1035
 msgid "Library and playing"
 msgstr ""
 
-#: src/ui/dialogs.rs:1013
+#: src/ui/dialogs.rs:1014
 msgid "Light"
 msgstr ""
 
@@ -3694,11 +3730,11 @@ msgstr ""
 msgid "Linux games set up in Pogue"
 msgstr ""
 
-#: src/ui/mod.rs:3029
+#: src/ui/mod.rs:3032
 msgid "List"
 msgstr ""
 
-#: src/ui/dialogs.rs:1021
+#: src/ui/dialogs.rs:1022
 msgid "Live tiles"
 msgstr ""
 
@@ -3777,11 +3813,11 @@ msgstr ""
 msgid "Look for UWP games already on this PC"
 msgstr ""
 
-#: src/ui/mod.rs:3010
+#: src/ui/mod.rs:3013
 msgid "Look for games already on this PC"
 msgstr ""
 
-#: src/ui/dialogs.rs:1261
+#: src/ui/dialogs.rs:1262
 msgid "Look for new versions of Pogue and wine-pogue now"
 msgstr ""
 
@@ -3809,7 +3845,7 @@ msgstr ""
 msgid "Looking at {name}"
 msgstr ""
 
-#: src/android.rs:432
+#: src/android.rs:493
 msgid "Looking for Android games installed before"
 msgstr ""
 
@@ -3825,7 +3861,7 @@ msgstr ""
 msgid "Looking for controllers…"
 msgstr ""
 
-#: src/ui/mod.rs:2583
+#: src/ui/mod.rs:2586
 msgid "Looking for games on this PC"
 msgstr ""
 
@@ -3833,7 +3869,7 @@ msgstr ""
 msgid "Looking for more computers…"
 msgstr ""
 
-#: src/ui/mod.rs:2939
+#: src/ui/mod.rs:2942
 msgid "Looking for new games"
 msgstr ""
 
@@ -3853,7 +3889,7 @@ msgstr ""
 msgid "Looking for what it installed"
 msgstr ""
 
-#: src/android.rs:270
+#: src/android.rs:327
 #: src/consoles.rs:538
 #: src/runners.rs:261
 msgid "Looking for what to download"
@@ -3863,7 +3899,7 @@ msgstr ""
 msgid "Looking in your Downloads folder…"
 msgstr ""
 
-#: src/ui/mod.rs:2584
+#: src/ui/mod.rs:2587
 msgid "Looking in ~/Games and Lutris's prefixes"
 msgstr ""
 
@@ -3961,7 +3997,7 @@ msgstr ""
 msgid "Master System game"
 msgstr ""
 
-#: src/ui/mod.rs:3881
+#: src/ui/mod.rs:3884
 msgid "Maximise"
 msgstr ""
 
@@ -3989,15 +4025,15 @@ msgstr ""
 msgid "Middle mouse button"
 msgstr ""
 
-#: src/ui/dialogs.rs:1171
+#: src/ui/dialogs.rs:1172
 msgid "Minecraft skin"
 msgstr ""
 
-#: src/ui/mod.rs:3753
+#: src/ui/mod.rs:3756
 msgid "Minimise"
 msgstr ""
 
-#: src/ui/dialogs.rs:1043
+#: src/ui/dialogs.rs:1044
 msgid "Minimise while a game runs"
 msgstr ""
 
@@ -4005,7 +4041,7 @@ msgstr ""
 msgid "Minutes until the session closes by itself"
 msgstr ""
 
-#: src/ui/mod.rs:3335
+#: src/ui/mod.rs:3338
 msgid "Missing on this PC: {list}."
 msgstr ""
 
@@ -4044,7 +4080,7 @@ msgstr ""
 
 #: src/standard.rs:205
 #: src/standard.rs:206
-#: src/ui/mod.rs:3366
+#: src/ui/mod.rs:3369
 msgid "Mouse pointer"
 msgstr ""
 
@@ -4052,7 +4088,7 @@ msgstr ""
 msgid "Moving {folder} to the Trash"
 msgstr ""
 
-#: src/ui/mod.rs:1855
+#: src/ui/mod.rs:1858
 msgid "Moving {name} {slot} to a version of its own"
 msgstr ""
 
@@ -4074,8 +4110,8 @@ msgstr ""
 
 #: src/ui/arcade.rs:519
 #: src/ui/arcade.rs:520
-#: src/ui/mod.rs:3037
-#: src/ui/mod.rs:3041
+#: src/ui/mod.rs:3040
+#: src/ui/mod.rs:3044
 #: src/ui/windows.rs:191
 #: src/ui/windows.rs:630
 #: src/ui/windows.rs:734
@@ -4109,7 +4145,7 @@ msgstr[1] ""
 
 #: src/ui/dialogs.rs:255
 #: src/ui/dialogs.rs:121
-#: src/ui/mod.rs:3380
+#: src/ui/mod.rs:3383
 msgid "Network"
 msgstr ""
 
@@ -4149,7 +4185,7 @@ msgstr ""
 msgid "New graphics"
 msgstr ""
 
-#: src/ui/dialogs.rs:1245
+#: src/ui/dialogs.rs:1246
 msgid "New releases download in the background and are put in place once no game is running."
 msgstr ""
 
@@ -4223,7 +4259,7 @@ msgstr ""
 msgid "No game has this in its name."
 msgstr ""
 
-#: src/main.rs:1063
+#: src/main.rs:1092
 msgid "No game is called {id}"
 msgstr ""
 
@@ -4260,7 +4296,7 @@ msgstr ""
 msgid "No newer than the game, and not used: {names}"
 msgstr ""
 
-#: src/ui/mod.rs:1509
+#: src/ui/mod.rs:1512
 msgid "No other UWP games found in ~/Games or Lutris's prefixes."
 msgstr ""
 
@@ -4276,7 +4312,7 @@ msgstr ""
 msgid "No screen saver"
 msgstr ""
 
-#: src/ui/dialogs.rs:1204
+#: src/ui/dialogs.rs:1205
 msgid "No skin chosen: the game's own."
 msgstr ""
 
@@ -4296,11 +4332,11 @@ msgstr ""
 msgid "No torn pictures"
 msgstr ""
 
-#: src/ui/dialogs.rs:830
+#: src/ui/dialogs.rs:831
 msgid "Nobody"
 msgstr ""
 
-#: src/ui/dialogs.rs:833
+#: src/ui/dialogs.rs:834
 msgid "Nobody (leave it to the desktop)"
 msgstr ""
 
@@ -4309,7 +4345,7 @@ msgstr ""
 msgid "None"
 msgstr ""
 
-#: src/ui/dialogs.rs:814
+#: src/ui/dialogs.rs:815
 msgid "None of your apps declares file types or links."
 msgstr ""
 
@@ -4352,7 +4388,8 @@ msgid "Not needed any more, and can be deleted or moved: {names}"
 msgstr ""
 
 #: src/background.rs:279
-#: src/run_mode.rs:275
+#: src/open_android.rs:114
+#: src/run_mode.rs:293
 #: src/ui/arcade.rs:666
 #: src/ui/consoles.rs:436
 #: src/ui/consoles.rs:457
@@ -4451,6 +4488,7 @@ msgstr ""
 #: src/standard.rs:115
 #: src/standard.rs:166
 #: src/standard.rs:194
+#: src/ui/android.rs:155
 #: src/ui/windows.rs:1156
 #: src/ui/windows.rs:1160
 msgid "Off"
@@ -4460,7 +4498,7 @@ msgstr ""
 msgid "Off is faster on a slow graphics card."
 msgstr ""
 
-#: src/ui/dialogs.rs:1044
+#: src/ui/dialogs.rs:1045
 msgid "Off, Pogue stays behind the game, with no glimpse of the desktop while it starts or closes. Either way it comes to the front again when the game closes."
 msgstr ""
 
@@ -4469,11 +4507,11 @@ msgstr ""
 msgid "Off, no controller shakes in this game"
 msgstr ""
 
-#: src/ui/dialogs.rs:1247
+#: src/ui/dialogs.rs:1248
 msgid "Off: each game's prefix is updated as it next starts, which makes that start slower once. On: all of them are updated right after the update. While only Pogue's icon is there they always are, one after the other, with everything else going first."
 msgstr ""
 
-#: src/ui/dialogs.rs:1234
+#: src/ui/dialogs.rs:1235
 msgid "Off: you're asked first. Updates are looked for when Pogue (or a game from its launchers) starts, and once a day after that. While Pogue's window is open those are always offered first; while only its icon is there they are installed without a word."
 msgstr ""
 
@@ -4497,11 +4535,11 @@ msgstr ""
 msgid "Offer services to other apps"
 msgstr ""
 
-#: src/ui/mod.rs:2999
+#: src/ui/mod.rs:3002
 msgid "Old Windows from a folder: setup disk files, a CD's files or an installed Windows…"
 msgstr ""
 
-#: src/ui/mod.rs:3004
+#: src/ui/mod.rs:3007
 msgid "Old Windows from an image file: a CD (.iso), floppy (.img) or hard disk image…"
 msgstr ""
 
@@ -4511,6 +4549,7 @@ msgstr ""
 
 #: src/standard.rs:112
 #: src/standard.rs:115
+#: src/ui/android.rs:155
 msgid "On"
 msgstr ""
 
@@ -4599,7 +4638,8 @@ msgstr ""
 msgid "One large"
 msgstr ""
 
-#: src/ui/android.rs:158
+#: src/open_android.rs:129
+#: src/ui/android.rs:227
 msgid "One more step for Android games"
 msgstr ""
 
@@ -4651,13 +4691,18 @@ msgstr ""
 msgid "Open .exe and .msi files with wine-pogue"
 msgstr ""
 
-#: src/run_mode.rs:371
+#: src/ui/android.rs:160
+#: src/ui/android.rs:161
+msgid "Open Android games with Pogue"
+msgstr ""
+
+#: src/run_mode.rs:385
 #: src/tray.rs:126
 #: src/ui/arcade.rs:466
 msgid "Open Pogue"
 msgstr ""
 
-#: src/run_mode.rs:206
+#: src/run_mode.rs:213
 msgid "Open Pogue once: it downloads the wine-pogue runner, then games start from here."
 msgstr ""
 
@@ -4665,8 +4710,8 @@ msgstr ""
 msgid "Open Windows programs (.exe, .msi) with wine-pogue"
 msgstr ""
 
-#: src/ui/mod.rs:1540
-#: src/ui/mod.rs:1549
+#: src/ui/mod.rs:1543
+#: src/ui/mod.rs:1552
 msgid "Open folder"
 msgstr ""
 
@@ -4687,7 +4732,7 @@ msgstr ""
 msgid "Open shared libraries…"
 msgstr ""
 
-#: src/run_mode.rs:357
+#: src/run_mode.rs:371
 msgid "Open the backtrace"
 msgstr ""
 
@@ -4695,7 +4740,7 @@ msgstr ""
 msgid "Open the game's files"
 msgstr ""
 
-#: src/run_mode.rs:352
+#: src/run_mode.rs:366
 msgid "Open the log"
 msgstr ""
 
@@ -4703,7 +4748,7 @@ msgstr ""
 msgid "Open the saves folder"
 msgstr ""
 
-#: src/ui/dialogs.rs:808
+#: src/ui/dialogs.rs:809
 msgid "Open them with their apps from the desktop"
 msgstr ""
 
@@ -4731,7 +4776,7 @@ msgstr ""
 msgid "Opens this computer in Pogue Manager"
 msgstr ""
 
-#: src/ui/dialogs.rs:1064
+#: src/ui/dialogs.rs:1065
 msgid "Opens what analytics would send now, in your text editor"
 msgstr ""
 
@@ -4775,7 +4820,7 @@ msgstr ""
 msgid "Other"
 msgstr ""
 
-#: src/android.rs:1563
+#: src/android.rs:1661
 msgid "Other Android games that may not use the internet couldn't be kept from it, so this game wasn't started: {e}"
 msgstr ""
 
@@ -4824,11 +4869,11 @@ msgid "Other…"
 msgstr ""
 
 #: src/ui/activity.rs:128
-#: src/ui/mod.rs:3224
+#: src/ui/mod.rs:3227
 msgid "Output"
 msgstr ""
 
-#: src/ui/mod.rs:3366
+#: src/ui/mod.rs:3369
 msgid "Over the game's windows. Hidden until the mouse moves: it shows when you move or click the mouse, and hides again after a few seconds, so it isn't left over the picture while you play with a controller."
 msgstr ""
 
@@ -4865,7 +4910,7 @@ msgstr ""
 msgid "Packing {name}"
 msgstr ""
 
-#: src/ui/mod.rs:2513
+#: src/ui/mod.rs:2516
 msgid "Packing {title} into an .appx"
 msgstr ""
 
@@ -4901,7 +4946,7 @@ msgstr ""
 msgid "Paradise PVGA1A"
 msgstr ""
 
-#: src/ui/dialogs.rs:1145
+#: src/ui/dialogs.rs:1146
 msgid "Parental controls"
 msgstr ""
 
@@ -4937,7 +4982,7 @@ msgstr ""
 msgid "Phone window (Windows 10 Mobile)"
 msgstr ""
 
-#: src/ui/mod.rs:3000
+#: src/ui/mod.rs:3003
 msgid "Pick a folder with Windows 3.x, 95, 98 or ME in it: its setup disks' files copied together, its CD's files, or the C: folder of an installed one."
 msgstr ""
 
@@ -4946,7 +4991,7 @@ msgstr ""
 msgid "Pick all I don't have"
 msgstr ""
 
-#: src/ui/mod.rs:3005
+#: src/ui/mod.rs:3008
 msgid "Pick one file: a CD image, the first setup floppy's image, or a hard disk image with Windows on it."
 msgstr ""
 
@@ -4973,9 +5018,9 @@ msgid "Picture shape"
 msgstr ""
 
 #: src/net/parts.rs:140
-#: src/ui/mod.rs:2084
-#: src/ui/mod.rs:2086
-#: src/ui/mod.rs:2116
+#: src/ui/mod.rs:2087
+#: src/ui/mod.rs:2089
+#: src/ui/mod.rs:2119
 msgid "Pictures"
 msgstr ""
 
@@ -5020,8 +5065,8 @@ msgstr ""
 msgid "Play one console together"
 msgstr ""
 
-#: src/ui/mod.rs:3039
 #: src/ui/mod.rs:3042
+#: src/ui/mod.rs:3045
 #: src/ui/sidebar.rs:349
 #: src/ui/sidebar.rs:365
 msgid "Play time"
@@ -5163,7 +5208,7 @@ msgstr ""
 msgid "Pogue asks this once for each game."
 msgstr ""
 
-#: src/ui/mod.rs:2092
+#: src/ui/mod.rs:2095
 msgid "Pogue bundle"
 msgstr ""
 
@@ -5199,7 +5244,7 @@ msgstr ""
 msgid "Pogue couldn't find your location: {e}"
 msgstr ""
 
-#: src/android.rs:1538
+#: src/android.rs:1634
 msgid "Pogue couldn't reach the desktop to show it on"
 msgstr ""
 
@@ -5211,11 +5256,11 @@ msgstr ""
 msgid "Pogue found a PlayStation 2 BIOS in {folder} and made a copy of its own ({names})"
 msgstr ""
 
-#: src/android.rs:858
+#: src/android.rs:935
 msgid "Pogue is adding, removing or updating Android games: wait until that is done"
 msgstr ""
 
-#: src/ui/dialogs.rs:1325
+#: src/ui/dialogs.rs:1326
 msgid "Pogue is installed in {folder}."
 msgstr ""
 
@@ -5253,11 +5298,11 @@ msgstr ""
 msgid "Pogue only knows its program: add the game's whole folder, and it can be sent"
 msgstr ""
 
-#: src/ui/dialogs.rs:1093
+#: src/ui/dialogs.rs:1094
 msgid "Pogue opens from its icon beside the clock, or when you start it."
 msgstr ""
 
-#: src/ui/dialogs.rs:1077
+#: src/ui/dialogs.rs:1078
 msgid "Pogue stays without its window, with an icon beside the clock where the desktop has a place for one: for updates, and for invites if other players see you. It uses very little then."
 msgstr ""
 
@@ -5265,7 +5310,7 @@ msgstr ""
 msgid "Pogue unpacks it into a folder beside it, and adds the games, updates and extra content it finds there. The file itself stays."
 msgstr ""
 
-#: src/ui/dialogs.rs:1238
+#: src/ui/dialogs.rs:1239
 msgid "Pogue uses your own wine-pogue folder and never updates it: {folder}"
 msgstr ""
 
@@ -5274,19 +5319,19 @@ msgid "Pogue will no longer look through this folder. Its games stay in the libr
 msgstr ""
 
 #: src/ui/dialogs.rs:412
-#: src/ui/mod.rs:978
+#: src/ui/mod.rs:981
 msgid "Pogue {version} is available"
 msgstr ""
 
-#: src/ui/mod.rs:977
+#: src/ui/mod.rs:980
 msgid "Pogue {version} is being installed"
 msgstr ""
 
-#: src/ui/mod.rs:980
+#: src/ui/mod.rs:983
 msgid "Pogue {version} is the newest"
 msgstr ""
 
-#: src/ui/dialogs.rs:1257
+#: src/ui/dialogs.rs:1258
 msgid "Pogue {version} · {wine}"
 msgstr ""
 
@@ -5294,7 +5339,7 @@ msgstr ""
 msgid "Pogue {version}, ID {id}"
 msgstr ""
 
-#: src/ui/dialogs.rs:1139
+#: src/ui/dialogs.rs:1140
 msgid "Pogue's logo, until you choose one."
 msgstr ""
 
@@ -5323,7 +5368,7 @@ msgstr ""
 msgid "Power management never puts the PC on standby (its Always On scheme, set as Windows next starts)"
 msgstr ""
 
-#: src/ui/dialogs.rs:1249
+#: src/ui/dialogs.rs:1250
 msgid "Pre-releases"
 msgstr ""
 
@@ -5353,7 +5398,7 @@ msgstr ""
 msgid "Product key"
 msgstr ""
 
-#: src/ui/dialogs.rs:1122
+#: src/ui/dialogs.rs:1123
 msgid "Profile picture"
 msgstr ""
 
@@ -5391,7 +5436,7 @@ msgstr ""
 msgid "Putting DXVK and vkd3d-proton (Direct3D 10 to 12 on Vulkan) in the prefix"
 msgstr ""
 
-#: src/android.rs:1192
+#: src/android.rs:1278
 #: src/bundle.rs:1445
 #: src/bundle.rs:1506
 #: src/bundle.rs:1550
@@ -5479,7 +5524,7 @@ msgstr ""
 msgid "Read the PC's hardware details (SMBIOS)"
 msgstr ""
 
-#: src/ui/mod.rs:2941
+#: src/ui/mod.rs:2944
 msgid "Read the library again, and look for new games in your folders (F5)"
 msgstr ""
 
@@ -5495,7 +5540,7 @@ msgstr ""
 msgid "Read your notifications"
 msgstr ""
 
-#: src/ui/mod.rs:2322
+#: src/ui/mod.rs:2325
 msgid "Reading {file}"
 msgstr ""
 
@@ -5558,7 +5603,7 @@ msgstr ""
 msgid "Redrawn"
 msgstr ""
 
-#: src/ui/dialogs.rs:1032
+#: src/ui/dialogs.rs:1033
 msgid "Reduce motion"
 msgstr ""
 
@@ -5586,7 +5631,7 @@ msgstr ""
 msgid "Remove Pogue from this computer?"
 msgstr ""
 
-#: src/ui/dialogs.rs:1326
+#: src/ui/dialogs.rs:1327
 msgid "Remove Pogue from this computer…"
 msgstr ""
 
@@ -5607,7 +5652,7 @@ msgstr ""
 msgid "Remove the menu launcher"
 msgstr ""
 
-#: src/ui/dialogs.rs:1186
+#: src/ui/dialogs.rs:1187
 msgid "Remove the skin"
 msgstr ""
 
@@ -5645,7 +5690,7 @@ msgstr ""
 msgid "Remove:"
 msgstr ""
 
-#: src/ui/mod.rs:2522
+#: src/ui/mod.rs:2525
 msgid "Removed from Steam."
 msgstr ""
 
@@ -5675,11 +5720,11 @@ msgstr ""
 
 #: src/runtime.rs:678
 #: src/runtime.rs:950
-#: src/ui/mod.rs:749
+#: src/ui/mod.rs:752
 msgid "Removing the old wine-pogue"
 msgstr ""
 
-#: src/ui/mod.rs:745
+#: src/ui/mod.rs:748
 msgid "Removing the old wine-uwp copy"
 msgstr ""
 
@@ -5704,11 +5749,11 @@ msgstr ""
 msgid "Removing {runner}"
 msgstr ""
 
-#: src/android.rs:1219
+#: src/android.rs:1307
 #: src/removal.rs:834
 #: src/removal.rs:847
 #: src/removal.rs:1005
-#: src/ui/android.rs:205
+#: src/ui/android.rs:274
 #: src/ui/removal.rs:147
 msgid "Removing {title}"
 msgstr ""
@@ -5761,7 +5806,7 @@ msgstr ""
 msgid "Restarting Pogue"
 msgstr ""
 
-#: src/ui/mod.rs:3881
+#: src/ui/mod.rs:3884
 msgid "Restore the window"
 msgstr ""
 
@@ -5880,11 +5925,11 @@ msgstr ""
 msgid "Save by itself"
 msgstr ""
 
-#: src/ui/mod.rs:2093
+#: src/ui/mod.rs:2096
 msgid "Save the games as a .pogue bundle"
 msgstr ""
 
-#: src/ui/mod.rs:2089
+#: src/ui/mod.rs:2092
 msgid "Save the package as"
 msgstr ""
 
@@ -5892,7 +5937,7 @@ msgstr ""
 msgid "Saved as you change them; used from the next start, by launchers too."
 msgstr ""
 
-#: src/ui/mod.rs:2516
+#: src/ui/mod.rs:2519
 msgid "Saved {file}"
 msgstr ""
 
@@ -5902,7 +5947,7 @@ msgid_plural "Saved {file} ({size}, {n} games)"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/ui/mod.rs:1549
+#: src/ui/mod.rs:1552
 msgid "Saved {file}."
 msgstr ""
 
@@ -5973,7 +6018,7 @@ msgstr ""
 msgid "Search"
 msgstr ""
 
-#: src/ui/mod.rs:3621
+#: src/ui/mod.rs:3624
 msgid "Search  (type, or Ctrl+F)"
 msgstr ""
 
@@ -6030,7 +6075,7 @@ msgstr ""
 msgid "Send analytics"
 msgstr ""
 
-#: src/ui/dialogs.rs:1059
+#: src/ui/dialogs.rs:1060
 msgid "Send analytics each time Pogue opens"
 msgstr ""
 
@@ -6038,7 +6083,7 @@ msgstr ""
 msgid "Send away"
 msgstr ""
 
-#: src/ui/dialogs.rs:1055
+#: src/ui/dialogs.rs:1056
 msgid "Send crash reports to the developer automatically"
 msgstr ""
 
@@ -6114,6 +6159,14 @@ msgstr[1] ""
 msgid "Set it up"
 msgstr ""
 
+#: src/ui/android.rs:157
+msgid "Set up"
+msgstr ""
+
+#: src/ui/android.rs:157
+msgid "Set up again"
+msgstr ""
+
 #: src/ui/sidebar.rs:330
 msgid "Set up here ({kind})"
 msgstr ""
@@ -6131,7 +6184,7 @@ msgid "Setting the game up…"
 msgstr ""
 
 #: src/ui/activity.rs:94
-#: src/ui/mod.rs:1199
+#: src/ui/mod.rs:1202
 msgid "Setting up"
 msgstr ""
 
@@ -6139,11 +6192,11 @@ msgstr ""
 msgid "Setting up Pogue's prefixes and downloading frameworks"
 msgstr ""
 
-#: src/ui/mod.rs:1852
+#: src/ui/mod.rs:1855
 msgid "Setting up the other versions of your games"
 msgstr ""
 
-#: src/ui/android.rs:172
+#: src/ui/android.rs:241
 msgid "Setting up this computer for Android games"
 msgstr ""
 
@@ -6157,13 +6210,13 @@ msgstr ""
 msgid "Setting up {file}"
 msgstr ""
 
-#: src/ui/mod.rs:2429
+#: src/ui/mod.rs:2432
 #: src/uwp.rs:365
 msgid "Setting up {name}"
 msgstr ""
 
-#: src/ui/dialogs.rs:881
-#: src/ui/mod.rs:3918
+#: src/ui/dialogs.rs:882
+#: src/ui/mod.rs:3921
 msgid "Settings"
 msgstr ""
 
@@ -6283,7 +6336,7 @@ msgstr ""
 msgid "Shockwave game"
 msgstr ""
 
-#: src/ui/dialogs.rs:983
+#: src/ui/dialogs.rs:984
 msgid "Shoulder buttons or Ctrl+Tab: another section"
 msgstr ""
 
@@ -6303,7 +6356,7 @@ msgstr ""
 msgid "Show all games"
 msgstr ""
 
-#: src/ui/dialogs.rs:1080
+#: src/ui/dialogs.rs:1081
 msgid "Show an icon beside the clock"
 msgstr ""
 
@@ -6323,7 +6376,13 @@ msgstr ""
 msgid "Show games from"
 msgstr ""
 
-#: src/ui/dialogs.rs:1035
+#: src/ui/android.rs:170
+#: src/ui/android.rs:171
+#: src/ui/android.rs:178
+msgid "Show games' own icons in the file manager"
+msgstr ""
+
+#: src/ui/dialogs.rs:1036
 msgid "Show hidden apps in the library"
 msgstr ""
 
@@ -6370,20 +6429,20 @@ msgstr ""
 msgid "Show the frame rate (DXVK)"
 msgstr ""
 
-#: src/ui/mod.rs:3927
+#: src/ui/mod.rs:3930
 msgid "Show the sidebar (Ctrl+B)"
 msgstr ""
 
-#: src/ui/dialogs.rs:1316
+#: src/ui/dialogs.rs:1317
 msgid "Show the tutorial again"
 msgstr ""
 
-#: src/ui/dialogs.rs:1064
+#: src/ui/dialogs.rs:1065
 #: src/ui/welcome.rs:125
 msgid "Show what's sent"
 msgstr ""
 
-#: src/ui/mod.rs:3818
+#: src/ui/mod.rs:3821
 msgid "Show: {name}"
 msgstr ""
 
@@ -6443,7 +6502,7 @@ msgstr ""
 msgid "Skip this version"
 msgstr ""
 
-#: src/ui/dialogs.rs:1198
+#: src/ui/dialogs.rs:1199
 msgid "Slim"
 msgstr ""
 
@@ -6452,7 +6511,7 @@ msgstr ""
 msgid "Slow"
 msgstr ""
 
-#: src/ui/mod.rs:3851
+#: src/ui/mod.rs:3854
 msgid "Smaller cards (Ctrl and −, Ctrl and the mouse wheel, or a controller's left shoulder button)"
 msgstr ""
 
@@ -6504,7 +6563,7 @@ msgstr ""
 msgid "Softer"
 msgstr ""
 
-#: src/ui/dialogs.rs:1027
+#: src/ui/dialogs.rs:1028
 msgid "Some apps give their tiles a web address to update from, every half hour or more. While Pogue is open it fetches them (once when it starts, then at the interval the app asked for), and the pictures tiles show from the web. Off: tiles show only what the apps sent themselves."
 msgstr ""
 
@@ -6605,7 +6664,7 @@ msgstr ""
 msgid "Start (options)"
 msgstr ""
 
-#: src/ui/dialogs.rs:1085
+#: src/ui/dialogs.rs:1086
 msgid "Start Pogue when you log in"
 msgstr ""
 
@@ -6626,11 +6685,11 @@ msgstr ""
 msgid "Start for everyone"
 msgstr ""
 
-#: src/ui/dialogs.rs:1047
+#: src/ui/dialogs.rs:1048
 msgid "Start games fullscreen while Pogue is fullscreen"
 msgstr ""
 
-#: src/ui/android.rs:230
+#: src/ui/android.rs:299
 #: src/ui/consoles.rs:268
 #: src/ui/game_menu.rs:15
 #: src/ui/windows.rs:891
@@ -6647,7 +6706,7 @@ msgstr ""
 msgid "Start in a window instead of full screen. F11 switches while playing."
 msgstr ""
 
-#: src/ui/android.rs:231
+#: src/ui/android.rs:300
 msgid "Start in a window instead of full screen. In full screen, move the mouse to the top of the screen for the game's title bar."
 msgstr ""
 
@@ -6672,11 +6731,11 @@ msgstr ""
 msgid "Start when you sign in"
 msgstr ""
 
-#: src/ui/mod.rs:3399
+#: src/ui/mod.rs:3402
 msgid "Start without a network limit"
 msgstr ""
 
-#: src/run_mode.rs:271
+#: src/run_mode.rs:293
 #: src/ui/consoles.rs:446
 msgid "Start without them"
 msgstr ""
@@ -6685,12 +6744,16 @@ msgstr ""
 msgid "Start {title} without a network limit?"
 msgstr ""
 
-#: src/run_mode.rs:249
+#: src/run_mode.rs:256
 msgid "Start {title} without all of its extra content?"
 msgstr ""
 
 #: src/jobs.rs:316
 msgid "Starting"
+msgstr ""
+
+#: src/open_android.rs:90
+msgid "Starting {title}…"
 msgstr ""
 
 #: src/ui/library.rs:368
@@ -6753,8 +6816,8 @@ msgstr ""
 msgid "Stretched"
 msgstr ""
 
-#: src/run_mode.rs:365
-#: src/ui/mod.rs:1811
+#: src/run_mode.rs:379
+#: src/ui/mod.rs:1814
 msgid "Submit Crash Report"
 msgstr ""
 
@@ -6778,7 +6841,7 @@ msgstr ""
 msgid "Switch to version {version}"
 msgstr ""
 
-#: src/ui/mod.rs:2439
+#: src/ui/mod.rs:2442
 msgid "Switching {title} to {slot}"
 msgstr ""
 
@@ -6856,7 +6919,7 @@ msgstr ""
 msgid "Tells the game that the television is wide. Games that know what to do with that fill the screen, and others stay as they are or look stretched."
 msgstr ""
 
-#: src/ui/dialogs.rs:1252
+#: src/ui/dialogs.rs:1253
 msgid "Test versions, published before a release: newer, but they may have problems. Off again, you stay on the version you have until a release is newer."
 msgstr ""
 
@@ -6882,8 +6945,8 @@ msgstr ""
 msgid "Textures"
 msgstr ""
 
-#: src/run_mode.rs:364
-#: src/ui/mod.rs:3325
+#: src/run_mode.rs:378
+#: src/ui/mod.rs:3328
 msgid "Thanks: the crash report has been sent."
 msgstr ""
 
@@ -6948,7 +7011,7 @@ msgstr ""
 msgid "The Windows the game is told it runs on. Automatic is Windows 10; a game from the Windows 95 era that says it needs Windows 95 starts with Windows 95, which also gives it the 256-colour screen modes it asks for, its picture scaled to the screen."
 msgstr ""
 
-#: src/ui/dialogs.rs:1046
+#: src/ui/dialogs.rs:1047
 msgid "The Xbox or PS button also opens the in-game menu when Steam is running"
 msgstr ""
 
@@ -6960,7 +7023,7 @@ msgstr ""
 msgid "The app's data folder (LocalState and the rest). Without it the copy starts as if new."
 msgstr ""
 
-#: src/ui/dialogs.rs:1037
+#: src/ui/dialogs.rs:1038
 msgid "The choice the install dialog starts with"
 msgstr ""
 
@@ -7002,7 +7065,7 @@ msgstr ""
 msgid "The disc holds a UWP package:"
 msgstr ""
 
-#: src/ui/mod.rs:2325
+#: src/ui/mod.rs:2328
 msgid "The disc was opened"
 msgstr ""
 
@@ -7046,7 +7109,7 @@ msgstr ""
 msgid "The four buttons"
 msgstr ""
 
-#: src/ui/android.rs:184
+#: src/ui/android.rs:253
 msgid "The game is deleted from this computer."
 msgstr ""
 
@@ -7183,7 +7246,7 @@ msgstr ""
 msgid "The last visitor's saves are being kept…"
 msgstr ""
 
-#: src/main.rs:1063
+#: src/main.rs:1092
 msgid "The link names a game Pogue doesn't have (any more). Open Pogue to see your games."
 msgstr ""
 
@@ -7326,7 +7389,7 @@ msgstr ""
 msgid "The settings made for each game can't be downloaded at the moment"
 msgstr ""
 
-#: src/ui/android.rs:187
+#: src/ui/android.rs:256
 #: src/ui/removal.rs:135
 msgid "The space is free once the Trash is emptied."
 msgstr ""
@@ -7335,8 +7398,8 @@ msgstr ""
 msgid "The system asks for an administrator's password. It then lets Pogue do this, and no other program."
 msgstr ""
 
-#: src/ui/dialogs.rs:996
-#: src/ui/dialogs.rs:999
+#: src/ui/dialogs.rs:997
+#: src/ui/dialogs.rs:1000
 msgid "The system's ({language})"
 msgstr ""
 
@@ -7356,7 +7419,7 @@ msgstr ""
 msgid "The visitor's game stays paused until you give more time or end the session."
 msgstr ""
 
-#: src/ui/mod.rs:3124
+#: src/ui/mod.rs:3127
 msgid "The wine-pogue folder {folder} can't be used. To go back to the wine-pogue Pogue downloads, open Settings, Updates."
 msgstr ""
 
@@ -7441,15 +7504,15 @@ msgstr ""
 msgid "There isn't room: {size} to receive, {free} free."
 msgstr ""
 
-#: src/ui/mod.rs:2180
+#: src/ui/mod.rs:2183
 msgid "There's no AppxManifest.xml in {folder}."
 msgstr ""
 
-#: src/ui/mod.rs:2382
+#: src/ui/mod.rs:2385
 msgid "There's no UWP package or Windows program in {name} that isn't set up already."
 msgstr ""
 
-#: src/ui/mod.rs:2148
+#: src/ui/mod.rs:2151
 msgid "There's no Windows 3.x, 95, 98 or ME in {path}, nor its setup disks or CD."
 msgstr ""
 
@@ -7458,12 +7521,12 @@ msgstr ""
 msgid "There's no Windows on {file}"
 msgstr ""
 
-#: src/ui/mod.rs:2190
+#: src/ui/mod.rs:2193
 #: src/wingames.rs:1319
 msgid "There's no Windows program (.exe) in {folder}."
 msgstr ""
 
-#: src/ui/mod.rs:788
+#: src/ui/mod.rs:791
 msgid "There's no X11 display, so games can't open their windows: install Xwayland (the xwayland or xorg-xwayland package), or turn it on in your desktop's settings, then restart Pogue."
 msgstr ""
 
@@ -7479,7 +7542,7 @@ msgstr ""
 msgid "These aren't where they were, and the game starts without them: {names}"
 msgstr ""
 
-#: src/run_mode.rs:250
+#: src/run_mode.rs:257
 msgid "These aren't where they were: {names}"
 msgstr ""
 
@@ -7540,7 +7603,7 @@ msgstr ""
 msgid "This code is for people with an account: log in first, then use it under “My account”."
 msgstr ""
 
-#: src/ui/dialogs.rs:1353
+#: src/ui/dialogs.rs:1354
 msgid "This computer (its kind, system, graphics drivers, screens and controllers), the settings you changed, and the games set up in Pogue: their names, which version, how often and how long they were played, and how they last ran. Never your name or files: your home folder is sent as ~, and this computer as a code made from its ID, not the ID itself. It shows the developer what to fix and support next."
 msgstr ""
 
@@ -7559,7 +7622,7 @@ msgstr ""
 msgid "This computer is locked"
 msgstr ""
 
-#: src/android.rs:648
+#: src/android.rs:709
 msgid "This computer is set up for Android games"
 msgstr ""
 
@@ -7599,6 +7662,14 @@ msgstr ""
 msgid "This didn't arrive right: {what}"
 msgstr ""
 
+#: src/open_android.rs:155
+msgid "This file is signed by somebody else than the game that is installed, so it can't update it. Nothing was changed. To have this one instead, uninstall the game in Pogue first."
+msgstr ""
+
+#: src/open_android.rs:151
+msgid "This file isn't signed, so Android can't tell whether it belongs to the game that is installed. Nothing was changed. To have this one instead, uninstall the game in Pogue first."
+msgstr ""
+
 #: src/ui/folders.rs:592
 msgid "This folder has more in it than Pogue looks through. Choose the folders in it that have games instead."
 msgstr ""
@@ -7628,8 +7699,13 @@ msgstr ""
 msgid "This is an encrypted Store download (.eappx/.emsix). Only plain .appx and .msix packages can be used."
 msgstr ""
 
-#: src/ui/android.rs:167
+#: src/open_android.rs:128
+#: src/ui/android.rs:236
 msgid "This is done once. Your desktop asks for your password next; Pogue never sees it."
+msgstr ""
+
+#: src/ui/android.rs:179
+msgid "This needs the newest version of what Android games run on. Pogue downloads it by itself, or with Check for updates."
 msgstr ""
 
 #: src/ui/dialogs.rs:460
@@ -7664,7 +7740,7 @@ msgstr ""
 msgid "Those you invite who don't have the game can download it from you ({size}). Your saves stay here."
 msgstr ""
 
-#: src/ui/dialogs.rs:855
+#: src/ui/dialogs.rs:856
 msgid "Tick a launcher to show the games it has installed in the library: the list keeps itself up to date. They start through the launcher, without its window."
 msgstr ""
 
@@ -7672,7 +7748,7 @@ msgstr ""
 msgid "Ticking this downloads GE-Proton ({size})."
 msgstr ""
 
-#: src/ui/dialogs.rs:1033
+#: src/ui/dialogs.rs:1034
 msgid "Tiles change without sliding."
 msgstr ""
 
@@ -7740,9 +7816,9 @@ msgstr ""
 msgid "Trusted computers"
 msgstr ""
 
-#: src/ui/mod.rs:1172
-#: src/ui/mod.rs:1189
-#: src/ui/mod.rs:1589
+#: src/ui/mod.rs:1175
+#: src/ui/mod.rs:1192
+#: src/ui/mod.rs:1592
 #: src/ui/ready.rs:729
 msgid "Try again"
 msgstr ""
@@ -7781,7 +7857,7 @@ msgstr ""
 msgid "Turn on arcade mode"
 msgstr ""
 
-#: src/android.rs:621
+#: src/android.rs:682
 msgid "Turn on the part of Linux that Android programs talk to each other with (binder)."
 msgstr ""
 
@@ -7829,11 +7905,11 @@ msgstr ""
 msgid "Type your code to go on."
 msgstr ""
 
-#: src/ui/mod.rs:2069
+#: src/ui/mod.rs:2072
 msgid "UWP packages"
 msgstr ""
 
-#: src/ui/android.rs:193
+#: src/ui/android.rs:262
 #: src/ui/dialogs.rs:749
 msgid "Uninstall"
 msgstr ""
@@ -7842,7 +7918,7 @@ msgstr ""
 msgid "Uninstall in {launcher}"
 msgstr ""
 
-#: src/ui/android.rs:183
+#: src/ui/android.rs:252
 #: src/ui/dialogs.rs:739
 #: src/ui/windows.rs:1037
 msgid "Uninstall {title}?"
@@ -7896,12 +7972,12 @@ msgstr ""
 msgid "Unpacked, it takes about {size}."
 msgstr ""
 
-#: src/android.rs:365
-#: src/android.rs:401
+#: src/android.rs:421
+#: src/android.rs:457
 #: src/runners.rs:302
 #: src/runtime.rs:648
 #: src/ui/folders.rs:225
-#: src/ui/mod.rs:923
+#: src/ui/mod.rs:926
 msgid "Unpacking"
 msgstr ""
 
@@ -7937,7 +8013,7 @@ msgid "Up"
 msgstr ""
 
 #: src/ui/consoles.rs:722
-#: src/ui/mod.rs:847
+#: src/ui/mod.rs:850
 #: src/ui/runners.rs:86
 msgid "Update"
 msgstr ""
@@ -7946,7 +8022,7 @@ msgstr ""
 msgid "Update ({title})"
 msgstr ""
 
-#: src/ui/dialogs.rs:1283
+#: src/ui/dialogs.rs:1284
 msgid "Update Pogue to {version}"
 msgstr ""
 
@@ -7963,11 +8039,11 @@ msgstr ""
 msgid "Update now"
 msgstr ""
 
-#: src/ui/dialogs.rs:1251
+#: src/ui/dialogs.rs:1252
 msgid "Update to pre-releases of Pogue and wine-pogue too"
 msgstr ""
 
-#: src/ui/dialogs.rs:1289
+#: src/ui/dialogs.rs:1290
 msgid "Update to wine-{version}"
 msgstr ""
 
@@ -7985,7 +8061,7 @@ msgstr ""
 msgid "Updated while Pogue's window was closed: {what}"
 msgstr ""
 
-#: src/ui/mod.rs:1230
+#: src/ui/mod.rs:1233
 msgid "Updated: restarting"
 msgstr ""
 
@@ -8014,7 +8090,7 @@ msgstr ""
 msgid "Updating"
 msgstr ""
 
-#: src/ui/mod.rs:1227
+#: src/ui/mod.rs:1230
 #: src/updates.rs:77
 msgid "Updating Pogue to {tag}"
 msgstr ""
@@ -8022,6 +8098,10 @@ msgstr ""
 #: src/updates.rs:54
 #: src/updates.rs:121
 msgid "Updating before {title} starts"
+msgstr ""
+
+#: src/open_android.rs:157
+msgid "Updating the game. Its saves stay…"
 msgstr ""
 
 #: src/runtime.rs:910
@@ -8032,7 +8112,7 @@ msgstr ""
 msgid "Updating the games' Wine prefixes for the new Wine ({i} of {n})"
 msgstr ""
 
-#: src/ui/android.rs:111
+#: src/ui/android.rs:122
 msgid "Updating what Android games run on"
 msgstr ""
 
@@ -8044,11 +8124,11 @@ msgstr ""
 msgid "Updating what {console} games run on"
 msgstr ""
 
-#: src/ui/mod.rs:1089
+#: src/ui/mod.rs:1092
 msgid "Updating wine-pogue from your build"
 msgstr ""
 
-#: src/ui/mod.rs:1271
+#: src/ui/mod.rs:1274
 #: src/updates.rs:86
 msgid "Updating wine-pogue to {tag}"
 msgstr ""
@@ -8085,7 +8165,7 @@ msgstr ""
 msgid "Use DOSBox's own window"
 msgstr ""
 
-#: src/ui/dialogs.rs:1132
+#: src/ui/dialogs.rs:1133
 msgid "Use Pogue's logo"
 msgstr ""
 
@@ -8161,7 +8241,7 @@ msgstr ""
 msgid "Use the code"
 msgstr ""
 
-#: src/ui/dialogs.rs:1240
+#: src/ui/dialogs.rs:1241
 msgid "Use the downloaded wine-pogue instead"
 msgstr ""
 
@@ -8196,7 +8276,7 @@ msgid "Version"
 msgstr ""
 
 #: src/ui/dialogs.rs:282
-#: src/ui/dialogs.rs:1308
+#: src/ui/dialogs.rs:1309
 #: src/ui/sidebar.rs:147
 msgid "Version {v}"
 msgstr ""
@@ -8221,11 +8301,11 @@ msgstr ""
 msgid "Video communications"
 msgstr ""
 
-#: src/ui/mod.rs:1791
+#: src/ui/mod.rs:1794
 msgid "View backtrace"
 msgstr ""
 
-#: src/ui/mod.rs:1788
+#: src/ui/mod.rs:1791
 msgid "View log"
 msgstr ""
 
@@ -8300,8 +8380,10 @@ msgstr ""
 msgid "Waiting for the installer's programs to finish"
 msgstr ""
 
-#: src/android.rs:886
-#: src/ui/mod.rs:3254
+#: src/android.rs:297
+#: src/android.rs:963
+#: src/open_android.rs:210
+#: src/ui/mod.rs:3257
 msgid "Waiting for the job before it"
 msgstr ""
 
@@ -8317,7 +8399,7 @@ msgstr ""
 msgid "Waiting for your answer"
 msgstr ""
 
-#: src/android.rs:636
+#: src/android.rs:697
 msgid "Waiting for your password"
 msgstr ""
 
@@ -8329,7 +8411,7 @@ msgstr ""
 msgid "Waiting for {name} to come back"
 msgstr ""
 
-#: src/android.rs:885
+#: src/android.rs:962
 msgid "Waiting for {title} to close"
 msgstr ""
 
@@ -8357,15 +8439,15 @@ msgstr ""
 #: src/net/parts.rs:127
 #: src/net/parts.rs:1294
 #: src/quiet.rs:359
-#: src/ui/mod.rs:1136
+#: src/ui/mod.rs:1139
 msgid "What Android games run on"
 msgstr ""
 
-#: src/android.rs:1367
+#: src/android.rs:1462
 msgid "What Android games run on can't limit a game to \"{level}\" yet. Update it in Settings, under Updates, or choose another network setting for this game."
 msgstr ""
 
-#: src/android.rs:423
+#: src/android.rs:480
 msgid "What Android games run on is up to date"
 msgstr ""
 
@@ -8391,7 +8473,7 @@ msgstr ""
 msgid "What a controller's right stick is to the game"
 msgstr ""
 
-#: src/ui/dialogs.rs:817
+#: src/ui/dialogs.rs:818
 msgid "What each app's manifest says it opens. The app starts with the file or link, as it does on Windows."
 msgstr ""
 
@@ -8399,11 +8481,11 @@ msgstr ""
 msgid "What each of the controller's buttons and sticks does in this game"
 msgstr ""
 
-#: src/ui/dialogs.rs:1146
+#: src/ui/dialogs.rs:1147
 msgid "What games may do online. Games that check Xbox Live's privileges (most do) follow these: switched off, they act as for a child's account."
 msgstr ""
 
-#: src/ui/dialogs.rs:1270
+#: src/ui/dialogs.rs:1271
 #: src/ui/network.rs:539
 msgid "What games run on"
 msgstr ""
@@ -8444,7 +8526,7 @@ msgstr ""
 msgid "What the copy can reach. BLOCK_NET, LOCAL_NET and INTERNET_ONLY in game.conf change it later."
 msgstr ""
 
-#: src/ui/mod.rs:3380
+#: src/ui/mod.rs:3383
 msgid "What the game can reach, from its next start."
 msgstr ""
 
@@ -8543,7 +8625,7 @@ msgstr ""
 msgid "While the game reads the joystick itself, the controller is its joystick instead."
 msgstr ""
 
-#: src/ui/dialogs.rs:1248
+#: src/ui/dialogs.rs:1249
 msgid "While this is off and \"Each app gets its own prefix\" is on, only the prefixes that games share are updated without a game starting."
 msgstr ""
 
@@ -8689,7 +8771,7 @@ msgstr ""
 msgid "Windows hasn't shut down: end it now. What it hasn't saved is lost, and its disk may need checking the next time it starts."
 msgstr ""
 
-#: src/ui/mod.rs:2099
+#: src/ui/mod.rs:2102
 msgid "Windows installers"
 msgstr ""
 
@@ -8698,9 +8780,9 @@ msgid "Windows is shutting down. Click to ask again (Windows 3.x closes the prog
 msgstr ""
 
 #: src/ui/dialogs.rs:796
-#: src/ui/mod.rs:2101
-#: src/ui/mod.rs:2108
-#: src/ui/mod.rs:2112
+#: src/ui/mod.rs:2104
+#: src/ui/mod.rs:2111
+#: src/ui/mod.rs:2115
 msgid "Windows programs"
 msgstr ""
 
@@ -8740,11 +8822,11 @@ msgstr ""
 msgid "With an account your saves, your name and your language are there on your next visit."
 msgstr ""
 
-#: src/ui/dialogs.rs:1081
+#: src/ui/dialogs.rs:1082
 msgid "Without it, start Pogue again to have its window back when it keeps running after you close it."
 msgstr ""
 
-#: src/ui/dialogs.rs:1092
+#: src/ui/dialogs.rs:1093
 msgid "Without its window"
 msgstr ""
 
@@ -8897,7 +8979,7 @@ msgstr ""
 msgid "You're not in the lobby any more: {reason}"
 msgstr ""
 
-#: src/ui/dialogs.rs:1114
+#: src/ui/dialogs.rs:1115
 msgid "Your Microsoft account's display name and your Minecraft LAN name too: up to 15 letters, numbers and spaces, not starting with a number."
 msgstr ""
 
@@ -8909,7 +8991,8 @@ msgstr ""
 msgid "Your answer counts for this game from now on. Its options change it back."
 msgstr ""
 
-#: src/ui/android.rs:159
+#: src/open_android.rs:125
+#: src/ui/android.rs:228
 msgid "Your computer needs one change that only an administrator can make:"
 msgid_plural "Your computer needs {n} changes that only an administrator can make:"
 msgstr[0] ""
@@ -8974,7 +9057,7 @@ msgstr ""
 msgid "Your pass runs until {time}"
 msgstr ""
 
-#: src/ui/dialogs.rs:1139
+#: src/ui/dialogs.rs:1140
 msgid "Your picture, made square."
 msgstr ""
 
@@ -9049,7 +9132,7 @@ msgstr ""
 msgid "a new package folder"
 msgstr ""
 
-#: src/android.rs:688
+#: src/android.rs:752
 msgid "a newer version is installed: uninstall it first"
 msgstr ""
 
@@ -9088,6 +9171,10 @@ msgstr ""
 msgid "allocation extent descriptors loop"
 msgstr ""
 
+#: src/android.rs:831
+msgid "an Android game that was started outside Pogue is running: close it first"
+msgstr ""
+
 #: src/disc/udf.rs:244
 msgid "an allocation extent descriptor runs past its extent"
 msgstr ""
@@ -9112,8 +9199,8 @@ msgid "another {console} game is running: close it first"
 msgstr ""
 
 #: src/net/source/together.rs:235
-#: src/selfinstall.rs:127
-#: src/selfinstall.rs:478
+#: src/selfinstall.rs:179
+#: src/selfinstall.rs:561
 msgid "bad path"
 msgstr ""
 
@@ -9147,18 +9234,19 @@ msgstr ""
 msgid "both {old_family} and {family} exist in {folder}: the app uses {family}; move saves over by hand"
 msgstr ""
 
-#: src/ui/dialogs.rs:1309
+#: src/ui/dialogs.rs:1310
 msgid "by {author}"
 msgstr ""
 
 #: src/net/source/together.rs:234
-#: src/selfinstall.rs:477
+#: src/selfinstall.rs:560
 msgid "can't tell where Pogue is"
 msgstr ""
 
-#: src/android.rs:749
-#: src/android.rs:879
-#: src/android.rs:1223
+#: src/android.rs:321
+#: src/android.rs:815
+#: src/android.rs:956
+#: src/android.rs:1311
 #: src/archives.rs:387
 #: src/archives.rs:405
 #: src/archives.rs:506
@@ -9222,11 +9310,11 @@ msgstr ""
 msgid "couldn't back up the saves in {folder}"
 msgstr ""
 
-#: src/ui/mod.rs:992
+#: src/ui/mod.rs:995
 msgid "couldn't check {what}"
 msgstr ""
 
-#: src/selfinstall.rs:130
+#: src/selfinstall.rs:182
 msgid "couldn't copy Pogue to {folder}: {e}"
 msgstr ""
 
@@ -9263,7 +9351,7 @@ msgid "couldn't download the framework package {n}: {detail}"
 msgstr ""
 
 #: src/downloads.rs:238
-#: src/play.rs:1511
+#: src/play.rs:1516
 msgid "couldn't download {name}: {why}"
 msgstr ""
 
@@ -9275,7 +9363,7 @@ msgstr ""
 msgid "couldn't finish the package: {e}"
 msgstr ""
 
-#: src/android.rs:279
+#: src/android.rs:270
 #: src/consoles.rs:547
 msgid "couldn't get the list of downloads: {e}"
 msgstr ""
@@ -9310,7 +9398,7 @@ msgstr ""
 msgid "couldn't move {from} to {to}: {e}"
 msgstr ""
 
-#: src/ui/mod.rs:1862
+#: src/ui/mod.rs:1865
 msgid "couldn't move {versions}"
 msgstr ""
 
@@ -9379,7 +9467,7 @@ msgstr ""
 msgid "couldn't run Wine: {e}"
 msgstr ""
 
-#: src/play.rs:1379
+#: src/play.rs:1384
 msgid "couldn't run bash: {e}"
 msgstr ""
 
@@ -9412,7 +9500,7 @@ msgstr ""
 msgid "couldn't set the Direct3D DLL overrides in the prefix"
 msgstr ""
 
-#: src/play.rs:1188
+#: src/play.rs:1193
 #: src/runners/prefix.rs:160
 #: src/wingames.rs:701
 #: src/wingames.rs:704
@@ -9421,11 +9509,12 @@ msgstr ""
 msgid "couldn't start Wine: {e}"
 msgstr ""
 
-#: src/android.rs:493
-#: src/android.rs:591
-#: src/android.rs:720
-#: src/android.rs:950
-#: src/android.rs:1600
+#: src/android.rs:554
+#: src/android.rs:652
+#: src/android.rs:784
+#: src/android.rs:1027
+#: src/android.rs:1704
+#: src/android.rs:1881
 #: src/consoles.rs:644
 #: src/consoles.rs:675
 #: src/consoles.rs:686
@@ -9444,8 +9533,8 @@ msgstr ""
 msgid "couldn't start {title}: {e}"
 msgstr ""
 
-#: src/android.rs:495
-#: src/android.rs:531
+#: src/android.rs:556
+#: src/android.rs:592
 #: src/consoles.rs:646
 #: src/runners.rs:309
 #: src/runners.rs:322
@@ -9539,11 +9628,11 @@ msgstr ""
 msgid "it couldn't open a window"
 msgstr ""
 
-#: src/android.rs:684
+#: src/android.rs:748
 msgid "it crashed"
 msgstr ""
 
-#: src/android.rs:682
+#: src/android.rs:746
 msgid "it crashed because what Android games run on is incomplete: Pogue's next update puts that right, or Check for updates in Settings does it now"
 msgstr ""
 
@@ -9555,12 +9644,13 @@ msgstr ""
 msgid "it ended at the start ({status})"
 msgstr ""
 
-#: src/android.rs:700
+#: src/android.rs:764
 #: src/consoles.rs:665
+#: src/open_android.rs:171
 msgid "it gave no reason"
 msgstr ""
 
-#: src/android.rs:1132
+#: src/android.rs:1218
 #: src/removal/taking.rs:17
 #: src/trash.rs:149
 #: src/trash.rs:174
@@ -9595,7 +9685,7 @@ msgstr ""
 msgid "it isn't in the library any more"
 msgstr ""
 
-#: src/android.rs:690
+#: src/android.rs:754
 msgid "it isn't made for this kind of processor"
 msgstr ""
 
@@ -9603,7 +9693,7 @@ msgstr ""
 msgid "it needs a library that isn't on this computer: its log says which"
 msgstr ""
 
-#: src/android.rs:692
+#: src/android.rs:756
 msgid "it needs a newer Android than Android 13"
 msgstr ""
 
@@ -9623,15 +9713,15 @@ msgstr ""
 msgid "it was made for the Nintendo DSi alone, whose games can't be played"
 msgstr ""
 
-#: src/ui/mod.rs:2352
+#: src/ui/mod.rs:2355
 msgid "its AppxBundleManifest.xml has no package identity"
 msgstr ""
 
-#: src/ui/mod.rs:2356
+#: src/ui/mod.rs:2359
 msgid "its AppxManifest.xml has no package identity"
 msgstr ""
 
-#: src/ui/mod.rs:2350
+#: src/ui/mod.rs:2353
 msgid "its MicrosoftGame.config names no game"
 msgstr ""
 
@@ -9786,7 +9876,7 @@ msgstr ""
 msgid "no Steam user found (only the native Steam is supported, not the Flatpak)"
 msgstr ""
 
-#: src/play.rs:1316
+#: src/play.rs:1321
 msgid "no Wine in {folder}"
 msgstr ""
 
@@ -9850,7 +9940,7 @@ msgstr ""
 msgid "not enough free space in {folder} to unpack it"
 msgstr ""
 
-#: src/ui/dialogs.rs:1323
+#: src/ui/dialogs.rs:1324
 msgid "not installed"
 msgstr ""
 
@@ -9870,7 +9960,7 @@ msgstr ""
 msgid "nowhere to download it from"
 msgstr ""
 
-#: src/android.rs:854
+#: src/android.rs:931
 msgid "only one Android game can run at a time: close {title} first"
 msgstr ""
 
@@ -9930,11 +10020,12 @@ msgstr ""
 msgid "the app's package family isn't known"
 msgstr ""
 
-#: src/android.rs:646
+#: src/android.rs:707
+#: src/android.rs:1892
 msgid "the computer couldn't be set up for Android games ({left}): see Output"
 msgstr ""
 
-#: src/android.rs:642
+#: src/android.rs:703
 msgid "the computer wasn't allowed to be set up for Android games"
 msgstr ""
 
@@ -9947,11 +10038,11 @@ msgstr ""
 msgid "the controllers can't be read"
 msgstr ""
 
-#: src/selfinstall.rs:514
+#: src/selfinstall.rs:597
 msgid "the download doesn't match its checksum"
 msgstr ""
 
-#: src/android.rs:698
+#: src/android.rs:762
 msgid "the file is damaged, or isn't an Android game"
 msgstr ""
 
@@ -9973,7 +10064,7 @@ msgstr ""
 msgid "the folder it was set up from isn't known"
 msgstr ""
 
-#: src/ui/mod.rs:2177
+#: src/ui/mod.rs:2180
 msgid "the folder you chose"
 msgstr ""
 
@@ -10093,12 +10184,12 @@ msgstr ""
 msgid "the password wasn't given"
 msgstr ""
 
-#: src/selfinstall.rs:492
-#: src/selfinstall.rs:493
+#: src/selfinstall.rs:575
+#: src/selfinstall.rs:576
 msgid "the release has no binary"
 msgstr ""
 
-#: src/selfinstall.rs:494
+#: src/selfinstall.rs:577
 msgid "the release has no checksum"
 msgstr ""
 
@@ -10127,7 +10218,7 @@ msgstr ""
 msgid "the transfer was cancelled"
 msgstr ""
 
-#: src/android.rs:686
+#: src/android.rs:750
 msgid "the version installed is signed by somebody else: uninstall it first"
 msgstr ""
 
@@ -10171,7 +10262,7 @@ msgstr ""
 msgid "there isn't enough room"
 msgstr ""
 
-#: src/android.rs:272
+#: src/android.rs:329
 msgid "there isn't enough room in {folder}: Android games need {size} free to set up"
 msgstr ""
 
@@ -10184,7 +10275,7 @@ msgstr ""
 msgid "there isn't enough room in {folder}: {console} games need {size} free to set up"
 msgstr ""
 
-#: src/android.rs:696
+#: src/android.rs:760
 #: src/playstation.rs:39
 msgid "there isn't enough room on the disk"
 msgstr ""
@@ -10206,7 +10297,7 @@ msgstr ""
 msgid "this BIOS is damaged or incomplete"
 msgstr ""
 
-#: src/ui/mod.rs:981
+#: src/ui/mod.rs:984
 msgid "this Pogue can't update itself (a build of your own, or a folder it can't write to)"
 msgstr ""
 
@@ -10214,7 +10305,7 @@ msgstr ""
 msgid "this comes from the owner's desk here"
 msgstr ""
 
-#: src/android.rs:1535
+#: src/android.rs:1631
 msgid "this computer has to be set up for Android games first: open Pogue and start it from there"
 msgstr ""
 
@@ -10264,7 +10355,7 @@ msgstr ""
 msgid "this file couldn't be read"
 msgstr ""
 
-#: src/android.rs:694
+#: src/android.rs:758
 msgid "this file is only a part of the game: use its .xapk, .apks or .apkm"
 msgstr ""
 
@@ -10367,7 +10458,7 @@ msgstr ""
 msgid "unpacks the wine-pogue runners"
 msgstr ""
 
-#: src/selfinstall.rs:495
+#: src/selfinstall.rs:578
 msgid "unreadable checksum"
 msgstr ""
 
@@ -10408,7 +10499,7 @@ msgstr ""
 msgid "warning: not every framework package could be downloaded"
 msgstr ""
 
-#: src/ui/android.rs:241
+#: src/ui/android.rs:310
 msgid "waydroid-pogue itself keeps this game from the internet, so it has no network whatever you choose here. This command allows it again: {command}"
 msgstr ""
 
@@ -10442,20 +10533,20 @@ msgid "wine-pogue gives games that use Steam their own offline Steam, so they ru
 msgstr ""
 
 #: src/ui/bundle.rs:107
-#: src/ui/mod.rs:3134
+#: src/ui/mod.rs:3137
 #: src/ui/windows.rs:239
 #: src/ui/windows.rs:423
 msgid "wine-pogue is still being set up: this works once it's ready."
 msgstr ""
 
-#: src/ui/mod.rs:1091
+#: src/ui/mod.rs:1094
 msgid "wine-pogue is up to date with your build: games start on it from now on"
 msgstr ""
 
 #: src/export/games.rs:31
 #: src/export.rs:159
 #: src/net/parts.rs:1372
-#: src/run_mode.rs:205
+#: src/run_mode.rs:212
 msgid "wine-pogue isn't installed"
 msgstr ""
 
@@ -10463,12 +10554,12 @@ msgstr ""
 msgid "wine-pogue isn't installed yet"
 msgstr ""
 
-#: src/ui/mod.rs:1188
+#: src/ui/mod.rs:1191
 msgid "wine-pogue isn't installed yet, and {e}."
 msgstr ""
 
 #: src/ui/library.rs:168
-#: src/ui/mod.rs:3136
+#: src/ui/mod.rs:3139
 msgid "wine-pogue isn't installed yet."
 msgstr ""
 
@@ -10490,11 +10581,11 @@ msgstr ""
 msgid "wine-pogue isn't installed: open Pogue once to set it up"
 msgstr ""
 
-#: src/play.rs:1312
+#: src/play.rs:1317
 msgid "wine-pogue isn't installed: open Pogue once, it downloads the runner"
 msgstr ""
 
-#: src/ui/dialogs.rs:1258
+#: src/ui/dialogs.rs:1259
 msgid "wine-pogue not installed"
 msgstr ""
 
@@ -10510,7 +10601,7 @@ msgstr ""
 msgid "wine-pogue's helper reads packages with it"
 msgstr ""
 
-#: src/ui/dialogs.rs:1323
+#: src/ui/dialogs.rs:1324
 msgid "wine-pogue: {version} ({folder})"
 msgstr ""
 
@@ -10520,24 +10611,24 @@ msgstr ""
 
 #: src/runtime.rs:584
 #: src/runtime.rs:585
-#: src/ui/mod.rs:1171
+#: src/ui/mod.rs:1174
 msgid "wine-{tag} has nothing Pogue can download"
 msgstr ""
 
 #: src/runtime.rs:955
-#: src/ui/mod.rs:1273
+#: src/ui/mod.rs:1276
 msgid "wine-{tag} is installed: games start on it from now on"
 msgstr ""
 
-#: src/ui/mod.rs:986
+#: src/ui/mod.rs:989
 msgid "wine-{version} is available"
 msgstr ""
 
-#: src/ui/mod.rs:1180
+#: src/ui/mod.rs:1183
 msgid "wine-{version} is available."
 msgstr ""
 
-#: src/ui/mod.rs:985
+#: src/ui/mod.rs:988
 msgid "wine-{version} is being installed"
 msgstr ""
 
@@ -10549,7 +10640,7 @@ msgstr ""
 msgid "your choice"
 msgstr ""
 
-#: src/ui/mod.rs:987
+#: src/ui/mod.rs:990
 msgid "your own wine-pogue folder is in use"
 msgstr ""
 
@@ -10577,7 +10668,7 @@ msgstr ""
 msgid "{controller} (not plugged in)"
 msgstr ""
 
-#: src/ui/dialogs.rs:827
+#: src/ui/dialogs.rs:828
 msgid "{description} (another app opens this already)"
 msgstr ""
 
@@ -10597,7 +10688,7 @@ msgstr ""
 msgid "{extension} files"
 msgstr ""
 
-#: src/ui/mod.rs:3123
+#: src/ui/mod.rs:3126
 msgid "{e}. To go back to the wine-pogue Pogue downloads, open Settings, Updates."
 msgstr ""
 
@@ -10634,7 +10725,7 @@ msgstr ""
 msgid "{file} grew past 4 GB when compressed"
 msgstr ""
 
-#: src/play.rs:1384
+#: src/play.rs:1389
 msgid "{file} has an error: {e}"
 msgstr ""
 
@@ -10735,6 +10826,7 @@ msgid "{file} isn't an MS-DOS boot floppy: it has no IO.SYS, MSDOS.SYS and COMMA
 msgstr ""
 
 #: src/export/games.rs:176
+#: src/open_android.rs:101
 #: src/wingames.rs:1605
 msgid "{file} isn't there any more: was it moved?"
 msgstr ""
@@ -10766,7 +10858,7 @@ msgstr ""
 msgid "{folder} already exists: choose another folder, or move it away first"
 msgstr ""
 
-#: src/android.rs:1253
+#: src/android.rs:1341
 #: src/removal.rs:950
 msgid "{folder} couldn't be moved to the Trash and stays: {e}"
 msgstr ""
@@ -10775,7 +10867,7 @@ msgstr ""
 msgid "{folder} has no build yet (build/wine-root): run scripts/build-wine.sh and scripts/build-dxvk.sh"
 msgstr ""
 
-#: src/ui/mod.rs:2307
+#: src/ui/mod.rs:2310
 msgid "{folder} holds the files of {version}, which boots from its whole hard disk as an image (a .img file, as DOSBox-X's IMGMAKE makes), not from a folder: add the disk image instead."
 msgstr ""
 
@@ -10820,11 +10912,11 @@ msgstr ""
 msgid "{folder} was made by another Wine: wine-pogue's Wine upgrades it on first use, so the tool that made it may not run it properly afterwards"
 msgstr ""
 
-#: src/run_mode.rs:75
+#: src/run_mode.rs:76
 msgid "{game} isn't installed"
 msgstr ""
 
-#: src/run_mode.rs:212
+#: src/run_mode.rs:219
 msgid "{game} isn't set up"
 msgstr ""
 
@@ -10879,7 +10971,7 @@ msgstr ""
 msgid "{launcher} starts this game itself, so Pogue can't limit what it reaches in the network. In Settings, games are limited to: {limit}."
 msgstr ""
 
-#: src/ui/mod.rs:3400
+#: src/ui/mod.rs:3403
 msgid "{launcher} starts this game itself, so Pogue can't limit what it reaches. Without this it doesn't start from Pogue while games are limited in Settings."
 msgstr ""
 
@@ -10968,7 +11060,8 @@ msgstr ""
 msgid "{name} didn't come back"
 msgstr ""
 
-#: src/run_mode.rs:176
+#: src/open_android.rs:99
+#: src/run_mode.rs:183
 msgid "{name} didn't start"
 msgstr ""
 
@@ -11005,7 +11098,7 @@ msgstr ""
 msgid "{name} is a folder"
 msgstr ""
 
-#: src/ui/mod.rs:2412
+#: src/ui/mod.rs:2415
 msgid "{name} is a framework package (a runtime apps depend on), not an app: importing it, so the apps that need it find it."
 msgstr ""
 
@@ -11017,7 +11110,7 @@ msgstr ""
 msgid "{name} is added, but its game isn't in your library yet: {title}"
 msgstr ""
 
-#: src/ui/mod.rs:2442
+#: src/ui/mod.rs:2445
 msgid "{name} is at version {slot}"
 msgstr ""
 
@@ -11046,7 +11139,7 @@ msgstr ""
 msgid "{name} is not set up"
 msgstr ""
 
-#: src/play.rs:1319
+#: src/play.rs:1324
 msgid "{name} is not set up in {folder}"
 msgstr ""
 
@@ -11070,8 +11163,12 @@ msgstr ""
 msgid "{name} isn't connected with this computer any more: you no longer see each other's games."
 msgstr ""
 
-#: src/ui/mod.rs:2260
+#: src/ui/mod.rs:2263
 msgid "{name} isn't something Pogue installs: drop a package file (.appx, .msix, .appxbundle, .msixbundle, a Windows Phone .xap), a Windows installer or program (.exe, .msi), a Windows 3.x or DOS game (.exe, .com), an Android game (.apk, .xapk, .apks, .apkm), a Linux game, a console game, a classic adventure, a Flash game, a game's folder, a .pogue bundle or a disc image (.iso, .cue/.bin, .mdf/.mds, .ccd/.img, .nrg)."
+msgstr ""
+
+#: src/open_android.rs:113
+msgid "{name} needs it, like every Android game. It is downloaded only once, and is {size}."
 msgstr ""
 
 #: src/uwp.rs:460
@@ -11098,11 +11195,15 @@ msgstr ""
 msgid "{name} was made for another edition of {title}: the game starts without it"
 msgstr ""
 
+#: src/open_android.rs:162
+msgid "{name} wasn't installed"
+msgstr ""
+
 #: src/incoming.rs:94
 msgid "{name} went to {folder}: it isn't clear what it is for."
 msgstr ""
 
-#: src/ui/mod.rs:1857
+#: src/ui/mod.rs:1860
 msgid "{name} {slot} stays as it was: {e}"
 msgstr ""
 
@@ -11138,7 +11239,7 @@ msgstr ""
 msgid "{name}'s lobby for {title}"
 msgstr ""
 
-#: src/android.rs:975
+#: src/android.rs:1043
 #: src/consoles/extras.rs:392
 #: src/consoles/extras.rs:397
 #: src/consoles.rs:1014
@@ -11150,8 +11251,8 @@ msgstr ""
 #: src/ui/consoles.rs:107
 #: src/ui/folders.rs:93
 #: src/ui/folders.rs:597
-#: src/ui/mod.rs:1775
-#: src/ui/mod.rs:2345
+#: src/ui/mod.rs:1778
+#: src/ui/mod.rs:2348
 msgid "{name}: {message}"
 msgstr ""
 
@@ -11216,7 +11317,7 @@ msgid_plural "{n} files didn't arrive right"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/ui/mod.rs:2588
+#: src/ui/mod.rs:2591
 msgid "{n} found"
 msgid_plural "{n} found"
 msgstr[0] ""
@@ -11360,7 +11461,7 @@ msgstr[1] ""
 msgid "{other} is using the CD drive: close it first"
 msgstr ""
 
-#: src/ui/mod.rs:2398
+#: src/ui/mod.rs:2401
 msgid "{path} doesn't exist."
 msgstr ""
 
@@ -11369,8 +11470,8 @@ msgstr ""
 msgid "{path}: a folder is in the way"
 msgstr ""
 
-#: src/ui/dialogs.rs:1314
-#: src/ui/dialogs.rs:1320
+#: src/ui/dialogs.rs:1315
+#: src/ui/dialogs.rs:1321
 msgid "{product} on GitHub"
 msgstr ""
 
@@ -11378,7 +11479,7 @@ msgstr ""
 msgid "{program} is a 32-bit program, and this wine-pogue ({version}) can't run 32-bit programs: wine-uwp 11.22-uwp7 and later can. Update wine-pogue (Settings) and try again."
 msgstr ""
 
-#: src/play.rs:1329
+#: src/play.rs:1334
 msgid "{program}, chosen in {title}'s Options to start instead of {exe}, isn't in its package any more"
 msgstr ""
 
@@ -11429,7 +11530,7 @@ msgstr ""
 msgid "{text} (found beside the game)"
 msgstr ""
 
-#: src/android.rs:1011
+#: src/android.rs:1046
 msgid "{titles} is installed."
 msgid_plural "{titles} are installed."
 msgstr[0] ""
@@ -11466,21 +11567,22 @@ msgstr ""
 msgid "{title} can't play with other computers in your network: its network setting is \"{level}\". Choose \"Internet\" or \"Local network only\" for it first."
 msgstr ""
 
-#: src/ui/android.rs:144
+#: src/ui/android.rs:213
 msgid "{title} can't start: {why}."
 msgstr ""
 
-#: src/ui/mod.rs:1793
+#: src/ui/mod.rs:1796
 msgid "{title} crashed."
 msgstr ""
 
-#: src/run_mode.rs:232
+#: src/run_mode.rs:239
 msgid "{title} crashed. The backtrace and log below help when reporting it."
 msgstr ""
 
-#: src/run_mode.rs:126
-#: src/run_mode.rs:141
-#: src/run_mode.rs:241
+#: src/run_mode.rs:128
+#: src/run_mode.rs:131
+#: src/run_mode.rs:146
+#: src/run_mode.rs:248
 msgid "{title} didn't run"
 msgstr ""
 
@@ -11488,11 +11590,11 @@ msgstr ""
 msgid "{title} didn't start. Ask at the desk if you need help."
 msgstr ""
 
-#: src/ui/mod.rs:1796
+#: src/ui/mod.rs:1799
 msgid "{title} didn't start: {e}."
 msgstr ""
 
-#: src/ui/mod.rs:1595
+#: src/ui/mod.rs:1598
 msgid "{title} failed: {e}"
 msgstr ""
 
@@ -11504,7 +11606,7 @@ msgstr ""
 msgid "{title} has no folder in the bundle"
 msgstr ""
 
-#: src/android.rs:986
+#: src/android.rs:1076
 msgid "{title} has saves already, so those from before stay in {file}."
 msgstr ""
 
@@ -11512,7 +11614,7 @@ msgstr ""
 msgid "{title} is 32-bit, and this wine-pogue runs 64-bit programs only"
 msgstr ""
 
-#: src/play.rs:1322
+#: src/play.rs:1327
 msgid "{title} is a 32-bit game and the 64-bit-only runner can't run it. It needs wine-pogue: check for updates in Settings."
 msgstr ""
 
@@ -11561,15 +11663,15 @@ msgstr ""
 msgid "{title} is installed"
 msgstr ""
 
-#: src/android.rs:990
+#: src/android.rs:1080
 msgid "{title} is installed, but its saves from before couldn't be put back: {e}. They are in {file}, and Pogue tries again the next time the game is uninstalled and installed."
 msgstr ""
 
-#: src/ui/mod.rs:865
+#: src/ui/mod.rs:868
 msgid "{title} is installed."
 msgstr ""
 
-#: src/android.rs:1238
+#: src/android.rs:1326
 #: src/removal.rs:875
 #: src/removal.rs:910
 msgid "{title} is removed"
@@ -11618,7 +11720,7 @@ msgid "{title} is still being installed: finish that first"
 msgstr ""
 
 #: src/removal.rs:811
-#: src/ui/android.rs:208
+#: src/ui/android.rs:277
 msgid "{title} is still in Steam: {e}"
 msgstr ""
 
@@ -11664,22 +11766,22 @@ msgstr ""
 msgid "{title} runs with {runner} here: the copy runs it with wine-pogue's Wine"
 msgstr ""
 
-#: src/ui/mod.rs:2212
+#: src/ui/mod.rs:2215
 msgid "{title} starts in 386 mode now, on MS-DOS {version}."
 msgstr ""
 
-#: src/run_mode.rs:124
-#: src/run_mode.rs:236
+#: src/run_mode.rs:126
+#: src/run_mode.rs:243
 msgid "{title} stopped after {n} second with exit status {status}."
 msgid_plural "{title} stopped after {n} seconds with exit status {status}."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/ui/mod.rs:1797
+#: src/ui/mod.rs:1800
 msgid "{title} stopped with exit status {status}."
 msgstr ""
 
-#: src/ui/mod.rs:1795
+#: src/ui/mod.rs:1798
 msgid "{title} stopped: {e}."
 msgstr ""
 
@@ -11699,12 +11801,17 @@ msgstr ""
 msgid "{title} was started without these, which aren't where they were: {names}"
 msgstr ""
 
-#: src/android.rs:1218
-#: src/android.rs:1220
+#: src/android.rs:1306
+#: src/android.rs:1308
 msgid "{title} wasn't uninstalled, because its saves couldn't be kept: {e}"
 msgstr ""
 
-#: src/ui/mod.rs:867
+#: src/open_android.rs:150
+#: src/open_android.rs:154
+msgid "{title} wasn't updated"
+msgstr ""
+
+#: src/ui/mod.rs:870
 msgid "{title} {version} is installed."
 msgstr ""
 
@@ -11738,7 +11845,7 @@ msgstr ""
 msgid "{title}'s settings can't be read: {e}"
 msgstr ""
 
-#: src/ui/mod.rs:916
+#: src/ui/mod.rs:919
 msgid "{title}: done"
 msgstr ""
 
@@ -11758,11 +11865,11 @@ msgstr ""
 msgid "{version} (folder missing)"
 msgstr ""
 
-#: src/ui/mod.rs:989
+#: src/ui/mod.rs:992
 msgid "{version} is the newest"
 msgstr ""
 
-#: src/ui/mod.rs:3334
+#: src/ui/mod.rs:3337
 msgid "{what} ({why})"
 msgstr ""
 
@@ -11831,7 +11938,7 @@ msgstr ""
 msgid "⚠ Crash backtrace"
 msgstr ""
 
-#: src/ui/mod.rs:3262
+#: src/ui/mod.rs:3265
 msgid "⚠ {n} warning: see Output"
 msgid_plural "⚠ {n} warnings: see Output"
 msgstr[0] ""

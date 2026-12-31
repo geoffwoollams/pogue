@@ -13,12 +13,13 @@ use common::ours;
 const FAKE: &str = r#"#!/bin/bash
 # what waydroid-pogue does, without Android: its games are lines in games/, `launch` runs until `stop`
 H=$WAYDROID_POGUE_HOME; mkdir -p "$H/games"; echo "$*" >> "$H/calls"
+[ "$WAYDROID_POGUE_BY" = pogue ] || echo "$*" >> "$H/by-others"
 game() { printf '{"package":"%s","label":"%s","version":"1.0","icon":null,"updated":1}' "$1" "$(cat "$H/games/$1")"; }
 case "$1" in
   check) i=false; [ -f "$H/images/system.img" ] && [ -f "$H/images/vendor.img" ] && i=true
          echo "{\"setup\":[$(cat "$H/setup" 2>/dev/null)],\"translator\":\"ndk\",\"images\":$i,\"wayland\":\"/run/x\",\"addons\":[]}" ;;
   addon) shift 2; for z in "${@:2}"; do [ -f "$z" ] || exit 1; done; rm -rf "$H/addons/$1" 2>/dev/null; mkdir -p "$H/addons" && mkdir "$H/addons/$1" || { echo "waydroid-pogue: Directory not empty (os error 39)" >&2; exit 1; } ;;
-  install) f=$2; case "$f" in *bad*) echo "waydroid-pogue: installing $f: install failed: Failure [INSTALL_FAILED_NO_MATCHING_ABIS: x]" >&2; exit 1;; esac
+  install) f=$2; [ -f "$H/slow" ] && sleep 2; case "$f" in *bad*) echo "waydroid-pogue: installing $f: install failed: Failure [INSTALL_FAILED_NO_MATCHING_ABIS: x]" >&2; exit 1;; esac
            p=com.test.$(basename "${f%.*}"); basename "${f%.*}" > "$H/games/$p"; echo "[$(game "$p")]" ;;
   apps) [ "$2" = --refresh ] && touch "$H/apps.json"; s=; printf '['; for g in "$H"/games/*; do [ -f "$g" ] || continue; printf '%s' "$s"; game "$(basename "$g")"; s=,; done; echo ']' ;;
   uninstall) [ -f "$H/half-gone" ] && rm -rf "$H/saves/$2"; [ -f "$H/uninstall-fails" ] && { echo "waydroid-pogue: it stays" >&2; exit 1; }
@@ -28,22 +29,28 @@ case "$1" in
 h, p, to = sys.argv[1:]; z = zipfile.ZipFile(to, "x"); z.writestr("backup.json", "{\"package\":\"%s\"}" % p)
 z.writestr("apk/base.apk", open(h + "/games/" + p).read()); z.writestr("obb/main.obb", "large"); s = h + "/saves/" + p
 if os.path.exists(s): z.write(s, "data/files/save")' "$H" "$2" "$3" || exit 1; echo "$3" ;;
-  restore) [ -f "$H/restore-fails" ] && { echo "waydroid-pogue: no way" >&2; exit 1; }
+  restore) [ -f "$H/slow-restore" ] && sleep 1; [ -f "$H/restore-fails" ] && { echo "waydroid-pogue: no way" >&2; exit 1; }
           python3 -Ic 'import sys, os, json, zipfile
 h, f = sys.argv[1:]; z = zipfile.ZipFile(f); p = json.loads(z.read("backup.json"))["package"]; assert z.read("obb/main.obb") == b"large"
 open(h + "/restored", "w").write(" ".join(sorted(z.namelist()))); assert z.read("apk/base.apk").decode() == open(h + "/games/" + p).read()
 os.makedirs(h + "/saves", exist_ok=True); open(h + "/saves/" + p, "wb").write(z.read("data/files/save"))' "$H" "$2" || exit 1; echo '[]' ;;
   launch) env | grep '^POGUE_OVERLAY_' | sort > "$H/menu"
           case "$2" in *broken*) echo "waydroid-pogue: it went wrong" >&2; exit 1;; esac
-          touch "$H/running"; case "$2" in *crash*) sleep "$(cat "$H/crash-after" 2>/dev/null || echo 1)"
+          [ -f "$H/slow-start" ] && { trap 'echo asked to end >> "$H/calls"; exit 0' TERM; for i in {1..100}; do sleep 0.05; done; }
+          touch "$H/running"; echo "waydroid-pogue: $2 launched 5 ms after the request" >&2; case "$2" in *crash*) sleep "$(cat "$H/crash-after" 2>/dev/null || echo 1)"
           echo "waydroid-pogue: the game crashed$(cat "$H/crash-why" 2>/dev/null)" >&2; rm -f "$H/running"; exit 1;; esac; while [ -f "$H/running" ]; do sleep 0.05; done ;;
-  stop) rm -f "$H/running" ;;
+  stop) [ "$2" = --unused ] && [ -f "$H/in-use" ] && exit 3; rm -f "$H/running" ;;
+  setup) rm "$H/setup" ;;
+  about) p=com.test.$(basename "${2%.*}"); plan=install; [ -f "$H/games/$p" ] && plan=$(cat "$H/plan" 2>/dev/null || echo play); echo "{\"package\":\"$p\",\"plan\":\"$plan\"}" ;;
+  icons) case "$2" in --register) touch "$H/icons" ;; --unregister) rm "$H/icons" ;; *) s=false; [ -f "$H/icons" ] && s=true; echo "{\"shown\":$s,\"setup\":false}" ;; esac ;;
+  window) echo '{"shown":true}'; while read -r l; do echo "$l" >> "$H/window"; if [ -f "$H/close-at" ] && [[ $l == *"$(cat "$H/close-at")"* ]]; then echo '{"closed":true}'; exit; fi
+          [[ $l == *'"buttons":[]'* ]] && continue; while [ -f "$H/unread" ]; do sleep 0.05; done; echo "{\"pressed\":$(cat "$H/press" 2>/dev/null || echo 0)}"; done; echo over >> "$H/window" ;;
   packages) all=$(cat "$H/access-all" 2>/dev/null || echo enabled); s=; printf '['; for g in "$H"/games/*; do [ -f "$g" ] || continue; g=$(basename "$g"); is=$(cat "$H/access/$g" 2>/dev/null || echo default)
           may=true; [ "$is" = disabled ] || [ "$is $all" = "default disabled" ] && may=false
           printf '%s{"package":"%s","versionCode":"1","label":"x","internet":"%s","internetAllowed":%s,"size":1,"cache":0}' "$s" "$g" "$is" "$may"; s=,; done; echo ']' ;;
   disablenet|enablenet|defaultnet) [ -f "$H/names-fail" ] && { echo "waydroid-pogue: keeping games from the network: no" >&2; exit 1; }
           mkdir -p "$H/access"; case "$1" in defaultnet) rm -f "$H/access/$2" ;; *) echo "${1%net}d" > "$H/access/$2" ;; esac ;;
-  version) [ -f "$H/older" ] || echo '{"version":"9","can":["internet-only"]}' ;;
+  version) [ -f "$H/older" ] || echo "{\"version\":\"9\",\"can\":[\"internet-only\"$(cat "$H/can" 2>/dev/null)]}" ;;
   --help) [ -f "$H/old" ] || echo "launch <package> [--no-network | --local-network]" >&2; [ -f "$H/old" ] || [ -f "$H/older" ] || echo "disablenet [package]" >&2 ;;
 esac
 "#;
@@ -275,7 +282,7 @@ fn set_up_play_and_uninstall() {
     let (kye, bad) = (h.game_file("Kye.apk"), h.game_file("bad.xapk"));
     let o = h.pogue(&["--test-android-install", &kye, &bad]).output().unwrap();
     assert!(!o.status.success() && text(&o).contains("bad.xapk: it isn't made for this kind of processor"), "{}", text(&o));
-    assert!(h.calls().trim_end().ends_with("stop"), "Android is stopped after an install");
+    assert!(h.calls().trim_end().ends_with("stop --unused"), "Android is stopped after an install");
     let games = h.games();
     assert!(games.contains("android:com.test.Kye") && !games.contains("bad"), "{games}");
     let launcher = std::fs::read_to_string(h.data("applications/pogue-android-com-test-kye.desktop")).unwrap();
@@ -615,7 +622,8 @@ fn games_from_before_the_list_of_them_are_found_once() {
     let h = Home::new("before", "");
     std::fs::create_dir_all(h.data("waydroid-pogue/data")).unwrap();
     assert!(h.setup().status.success());
-    assert!(h.calls().contains("apps --refresh") && h.calls().trim_end().ends_with("stop"), "{}", h.calls());
+    // (after that it is only asked what it can do)
+    assert!(h.calls().contains("apps --refresh\nstop --unused\nversion"), "{}", h.calls());
     let n = h.calls().matches("--refresh").count();
     assert!(h.setup().status.success());
     assert_eq!(h.calls().matches("--refresh").count(), n);
@@ -835,4 +843,339 @@ fn saves_in_the_trash() {
     std::fs::rename(h.data("Trash/files/com.test.Kye.zip"), &kept).unwrap();
     run(&mut h.pogue(&["--test-android-install", &kye]));
     assert_eq!(std::fs::read_to_string(&save).unwrap(), "level 9");
+}
+
+/// What a runtime says that has all a double click needs.
+const CAN: &str = r#","about","window","icons","stop-unused""#;
+
+impl Home {
+    /// A computer with such a runtime, set up for Android games.
+    fn with_a_window(name: &str) -> Home {
+        let h = Home::new(name, "");
+        std::fs::create_dir_all(h.data("waydroid-pogue")).unwrap();
+        h.say("can", CAN);
+        assert!(h.setup().status.success());
+        h
+    }
+
+    fn say(&self, file: &str, text: &str) {
+        std::fs::write(self.data("waydroid-pogue").join(file), text).unwrap();
+    }
+
+    fn unsay(&self, file: &str) {
+        std::fs::remove_file(self.data("waydroid-pogue").join(file)).unwrap();
+    }
+
+    fn unsay_if_there(&self, file: &str) {
+        let _ = std::fs::remove_file(self.data("waydroid-pogue").join(file));
+    }
+
+    /// Everything the window has shown so far.
+    fn window(&self) -> String {
+        std::fs::read_to_string(self.data("waydroid-pogue/window")).unwrap_or_default()
+    }
+
+    /// A file opened with a double click.
+    fn open(&self, file: &str) -> Command {
+        self.pogue(&["--android", file])
+    }
+
+    /// It plays: then it is stopped as in the library, and ends without an error.
+    fn plays(&self, c: &mut Command, game: &str) {
+        let mut opened = c.spawn().unwrap();
+        self.wait("the game to start", || self.data("waydroid-pogue/running").exists());
+        run(&mut self.pogue(&["--stop", &format!("android:{game}")]));
+        assert!(opened.wait().unwrap().success());
+    }
+
+    fn times(&self, call: &str) -> usize {
+        self.calls().lines().filter(|l| l.starts_with(call)).count()
+    }
+}
+
+/// A game's file opened in a file manager: the game is added as in the library, played, and the next time played at once.
+#[test]
+fn opened_from_a_file_manager() {
+    let h = Home::with_a_window("open");
+    let kye = h.game_file("Kye.apk");
+    let mut game = h.open(&kye).spawn().unwrap();
+    h.wait("the game", || h.data("waydroid-pogue/running").exists());
+    h.wait("the window to go", || h.window().ends_with("over\n"));
+    let window = h.window();
+    assert!(window.contains(r#""text":"Installing the game…","title":"Kye.apk""#) && window.contains("Starting Kye…"), "{window}");
+    assert!(h.games().contains("android:com.test.Kye"));
+    assert!(h.data("applications/pogue-android-com-test-kye.desktop").exists());
+    // once more while it is played: that is all there is to do
+    assert!(h.open(&kye).status().unwrap().success());
+    assert!(game.try_wait().unwrap().is_none() && h.times("launch") == 1);
+    run(&mut h.pogue(&["--stop", "android:com.test.Kye"]));
+    assert!(game.wait().unwrap().success());
+    let record = std::fs::read_to_string(h.data("pogue/play/android:com.test.Kye.json")).unwrap();
+    assert!(record.contains("\"last_stopped\": true") && record.contains("\"sessions\": 1"), "{record}");
+
+    // the runtime knows that all of it was Pogue's
+    assert!(!h.data("waydroid-pogue/by-others").exists() && h.times("launch") == 1);
+
+    // the same version, or an older one than is installed: played without a window. (By an address, as some programs give it)
+    h.unsay("window");
+    h.plays(&mut h.open(&format!("file://{kye}")), "com.test.Kye");
+    h.say("plan", "keep");
+    h.plays(&mut h.open(&kye), "com.test.Kye");
+    assert!(h.window().is_empty() && h.times("install") == 1 && h.times("launch") == 3, "{}", h.calls());
+
+    // a newer one
+    h.say("plan", "update");
+    h.plays(&mut h.open(&kye), "com.test.Kye");
+    assert!(h.window().contains("Updating the game. Its saves stay…") && h.times("install") == 2, "{}", h.window());
+
+    // one that can't update it: nothing is done
+    for (plan, why) in [("other-makers", "signed by somebody else"), ("unsigned", "isn't signed")] {
+        h.say("plan", plan);
+        let o = h.open(&kye).output().unwrap();
+        assert!(o.status.code() == Some(1) && text(&o).contains(why) && text(&o).contains("Kye wasn't updated"), "{}", text(&o));
+    }
+    assert!(h.times("install") == 2 && h.times("launch") == 4);
+
+    // one that can't be installed: said in the window. And one that is gone
+    h.unsay("window");
+    assert_eq!(h.open(&h.game_file("bad.apk")).status().unwrap().code(), Some(1));
+    assert!(h.window().contains("it isn't made for this kind of processor") && h.window().contains(r#""buttons":["Close"]"#) && h.window().contains("bad.apk wasn't installed"), "{}", h.window());
+    let o = h.open("/nowhere/Kye.apk").output().unwrap();
+    assert!(o.status.code() == Some(1) && text(&o).contains("isn't there any more"), "{}", text(&o));
+}
+
+/// The window closed, or Cancel: what is being done ends, without an error.
+#[test]
+fn an_opened_file_can_be_cancelled() {
+    let h = Home::with_a_window("cancel");
+    let kye = h.game_file("Kye.apk");
+    h.say("slow", "");
+    h.say("close-at", "Installing the game");
+    assert!(h.open(&kye).status().unwrap().success());
+    assert!(h.calls().trim_end().ends_with("stop --unused") && h.times("launch") == 0 && h.games().is_empty(), "{}", h.calls());
+    // while it starts
+    h.unsay("slow");
+    h.say("close-at", "Starting");
+    assert!(h.open(&kye).status().unwrap().success());
+    assert!(!h.data("waydroid-pogue/running").exists() && h.window().lines().all(|l| !l.contains("Close")), "{}", h.window());
+
+    // the computer has to be set up first: no, yes, and a password that isn't given
+    h.unsay("close-at");
+    let root = |ends: &str| h.script(&h.0.join("bin/pkexec"), &format!("#!/bin/sh\n{ends}\nexport WAYDROID_POGUE_HOME='{}'\nexec \"$@\"\n", h.data("waydroid-pogue").display()));
+    h.say("setup", "\"binder\"");
+    h.unsay("window");
+    h.say("press", "1");
+    let launched = h.times("launch");
+    assert!(h.open(&kye).status().unwrap().success());
+    assert!(h.window().contains("One more step for Android games") && h.window().contains("(binder)") && h.times("setup") == 0, "{}", h.window());
+    h.say("press", "0");
+    root("exit 126");
+    assert_eq!(h.open(&kye).status().unwrap().code(), Some(1));
+    assert!(h.window().contains("wasn't allowed to be set up") && h.times("launch") == launched, "{}", h.window());
+    root("");
+    h.plays(&mut h.open(&kye), "com.test.Kye");
+    assert!(h.times("setup") == 1 && h.times("launch") == launched + 1);
+}
+
+/// The window closed while the saves from before are put back: that is done to its end, and the player hears of what went wrong.
+#[test]
+fn saves_are_put_back_though_the_window_is_closed() {
+    let h = Home::with_a_window("put-back");
+    let kye = h.game_file("Kye.apk");
+    let save = h.data("waydroid-pogue/saves/com.test.Kye");
+    run(&mut h.pogue(&["--test-android-install", &kye]));
+    std::fs::create_dir_all(save.parent().unwrap()).unwrap();
+    std::fs::write(&save, "level 9").unwrap();
+    let remove = || run(&mut h.pogue(&["--test-android-remove", "android:com.test.Kye", "--keep"]));
+    h.say("close-at", "Putting back");
+    h.say("slow-restore", "");
+    remove();
+    assert!(!save.exists());
+    assert!(h.open(&kye).status().unwrap().success());
+    assert_eq!(std::fs::read_to_string(&save).unwrap(), "level 9");
+    assert!(h.times("window") == 1 && h.times("launch") == 0, "{}", h.window());
+
+    remove();
+    h.say("restore-fails", "");
+    assert!(h.open(&kye).status().unwrap().success());
+    let last = h.window().lines().rev().find(|l| l.starts_with('{')).unwrap().to_string();
+    assert!(last.contains("its saves from before couldn't be put back") && last.contains(r#""buttons":["Close"]"#), "{last}");
+    assert!(h.times("window") == 3 && h.times("launch") == 0 && h.data("pogue/android/kept/com.test.Kye.zip").exists(), "{}", h.calls());
+}
+
+/// A file whose name isn't UTF-8, by itself and as an address.
+#[test]
+fn a_name_that_is_no_text() {
+    use std::os::unix::ffi::OsStrExt;
+    let h = Home::with_a_window("name");
+    let file = h.0.join(std::ffi::OsStr::from_bytes(b"K\xffe.apk"));
+    std::fs::write(&file, "x").unwrap();
+    h.plays(h.pogue(&["--android"]).arg(&file), "com.test.game");
+    h.plays(&mut h.open(&format!("file://{}/K%FFe.apk", h.0.display())), "com.test.game");
+    assert!(h.times("install") == 1 && h.times("about") == 2 && h.times("launch") == 2, "{}", h.calls());
+    assert!(h.calls().lines().filter(|l| l.starts_with("about") || l.starts_with("install")).all(|l| l.ends_with("/game.apk")), "{}", h.calls());
+    let left: Vec<_> = std::fs::read_dir(h.0.join(ours(".cache/pogue/android"))).unwrap().flatten().map(|e| e.file_name()).filter(|n| n.to_string_lossy().starts_with("file-")).collect();
+    assert!(left.is_empty() && file.is_file(), "{left:?}");
+}
+
+/// Stopped before the game is on the screen: what starts it is asked to end, and nothing is left running.
+#[test]
+fn stopped_while_it_starts() {
+    let h = Home::with_a_window("starting");
+    let kye = h.game_file("Kye.apk");
+    run(&mut h.pogue(&["--test-android-install", &kye]));
+    h.say("slow-start", "");
+    let mut game = h.pogue(&["--run", "android:com.test.Kye", "--from-gui"]).spawn().unwrap();
+    h.wait("the start", || h.times("launch") == 1);
+    std::thread::sleep(Duration::from_millis(300));
+    run(&mut h.pogue(&["--stop", "android:com.test.Kye"]));
+    assert!(game.wait().unwrap().success());
+    assert!(h.calls().contains("launch com.test.Kye") && h.calls().trim_end().ends_with("asked to end") && !h.data("waydroid-pogue/running").exists(), "{}", h.calls());
+
+    // the window closed as the last thing before the start: it isn't started at all
+    std::fs::remove_file(h.data("waydroid-pogue/slow-start")).unwrap();
+    h.say("plan", "update");
+    h.say("slow", "");
+    let mut opened = h.open(&kye).spawn().unwrap();
+    h.wait("the install", || h.times("install") == 2);
+    h.say("close-at", "Starting");
+    assert!(opened.wait().unwrap().success());
+    assert!(h.window().contains("Starting Kye…") && !h.data("waydroid-pogue/running").exists(), "{}", h.calls());
+}
+
+/// While the player reads what went wrong, the file can be opened again.
+#[test]
+fn opened_again_while_an_error_is_read() {
+    let h = Home::with_a_window("again");
+    h.say("unread", "");
+    // (one that can't be installed, and one that fails as it starts)
+    for (file, call) in [("bad.apk", "install"), ("broken.apk", "launch")] {
+        let file = h.game_file(file);
+        h.unsay_if_there("window");
+        let why = if call == "install" { "wasn't installed" } else { "didn't run" };
+        let mut first = h.open(&file).spawn().unwrap();
+        h.wait("the first error", || h.window().contains(why));
+        // (the second time the game that fails is there already, and would be played without a window)
+        h.say("plan", "update");
+        let mut second = h.open(&file).spawn().unwrap();
+        h.wait("the second error", || h.window().matches(why).count() == 2);
+        assert!(first.try_wait().unwrap().is_none() && second.try_wait().unwrap().is_none() && h.times(call) >= 2, "{}", h.calls());
+        h.unsay("unread");
+        assert!(first.wait().unwrap().code() == Some(1) && second.wait().unwrap().code() == Some(1));
+        h.say("unread", "");
+    }
+}
+
+/// The first Android game, before anything of Android is there, opened twice by an impatient player.
+#[test]
+fn the_first_file_opened_twice() {
+    let h = Home::new("twice", "");
+    std::fs::create_dir_all(h.data("waydroid-pogue")).unwrap();
+    h.say("can", CAN);
+    let kye = h.game_file("Kye.apk");
+    // (what the question's Download starts)
+    let mut both = [(); 2].map(|()| h.pogue(&["--android", "--download", &kye]).spawn().unwrap());
+    h.wait("the game", || h.data("waydroid-pogue/running").exists());
+    let window = h.window();
+    assert!(window.contains("Getting ready for Android games") && window.contains("Downloading (") && window.contains("Starting Kye…"), "{window}");
+    assert!(h.data("waydroid-pogue/icons").exists(), "the games' own icons are shown in file managers");
+    std::thread::sleep(Duration::from_millis(500));
+    run(&mut h.pogue(&["--stop", "android:com.test.Kye"]));
+    for p in &mut both {
+        assert!(p.wait().unwrap().success());
+    }
+    assert!(h.times("install") == 1 && h.times("launch") == 1, "{}", h.calls());
+}
+
+/// A waydroid-pogue from before it could do any of that: the game is added and played all the same.
+#[test]
+fn opened_with_an_older_runtime() {
+    let h = Home::new("older", "");
+    assert!(h.setup().status.success());
+    h.plays(&mut h.open(&h.game_file("Kye.apk")), "com.test.Kye");
+    assert!(h.times("install") == 1 && h.times("window") + h.times("about") + h.times("icons") == 0, "{}", h.calls());
+    h.say("older", "");
+    h.plays(&mut h.open(&h.game_file("Kye.apk")), "com.test.Kye");
+}
+
+/// A game that a waydroid-pogue plays outside Pogue goes on, whatever is asked of Pogue.
+#[test]
+fn games_outside_pogue_go_on() {
+    let h = Home::with_a_window("outside");
+    let kye = h.game_file("Kye.apk");
+    run(&mut h.pogue(&["--test-android-install", &kye]));
+    for f in ["in-use", "running"] {
+        h.say(f, "");
+    }
+    let why = "started outside Pogue is running: close it first";
+    for args in [&["--test-android-install", &kye][..], &["--test-android-remove", "android:com.test.Kye"]] {
+        let o = h.pogue(args).output().unwrap();
+        assert!(!o.status.success() && text(&o).contains(why), "{}", text(&o));
+    }
+    assert!(!h.pogue(&["--run", "android:com.test.Kye", "--from-gui"]).status().unwrap().success());
+    assert!(std::fs::read_to_string(h.data("pogue/play/android:com.test.Kye.json")).unwrap().contains(why));
+    // (the window wasn't open: Pogue's own says it, where there is a desktop)
+    assert_eq!(h.open(&kye).status().unwrap().code(), Some(1));
+    assert!(h.data("waydroid-pogue/running").exists() && h.games().contains("Kye") && h.times("launch") == 0, "{}", h.calls());
+}
+
+/// Pogue becomes the desktop's app for Android games' files once. What the player chooses then stays.
+#[test]
+#[cfg_attr(feature = "dev", ignore = "PogueDev opens no kinds of files")]
+fn the_desktops_app_for_games_once() {
+    let h = Home::with_a_window("mime");
+    let types = ["vnd.android.package-archive", "x-xapk", "x-apks", "x-apkm"];
+    let list = h.0.join(".config/mimeapps.list");
+    let opens = |t: &str| std::fs::read_to_string(&list).unwrap().lines().find_map(|l| l.strip_prefix(&format!("application/{t}=")).map(str::to_string));
+    std::fs::create_dir_all(h.0.join(".config")).unwrap();
+    std::fs::write(&list, "[Default Applications]\napplication/vnd.android.package-archive=other.desktop\napplication/x-xapk=pogue.desktop;\n").unwrap();
+    run(&mut h.pogue(&["--install-self"]));
+    assert!(types.iter().all(|t| opens(t).as_deref() == Some("pogue-android.desktop;")), "{}", std::fs::read_to_string(&list).unwrap());
+    assert_eq!(opens("x-msix").as_deref(), Some("pogue.desktop;"));
+    let entry = std::fs::read_to_string(h.data("applications/pogue-android.desktop")).unwrap();
+    assert!(entry.contains(" --android %f\n") && entry.contains("NoDisplay=true\n") && types.iter().all(|t| entry.contains(&format!("application/{t};"))), "{entry}");
+
+    std::fs::write(&list, "[Added Associations]\napplication/x-apks=pogue-android.desktop;other.desktop;\n[Default Applications]\n\
+        application/vnd.android.package-archive=other.desktop;\napplication/x-apks=pogue-android.desktop;\n").unwrap();
+    run(&mut h.pogue(&["--install-self"]));
+    assert_eq!(types.map(opens), [Some("other.desktop;".into()), None, Some("pogue-android.desktop;other.desktop;".into()), None]);
+
+    assert!(h.data("waydroid-pogue/icons").exists());
+    run(&mut h.pogue(&["--uninstall-self"]));
+    let left = std::fs::read_to_string(&list).unwrap();
+    assert!(!left.contains("pogue-android") && left.contains("application/x-apks=other.desktop;") && left.contains("package-archive=other.desktop;"), "{left}");
+    assert!(!h.data("applications/pogue-android.desktop").exists() && !h.data("waydroid-pogue/icons").exists());
+    // installed again, it is asked anew
+    run(&mut h.pogue(&["--install-self"]));
+    assert_eq!(opens("vnd.android.package-archive").as_deref(), Some("pogue-android.desktop;"));
+}
+
+/// The desktop's list of what opens what, where it is a link, and where it can't be read.
+#[test]
+#[cfg_attr(feature = "dev", ignore = "PogueDev opens no kinds of files")]
+fn the_desktops_list_is_kept() {
+    let h = Home::with_a_window("defaults");
+    let (list, real) = (h.0.join(".config/mimeapps.list"), h.0.join("dotfiles/mimeapps.list"));
+    for d in [&list, &real] {
+        std::fs::create_dir_all(d.parent().unwrap()).unwrap();
+    }
+    let marker = h.data("pogue/opens-android-games");
+    // (one that isn't text)
+    let bytes = b"[Default Applications]\nx/y=\xff.desktop;\n";
+    std::fs::write(&list, bytes).unwrap();
+    run(&mut h.pogue(&["--install-self"]));
+    assert!(std::fs::read(&list).unwrap() == bytes && !marker.exists());
+
+    std::fs::remove_file(&list).unwrap();
+    std::os::unix::fs::symlink("../dotfiles/mimeapps.list", &list).unwrap();
+    // (its file isn't there yet, and then is)
+    for before in ["", "[Default Applications]\nx/y=mine.desktop;\n"] {
+        if !before.is_empty() {
+            std::fs::write(&real, before).unwrap();
+            std::fs::remove_file(&marker).unwrap();
+        }
+        run(&mut h.pogue(&["--install-self"]));
+        let now = std::fs::read_to_string(&real).unwrap();
+        assert!(list.is_symlink() && marker.exists() && now.contains("x-apks=pogue-android.desktop;") && now.contains(before.trim_end()), "{now}");
+    }
 }

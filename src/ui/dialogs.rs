@@ -802,6 +802,7 @@ impl Gui {
             self.settings.save();
             selfinstall::set_wine_default(self.settings.wine_default);
         }
+        self.android_files_settings(ui);
         theme::headline(ui, t!("File types and links"));
         ui.dim(t!("Games that open files or links (a save file, a game's own link scheme) can be the desktop's app for them."));
         let before = self.settings.register_file_types;

@@ -39,8 +39,60 @@ pub const MIME_TYPES: [(&str, &str, &str); 9] = [
     ("application/x-apks", "*.apks", "Android game bundle"),
     ("application/x-apkm", "*.apkm", "Android game bundle"),
 ];
-/// Offered for .apk files, but not made the desktop's default for them: other programs open those too.
+/// The desktop knows these files itself, and other programs open them too.
 const APK_MIME: &str = "application/vnd.android.package-archive";
+
+/// Android games' files, which have an entry of their own: they are played, without the library's window.
+const ANDROID_MIME_TYPES: [&str; 4] = [APK_MIME, "application/x-xapk", "application/x-apks", "application/x-apkm"];
+const ANDROID_ENTRY: &str = "pogue-android.desktop";
+
+pub fn android_desktop_file() -> PathBuf {
+    paths::applications().join(ANDROID_ENTRY)
+}
+/// Pogue was made the desktop's app for them once: what the player chooses after that stays.
+fn android_marker() -> PathBuf {
+    paths::gui_data().join("opens-android-games")
+}
+
+/// The entry that plays Android games' files. Whether it changed.
+fn write_android_entry(exe: &Path) -> std::io::Result<bool> {
+    let entry = format!(
+        "[Desktop Entry]\nType=Application\nName=Pogue\nGenericName=Game Launcher\nComment=Play Android games\nExec={} --android %f\nIcon={}\n\
+         Terminal=false\nNoDisplay=true\nMimeType={};\nStartupNotify=true\n",
+        util::desktop_quote(&exe.to_string_lossy()),
+        icon_file().display(),
+        ANDROID_MIME_TYPES.join(";")
+    );
+    util::write_if_changed(&android_desktop_file(), entry.as_bytes())
+}
+
+/// Make Pogue the desktop's app for Android games' files.
+pub fn open_android_games() -> Result<(), String> {
+    if paths::DEV {
+        return Ok(());
+    }
+    if write_android_entry(&paths::launcher_exe()).map_err(|e| format!("{}: {e}", android_desktop_file().display()))? {
+        refresh_caches();
+    }
+    write_default_entries(&ANDROID_MIME_TYPES.map(|m| (m.to_string(), ANDROID_ENTRY.to_string())), None)?;
+    let _ = util::write_atomic(&android_marker(), b"");
+    Ok(())
+}
+
+/// Whether it is, by what the desktop says of .apk files.
+pub fn opens_android_games() -> bool {
+    let said = util::desktop_env(Command::new("xdg-mime").args(["query", "default", APK_MIME])).stdin(Stdio::null()).stderr(Stdio::null()).output().ok()
+        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string()).filter(|s| !s.is_empty());
+    let opens = said.or_else(|| default_in(&std::fs::read_to_string(paths::config_home().join("mimeapps.list")).ok()?, APK_MIME));
+    opens.is_some_and(|d| d == ANDROID_ENTRY)
+}
+
+/// The first app that a mimeapps.list has as the default for this type.
+fn default_in(list: &str, mime: &str) -> Option<String> {
+    let defaults = list.lines().map(str::trim).skip_while(|l| *l != "[Default Applications]").skip(1).take_while(|l| !l.starts_with('['));
+    let apps = defaults.filter_map(|l| l.split_once('=')).find(|(m, _)| m.trim() == mime)?.1;
+    apps.split(';').map(str::trim).find(|a| !a.is_empty()).map(str::to_string)
+}
 
 /// The Windows program types the desktop opens with wine-pogue when it's the desktop's Wine (as Wine's own wine.desktop).
 pub const WINE_MIME_TYPES: [&str; 7] = [
@@ -303,6 +355,7 @@ fn write_entry(exe: &Path) -> Result<(), String> {
         mimes.join(";")
     );
     changed |= util::write_if_changed(&desktop_file(), entry.as_bytes()).map_err(|e| e.to_string())?;
+    changed |= write_android_entry(exe).map_err(|e| e.to_string())?;
     let mut xml = String::from("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<mime-info xmlns=\"http://www.freedesktop.org/standards/shared-mime-info\">\n");
     // (the desktop knows .apk files itself)
     for (t, glob, comment) in MIME_TYPES.into_iter().filter(|m| m.0 != APK_MIME) {
@@ -317,24 +370,38 @@ fn write_entry(exe: &Path) -> Result<(), String> {
     }
     let desktop = format!("{APP_ID}.desktop");
     // and pogue:// links (a game's link: pogue://run/<its id>)
-    let entries: Vec<(String, String)> = mimes.iter().copied().filter(|m| *m != APK_MIME).chain(["x-scheme-handler/pogue"]).map(|m| (m.to_string(), desktop.clone())).collect();
+    let entries: Vec<(String, String)> = mimes.iter().copied().filter(|m| !ANDROID_MIME_TYPES.contains(m)).chain(["x-scheme-handler/pogue"]).map(|m| (m.to_string(), desktop.clone())).collect();
     set_default_entries(&entries, None);
+    if !android_marker().exists() {
+        // (the next time, then)
+        if let Err(e) = open_android_games() {
+            eprintln!("pogue: {e}");
+        }
+    }
     Ok(())
 }
 
 /// Make `desktop` the default for each `(mime, desktop)` in ~/.config/mimeapps.list (xdg-mime loses the first entry
 /// it writes into a new file on some desktops, and on KDE every call rebuilds the service cache, so the file is
-/// edited directly). Other entries are kept, except lines naming a desktop entry that starts with `drop_prefix`.
+/// edited directly). Other entries are kept, except desktop entries that start with `drop_prefix`.
 /// The file is only written when it changes.
 pub fn set_default_entries(entries: &[(String, String)], drop_prefix: Option<&str>) {
+    if let Err(e) = write_default_entries(entries, drop_prefix) {
+        eprintln!("pogue: {e}");
+    }
+}
+
+/// The same. A list that is there but can't be read stays as it is.
+fn write_default_entries(entries: &[(String, String)], drop_prefix: Option<&str>) -> Result<(), String> {
     if paths::DEV {
-        return;
+        return Ok(());
     }
     // (one at a time: read, changed and written)
     static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
     let _lock = LOCK.lock().unwrap_or_else(|e| e.into_inner());
-    let file = paths::config_home().join("mimeapps.list");
-    let text = std::fs::read_to_string(&file).unwrap_or_default();
+    let file = linked_from(paths::config_home().join("mimeapps.list"));
+    let bad = |e: std::io::Error| format!("{}: {e}", file.display());
+    let text = std::fs::read_to_string(&file).or_else(|e| if e.kind() == std::io::ErrorKind::NotFound { Ok(String::new()) } else { Err(e) }).map_err(bad)?;
     let mut out: Vec<String> = Vec::new();
     let mut section = String::new();
     let mut done = false;
@@ -351,10 +418,15 @@ pub fn set_default_entries(entries: &[(String, String)], drop_prefix: Option<&st
                 done = true;
             }
             section = t.to_string();
-        } else if drop_prefix.map(|p| line.contains(p) && line.contains('=')).unwrap_or(false) {
-            continue;
         } else if section == "[Default Applications]" && entries.iter().any(|(m, _)| t.starts_with(&format!("{m}="))) {
             continue; // replaced
+        } else if let Some((mime, apps)) = drop_prefix.filter(|p| line.contains(p)).and_then(|_| line.split_once('=')) {
+            // (others that the player has for it stay)
+            let left: Vec<&str> = apps.split(';').filter(|a| !a.trim().is_empty() && !drop_prefix.is_some_and(|p| a.contains(p))).collect();
+            if !left.is_empty() {
+                out.push(format!("{mime}={};", left.join(";")));
+            }
+            continue;
         }
         out.push(line.to_string());
     }
@@ -370,9 +442,18 @@ pub fn set_default_entries(entries: &[(String, String)], drop_prefix: Option<&st
         add(&mut out);
     }
     if out.is_empty() && text.is_empty() {
-        return;
+        return Ok(());
     }
-    let _ = util::write_if_changed(&file, out.join("\n").trim_end().to_string().add_newline().as_bytes());
+    util::write_if_changed(&file, out.join("\n").trim_end().to_string().add_newline().as_bytes()).map(drop).map_err(bad)
+}
+
+/// The file that a link leads to, which may not be there yet: the link stays when it is written. (Not in a circle.)
+fn linked_from(mut file: PathBuf) -> PathBuf {
+    for _ in 0..40 {
+        let Ok(to) = std::fs::read_link(&file) else { break };
+        file = file.parent().unwrap_or(Path::new("/")).join(to);
+    }
+    file
 }
 
 trait AddNewline {
@@ -409,8 +490,10 @@ pub fn refresh_caches() {
 /// Remove Pogue from the menu (and its binary). Games, wine-pogue and its data stay.
 pub fn uninstall() -> Result<(), String> {
     set_wine_default(false);
+    crate::android::forget_icons();
+    set_default_entries(&[], Some(ANDROID_ENTRY));
     crate::autostart::set(crate::autostart::PLAYER, false)?;
-    for f in [desktop_file(), icon_file(), mime_file(), crate::assoc::mime_file(), paths::installed_exe()] {
+    for f in [desktop_file(), android_desktop_file(), android_marker(), icon_file(), mime_file(), crate::assoc::mime_file(), paths::installed_exe()] {
         match std::fs::remove_file(&f) {
             Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(format!("{}: {e}", f.display())),
             _ => {}
@@ -549,9 +632,13 @@ pub fn says(program: &Path, version: &str) -> Result<(), String> {
 /// Replace this process with the binary at `exe` (after an update). The library restarts without its arguments
 /// (files it was opened with were offered already); `--run` restarts with them, to start its game.
 pub fn restart(exe: &Path) -> ! {
+    let args: Vec<std::ffi::OsString> = std::env::args_os().skip(1).collect();
+    restart_with(exe, if args.first().is_some_and(|a| a == "--run") { args } else { Vec::new() })
+}
+
+/// The same with these arguments.
+pub fn restart_with(exe: &Path, args: Vec<std::ffi::OsString>) -> ! {
     use std::os::unix::process::CommandExt;
-    let args: Vec<String> = std::env::args().skip(1).collect();
-    let args: Vec<String> = if args.first().map(|a| a == "--run").unwrap_or(false) { args } else { Vec::new() };
     let mut cmd = Command::new(exe);
     // (the library's: what came for it meanwhile)
     match crate::ipc::before_restart() {
@@ -593,11 +680,20 @@ mod tests {
     }
 
     #[test]
+    fn what_opens_a_type() {
+        let list = "[Added Associations]\nx/y=a.desktop;\n[Default Applications]\nx/z=c.desktop\nx/y= ;pogue-android.desktop;b.desktop;\n[Other]\nx/w=d.desktop\n";
+        assert_eq!((default_in(list, "x/y").as_deref(), default_in(list, "x/z").as_deref()), (Some(ANDROID_ENTRY), Some("c.desktop")));
+        assert_eq!((default_in(list, "x/w"), default_in("", "x/y")), (None, None));
+        assert!(ANDROID_MIME_TYPES.iter().all(|m| MIME_TYPES.iter().any(|t| t.0 == *m)));
+    }
+
+    #[test]
     fn launchers_repointed() {
         let exe = Path::new("/h/.local/share/pogue/bin/pogue");
         let t = "[Desktop Entry]\nName=Kye\nExec=\"/h/src/pogue/app/pogue-x86_64\" --run \"win:kye\"\nIcon=/i.png\n";
         assert_eq!(repoint_text(t, exe).as_deref(), Some("[Desktop Entry]\nName=Kye\nExec=\"/h/.local/share/pogue/bin/pogue\" --run \"win:kye\"\nIcon=/i.png\n"));
         assert_eq!(repoint_text("Exec=/h/Downloads/wine-uwp-gui-x86_64 --run X\n", exe).as_deref(), Some("Exec=\"/h/.local/share/pogue/bin/pogue\" --run X\n"));
+        assert_eq!(repoint_text("Exec=/h/Downloads/pogue-x86_64 --android %f\n", exe).as_deref(), Some("Exec=\"/h/.local/share/pogue/bin/pogue\" --android %f\n"));
         // already the installed copy, or not Pogue at all: left alone
         assert_eq!(repoint_text("Exec=\"/h/.local/share/pogue/bin/pogue\" --run X\n", exe), None);
         assert_eq!(repoint_text("Exec=/usr/bin/wine game.exe\n", exe), None);

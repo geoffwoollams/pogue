@@ -273,27 +273,27 @@ pub fn apply(owners: &BTreeMap<String, String>, apps: &[App], handled: &BTreeMap
 
 /// What `--open` was given (a path, a file:// link or a URI) as the app should get it: a file's path, or the link.
 pub fn open_target(arg: &str) -> String {
-    match arg.strip_prefix("file://") {
-        Some(rest) => {
-            let rest = rest.strip_prefix("localhost").unwrap_or(rest);
-            let b = rest.as_bytes();
-            let mut out = Vec::with_capacity(b.len());
-            let mut i = 0;
-            while i < b.len() {
-                if b[i] == b'%' && i + 2 < b.len() && rest.is_char_boundary(i + 1) && rest.is_char_boundary(i + 3) {
-                    if let Ok(v) = u8::from_str_radix(&rest[i + 1..i + 3], 16) {
-                        out.push(v);
-                        i += 3;
-                        continue;
-                    }
-                }
-                out.push(b[i]);
-                i += 1;
-            }
-            String::from_utf8_lossy(&out).to_string()
+    open_path(arg.as_ref()).to_string_lossy().to_string()
+}
+
+/// The same for a file, whose name may not be UTF-8.
+pub fn open_path(arg: &std::ffi::OsStr) -> PathBuf {
+    use std::os::unix::ffi::{OsStrExt, OsStringExt};
+    let Some(rest) = arg.as_bytes().strip_prefix(b"file://") else { return PathBuf::from(arg) };
+    let b = rest.strip_prefix(b"localhost").unwrap_or(rest);
+    let mut out = Vec::with_capacity(b.len());
+    let mut i = 0;
+    while i < b.len() {
+        let coded = b.get(i + 1..i + 3).filter(|h| b[i] == b'%' && h.iter().all(u8::is_ascii_hexdigit)).and_then(|h| std::str::from_utf8(h).ok());
+        if let Some(v) = coded.and_then(|h| u8::from_str_radix(h, 16).ok()) {
+            out.push(v);
+            i += 3;
+        } else {
+            out.push(b[i]);
+            i += 1;
         }
-        None => arg.to_string(),
     }
+    PathBuf::from(std::ffi::OsString::from_vec(out))
 }
 
 #[cfg(test)]
@@ -311,6 +311,8 @@ mod tests {
     fn targets() {
         assert_eq!(open_target("file:///home/a/My%20World.mcworld"), "/home/a/My World.mcworld");
         assert_eq!(open_target("minecraft://x"), "minecraft://x");
+        assert_eq!(open_target("file:///a/100%/%zz%C3%A9"), "/a/100%/%zz\u{e9}");
+        assert_eq!(open_path("file:///a/%FF.apk".as_ref()).into_os_string().as_encoded_bytes(), b"/a/\xff.apk");
         assert_eq!(open_target("/tmp/a.mcpack"), "/tmp/a.mcpack");
         assert!(version_key("1.21.11401.0") > version_key("1.9.0"));
     }

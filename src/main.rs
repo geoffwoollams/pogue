@@ -61,6 +61,7 @@ mod lnk;
 mod migrate;
 mod minimised;
 mod net;
+mod open_android;
 mod others;
 mod padkeys;
 mod paths;
@@ -124,6 +125,8 @@ Usage:
   pogue --wine PROGRAM [ARGS]  run a Windows program (.exe, .msi, .lnk, .bat) with wine-pogue's Wine in the
                                prefix ~/.local/share/pogue/prefixes/default (what the desktop runs when wine-pogue
                                opens Windows programs: Settings, Files and links)
+  pogue --android FILE         play an Android game's file (.apk, .xapk, .apks, .apkm) without the library's window: it is
+                               added to the library, or updated, first (what a double click in a file manager runs)
   pogue --install-self         add Pogue to the applications menu (Games) and open package files with it
   pogue --uninstall-self       remove it from the menu again (games and wine-pogue stay)
   pogue --update-wine-pogue    install or update the wine-pogue runners now, in the terminal
@@ -172,39 +175,59 @@ Usage:
   pogue --version
 ";
 
+/// What Pogue was started with, as text. (A file's name may not be: that is `given`.)
+struct Args {
+    os: std::env::ArgsOs,
+    /// The last one, as it is.
+    given: std::ffi::OsString,
+}
+
+impl Iterator for Args {
+    type Item = String;
+    fn next(&mut self) -> Option<String> {
+        self.given = self.os.next()?;
+        Some(self.given.to_string_lossy().to_string())
+    }
+}
+
+fn args() -> Args {
+    Args { os: std::env::args_os(), given: Default::default() }
+}
+
 fn main() {
     #[cfg(feature = "dev")]
     {
         dev::enter();
-        if std::env::args().nth(1).as_deref() == Some("--dev") {
-            std::process::exit(dev::main(std::env::args().skip(2).collect()));
+        if args().nth(1).as_deref() == Some("--dev") {
+            std::process::exit(dev::main(args().skip(2).collect()));
         }
     }
-    if std::env::args().skip(1).eq(["licenses"]) {
+    if args().skip(1).eq(["licenses"]) {
         std::process::exit(licenses::show());
     }
     ipc::take_over();
-    let mut first = std::env::args().skip(1);
+    let mut first = args().skip(1);
     if first.next().as_deref() == Some("--share-screens") {
         // several console games at once, started by the library: its windows and nothing else of Pogue's
         std::process::exit(share::main(first.next().as_deref().unwrap_or("-")));
     }
-    match std::env::args().nth(1).as_deref() {
+    match args().nth(1).as_deref() {
         Some("--arcade-new") => std::process::exit(arcade::updates::supervise()),
-        Some("--make-ready") => std::process::exit(arcade::ahead::run(&std::env::args().nth(2).unwrap_or_default(), &std::env::args().nth(3).unwrap_or_default())),
+        Some("--make-ready") => std::process::exit(arcade::ahead::run(&args().nth(2).unwrap_or_default(), &args().nth(3).unwrap_or_default())),
         Some("--graphics-cards") => std::process::exit(arcade::shaders::print_cards()),
         Some("--test-layer") => std::process::exit(arcade::layer::try_out()),
         Some(a) if a.starts_with("--") && a != "--test-arcade" => {}
         _ => arcade::updates::at_start(),
     }
-    if !std::env::args().skip(1).any(|a| a == "--version" || a == "-V" || a == "--help" || a == "-h") {
+    if !args().skip(1).any(|a| a == "--version" || a == "-V" || a == "--help" || a == "-h") {
         #[cfg(feature = "dev")]
         dev::make_folders();
         migrate::run();
         given::move_here();
     }
     i18n::set(arcade::language_or(settings::Settings::load().language.as_deref()).as_deref());
-    let mut args = std::env::args().skip(1);
+    let mut args = args();
+    args.next();
     let mut files = Vec::new();
     let mut select = None;
     while let Some(a) = args.next() {
@@ -254,6 +277,12 @@ fn main() {
                     std::process::exit(2);
                 };
                 std::process::exit(run_mode::open_with_wine(std::path::Path::new(&file), args.collect()));
+            }
+            "--android" => {
+                // the desktop opened an Android game's file
+                let exit = open_android::main(args.os.collect());
+                netlimit::over(Some(std::time::Duration::from_secs(20)));
+                std::process::exit(exit);
             }
             "--arcade-session" => std::process::exit(arcade::session::run()),
             // for scripts: what the owner's settings do about the system's rule, asking for a password unless it is root
@@ -1053,8 +1082,8 @@ fn main() {
                 };
                 std::process::exit(bundle_cli(&PathBuf::from(file), ids, stations));
             }
-            "--install" => files.extend(args.next().map(PathBuf::from)),
-            s if s.starts_with("file://") => files.push(PathBuf::from(assoc::open_target(s))),
+            "--install" => files.extend(args.next().is_some().then(|| PathBuf::from(&args.given))),
+            s if s.starts_with("file://") => files.push(assoc::open_path(&args.given)),
             s if s.to_ascii_lowercase().starts_with("pogue:") => match links::parse(s) {
                 // a game's link: pogue://run/<id> plays it, pogue://show/<id> (or pogue://<id>) selects it in the library
                 Some(links::Link::Run(id)) => match links::app_id(&id) {
@@ -1075,7 +1104,7 @@ fn main() {
                 eprintln!("unknown option {s}\n\n{HELP}");
                 std::process::exit(2);
             }
-            s => files.push(PathBuf::from(s)),
+            _ => files.push(PathBuf::from(&args.given)),
         }
     }
     // the library always runs as the installed copy: another copy installs or updates it and starts it instead

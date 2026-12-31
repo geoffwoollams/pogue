@@ -77,7 +77,10 @@ pub static STAY: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::
 pub fn run(files: Vec<PathBuf>, select: Option<String>, fresh: bool) -> eframe::Result<()> {
     // markers left by games whose --run process is gone (a crash, a reboot) would show them as running
     play::clear_stale_markers();
-    std::thread::spawn(crate::android::stop_leftover);
+    std::thread::spawn(|| {
+        crate::android::stop_leftover();
+        crate::android::icons_at_start();
+    });
     let settings = Settings::load();
     let size = settings.window_size.filter(|s| s[0] >= 760.0 && s[1] >= 480.0 && s[0] <= 10000.0 && s[1] <= 10000.0).unwrap_or([1200.0, 780.0]);
     let mut viewport = egui::ViewportBuilder::default();

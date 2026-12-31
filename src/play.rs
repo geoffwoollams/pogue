@@ -281,13 +281,13 @@ impl Marker {
     }
 }
 
-/// Whether `pid` is a Pogue --run process (and not some other program given the pid of one that ended).
+/// Whether `pid` is a Pogue --run process, or one that plays a game's file (open_android.rs) (and not some other program given the pid of one that ended).
 fn is_run_process(pid: i32) -> bool {
     if !alive(pid) {
         return false;
     }
     match std::fs::read(format!("/proc/{pid}/cmdline")) {
-        Ok(cmdline) => cmdline.split(|b| *b == 0).any(|a| a == b"--run"),
+        Ok(cmdline) => cmdline.split(|b| *b == 0).any(|a| a == b"--run" || a == b"--android"),
         Err(_) => true,   // no /proc to ask: the pid alone
     }
 }
@@ -747,6 +747,11 @@ pub fn begin(key: &str, title: &str) -> Result<Session, Outcome> {
         libc::signal(libc::SIGHUP, on_term as libc::sighandler_t);
     }
     Ok(Session { key: key.to_string(), start, _pad_keys: crate::padkeys::grab() })
+}
+
+/// Have the game that this process starts, or plays, stop.
+pub fn ask_to_stop() {
+    on_term(libc::SIGTERM);
 }
 
 /// Stop was asked for (SIGTERM from the library, or the terminal's Ctrl+C).
