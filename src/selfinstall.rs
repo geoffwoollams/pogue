@@ -281,7 +281,10 @@ pub fn repoint_launchers() {
             }
             let Ok(text) = std::fs::read_to_string(e.path()) else { continue };
             if let Some(fixed) = repoint_text(&text, &exe) {
-                changed |= util::write_if_changed(&e.path(), fixed.as_bytes()).unwrap_or(false);
+                if util::write_if_changed(&e.path(), fixed.as_bytes()).unwrap_or(false) {
+                    crate::others::may_start_it(&e.path());
+                    changed = true;
+                }
             }
         }
     }

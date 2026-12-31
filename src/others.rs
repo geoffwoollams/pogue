@@ -942,7 +942,7 @@ pub fn launcher_icon(id: &str, icon: &Path) {
 }
 
 /// A copy of an entry that is put on the desktop starts without the desktop asking whether to trust it: Plasma goes by this.
-fn may_start_it(file: &Path) {
+pub(crate) fn may_start_it(file: &Path) {
     use std::os::unix::fs::PermissionsExt;
     let _ = std::fs::set_permissions(file, std::fs::Permissions::from_mode(0o755));
 }
