@@ -9,8 +9,8 @@
       OUT        the list to write
       --before   the list before this one: its files are kept beside the new ones, and the number goes on from its number.
                  It has to be signed with KEY.pem or KEY2.pem
-      --file     a released file, as "pogue 1.0.0 x86_64 dist/pogue-x86_64" or "wine-pogue TAG x86_64 FILE" (ARCH: x86_64,
-                 aarch64 or any); again for each file
+      --file     a released file, as "pogue 1.0.0 x86_64 dist/pogue-x86_64", "wine-pogue TAG x86_64 FILE" or
+                 "pogue-manager 1.0.0 x86_64 FILE" (ARCH: x86_64, aarch64 or any); again for each file
       --list     a list of downloads, by its own file name; again for each
       --keep     how many versions of each file stay in the list (3)
 
@@ -28,7 +28,7 @@ import time
 HEAD = "pogue-signed-list 1"
 CONTEXT = b"pogue signed list 1\n"
 ARCHS = ("x86_64", "aarch64", "any")
-NAMES = ("pogue", "wine-pogue")
+NAMES = ("pogue", "wine-pogue", "pogue-manager")
 MOST = 16 << 20
 
 
