@@ -997,7 +997,7 @@ fn main() {
                 // for testing: install the runner from a release whose assets are at BASE-URL/<asset name>
                 let (Some(base), Some(tag)) = (args.next(), args.next()) else { std::process::exit(2) };
                 let asset = |n: String| github::Asset { browser_download_url: format!("{base}/{n}"), name: n, size: 0 };
-                let rel = github::Release { tag_name: tag, body: None, draft: false,
+                let rel = github::Release { tag_name: tag, body: None, draft: false, prerelease: false,
                                             assets: vec![asset(runtime::ASSET.into()), asset(format!("{}.sha256", runtime::ASSET))] };
                 let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
                 if std::env::var_os("POGUE_TEST_BACKGROUND").is_some() {
@@ -1146,7 +1146,10 @@ fn update_runtime_cli() -> i32 {
         eprintln!("error: wine-pogue is a folder of your own ({}): update it yourself", d.display());
         return 1;
     }
-    let rel = match github::newest_release(runtime::REPO) {
+    if net::signed::rules() {
+        let _ = net::signed::fresh(true);
+    }
+    let rel = match runtime::newest_release() {
         Ok(r) => r,
         Err(e) => {
             eprintln!("error: {e}");

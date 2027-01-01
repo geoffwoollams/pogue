@@ -10,7 +10,8 @@
       --before   the list before this one: its files are kept beside the new ones, and the number goes on from its number.
                  It has to be signed with KEY.pem or KEY2.pem
       --file     a released file, as "pogue 1.0.0 x86_64 dist/pogue-x86_64", "wine-pogue TAG x86_64 FILE" or
-                 "pogue-manager 1.0.0 x86_64 FILE" (ARCH: x86_64, aarch64 or any); again for each file
+                 "pogue-manager 1.0.0 x86_64 FILE" (ARCH: x86_64, aarch64 or any); again for each file. Of an .xz it also
+                 says what is in it, which is what a delta makes
       --list     a list of downloads, by its own file name; again for each
       --keep     how many versions of each file stay in the list (3)
 
@@ -18,6 +19,7 @@ openssl does the signing; the key is read by nothing else."""
 import argparse
 import hashlib
 import json
+import lzma
 import os
 import re
 import subprocess
@@ -72,6 +74,15 @@ def in_a_repository(path):
 def digest(path):
     h = hashlib.sha256()
     with open(path, "rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+def inside(path):
+    """The checksum of what is in an .xz."""
+    h = hashlib.sha256()
+    with lzma.open(path) as f:
         for block in iter(lambda: f.read(1 << 20), b""):
             h.update(block)
     return h.hexdigest()
@@ -174,6 +185,8 @@ def main():
         if name not in NAMES or arch not in ARCHS or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._+-]*", version):
             sys.exit("--file %s %s %s: not a file Pogue knows" % (name, version, arch))
         files.append({"name": name, "version": version, "arch": arch, "sha256": digest(path), "size": os.path.getsize(path)})
+        if path.endswith(".xz"):
+            files[-1]["contents"] = inside(path)
     new = {(f["name"], f["version"], f["arch"]) for f in files}
     files += [f for f in old["files"] if (f["name"], f["version"], f["arch"]) not in new]
     files.sort(key=lambda f: (f["name"], f["arch"], number(f["name"], f["version"])), reverse=True)

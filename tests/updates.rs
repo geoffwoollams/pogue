@@ -256,3 +256,96 @@ fn killed_in_the_middle() {
     }
     assert!(before > 0, "it was over before it was killed");
 }
+
+/// With a signed list, a release and a list of downloads are what that says: the checksum files beside a release aren't asked, a
+/// release it doesn't name yet is none, and one it names with another checksum isn't installed.
+#[test]
+fn by_the_signed_list() {
+    let (h, r) = (Home::new("signed"), Releases::new());
+    let dir = h.0.join("sign");
+    std::fs::create_dir_all(&dir).unwrap();
+    let run = |c: &mut Command| h.says(c.current_dir(&dir)).trim().to_string();
+    let script = concat!(env!("CARGO_MANIFEST_DIR"), "/scripts/sign-list.py");
+    run(Command::new("openssl").args(["genpkey", "-algorithm", "ed25519", "-out", "key.pem"]));
+    let key = run(Command::new(script).args(["--public", "key.pem"]));
+    std::fs::write(dir.join("pogue"), "a Pogue").unwrap();
+    std::fs::write(dir.join("none"), "").unwrap();
+    let list = r.put("pogue-data", "main", "signed.txt", b"");
+    // the next list, with these beside what the one before it had: its text
+    let sign = |more: &[&str]| {
+        let before: &[&str] = if dir.join("signed.txt").exists() { &["--before", "signed.txt"] } else { &[] };
+        run(Command::new(script).args(["key.pem", "signed.txt", "--file", "pogue", env!("CARGO_PKG_VERSION"), "x86_64", "pogue"]).args(before).args(more));
+        let text = std::fs::read(dir.join("signed.txt")).unwrap();
+        r.put("pogue-data", "main", "signed.txt", &text);
+        text
+    };
+    let pogue = |args: &[&str]| {
+        let mut c = h.pogue(&r, args);
+        // (its lists are the signed one's; their files are at no https address)
+        c.env_remove("POGUE_TEST_PSP_LIST").env("POGUE_TEST_PATCHES_LIST", dir.join("none")).env("POGUE_TEST_SIGNED_LIST", &list).env("POGUE_TEST_SIGN_KEY", &key);
+        c
+    };
+    let fails = |c: &mut Command| {
+        let o = c.output().unwrap();
+        assert!(!o.status.success(), "{c:?}");
+        String::from_utf8_lossy(&o.stderr).to_string()
+    };
+
+    let file = "wine-pogue-x86_64.tar.xz";
+    let tags = ["12.0-pogue1", "12.0-pogue2", "12.0-pogue3"];
+    let programs = [("bin/wine", "#!/bin/sh\necho wine-VERSION\n"), ("bin/wineserver", "#!/bin/sh\n"), ("bin/wineboot", "#!/bin/sh\nmkdir -p \"$WINEPREFIX/drive_c/windows\"; : > \"$WINEPREFIX/system.reg\"\n"), ("share/wine/uwp/uwptool.py", "import sys\n")];
+    let tars: Vec<Vec<u8>> = tags.iter().map(|t| h.tar("wine-pogue", t, &programs)).collect();
+    // (a release has no checksum file: nobody asks for it)
+    let publish = |i: usize| drop(r.publish("wine-pogue", tags[i], file, &tars[i], (i > 0).then(|| (tags[i - 1], &tars[i - 1][..]))));
+    let named = |i: usize, tar: &[u8]| {
+        std::fs::write(dir.join(file), tar).unwrap();
+        sign(&["--file", "wine-pogue", tags[i], "x86_64", file])
+    };
+    let install = |i: usize| pogue(&["--test-install-runner", &format!("{}/geoffwoollams/wine-pogue/releases/download/{}", r.base, tags[i]), tags[i]]);
+    let wine = || h.says(&mut Command::new(h.data("pogue/runners/wine-pogue/bin/wine")));
+    let got = || r.got().into_iter().filter(|f| !f.ends_with("signed.txt")).collect::<Vec<_>>();
+
+    // a list that isn't in it is none
+    publish(0);
+    let first = named(0, &tars[0]);
+    let said = fails(&mut pogue(&["--test-psp-setup"]));
+    assert!(said.contains("downloads_psp.txt: the signed list has no such list") && got().is_empty(), "{said}");
+    h.says(&mut install(0));
+    assert_eq!((wine(), got()), ("wine-12.0-pogue1\n".to_string(), vec![format!("wine-pogue 12.0-pogue1/{file}")]));
+
+    // published, and not in the list yet: nothing of it is asked for
+    publish(1);
+    let said = fails(&mut install(1));
+    assert!(said.contains("wine-pogue 12.0-pogue2: the signed list doesn't name it") && got().is_empty(), "{said}");
+    // named as another file: what comes isn't put in place
+    named(1, &tars[2]);
+    fails(&mut install(1));
+    assert_eq!(wine(), "wine-12.0-pogue1\n");
+    assert!(!h.data("pogue/given").join(sum(&tars[1])).exists());
+    // named as it is, with what is in it: the delta makes that
+    r.got();
+    named(1, &tars[1]);
+    h.says(&mut install(1));
+    assert_eq!((wine(), got()), ("wine-12.0-pogue2\n".to_string(), vec!["wine-pogue 12.0-pogue2/wine-pogue-x86_64.from-12.0-pogue1.delta".to_string()]));
+    assert_eq!(h.kept("wine-pogue"), [tags[1].to_string(), sum(&tars[1]), sum(&common::releases::unxz(&tars[1]))]);
+    h.is_clean();
+
+    // a list of downloads is the one in it
+    let tar = h.tar(".", "v1", PSP);
+    let (at, s) = r.publish("ppsspp-pogue", "v1", "ppsspp-pogue-x86_64.tar.xz", &tar, None);
+    std::fs::write(dir.join("downloads_psp.txt"), format!("{}runtime v1 {s} 0 {at}\n", inside(&tar))).unwrap();
+    publish(2);
+    named(2, &tars[2]);
+    let newest = sign(&["--list", "downloads_psp.txt"]);
+    h.says(&mut pogue(&["--test-psp-setup"]));
+    assert!(std::fs::read_to_string(h.data("pogue/psp").join("ppsspp-pogue")).or_else(|_| std::fs::read_to_string(h.data("pogue/psp/runtime/ppsspp-pogue"))).unwrap().contains("# v1\n"));
+    assert_eq!(std::fs::read(h.data("pogue/signed.txt")).unwrap(), newest);
+
+    // an older list is online again: the one that is here counts, which names the third release
+    r.put("pogue-data", "main", "signed.txt", &first);
+    r.got();
+    h.says(&mut install(2));
+    assert_eq!((wine(), got()), ("wine-12.0-pogue3\n".to_string(), vec!["wine-pogue 12.0-pogue3/wine-pogue-x86_64.from-12.0-pogue2.delta".to_string()]));
+    assert_eq!(std::fs::read(h.data("pogue/signed.txt")).unwrap(), newest);
+    h.is_clean();
+}

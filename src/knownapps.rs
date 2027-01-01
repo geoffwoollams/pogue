@@ -191,6 +191,13 @@ fn is_url(s: &str) -> bool {
 /// Fetch knownapps.json again, keeping it in the cache when it reads as one. Whether it changed.
 pub fn fetch() -> Result<bool, String> {
     let src = source();
+    // (the signed list has it whole)
+    if src == URL && crate::net::signed::rules() {
+        return match crate::net::signed::list(URL)? {
+            Some(text) => take(text.as_bytes()),
+            None => Ok(false),
+        };
+    }
     let data = if is_url(&src) {
         crate::arcade::files::online()?;
         // a fresh copy (raw.githubusercontent.com caches for minutes; the query changes every hour)

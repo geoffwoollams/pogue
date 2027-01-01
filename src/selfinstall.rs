@@ -1,5 +1,6 @@
 //! Installing Pogue into the applications menu (Games), file associations for package files, and self-update.
 use crate::arch::Arch;
+use crate::net::signed::Named;
 use crate::downloads::newer::{Is, Start, Update};
 use crate::{github, icon, paths, util};
 use std::path::{Path, PathBuf};
@@ -536,11 +537,11 @@ pub fn check_update() -> Result<Option<github::Release>, String> {
 #[cfg(not(feature = "dev"))]
 fn newer_release() -> Result<Option<github::Release>, String> {
     let r = github::newest_release(REPO)?;
-    if is_update(&r, VERSION, Arch::HERE) {
-        Ok(Some(r))
-    } else {
-        Ok(None)
+    if !is_update(&r, VERSION, Arch::HERE) {
+        return Ok(None);
     }
+    // (one that the signed list doesn't name yet is no release yet: the newest that it names is)
+    Ok(crate::net::signed::release(REPO, "pogue", r)?.filter(|r| is_update(r, VERSION, Arch::HERE)))
 }
 
 /// This binary's path. After an update has replaced the file, /proc/self/exe says "<path> (deleted)": that suffix
@@ -598,8 +599,15 @@ pub fn fetch_update(r: &github::Release, tmp: &Path, stop: &dyn Fn() -> bool, mu
     }
     let name = release_asset(r, Arch::HERE).ok_or(t!("the release has no binary"))?;
     let asset = r.asset(name).ok_or(t!("the release has no binary"))?;
-    let sum = r.asset(&format!("{name}.sha256")).ok_or(t!("the release has no checksum"))?;
-    let expected = github::parse_sha256(&github::fetch_text(&sum.browser_download_url)?).ok_or(t!("unreadable checksum"))?;
+    // (the signed list's, where one counts: the release only says where the file is then)
+    let expected = match Named::of("pogue", &r.tag_name)? {
+        Named::Is { sha256, .. } => sha256,
+        Named::No => return Err(t!("the release has no checksum").into()),
+        Named::NoList => {
+            let sum = r.asset(&format!("{name}.sha256")).ok_or(t!("the release has no checksum"))?;
+            github::parse_sha256(&github::fetch_text(&sum.browser_download_url)?).ok_or(t!("unreadable checksum"))?
+        }
+    };
     let e = crate::downloads::Entry { name: "Pogue".into(), version: r.tag_name.trim_start_matches('v').into(), sha256: expected, sources: vec![asset.browser_download_url.clone()], inside: crate::downloads::Inside::Release };
     // (where nothing is kept, what runs is mostly the released one itself)
     let own = exe_path().map(|file| Start { version: VERSION.into(), file, is: Is::Unknown });
@@ -684,7 +692,7 @@ mod tests {
 
     #[test]
     fn updates_are_this_computers() {
-        let release = |tag: &str, assets: &[&str]| github::Release { tag_name: tag.into(), body: None, draft: false,
+        let release = |tag: &str, assets: &[&str]| github::Release { tag_name: tag.into(), body: None, draft: false, prerelease: false,
             assets: assets.iter().map(|a| github::Asset { name: a.to_string(), browser_download_url: String::new(), size: 0 }).collect() };
         use Arch::{Aarch64, X86_64};
         let both = release("v0.9.0", &["pogue-aarch64", "pogue-aarch64.sha256", "pogue-x86_64", "pogue-x86_64.sha256"]);

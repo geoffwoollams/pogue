@@ -138,7 +138,9 @@ fn online_text() -> Result<(String, Vec<Entry>), String> {
     let at = test_list();
     let text = match &at {
         Some(p) if !p.contains("://") => std::fs::read_to_string(p).map_err(|e| format!("{p}: {e}"))?,
-        _ => github::fetch_text(at.as_deref().unwrap_or(LIST_URL))?,
+        Some(u) => github::fetch_text(u)?,
+        None if crate::net::signed::rules() => crate::net::signed::list(LIST_URL)?.ok_or_else(|| format!("{LIST_URL}: it isn't in the signed list"))?, // not translated: only the address and the error
+        None => github::fetch_text(LIST_URL)?,
     };
     let list = read_list(&text);
     #[cfg(feature = "dev")]

@@ -5,12 +5,16 @@
 //! Ed25519 over CONTEXT and the body's bytes. The body has a number that only grows (nothing older than what is known here is
 //! taken), when it was made, the files with their names, versions and the kind of computer each is for, and the lists of
 //! downloads whole. scripts/sign-list.py writes it.
+//!
+//! With the internet it counts as well: Pogue's own releases, wine-pogue's and every list of downloads are taken as the newest
+//! one says they are, fetched from GitHub. What GitHub has beside it only says where the files are.
 use crate::arch::Arch;
 use crate::{github, paths, util};
 use serde::Deserialize;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
 
 /// The public halves of the keys that sign it, 64 hex digits each: the one in use, and the next one, so that a key can be
 /// replaced. Were both None there would be no such list, and without the internet nothing would be taken without a code.
@@ -26,6 +30,8 @@ const URL: &str = "https://raw.githubusercontent.com/geoffwoollams/pogue-data/ma
 pub const KNOWN: &str = "knownapps.json";
 /// In `arch`, for what every computer can use.
 const ANY: &str = "any";
+/// How long one that was fetched counts as what is online.
+const FRESH: Duration = Duration::from_secs(300);
 
 #[derive(Deserialize, Default, Clone, Debug, PartialEq)]
 #[serde(default)]
@@ -35,6 +41,8 @@ pub struct File {
     pub arch: String,
     pub sha256: String,
     pub size: u64,
+    /// The checksum of what is in it, for one that is packed (an .xz): only with it can a delta make that. Empty: nobody says.
+    pub contents: String,
 }
 
 #[derive(Deserialize, Default, Clone, Debug)]
@@ -54,6 +62,42 @@ impl List {
     pub fn names(&self, sha256: &str) -> bool {
         !sha256.is_empty() && (self.files.iter().any(|f| f.sha256 == sha256) || self.lists.values().flat_map(|l| l.lines()).filter(|l| !l.starts_with('#')).any(|l| l.split_whitespace().any(|w| w == sha256)))
     }
+
+    /// What it has of this version of a file ("pogue", "wine-pogue"), for this kind of computer.
+    pub fn file(&self, name: &str, version: &str) -> Option<&File> {
+        self.file_for(name, version, Arch::HERE)
+    }
+    fn file_for(&self, name: &str, version: &str, arch: Arch) -> Option<&File> {
+        self.files.iter().find(|f| f.name == name && f.version == version && f.is_for(arch))
+    }
+
+    /// The list of downloads that is at this address, by the file's name there.
+    pub fn list(&self, url: &str) -> Option<&str> {
+        self.lists.get(name_of(url)).map(String::as_str)
+    }
+
+    /// The tags of the releases of a file that it names for this kind of computer and that are older than this one, the newest first.
+    fn before(&self, name: &str, tag: &str, arch: Arch) -> Vec<String> {
+        let newer = |a: &str, b: &str| if name == "wine-pogue" { github::runtime_newer(a, b) } else { github::newer(a, b) };
+        let mut all: Vec<&str> = self.files.iter().filter(|f| f.name == name && f.is_for(arch) && newer(tag, &f.version)).map(|f| f.version.as_str()).collect();
+        all.sort_by(|a, b| if newer(a, b) { std::cmp::Ordering::Less } else if newer(b, a) { std::cmp::Ordering::Greater } else { std::cmp::Ordering::Equal });
+        all.dedup();
+        all.into_iter().map(|v| tag_of(name, v)).collect()
+    }
+}
+
+/// What a file at an address is called: the last part of it.
+fn name_of(url: &str) -> &str {
+    let url = url.split(['?', '#']).next().unwrap_or(url);
+    url.rsplit('/').next().unwrap_or(url)
+}
+
+/// The version a release is in the list with, by its tag: Pogue's tags have a "v" before it, wine-pogue's are the version.
+pub fn version_of<'a>(name: &str, tag: &'a str) -> &'a str {
+    if name == "wine-pogue" { tag } else { tag.strip_prefix('v').unwrap_or(tag) }
+}
+fn tag_of(name: &str, version: &str) -> String {
+    if name == "wine-pogue" { version.into() } else { format!("v{version}") }
 }
 
 impl File {
@@ -85,6 +129,15 @@ pub fn is_on() -> bool {
     !keys().is_empty()
 }
 
+/// Whether what comes from the internet goes by the list too. (A test with a GitHub of its own has a list only when it names one.)
+pub fn rules() -> bool {
+    #[cfg(debug_assertions)]
+    if std::env::var_os("POGUE_TEST_GITHUB").is_some() && std::env::var_os("POGUE_TEST_SIGNED_LIST").is_none() {
+        return false;
+    }
+    is_on()
+}
+
 /// The list in this text, if one of these keys signed it.
 fn read(text: &[u8], keys: &[Vec<u8>]) -> Result<List, String> {
     let bad = |why: &str| format!("the signed list {why}"); // not translated: for the log
@@ -109,7 +162,9 @@ fn read(text: &[u8], keys: &[Vec<u8>]) -> Result<List, String> {
         return Err(bad("is of a kind this Pogue doesn't know"));
     }
     let known = |a: &str| a == ANY || Arch::ALL.iter().any(|x| x.name() == a);
-    l.files.retain(|f| known(&f.arch) && !f.name.is_empty() && github::parse_sha256(&f.sha256).as_deref() == Some(f.sha256.as_str()));
+    let is_sum = |s: &str| github::parse_sha256(s).as_deref() == Some(s);
+    l.files.retain(|f| known(&f.arch) && !f.name.is_empty() && is_sum(&f.sha256));
+    l.files.iter_mut().filter(|f| !is_sum(&f.contents)).for_each(|f| f.contents.clear());
     Ok(l)
 }
 
@@ -174,6 +229,150 @@ fn url() -> String {
         return u;
     }
     URL.into()
+}
+
+/// Which list counts once one came from the internet.
+#[derive(Debug, PartialEq)]
+enum Counts {
+    /// The one that came: it is kept.
+    New,
+    /// The one that is here: it is the same, or newer.
+    Here,
+    /// The one that came, but only while this Pogue runs: it is from before this Pogue, which no release is yet, and nothing
+    /// without the internet is to go by it.
+    ForNow,
+}
+
+fn counts(new: &List, here: Option<&List>, pogue: &str) -> Counts {
+    if here.is_some_and(|h| h.number >= new.number) {
+        Counts::Here
+    } else if too_old(new, here, pogue).is_some() {
+        Counts::ForNow
+    } else {
+        Counts::New
+    }
+}
+
+/// The text that is online; None: the one that is here still.
+fn online(url: &str) -> Result<Option<Vec<u8>>, String> {
+    use std::io::Read;
+    let mut req = github::agent(url).get(url);
+    // (GitHub's ETag for a file is its SHA-256: of the one that is here already it sends nothing)
+    if let Some(sum) = here().and_then(|_| github::sha256_file(&file()).ok()) {
+        req = req.set("If-None-Match", &format!("\"{sum}\""));
+    }
+    let r = req.call().map_err(|e| format!("{url}: {e}"))?; // not translated: only the address and the error
+    if r.status() == 304 {
+        return Ok(None);
+    }
+    let mut text = Vec::new();
+    r.into_reader().take(MOST + 1).read_to_end(&mut text).map_err(|e| format!("{url}: {e}"))?; // not translated: only the address and the error
+    Ok(Some(text))
+}
+
+/// The list that counts, with the internet: the newest there is, fetched when the last time is some minutes ago (`now`: whatever
+/// it is). One that is older than the one here, or isn't signed, leaves the one here as it is; that it can't be asked for is an
+/// error, as with every list of downloads.
+pub fn fresh(now: bool) -> Result<Arc<List>, String> {
+    // (one asks at a time: the others get what came)
+    static LAST: Mutex<Option<(Instant, Arc<List>)>> = Mutex::new(None);
+    crate::arcade::files::online()?;
+    let mut last = LAST.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some((_, l)) = last.as_ref().filter(|l| !now && l.0.elapsed() < FRESH) {
+        return Ok(l.clone());
+    }
+    let url = url();
+    let l = match online(&url)? {
+        Some(text) => came(&text).map_err(|e| format!("{url}: {e}"))?, // not translated: only the address and the error
+        None => here().ok_or_else(|| format!("{url}: it is gone from here"))?, // not translated: only the address and the error
+    };
+    *last = Some((Instant::now(), l.clone()));
+    Ok(l)
+}
+
+/// The list that counts now that this text came from the internet.
+fn came(text: &[u8]) -> Result<Arc<List>, String> {
+    let new = match read(text, &keys()) {
+        Ok(l) => l,
+        Err(e) => {
+            let here = here().ok_or_else(|| e.clone())?;
+            eprintln!("pogue: {e}: the one that is here counts"); // not translated: for the log
+            return Ok(here);
+        }
+    };
+    let _one = util::alone("signed");
+    let here = here();
+    match counts(&new, here.as_deref(), crate::selfinstall::version()) {
+        Counts::Here => Ok(here.unwrap_or_else(|| Arc::new(new))),
+        Counts::New => {
+            if let Err(e) = util::write_if_changed(&file(), text) {
+                eprintln!("pogue: {}: {e}", file().display()); // not translated: for the log
+            }
+            Ok(Arc::new(new))
+        }
+        Counts::ForNow => {
+            eprintln!("pogue: the signed list is older than this Pogue: it isn't kept"); // not translated: for the log
+            Ok(Arc::new(new))
+        }
+    }
+}
+
+/// A list of downloads as it is online: the signed list's where that counts, else the file at this address. None: there is none.
+pub fn list(url: &str) -> Result<Option<String>, String> {
+    if !rules() {
+        return github::fetch_text_if_there(url);
+    }
+    let text = fresh(false)?.list(url).map(str::to_string);
+    if text.is_none() {
+        eprintln!("pogue: {}: the signed list has no such list", name_of(url)); // not translated: for the log
+    }
+    Ok(text)
+}
+
+/// What the list says of a release's file for this computer.
+pub enum Named {
+    /// No list counts: the release's own word is taken.
+    NoList,
+    /// It isn't in it (the log says so): it is no release yet.
+    No,
+    /// The checksum it has to have, and that of what is in it (empty: nobody says).
+    Is { sha256: String, contents: String },
+}
+
+impl Named {
+    pub fn of(name: &str, tag: &str) -> Result<Named, String> {
+        if !rules() {
+            return Ok(Named::NoList);
+        }
+        Ok(match fresh(false)?.file(name, version_of(name, tag)) {
+            Some(f) => Named::Is { sha256: f.sha256.clone(), contents: f.contents.clone() },
+            None => {
+                eprintln!("pogue: {name} {tag}: the signed list doesn't name it"); // not translated: for the log
+                Named::No
+            }
+        })
+    }
+}
+
+/// A repository's newest release that counts. `r`: the newest that GitHub has. With a list that is `r` once the list names its
+/// file for this computer; until then the newest one before it that the list names and GitHub has, and no pre-release for those
+/// who didn't ask for them. None: there is none.
+pub fn release(repo: &str, name: &str, r: github::Release) -> Result<Option<github::Release>, String> {
+    if !rules() {
+        return Ok(Some(r));
+    }
+    let l = fresh(false)?;
+    if l.file(name, version_of(name, &r.tag_name)).is_some() {
+        return Ok(Some(r));
+    }
+    eprintln!("pogue: {name} {}: the signed list doesn't name it yet", r.tag_name); // not translated: for the log
+    let pre = crate::settings::Settings::load().prereleases;
+    for tag in l.before(name, &r.tag_name, Arch::HERE) {
+        if let Some(older) = github::release(repo, &tag)?.filter(|o| !o.draft && (pre || !o.prerelease)) {
+            return Ok(Some(older));
+        }
+    }
+    Ok(None)
 }
 
 /// The lists of downloads in it put where Pogue looks for each: those that aren't here, or were got before it was made.
@@ -297,17 +496,85 @@ pub mod tests {
         }
         std::fs::write(d.join("pogue"), "a program").unwrap();
         std::fs::write(d.join("downloads_x.txt"), "runtime v1 ā 0\n").unwrap();
-        run(script, &["one.pem", "first", "--file", "pogue", "1.0.0", "x86_64", "pogue", "--list", "downloads_x.txt"]);
+        std::fs::write(d.join("wine.tar"), "a runner").unwrap();
+        run("xz", &["-k", "wine.tar"]);
+        run(script, &["one.pem", "first", "--file", "pogue", "1.0.0", "x86_64", "pogue", "--file", "wine-pogue", "12.0-pogue1", "x86_64", "wine.tar.xz", "--list", "downloads_x.txt"]);
         run(script, &["one.pem", "second", "--key2", "two.pem", "--before", "first", "--file", "pogue", "1.0.1", "x86_64", "pogue"]);
         let public = |k: &str| vec![unhex(&run(script, &["--public", k])).unwrap()];
         let of = |f: &str, k: &str| read(&std::fs::read(d.join(f)).unwrap(), &public(k));
         let first = of("first", "one.pem").unwrap();
-        assert!(first.files[0].size == 9 && first.lists["downloads_x.txt"] == "runtime v1 ā 0\n" && of("first", "two.pem").is_err());
+        let [wine, pogue] = &first.files[..] else { panic!("{:?}", first.files) };
+        assert!(pogue.size == 9 && pogue.contents.is_empty() && first.lists["downloads_x.txt"] == "runtime v1 ā 0\n" && of("first", "two.pem").is_err());
+        // (of a packed file it says what is in it, and goes on saying so)
+        assert!(wine.sha256 == github::sha256_file(&d.join("wine.tar.xz")).unwrap() && wine.contents == github::sha256_of(b"a runner"));
         for k in ["one.pem", "two.pem"] {
             let second = of("second", k).unwrap();
-            assert!(second.number > first.number && second.files.iter().map(|f| f.version.as_str()).eq(["1.0.1", "1.0.0"]));
+            assert!(second.number > first.number && second.files.iter().map(|f| f.version.as_str()).eq(["12.0-pogue1", "1.0.1", "1.0.0"]));
+            assert_eq!(second.files[0], *wine);
         }
         std::fs::remove_dir_all(&d).unwrap();
+    }
+
+    /// A list of downloads is the one of that name in it, wherever its address is; one that isn't in it is none.
+    #[test]
+    fn a_list_of_downloads_out_of_it() {
+        let k = key();
+        let body = serde_json::json!({"format": 1, "number": 1, "lists": {"downloads.txt": "wine", "downloads_psp.txt": "psp", KNOWN: "{}"}}).to_string();
+        let l = read(&sign(&[&k], &body), &[k.public_key().as_ref().to_vec()]).unwrap();
+        assert_eq!(l.list("https://raw.githubusercontent.com/geoffwoollams/pogue-data/main/downloads.txt"), Some("wine"));
+        assert_eq!(l.list("https://raw.githubusercontent.com/geoffwoollams/wine-pogue/main/downloads.txt"), Some("wine"));
+        assert_eq!(l.list("https://raw.githubusercontent.com/geoffwoollams/ppsspp-pogue/main/downloads_psp.txt?h=1"), Some("psp"));
+        assert_eq!(l.list(crate::knownapps::URL), Some("{}"));
+        assert_eq!(l.list("https://raw.githubusercontent.com/geoffwoollams/ps2-pogue/main/downloads_ps2.txt"), None);
+        assert!(l.list("").is_none() && l.list("downloads_psp.txt/").is_none());
+    }
+
+    /// A release counts by its tag: the version it names, for this kind of computer, with the checksum it says.
+    #[test]
+    fn a_release_is_what_it_names() {
+        let k = key();
+        let f = |name: &str, version: &str, arch: &str, c: &str| serde_json::json!({"name": name, "version": version, "arch": arch, "sha256": c.repeat(64), "size": 1});
+        let mut packed = f("wine-pogue", "12.0-pogue3", "x86_64", "a");
+        packed["contents"] = "b".repeat(64).into();
+        let mut odd = f("wine-pogue", "12.0-pogue2", "x86_64", "c");
+        odd["contents"] = "../x".into();
+        let body = serde_json::json!({"format": 1, "number": 1, "files": [packed, odd, f("wine-pogue", "12.0-rc1-pogue1", "x86_64", "d"), f("wine-pogue", "12.0-pogue4", "aarch64", "e"),
+            f("pogue", "1.0.0", "x86_64", "f"), f("pogue", "1.0.0-rc2", "x86_64", "0"), f("pogue", "0.9.9", "x86_64", "1"), f("pogue", "1.0.1", "aarch64", "2")]}).to_string();
+        let l = read(&sign(&[&k], &body), &[k.public_key().as_ref().to_vec()]).unwrap();
+        let of = |name: &str, tag: &str, arch| l.file_for(name, version_of(name, tag), arch).map(|f| (f.sha256[..1].to_string(), f.contents.clone()));
+        // named, with what is in it, or with nobody's word on that
+        assert_eq!(of("wine-pogue", "12.0-pogue3", Arch::X86_64), Some(("a".into(), "b".repeat(64))));
+        assert_eq!(of("wine-pogue", "12.0-pogue2", Arch::X86_64), Some(("c".into(), String::new())));
+        assert_eq!(of("pogue", "v1.0.0", Arch::X86_64), Some(("f".into(), String::new())));
+        // not named: another version, another computer's, a tag that only looks like it
+        for (name, tag, arch) in [("wine-pogue", "12.0-pogue4", Arch::X86_64), ("wine-pogue", "12.0-pogue5", Arch::X86_64), ("wine-pogue", "v12.0-pogue3", Arch::X86_64),
+                                  ("pogue", "v1.0.1", Arch::X86_64), ("pogue", "12.0-pogue3", Arch::X86_64), ("wine-pogue", "12.0-pogue3", Arch::Aarch64), ("pogue-manager", "v1.0.0", Arch::X86_64)] {
+            assert_eq!(of(name, tag, arch), None, "{name} {tag}");
+        }
+        // named with another checksum than the file that came has
+        assert_ne!(of("pogue", "v1.0.0", Arch::X86_64).unwrap().0, github::sha256_of(b"another Pogue")[..1]);
+        // until the newest is in it, the newest before it that is: by tag, and never one after it
+        assert_eq!(l.before("wine-pogue", "12.0-pogue4", Arch::X86_64), ["12.0-pogue3", "12.0-pogue2", "12.0-rc1-pogue1"]);
+        assert_eq!(l.before("wine-pogue", "12.0-pogue3", Arch::X86_64), ["12.0-pogue2", "12.0-rc1-pogue1"]);
+        assert_eq!(l.before("pogue", "v1.0.1", Arch::X86_64), ["v1.0.0", "v1.0.0-rc2", "v0.9.9"]);
+        assert_eq!(l.before("pogue", "v1.0.0-rc2", Arch::X86_64), ["v0.9.9"]);
+        assert!(l.before("pogue", "v0.9.9", Arch::X86_64).is_empty() && l.before("wine-pogue", "12.0-pogue9", Arch::Aarch64) == ["12.0-pogue4"]);
+    }
+
+    /// With the internet too, an older list doesn't take the place of a newer one that is here.
+    #[test]
+    fn online_the_newest_counts() {
+        let k = key();
+        let of = |n, v: &str| read(&sign(&[&k], &body(n, v)), &[k.public_key().as_ref().to_vec()]).unwrap();
+        let (old, new) = (of(5, "1.0.0"), of(6, "1.0.0"));
+        assert_eq!(counts(&old, Some(&new), "1.0.0"), Counts::Here);
+        assert_eq!(counts(&new, Some(&new), "1.0.0"), Counts::Here);
+        assert_eq!(counts(&new, Some(&old), "1.0.0"), Counts::New);
+        assert_eq!(counts(&old, None, "1.0.0"), Counts::New);
+        // from before this Pogue (the newest in it is the ARM one, 99): it says what is online, and is kept by nobody
+        assert_eq!(counts(&new, None, "99.1"), Counts::ForNow);
+        assert_eq!(counts(&new, Some(&old), "99.1"), Counts::ForNow);
+        assert_eq!(counts(&old, Some(&new), "99.1"), Counts::Here);
     }
 
     #[test]

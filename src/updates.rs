@@ -4,7 +4,7 @@
 use crate::jobs::{JobState, Jobs};
 use crate::runtime::{self, Runtime};
 use crate::settings::Settings;
-use crate::{github, paths, selfinstall, util};
+use crate::{paths, selfinstall, util};
 use eframe::egui;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
@@ -36,7 +36,7 @@ pub fn before_run(settings: &Settings, rt: &Runtime, title: &str) -> bool {
             self_rel = selfinstall::check_update().ok().flatten();
         }
         if !crate::paths::DEV && runtime::custom_dir(settings).is_none() && (settings.auto_update_runtime || !rt.installed()) {
-            if let Ok(r) = github::newest_release(runtime::REPO) {
+            if let Ok(r) = runtime::newest_release() {
                 if runtime::outdated(&r) {
                     rt_rel = Some(r);
                 }

@@ -116,7 +116,11 @@ fn released() -> Option<String> {
     }
     let here = crate::arch::Arch::HERE.name();
     let known = signed::here().and_then(|l| l.files.iter().find(|f| f.name == "pogue" && f.version == version && f.arch == here).map(|f| f.sha256.clone()));
+    // (where the list counts, a release's own word on it doesn't)
     known.or_else(|| {
+        if signed::rules() {
+            return None;
+        }
         let r = github::release(selfinstall::REPO, &format!("v{version}")).ok()??;
         let sum = r.asset(&format!("{}.sha256", selfinstall::ASSET))?;
         github::parse_sha256(&github::fetch_text(&sum.browser_download_url).ok()?)

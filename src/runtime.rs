@@ -18,7 +18,9 @@
 //! and apps/ are used straight from the checkout.
 use crate::arch::Arch;
 use crate::downloads::newer::Update;
+use crate::downloads::Inside;
 use crate::jobs::Ctx;
+use crate::net::signed::{self, Named};
 use crate::netlimit::Net;
 use crate::settings::Settings;
 use crate::{github, paths, util};
@@ -541,6 +543,30 @@ pub fn outdated(rel: &github::Release) -> bool {
     Installed::now().outdated(rel, Arch::HERE)
 }
 
+/// The newest release of wine-pogue that counts: with a signed list, the newest one that it names. One that isn't in it is as
+/// one with nothing to download.
+pub fn newest_release() -> Result<github::Release, String> {
+    let r = github::newest_release(REPO)?;
+    let none = github::Release { assets: Vec::new(), ..r.clone() };
+    Ok(signed::release(REPO, "wine-pogue", r)?.unwrap_or(none))
+}
+
+/// What a release's archive has to be, and who says what is in it: the signed list where one counts (the release only says where
+/// the file is then), else the release's own checksum file.
+fn sums_of(rel: &github::Release, name: &str) -> Result<(String, Inside), String> {
+    let tag = &rel.tag_name;
+    match Named::of("wine-pogue", tag)? {
+        // (without its word on what is in the file no delta makes that: all of it is downloaded)
+        Named::Is { sha256, contents } => Ok((sha256, if contents.is_empty() { Inside::Unknown } else { Inside::Listed(contents) })),
+        Named::No => Err(t!("wine-{tag} has no checksum for {file}", tag, file = "wine-pogue")),
+        Named::NoList => {
+            let sum = rel.asset(&format!("{name}.sha256")).ok_or_else(|| t!("wine-{tag} has no checksum for {file}", tag, file = "wine-pogue"))?;
+            let expected = github::parse_sha256(&github::fetch_text(&sum.browser_download_url)?).ok_or_else(|| t!("the runner's checksum file is unreadable").to_string())?;
+            Ok((expected, Inside::Release))
+        }
+    }
+}
+
 /// Download, check and unpack `rel`'s runner into its folder, replacing the one there (and the types older Pogues
 /// installed). Waits for running games first when there is one to replace.
 pub fn install(ctx: &Ctx, rel: &github::Release) -> Result<String, String> {
@@ -583,14 +609,13 @@ fn put_release(ctx: &Ctx, rel: &github::Release, background: bool) -> Result<boo
     }
     let name = asset_in(rel, Arch::HERE).ok_or_else(|| t!("wine-{tag} has nothing Pogue can download", tag))?;
     let asset = rel.asset(name).ok_or_else(|| t!("wine-{tag} has nothing Pogue can download", tag))?;
-    let sum = rel.asset(&format!("{name}.sha256")).ok_or_else(|| t!("wine-{tag} has no checksum for {file}", tag, file = "wine-pogue"))?;
-    let expected = github::parse_sha256(&github::fetch_text(&sum.browser_download_url)?).ok_or_else(|| t!("the runner's checksum file is unreadable").to_string())?;
+    let (expected, inside) = sums_of(rel, name)?;
     let cache = paths::gui_cache();
     // named for this process: another copy of Pogue (a launcher's game start) may be downloading it too
     let download_dir = cache.join(format!("runner-download.{}", std::process::id()));
     let archive = download_dir.join("wine-pogue.tar.xz"); // the Updating popup's output shows it
     ctx.step(t!("Downloading {name}", name = format!("wine-{tag}")));
-    let e = crate::downloads::Entry { name: "wine-pogue".into(), version: tag.clone(), sha256: expected.clone(), sources: vec![asset.browser_download_url.clone()], inside: crate::downloads::Inside::Release };
+    let e = crate::downloads::Entry { name: "wine-pogue".into(), version: tag.clone(), sha256: expected.clone(), sources: vec![asset.browser_download_url.clone()], inside };
     let (stop, fetched) = (|| ctx.cancelled(), paths::fetched());
     let mut got = Update::look(&stop, "wine-pogue", &e, &fetched, asset.size, Vec::new())
         .fetch(&stop, &|l| ctx.line(l), false, &mut |n, of| ctx.progress(Some((n as f32 / of as f32).min(1.0))))?;
@@ -636,10 +661,21 @@ pub struct Published {
 
 /// What wine-pogue publishes under this tag; None: nothing.
 pub fn published(tag: &str) -> Result<Option<Published>, String> {
+    // (with a signed list the file is what that says, or nothing)
+    let signed = match Named::of("wine-pogue", tag)? {
+        Named::Is { sha256, .. } => Some(sha256),
+        Named::No => return Ok(None),
+        Named::NoList => None,
+    };
     let Some(rel) = github::release(REPO, tag)? else { return Ok(None) };
     let Some((name, asset)) = asset_in(&rel, Arch::HERE).and_then(|n| Some((n, rel.asset(n)?))) else { return Ok(None) };
-    let Some(sum) = rel.asset(&format!("{name}.sha256")) else { return Ok(None) };
-    let sha256 = github::parse_sha256(&github::fetch_text(&sum.browser_download_url)?);
+    let sha256 = match signed {
+        Some(s) => Some(s),
+        None => {
+            let Some(sum) = rel.asset(&format!("{name}.sha256")) else { return Ok(None) };
+            github::parse_sha256(&github::fetch_text(&sum.browser_download_url)?)
+        }
+    };
     Ok(sha256.map(|sha256| Published { url: asset.browser_download_url.clone(), sha256, size: asset.size }))
 }
 
@@ -1117,7 +1153,7 @@ mod tests {
     }
 
     fn release(tag: &str, assets: &[&str]) -> github::Release {
-        github::Release { tag_name: tag.into(), body: None, draft: false,
+        github::Release { tag_name: tag.into(), body: None, draft: false, prerelease: false,
                           assets: assets.iter().map(|a| github::Asset { name: a.to_string(), browser_download_url: String::new(), size: 0 }).collect() }
     }
     /// A release as wine-pogue publishes them.

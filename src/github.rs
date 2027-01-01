@@ -23,6 +23,8 @@ pub struct Release {
     pub assets: Vec<Asset>,
     #[serde(default)]
     pub draft: bool,
+    #[serde(default)]
+    pub prerelease: bool,
 }
 
 impl Release {

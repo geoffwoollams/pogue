@@ -134,7 +134,7 @@ pub fn find(settings: &crate::settings::Settings) -> Result<Found, String> {
         found.pogue = crate::selfinstall::check_update()?.filter(|r| settings.skipped_self_version.as_deref() != Some(r.tag_name.as_str()));
     }
     if crate::runtime::custom_dir(settings).is_none() {
-        found.wine = Some(crate::github::newest_release(crate::runtime::REPO)?).filter(crate::runtime::outdated);
+        found.wine = Some(crate::runtime::newest_release()?).filter(crate::runtime::outdated);
     }
     found.android = crate::android::installed() && crate::android::outdated().unwrap_or(false);
     found.consoles = Console::ALL.into_iter().filter(|c| c.installed() && c.outdated().unwrap_or(false)).collect();

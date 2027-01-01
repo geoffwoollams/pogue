@@ -48,7 +48,7 @@ pub fn look() -> Result<Option<Release>, String> {
     let new = version_of(&r.file)?;
     let asset = |name: String| Asset { name, browser_download_url: r.file.display().to_string(), size: 0 };
     let assets = vec![asset(selfinstall::ASSET.into()), asset(format!("{}.sha256", selfinstall::ASSET))];
-    Ok(crate::github::newer(&new, &r.version).then(|| Release { tag_name: format!("v{new}"), body: Some("An update that is tried out.".into()), assets, draft: false }))
+    Ok(crate::github::newer(&new, &r.version).then(|| Release { tag_name: format!("v{new}"), body: Some("An update that is tried out.".into()), assets, draft: false, prerelease: false }))
 }
 
 /// "Download" it: the file is copied, and has to be a PogueDev still.

@@ -485,7 +485,7 @@ fn pins(testing_the_list: bool) -> String {
         _ => {}
     }
     let kept = paths::gui_cache().join(PINS_FILE);
-    match github::fetch_text_if_there(test.as_deref().unwrap_or(PINS_URL)) {
+    match test.as_deref().map_or_else(|| crate::net::signed::list(PINS_URL), github::fetch_text_if_there) {
         Ok(text) => {
             let text = text.unwrap_or_default();
             let _ = std::fs::create_dir_all(paths::gui_cache()).and_then(|()| crate::util::write_atomic(&kept, text.as_bytes()));
@@ -514,7 +514,7 @@ impl Console {
             },
             // (the owner's desk leaves it, in arcade mode)
             None if crate::arcade::files::from() => std::fs::read_to_string(self.cache().join(self.list_file())).ok(),
-            _ => match github::fetch_text_if_there(at.as_deref().unwrap_or(self.runner().list_url())) {
+            _ => match at.as_deref().map_or_else(|| crate::net::signed::list(self.runner().list_url()), github::fetch_text_if_there) {
                 // (a build from this computer needs no list)
                 Err(_) if crate::paths::DEV => std::fs::read_to_string(self.cache().join(self.list_file())).ok(),
                 r => r?,

@@ -235,7 +235,8 @@ pub fn online_list() -> Result<Vec<Entry>, String> {
     let text = match &at {
         Some(p) if !p.contains("://") => Some(std::fs::read_to_string(p).map_err(|e| format!("{p}: {e}"))?),
         None if crate::arcade::files::from() => None,
-        _ => github::fetch_text_if_there(at.as_deref().unwrap_or(LIST_URL))?,
+        Some(u) => github::fetch_text_if_there(u)?,
+        None => crate::net::signed::list(LIST_URL)?,
     };
     let Some((text, list)) = text.map(|t| (read_list(&t), t)).map(|(l, t)| (t, l)).filter(|(_, l)| !l.is_empty()) else { return Ok(list_here()) };
     let _ = std::fs::create_dir_all(cache()).and_then(|()| util::write_atomic(&cache().join(LIST_FILE), text.as_bytes()));

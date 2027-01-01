@@ -1055,6 +1055,10 @@ impl Gui {
         self.ready.available = Default::default();
         *checks.lock().unwrap() = Checks { looks_for_pogue: gui, began: true, ..Default::default() };
         std::thread::spawn(move || {
+            // (whoever asks gets the signed list as it is now)
+            if asked && crate::net::signed::rules() {
+                let _ = crate::net::signed::fresh(true);
+            }
             // (first: nothing else is updated before a new Pogue is in place)
             if gui {
                 let r = selfinstall::check_update();
@@ -1062,7 +1066,7 @@ impl Gui {
                 wake();
             }
             if managed {
-                let r = crate::github::newest_release(runtime::REPO);
+                let r = runtime::newest_release();
                 checks.lock().unwrap().runtime = Some(r);
                 wake();
             }

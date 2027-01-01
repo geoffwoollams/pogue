@@ -14,6 +14,7 @@ use crate::jobs::Ctx;
 use crate::runtime::{self, Runtime, RunnerKind};
 use crate::setup::DOSBOX_SIZE;
 use crate::wingames::GameKind;
+use super::signed;
 use crate::{given, github, knownapps, ps2, runners, setup, util};
 use std::collections::BTreeSet;
 use std::ffi::OsStr;
@@ -1164,7 +1165,9 @@ fn wine_list_for(pogue: &str, online: bool) -> Vec<Entry> {
     if online && !(fresh && !read().is_empty()) {
         let own = std::env::var("WINE_POGUE_DOWNLOADS_URL").ok().filter(|u| !u.is_empty());
         let urls: Vec<&str> = own.as_deref().map_or(LIST_URLS.to_vec(), |u| vec![u]);
-        if let Some(text) = urls.iter().find_map(|u| github::fetch_text(u).ok()).filter(|t| !downloads::parse(t, "999", false).is_empty()) {
+        // (both are the same list, and the signed one has it once)
+        let text = if own.is_none() && signed::rules() { signed::list(LIST_URLS[0]).ok().flatten() } else { urls.iter().find_map(|u| github::fetch_text(u).ok()) };
+        if let Some(text) = text.filter(|t| !downloads::parse(t, "999", false).is_empty()) {
             let _ = std::fs::create_dir_all(at.parent().unwrap_or(Path::new("/"))).and_then(|()| util::write_atomic(&at, text.as_bytes()));
         }
     }
