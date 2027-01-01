@@ -209,6 +209,8 @@ pub trait Runner: Sync {
     fn stop_wait(&self) -> Duration {
         Duration::from_secs(15)
     }
+    /// Say which of a game's patches are Pogue's own rather than from elsewhere.
+    fn mark_own(&self, _: Console, _: &Known, _: &mut [Patch]) {}
     /// Some of its patches count by themselves.
     fn has_fixes(&self) -> bool {
         false
@@ -451,13 +453,55 @@ impl Console {
 
 // ---------------------------------------------------------------------------------------------------------- downloading
 
+/// The versions of the game patches that pogue-data names, over those in the runners' own lists: newer ones need no
+/// release of a runner or of Pogue. Lines as in downloads.rs, each name after its console's ("xbox360/patches").
+pub const PINS_FILE: &str = "downloads_patches.txt";
+const PINS_URL: &str = "https://raw.githubusercontent.com/geoffwoollams/pogue-data/main/downloads_patches.txt";
+const PINS_VAR: &str = "POGUE_TEST_PATCHES_LIST";
+
+/// A console's list with what `pins` has for it after it, where the last line of a name is the one that counts. Only patches:
+/// the programs stay their runner's.
+fn with_pins(mut list: String, pins: &str, console: &str) -> String {
+    for line in pins.lines().map(str::trim) {
+        let Some(line) = line.strip_prefix(console).and_then(|l| l.strip_prefix('/')) else { continue };
+        if line.split_whitespace().next().is_some_and(|name| name.ends_with("patches")) {
+            if !list.ends_with('\n') {
+                list.push('\n');
+            }
+            list.push_str(line);
+            list.push('\n');
+        }
+    }
+    list
+}
+
+/// The pins as they are online, or as last seen when they can't be asked for: else older patches would take the place of
+/// newer ones. A test of a runner's list gets none, unless it names its own.
+fn pins(testing_the_list: bool) -> String {
+    let test = std::env::var(PINS_VAR).ok().filter(|v| !v.is_empty());
+    match &test {
+        Some(p) if !p.contains("://") => return std::fs::read_to_string(p).unwrap_or_default(),
+        None if testing_the_list => return String::new(),
+        _ => {}
+    }
+    let kept = paths::gui_cache().join(PINS_FILE);
+    match github::fetch_text_if_there(test.as_deref().unwrap_or(PINS_URL)) {
+        Ok(text) => {
+            let text = text.unwrap_or_default();
+            let _ = std::fs::create_dir_all(paths::gui_cache()).and_then(|()| crate::util::write_atomic(&kept, text.as_bytes()));
+            text
+        }
+        Err(_) => std::fs::read_to_string(kept).unwrap_or_default(),
+    }
+}
+
 impl Console {
     fn test_list(self) -> Option<String> {
         std::env::var(self.runner().list_var()).ok().filter(|v| !v.is_empty())
     }
 
     fn read_list(self, text: &str) -> Vec<Entry> {
-        parse(text, crate::selfinstall::version(), self.test_list().is_some())
+        parse(text, crate::selfinstall::version(), self.test_list().is_some() || std::env::var_os(PINS_VAR).is_some())
     }
 
     /// The list as it is online now; None when there is none, or it has no program in it for this Pogue.
@@ -475,6 +519,11 @@ impl Console {
                 Err(_) if crate::paths::DEV => std::fs::read_to_string(self.cache().join(self.list_file())).ok(),
                 r => r?,
             },
+        };
+        // (one that an arcade's desk left has them already)
+        let text = match text {
+            Some(t) if !crate::arcade::files::from() && self.runner().parts().iter().any(|p| p.name.ends_with("patches")) => Some(with_pins(t, &pins(at.is_some()), self.source().key())),
+            t => t,
         };
         let list = text.as_ref().map(|t| self.read_list(t));
         #[cfg(feature = "dev")]
@@ -1545,6 +1594,9 @@ pub struct Patch {
     pub clashes: Vec<String>,
     /// What can be chosen in it.
     pub values: Vec<PatchValue>,
+    /// One of Pogue's own (`Runner::mark_own`).
+    #[serde(skip)]
+    pub own: bool,
 }
 
 /// A number in a patch that the player can change, or choose from a few.
@@ -1901,6 +1953,7 @@ impl Console {
         for p in all.iter_mut().filter(|p| self == Console::Ps2 && p.kind == "widescreen" && p.group.is_empty()) {
             p.group = p.kind.clone();
         }
+        self.runner().mark_own(self, k, &mut all);
         Some(all)
     }
 }
@@ -2133,9 +2186,11 @@ pub fn run(c: Console, g: &Game) -> play::Outcome {
     }
     let (log, file) = play::new_log(&key);
     let mut cmd = c.command();
-    if let Some(data) = own {
+    if let Some(data) = &own {
         cmd.env(c.runner().data_var(), data);
     }
+    // (the data folder this run has: its runner writes its log there)
+    let data = own.unwrap_or_else(|| c.data());
     let fullscreen = std::env::var(play::FULLSCREEN_VAR).as_deref() == Ok("1") && !controllers::windowed();
     options.windowed |= controllers::windowed();
     let given = controllers::given();
@@ -2158,6 +2213,7 @@ pub fn run(c: Console, g: &Game) -> play::Outcome {
         Some((a, b)) => { cmd.stdout(a).stderr(b); }
         None => { cmd.stdout(Stdio::null()).stderr(Stdio::null()); }
     }
+    let since = std::time::SystemTime::now();
     let mut child = match netlimit::spawn(cmd, net) {
         Ok(c) => c,
         Err(e) => return session.failed(127, netlimit::why(net, &e, || t!("couldn't start {command}: {error}", command = c.binary().display(), error = e)), Some(log)),
@@ -2199,6 +2255,7 @@ pub fn run(c: Console, g: &Game) -> play::Outcome {
     };
     let stopped = stopping.is_some();
     let wrote = play::read_log(&log).unwrap_or_default();
+    play::keep_runner_log(&data, &log, since);
     c.runner().played(c, g.native_id(), &wrote);
     session.game_exited();
     if crate::arcade::visitor().is_none() {
@@ -2367,6 +2424,14 @@ mod tests {
         o.turn(&fix, true);
         o.turn(&cheat, false);
         assert_eq!(o, Options::default());
+    }
+
+    #[test]
+    fn pogue_data_pins_the_patches_and_nothing_else() {
+        let list = "runtime 1 aa 0 https://a\npatches old bb 0 https://b";
+        let pins = "# comment\nxbox360/patches new cc 0 https://c\nxbox360/runtime 2 dd 0 https://d\nps2/patches other ee 0 https://e\n";
+        assert_eq!(with_pins(list.into(), pins, "xbox360"), format!("{list}\npatches new cc 0 https://c\n"));
+        assert_eq!(with_pins(list.into(), pins, "xbox"), list);
     }
 
     #[test]

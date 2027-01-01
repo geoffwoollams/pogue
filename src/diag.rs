@@ -560,7 +560,7 @@ pub fn game(app: &App) -> Value {
             if let Some(c) = crate::consoles::Console::of(g.source) {
                 v["runner"] = json!({ "kind": c.runner().program(), "version": c.version() });
                 let o = crate::consoles::Options::load(c, g.native_id());
-                v["settings"] = json!({ "windowed": o.windowed, "patches": o.patches, "set": c.runner().settings(&c.in_force(&o, c.setting_size(&settings), None)) });
+                v["settings"] = console_settings(c, g.native_id(), &o, &settings);
             }
             if let Some(d) = &g.dir {
                 v["folder"] = folder(d);
@@ -568,6 +568,20 @@ pub fn game(app: &App) -> Value {
         }
     }
     v
+}
+
+/// A console game's settings, as reports carry them: the switches, patches and settings in force, everything chosen for
+/// the game (`options`) and what the list of known games says of its patches.
+fn console_settings(c: crate::consoles::Console, id: &str, o: &crate::consoles::Options, s: &crate::settings::Settings) -> Value {
+    // (whatever was typed or read from a file in them)
+    let scrubbed = |v: Value| serde_json::from_str(&scrub(&v.to_string())).unwrap_or(Value::Null);
+    scrubbed(json!({
+        "windowed": o.windowed,
+        "patches": o.patches,
+        "set": c.runner().settings(&c.in_force(o, c.setting_size(s), None)),
+        "options": o,
+        "listed_patches": crate::knownapps::listed_patches(&crate::knownapps::load(), c, id),
+    }))
 }
 
 /// A Store app's settings in Pogue, as reports carry them (environment variables by name only).
@@ -849,6 +863,15 @@ mod tests {
     fn home_and_name_taken_out() {
         let s = "Z:\\home\\alex\\Games\\x.exe /home/alex/.local/share/pogue C:\\users\\alex\\AppData C:\\\\users\\\\alex";
         assert_eq!(scrub_with(s, "/home/alex", "alex"), "Z:~\\Games\\x.exe ~/.local/share/pogue C:\\users\\<user>\\AppData C:\\\\users\\\\<user>");
+    }
+
+    #[test]
+    fn a_console_games_settings_are_all_there() {
+        use crate::consoles::{Console, Options};
+        let o = Options { windowed: true, no_patches: ["Made up".to_string()].into(), resolution: 2, ..Default::default() };
+        let v = console_settings(Console::Xbox360, "made-up", &o, &Default::default());
+        assert!(v["windowed"] == true && v["patches"].is_array() && v["set"].is_array() && v["listed_patches"].is_object());
+        assert_eq!((&v["options"]["resolution"], &v["options"]["no_patches"][0]), (&2.into(), &"Made up".into()));
     }
 
     #[test]

@@ -4,13 +4,29 @@
 //! `downloads_xenia.txt` in xenia-pogue's repository lists the program and `patches`: the game patches xenia's community
 //! keeps (a higher frame rate, no motion blur ...), from their own repository. `pogue-patches` are Pogue's own, from pogue-data: in a
 //! folder of their own, since the other is replaced as a whole.
-use crate::consoles::{detect, extras, last_line, title_key, Console, Extra, Known, Options, Part, Runner, RUNTIME};
-use std::collections::BTreeMap;
+use crate::consoles::{detect, extras, last_line, title_key, Console, Extra, Known, Options, Part, Patch, Runner, RUNTIME};
+use std::collections::{BTreeMap, BTreeSet};
 use std::ffi::OsString;
 use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
 
 pub struct XeniaPogue;
+
+/// The names of the patches in a folder's files for this edition of this game.
+fn patch_names(folder: &Path, title_id: &str, hash: &str) -> BTreeSet<String> {
+    let mut names = BTreeSet::new();
+    let of_title = |f: &std::fs::DirEntry| f.file_name().to_string_lossy().to_ascii_uppercase().starts_with(&title_id.to_ascii_uppercase());
+    for file in std::fs::read_dir(folder).into_iter().flatten().flatten().filter(of_title) {
+        let text = std::fs::read_to_string(file.path()).unwrap_or_default();
+        // what is before the first patch says which editions it is for: one checksum or a list of them
+        let (head, patches) = text.split_once("[[patch]]").unwrap_or((&text, ""));
+        let hashes: String = head.lines().filter(|l| !l.trim_start().starts_with('#')).map(|l| l.split('#').next().unwrap_or_default()).collect();
+        if !hash.is_empty() && hashes.to_ascii_uppercase().contains(&format!("\"{}\"", hash.to_ascii_uppercase())) {
+            names.extend(patches.lines().filter_map(|l| l.trim().strip_prefix("name")?.trim_start().strip_prefix('=')?.trim().strip_prefix('"')?.split_once('"').map(|n| n.0.to_string())));
+        }
+    }
+    names
+}
 
 /// Where what no player owns is, and in a game's folder there its extra content and its updates.
 const EVERYBODYS: &str = "content/0000000000000000";
@@ -99,6 +115,15 @@ impl Runner for XeniaPogue {
     }
     fn resolutions(&self) -> &'static [(u8, &'static str)] {
         &[(0, n!("Automatic")), (1, n!("Console's own, 720p (fastest)")), (2, "2x (1440p)"), (3, "3x (2160p)")]
+    }
+
+    fn mark_own(&self, c: Console, k: &Known, patches: &mut [Patch]) {
+        let named = |folder: &str| patch_names(&c.data().join(folder), &k.title_id, &k.hash);
+        // (of two with one name, xenia-pogue lists the community's)
+        let (own, theirs) = (named("pogue-patches"), named("patches"));
+        for p in patches {
+            p.own = own.contains(&p.name) && !theirs.contains(&p.name);
+        }
     }
 
     fn patches_of(&self, k: &Known) -> Option<Vec<OsString>> {

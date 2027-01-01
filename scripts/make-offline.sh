@@ -313,6 +313,8 @@ runner_downloads() { # <folder in the payload> <list> <checkout> <repository> [o
     else
         curl -fsSL "https://raw.githubusercontent.com/$4/main/$2" -o "$list" || [ -n "${5:-}" ] || die "couldn't fetch $2"
     fi
+    # pogue-data's versions of the game patches count over the list's own, as in src/consoles.rs
+    [ -f "$WORK/downloads_patches.txt" ] && { echo; sed -n "s#^$1/\([^[:space:]]*patches[[:space:]]\)#\1#p" "$WORK/downloads_patches.txt"; } >> "$list"
     # (without its program, the rest of a list is no use)
     if [ -n "${5:-}" ] && ! grep -qsE '^runtime[[:space:]]' "$list"; then
         rm -rf "$dir"
@@ -321,6 +323,8 @@ runner_downloads() { # <folder in the payload> <list> <checkout> <repository> [o
     fi
     while read -r name version s _min urls; do
         case "$name" in ''|\#*|*/arm64) continue ;; esac   # (the installer is for x86-64 computers)
+        # (of a name the last line counts: what an earlier one names isn't needed)
+        [ "$(awk -v n="$name" '$1 == n { s = $3 } END { print s }' "$list")" = "$s" ] || continue
         [[ "$s" =~ ^[0-9a-f]{64}$ ]] || die "$2: $name $version has no checksum"
         read -ra urls <<< "$urls"
         # the checkout's own build of it, under the name its address ends in
@@ -331,6 +335,8 @@ runner_downloads() { # <folder in the payload> <list> <checkout> <repository> [o
     [ "$n" -gt 0 ] || die "$2 lists nothing"
     echo "    $n files"
 }
+curl -fsSL "https://raw.githubusercontent.com/$DL_REPO/main/downloads_patches.txt" -o "$WORK/downloads_patches.txt" ||
+    rm -f "$WORK/downloads_patches.txt"   # (not there yet: the lists' own versions)
 say "What Android games run on (Android, the ARM translators)"
 runner_downloads android downloads_waydroid.txt "$WAYDROID_POGUE_SRC" "$WAYDROID_REPO"
 say "What Xbox 360 games run on (xenia-pogue, the game patches)"

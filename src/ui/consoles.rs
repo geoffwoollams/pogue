@@ -318,23 +318,29 @@ impl Gui {
         if let Some(v) = extras.as_ref().map(|e| &e.patched_versions).filter(|v| !v.is_empty()) {
             ui.dim(tn!(v.len(), "There are patches for version {versions} of this game.", "There are patches for versions {versions} of this game.", versions = v.join(", ")));
         }
-        for (kind, title) in KINDS {
-            let some: Vec<&Patch> = extras.iter().flat_map(|e| &e.patches).filter(|p| p.kind == kind || (kind == "other" && KINDS.iter().all(|k| k.0 != p.kind))).collect();
-            if some.is_empty() {
-                continue;
-            }
-            ui.add_space(4.0);
-            let title = RichText::new(crate::i18n::tr(title)).bold();
-            let about = if kind == "cheat" { t!("They count from the game's next start.") } else { t!("Changes to this game made by its players. They count from its next start.") };
-            let on = some.iter().filter(|p| o.has(p)).count();
-            if some.len() > FOLD {
-                // (one that is on isn't hidden)
-                let group = egui::CollapsingHeader::new(title); // not translated: it is, above
-                group.id_salt(("patches", &id, kind)).default_open(on > 0).show(ui, |ui| changed |= patch_checks(ui, &some, o))
-                    .header_response.on_hover_text(about);
-            } else {
-                ui.label(title).on_hover_text(about);
-                changed |= patch_checks(ui, &some, o);
+        let all: Vec<&Patch> = extras.iter().flat_map(|e| &e.patches).collect();
+        // Xbox 360 games have Pogue's own beside the community's, each under its own heading, Pogue's first
+        let sources: &[(Option<bool>, &str)] = if c == Console::Xbox360 { &[(Some(true), n!("Pogue's patches")), (Some(false), n!("Xenia community patches"))] } else { &[(None, "")] };
+        for &(own, from) in sources {
+            for (kind, title) in KINDS {
+                let some: Vec<&Patch> = all.iter().copied().filter(|p| own.is_none_or(|own| p.own == own) && (p.kind == kind || (kind == "other" && KINDS.iter().all(|k| k.0 != p.kind)))).collect();
+                if some.is_empty() {
+                    continue;
+                }
+                ui.add_space(4.0);
+                // (xenia-pogue doesn't say what its patches are for, so where they are from is their heading)
+                let title = RichText::new(crate::i18n::tr(if kind.is_empty() && !from.is_empty() { from } else { title })).bold();
+                let about = if kind == "cheat" || own == Some(true) { t!("They count from the game's next start.") } else { t!("Changes to this game made by its players. They count from its next start.") };
+                let on = some.iter().filter(|p| o.has(p)).count();
+                if some.len() > FOLD {
+                    // (one that is on isn't hidden)
+                    let group = egui::CollapsingHeader::new(title); // not translated: it is, above
+                    group.id_salt(("patches", &id, own, kind)).default_open(on > 0).show(ui, |ui| changed |= patch_checks(ui, &some, &all, o))
+                        .header_response.on_hover_text(about);
+                } else {
+                    ui.label(title).on_hover_text(about);
+                    changed |= patch_checks(ui, &some, &all, o);
+                }
             }
         }
         let failed = if changed { o.save(c, &id).err() } else { None };
@@ -908,7 +914,7 @@ fn file_name(p: &Path) -> String {
 }
 
 /// A line for each patch, to turn it on or off. Its name and description are its author's, in English.
-fn patch_checks(ui: &mut egui::Ui, patches: &[&Patch], o: &mut Options) -> bool {
+fn patch_checks(ui: &mut egui::Ui, patches: &[&Patch], all: &[&Patch], o: &mut Options) -> bool {
     let mut changed = false;
     for p in patches {
         let mut is_on = o.has(p);
@@ -916,7 +922,7 @@ fn patch_checks(ui: &mut egui::Ui, patches: &[&Patch], o: &mut Options) -> bool 
         let r = if p.description.is_empty() { r } else { r.on_hover_text(&p.description) };
         if r.changed() {
             changed = true;
-            o.choose(p, patches, is_on);
+            o.choose(p, all, is_on);
         }
         if is_on && !p.values.is_empty() {
             ui.indent(("values", &p.name), |ui| for v in &p.values {

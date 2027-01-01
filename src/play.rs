@@ -1006,19 +1006,48 @@ pub fn own_logs() -> PathBuf {
     paths::gui_data().join("logs")
 }
 
-/// A new log file for a game's start, `run-<key>-<time>.log`; the oldest beyond eight are removed.
+/// The copy of a console runner's own log that is kept beside a run's log.
+pub fn runner_log(log: &std::path::Path) -> PathBuf {
+    log.with_extension("runner.txt")
+}
+
+/// More of a runner's log than its head and its tail together isn't kept: they are large with an emulator's in them.
+const RUNNER_LOG_HEAD: usize = 1 << 20;
+const RUNNER_LOG_TAIL: usize = 15 << 20;
+
+/// Keep the `log.txt` the runner wrote in its data folder `data` beside the run's `log`, for reports. Only one written
+/// since the run began (`since`): a runner that ended before it opened its log leaves the last game's there. Nothing is
+/// said when it can't be done.
+pub fn keep_runner_log(data: &std::path::Path, log: &std::path::Path, since: std::time::SystemTime) {
+    let to = runner_log(log);
+    let real = crate::arcade::layer::real(to.clone());
+    let _ = std::fs::remove_file(&real);
+    let own = data.join("log.txt");
+    // (files are stamped by a clock that is a tick or so behind)
+    let since = since - std::time::Duration::from_millis(50);
+    if !open_log(&own).and_then(|f| f.metadata()?.modified()).is_ok_and(|t| t >= since) {
+        return;
+    }
+    let Ok((first, last, _)) = crate::diag::read_ends(&own, RUNNER_LOG_HEAD, RUNNER_LOG_TAIL) else { return };
+    let made = std::fs::OpenOptions::new().write(true).create_new(true).open(real);
+    let _ = made.and_then(|mut f| {
+        f.write_all(&first)?;
+        if let Some(last) = last {
+            f.write_all(b"\n\n[... the middle of the runner's log is left out ...]\n\n")?;
+            f.write_all(&last)?;
+        }
+        keep_open(&to, &f);
+        Ok(())
+    });
+}
+
+/// A new log file for a game's start, `run-<key>-<time>.log`; the oldest beyond eight are removed, with what is kept
+/// beside them.
 pub fn new_log(key: &str) -> (PathBuf, Option<std::fs::File>) {
     let dir = crate::arcade::layer::real(own_logs());
     let _ = std::fs::create_dir_all(&dir);
     let stem = format!("run-{key}-");
-    let mut old: Vec<(std::time::SystemTime, PathBuf)> = std::fs::read_dir(&dir).into_iter().flatten().flatten()
-        .filter(|e| is_log_of(&e.file_name().to_string_lossy(), &stem))
-        .filter_map(|e| Some((e.metadata().ok()?.modified().ok()?, e.path())))
-        .collect();
-    old.sort();
-    while old.len() >= 8 {
-        let _ = std::fs::remove_file(old.remove(0).1);
-    }
+    prune_own_logs(&dir, &stem);
     let name = format!("{stem}{}.log", util::now());
     let p = own_logs().join(&name);
     // appending: Wine's processes and Pogue write to it at once, each at the end, never over each other's lines
@@ -1027,6 +1056,24 @@ pub fn new_log(key: &str) -> (PathBuf, Option<std::fs::File>) {
         keep_open(&p, f);
     }
     (p, f)
+}
+
+/// Make room in `dir` for one more log of the game with this stem: the newest seven stay, each with what is beside it.
+fn prune_own_logs(dir: &std::path::Path, stem: &str) {
+    let mut old: Vec<(std::time::SystemTime, PathBuf)> = std::fs::read_dir(dir).into_iter().flatten().flatten()
+        .filter(|e| {
+            let n = e.file_name().to_string_lossy().to_string();
+            is_log_of(&n, stem) && n.ends_with(".log")
+        })
+        .filter_map(|e| Some((e.metadata().ok()?.modified().ok()?, e.path())))
+        .collect();
+    old.sort();
+    while old.len() >= 8 {
+        let (_, p) = old.remove(0);
+        for f in [runner_log(&p), p.with_extension("crash.txt"), p] {
+            let _ = std::fs::remove_file(f);
+        }
+    }
 }
 
 /// Whether a file is a log of the game with this stem: its time follows at once (not more of another game's id).
@@ -1547,6 +1594,60 @@ pub fn wait_until_idle(ctx: &crate::jobs::Ctx) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_runners_log_is_kept_when_it_is_this_runs() {
+        use std::time::{Duration, SystemTime};
+        let dir = std::env::temp_dir().join(format!("pogue-runner-log-{}", std::process::id()));
+        let data = dir.join("data");
+        std::fs::create_dir_all(&data).unwrap();
+        let log = dir.join("run-xbox360:made-up-1.log");
+        let (kept, own) = (runner_log(&log), data.join("log.txt"));
+        assert_eq!(kept, dir.join("run-xbox360:made-up-1.runner.txt"));
+        let now = SystemTime::now();
+        // none, then the last game's
+        keep_runner_log(&data, &log, now);
+        assert!(!kept.exists());
+        std::fs::write(&own, "the last game's").unwrap();
+        std::fs::File::options().write(true).open(&own).unwrap().set_modified(now - Duration::from_secs(60)).unwrap();
+        keep_runner_log(&data, &log, now);
+        assert!(!kept.exists());
+        std::fs::write(&own, "this game's").unwrap();
+        keep_runner_log(&data, &log, now);
+        assert_eq!(std::fs::read_to_string(&kept).unwrap(), "this game's");
+        // a long one: its first and last parts
+        let mut long = vec![b'm'; 20 << 20];
+        long[..5].copy_from_slice(b"first");
+        let at = long.len() - 4;
+        long[at..].copy_from_slice(b"last");
+        std::fs::write(&own, long).unwrap();
+        keep_runner_log(&data, &log, now);
+        let got = std::fs::read(&kept).unwrap();
+        assert!(got.len() > 16 << 20 && got.len() < (16 << 20) + 100);
+        assert!(got.starts_with(b"first") && got.ends_with(b"last"));
+        assert!(String::from_utf8_lossy(&got).contains("the middle of the runner's log is left out"));
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn old_logs_go_with_what_is_beside_them() {
+        let dir = std::env::temp_dir().join(format!("pogue-prune-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let start = std::time::SystemTime::now() - std::time::Duration::from_secs(1000);
+        for i in 0..10 {
+            for ext in ["log", "runner.txt"] {
+                let f = dir.join(format!("run-ps2:made-up-{i}.{ext}"));
+                std::fs::write(&f, "x").unwrap();
+                std::fs::File::options().write(true).open(&f).unwrap().set_modified(start + std::time::Duration::from_secs(i)).unwrap();
+            }
+        }
+        prune_own_logs(&dir, "run-ps2:made-up-");
+        let mut left: Vec<String> = std::fs::read_dir(&dir).unwrap().flatten().map(|e| e.file_name().to_string_lossy().to_string()).collect();
+        left.sort();
+        let want: Vec<String> = (3..10).flat_map(|i| [format!("run-ps2:made-up-{i}.log"), format!("run-ps2:made-up-{i}.runner.txt")]).collect();
+        assert_eq!(left, want);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
 
     #[test]
     fn a_games_logs_are_its_own() {

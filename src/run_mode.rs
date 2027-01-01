@@ -128,7 +128,9 @@ pub(crate) fn run_other(id: &str, from_gui: bool, view: Option<&crate::open_andr
         if view.is_some_and(|v| v.tell(&t!("{title} didn't run", title = game.title), &what)) {
             return o.exit;
         }
-        show_error(t!("{title} didn't run", title = game.title), what, o.log, o.crash, None);
+        // the report "Submit Crash Report" sends, as for a UWP app
+        let report = o.log.as_ref().map(|l| (as_app.clone(), Runtime::current(&settings).wine_version().unwrap_or_else(|| "?".into()), l.clone()));
+        show_error(t!("{title} didn't run", title = game.title), what, o.log, o.crash, report);
     }
     o.exit
 }
@@ -411,6 +413,8 @@ pub fn show_error(title: String, text: String, log: Option<PathBuf>, crash: Opti
             .with_icon(std::sync::Arc::new(crate::ui::icon_data())),
         ..Default::default()
     };
+    // (arcade mode keeps reports for the owner's desk: none is sent from here, nor offered)
+    let report = report.filter(|_| !crate::arcade::is_on());
     // sent at once when Settings says so: the window then thanks for it instead of offering it
     let auto = report.as_ref().filter(|_| Settings::load().auto_submit_reports)
         .map(|(app, wine, log)| crate::crash_report::submit(app, wine, log));

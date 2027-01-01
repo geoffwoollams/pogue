@@ -360,7 +360,7 @@ msgstr ""
 msgid "Ad servers can't be reached, so the app's ads don't load (as when offline)"
 msgstr ""
 
-#: src/ui/consoles.rs:587
+#: src/ui/consoles.rs:593
 msgid "Add a BIOS…"
 msgstr ""
 
@@ -806,7 +806,7 @@ msgstr ""
 msgid "Arrows or a controller to move, Enter or A to choose, Escape or B to close."
 msgstr ""
 
-#: src/ui/consoles.rs:771
+#: src/ui/consoles.rs:777
 msgid "As evenly as possible. Turned off, they all share one screen: the one Pogue is on, or the main one where the desktop doesn't tell Pogue which that is."
 msgstr ""
 
@@ -826,7 +826,7 @@ msgstr ""
 msgid "As in Settings ({level})"
 msgstr ""
 
-#: src/ui/consoles.rs:876
+#: src/ui/consoles.rs:882
 msgid "As in Settings: {size}"
 msgstr ""
 
@@ -843,7 +843,7 @@ msgstr ""
 msgid "As large as fits"
 msgstr ""
 
-#: src/ui/consoles.rs:595
+#: src/ui/consoles.rs:601
 msgid "As on Japanese consoles. Games made elsewhere may not follow it."
 msgstr ""
 
@@ -912,7 +912,7 @@ msgstr ""
 #: src/ui/windows.rs:1435
 #: src/ui/windows.rs:1521
 #: src/xbox.rs:88
-#: src/xbox360.rs:101
+#: src/xbox360.rs:117
 msgid "Automatic"
 msgstr ""
 
@@ -1052,7 +1052,7 @@ msgstr ""
 #: src/ui/arcade.rs:517
 #: src/ui/arcade.rs:976
 #: src/ui/bundle.rs:130
-#: src/ui/consoles.rs:758
+#: src/ui/consoles.rs:764
 #: src/ui/dialogs.rs:244
 #: src/ui/dialogs.rs:266
 #: src/ui/dialogs.rs:307
@@ -1142,7 +1142,7 @@ msgstr ""
 msgid "Changes that suit it to Pogue, listed before they're made"
 msgstr ""
 
-#: src/ui/consoles.rs:328
+#: src/ui/consoles.rs:333
 msgid "Changes to this game made by its players. They count from its next start."
 msgstr ""
 
@@ -1274,12 +1274,12 @@ msgstr ""
 msgid "Choose icon…"
 msgstr ""
 
-#: src/ui/consoles.rs:523
+#: src/ui/consoles.rs:529
 #: src/ui/sidebar.rs:164
 msgid "Choose its folder…"
 msgstr ""
 
-#: src/ui/consoles.rs:520
+#: src/ui/consoles.rs:526
 msgid "Choose the file…"
 msgstr ""
 
@@ -1343,7 +1343,7 @@ msgstr ""
 msgid "Choose…"
 msgstr ""
 
-#: src/ui/consoles.rs:594
+#: src/ui/consoles.rs:600
 msgid "Circle confirms, and cross goes back"
 msgstr ""
 
@@ -1389,11 +1389,11 @@ msgstr ""
 
 #: src/open_android.rs:328
 #: src/open_android.rs:336
-#: src/run_mode.rs:393
+#: src/run_mode.rs:395
 #: src/ui/account.rs:464
 #: src/ui/activity.rs:30
 #: src/ui/arcade.rs:496
-#: src/ui/consoles.rs:508
+#: src/ui/consoles.rs:514
 #: src/ui/dialogs.rs:325
 #: src/ui/dialogs.rs:536
 #: src/ui/family.rs:362
@@ -1410,7 +1410,7 @@ msgstr ""
 msgid "Close"
 msgstr ""
 
-#: src/run_mode.rs:392
+#: src/run_mode.rs:394
 msgid "Close ({seconds})"
 msgstr ""
 
@@ -1484,7 +1484,7 @@ msgstr ""
 msgid "Coming: {percent}%"
 msgstr ""
 
-#: src/ui/consoles.rs:784
+#: src/ui/consoles.rs:790
 msgid "Computers that aren't found"
 msgstr ""
 
@@ -1536,7 +1536,7 @@ msgstr ""
 msgid "Connect…"
 msgstr ""
 
-#: src/ui/consoles.rs:785
+#: src/ui/consoles.rs:791
 msgid "Console games find other computers in your network, and in most VPNs, by themselves. If one isn't found, enter its address or name here."
 msgstr ""
 
@@ -1554,7 +1554,7 @@ msgid "Console's own, 480p (fastest)"
 msgstr ""
 
 #: src/ps3.rs:30
-#: src/xbox360.rs:101
+#: src/xbox360.rs:117
 msgid "Console's own, 720p (fastest)"
 msgstr ""
 
@@ -1685,9 +1685,9 @@ msgid "Couldn't save the options: {error}"
 msgstr ""
 
 #: src/ui/android.rs:313
-#: src/ui/consoles.rs:342
-#: src/ui/consoles.rs:746
-#: src/ui/consoles.rs:833
+#: src/ui/consoles.rs:348
+#: src/ui/consoles.rs:752
+#: src/ui/consoles.rs:839
 #: src/ui/controllers.rs:141
 msgid "Couldn't save the options: {e}"
 msgstr ""
@@ -1813,7 +1813,7 @@ msgstr ""
 msgid "Delete"
 msgstr ""
 
-#: src/ui/consoles.rs:579
+#: src/ui/consoles.rs:585
 msgid "Deletes Pogue's copy. Your own file stays."
 msgstr ""
 
@@ -1861,7 +1861,7 @@ msgstr ""
 msgid "Do you have a code for more time?"
 msgstr ""
 
-#: src/ui/consoles.rs:423
+#: src/ui/consoles.rs:429
 msgid "Do you trust this game?"
 msgstr ""
 
@@ -1916,8 +1916,8 @@ msgstr ""
 
 #: src/android.rs:363
 #: src/android.rs:374
-#: src/consoles.rs:575
-#: src/consoles.rs:582
+#: src/consoles.rs:624
+#: src/consoles.rs:631
 #: src/runners.rs:283
 msgid "Downloading ({size})"
 msgstr ""
@@ -1949,7 +1949,7 @@ msgstr ""
 msgid "Downloading the game: {percent}%"
 msgstr ""
 
-#: src/consoles.rs:582
+#: src/consoles.rs:631
 msgid "Downloading the {console}'s own software from Sony ({size})"
 msgstr ""
 
@@ -1995,7 +1995,7 @@ msgstr ""
 msgid "Each file that Pogue and the games need is downloaded from the internet once, and then passed on between the computers here. Your games, saves, settings and BIOS files are never passed on this way."
 msgstr ""
 
-#: src/ui/consoles.rs:714
+#: src/ui/consoles.rs:720
 msgid "Each in a window of their own"
 msgstr ""
 
@@ -2081,23 +2081,23 @@ msgstr ""
 msgid "Everyone at this computer, each with a console and a part of the screen of their own"
 msgstr ""
 
-#: src/ui/consoles.rs:667
+#: src/ui/consoles.rs:673
 msgid "Everyone gets a console and a part of the screen of their own. You then meet in the game's own LAN menu, so the game needs to have one."
 msgstr ""
 
-#: src/ui/consoles.rs:665
+#: src/ui/consoles.rs:671
 msgid "Everyone gets a console and a part of the screen of their own. You then meet in the game's own System Link menu, so the game needs to have one."
 msgstr ""
 
-#: src/ui/consoles.rs:666
+#: src/ui/consoles.rs:672
 msgid "Everyone gets a console and a part of the screen of their own. You then meet in the game's own link cable menu, so the game needs to have one."
 msgstr ""
 
-#: src/ui/consoles.rs:668
+#: src/ui/consoles.rs:674
 msgid "Everyone gets a console and a part of the screen of their own. You then meet in the game's own menu for playing with others, so the game needs to have one."
 msgstr ""
 
-#: src/ui/consoles.rs:664
+#: src/ui/consoles.rs:670
 msgid "Everyone gets a copy of the game in a window of their own. You then meet in the game's own menu for playing with others, so the game needs to have one."
 msgstr ""
 
@@ -2105,7 +2105,7 @@ msgstr ""
 msgid "Everything for this game in one menu (Space, or X on a controller)"
 msgstr ""
 
-#: src/ui/consoles.rs:806
+#: src/ui/consoles.rs:812
 msgid "Everything is player 1's unless you change it here. This counts for every {console} game, from its next start."
 msgstr ""
 
@@ -2321,7 +2321,7 @@ msgstr ""
 msgid "For arcade games, and discs with arcade games on them, that start as a trial and offer to unlock the full game"
 msgstr ""
 
-#: src/ui/consoles.rs:556
+#: src/ui/consoles.rs:562
 msgid "For every game of the console, from its next start, unless the game's own options say otherwise. If games are slow, try the console's own resolution."
 msgstr ""
 
@@ -2345,7 +2345,7 @@ msgstr ""
 msgid "For that, others see you too: your gamertag, your picture and the game you're playing. Nothing else, and only Pogues on your own network and VPNs."
 msgstr ""
 
-#: src/ui/consoles.rs:570
+#: src/ui/consoles.rs:576
 msgid "For the games of the PlayStation and most other consoles, from their next start. The one that saves power makes a laptop last longer and is slower."
 msgstr ""
 
@@ -2762,7 +2762,7 @@ msgstr ""
 msgid "Going back changes the saves of every game on this card."
 msgstr ""
 
-#: src/ui/consoles.rs:565
+#: src/ui/consoles.rs:571
 #: src/ui/windows.rs:869
 msgid "Graphics card"
 msgstr ""
@@ -2947,7 +2947,7 @@ msgstr ""
 msgid "If its whole Wine prefix goes, this goes too: {what} ({names})"
 msgstr ""
 
-#: src/run_mode.rs:258
+#: src/run_mode.rs:260
 msgid "If they are on another disk or a network share, connect that first. Without them, the game may not open your saves, or may harm them."
 msgstr ""
 
@@ -3148,7 +3148,7 @@ msgstr ""
 msgid "Installing the game…"
 msgstr ""
 
-#: src/consoles.rs:599
+#: src/consoles.rs:648
 #: src/ps3.rs:213
 msgid "Installing the {console}'s own software"
 msgstr ""
@@ -3267,7 +3267,7 @@ msgstr ""
 msgid "It logs on as Administrator by itself at each start, without Ctrl+Alt+Del (when Administrator has no password)"
 msgstr ""
 
-#: src/run_mode.rs:219
+#: src/run_mode.rs:221
 msgid "It may have been removed. Open Pogue to install it again."
 msgstr ""
 
@@ -3505,13 +3505,13 @@ msgstr ""
 msgid "Keep them all as they are"
 msgstr ""
 
-#: src/ui/consoles.rs:807
+#: src/ui/consoles.rs:813
 #: src/ui/tutorial.rs:191
 msgid "Keyboard"
 msgstr ""
 
 #: src/standard.rs:111
-#: src/ui/consoles.rs:680
+#: src/ui/consoles.rs:686
 msgid "Keyboard and mouse"
 msgstr ""
 
@@ -3843,7 +3843,7 @@ msgstr ""
 msgid "Looking at what is there…"
 msgstr ""
 
-#: src/consoles.rs:1038
+#: src/consoles.rs:1087
 msgid "Looking at {name}"
 msgstr ""
 
@@ -3859,7 +3859,7 @@ msgstr ""
 msgid "Looking for a PlayStation 2 BIOS"
 msgstr ""
 
-#: src/ui/consoles.rs:708
+#: src/ui/consoles.rs:714
 msgid "Looking for controllers…"
 msgstr ""
 
@@ -3892,12 +3892,12 @@ msgid "Looking for what it installed"
 msgstr ""
 
 #: src/android.rs:327
-#: src/consoles.rs:538
+#: src/consoles.rs:587
 #: src/runners.rs:261
 msgid "Looking for what to download"
 msgstr ""
 
-#: src/ui/consoles.rs:515
+#: src/ui/consoles.rs:521
 msgid "Looking in your Downloads folder…"
 msgstr ""
 
@@ -4249,7 +4249,7 @@ msgstr ""
 msgid "No computers are connected. Connected computers can see each other's games and copy them at any time."
 msgstr ""
 
-#: src/ui/consoles.rs:825
+#: src/ui/consoles.rs:831
 msgid "No controller is plugged in."
 msgstr ""
 
@@ -4395,11 +4395,11 @@ msgstr ""
 
 #: src/background.rs:279
 #: src/open_android.rs:114
-#: src/run_mode.rs:293
+#: src/run_mode.rs:295
 #: src/ui/arcade.rs:720
-#: src/ui/consoles.rs:436
-#: src/ui/consoles.rs:457
-#: src/ui/consoles.rs:526
+#: src/ui/consoles.rs:442
+#: src/ui/consoles.rs:463
+#: src/ui/consoles.rs:532
 #: src/ui/dialogs.rs:462
 #: src/ui/nearby.rs:241
 #: src/ui/nearby.rs:250
@@ -4461,7 +4461,7 @@ msgstr ""
 msgid "Nothing is shared while other Pogues can't find this one."
 msgstr ""
 
-#: src/ui/consoles.rs:687
+#: src/ui/consoles.rs:693
 msgid "Nothing left"
 msgstr ""
 
@@ -4636,7 +4636,7 @@ msgstr ""
 msgid "One file with these games, their pictures and settings, to add them to Pogue on another computer"
 msgstr ""
 
-#: src/ui/consoles.rs:586
+#: src/ui/consoles.rs:592
 msgid "One is enough. With several, each game gets the one from its own part of the world."
 msgstr ""
 
@@ -4702,13 +4702,13 @@ msgstr ""
 msgid "Open Android games with Pogue"
 msgstr ""
 
-#: src/run_mode.rs:385
+#: src/run_mode.rs:387
 #: src/tray.rs:126
 #: src/ui/arcade.rs:516
 msgid "Open Pogue"
 msgstr ""
 
-#: src/run_mode.rs:213
+#: src/run_mode.rs:215
 msgid "Open Pogue once: it downloads the wine-pogue runner, then games start from here."
 msgstr ""
 
@@ -4738,7 +4738,7 @@ msgstr ""
 msgid "Open shared libraries…"
 msgstr ""
 
-#: src/run_mode.rs:371
+#: src/run_mode.rs:373
 msgid "Open the backtrace"
 msgstr ""
 
@@ -4746,7 +4746,7 @@ msgstr ""
 msgid "Open the game's files"
 msgstr ""
 
-#: src/run_mode.rs:366
+#: src/run_mode.rs:368
 msgid "Open the log"
 msgstr ""
 
@@ -5055,7 +5055,7 @@ msgid "Pixels"
 msgstr ""
 
 #: src/ui/account.rs:348
-#: src/ui/consoles.rs:503
+#: src/ui/consoles.rs:509
 msgid "Play"
 msgstr ""
 
@@ -5100,7 +5100,7 @@ msgstr ""
 msgid "PlayStation 2 games also need a file from you, their BIOS: choose PlayStation games below to add it."
 msgstr ""
 
-#: src/ui/consoles.rs:511
+#: src/ui/consoles.rs:517
 msgid "PlayStation 2 games need the BIOS of a PlayStation 2, a file only you can bring. Drop yours on this window, its file or the folder it is in, or choose it here."
 msgstr ""
 
@@ -5124,11 +5124,11 @@ msgstr ""
 msgid "PlayStation games"
 msgstr ""
 
-#: src/ui/consoles.rs:602
+#: src/ui/consoles.rs:608
 msgid "PlayStation games aren't set up yet: drop one on Pogue."
 msgstr ""
 
-#: src/ui/consoles.rs:716
+#: src/ui/consoles.rs:722
 msgid "Player 1 has your saves. The others have saves of their own, kept for the next time."
 msgstr ""
 
@@ -5140,11 +5140,11 @@ msgstr ""
 msgid "Player profile"
 msgstr ""
 
-#: src/consoles.rs:2154
+#: src/consoles.rs:2209
 #: src/instances.rs:705
-#: src/ui/consoles.rs:686
-#: src/ui/consoles.rs:813
-#: src/ui/consoles.rs:815
+#: src/ui/consoles.rs:692
+#: src/ui/consoles.rs:819
+#: src/ui/consoles.rs:821
 #: src/ui/history.rs:50
 msgid "Player {n}"
 msgstr ""
@@ -5153,7 +5153,7 @@ msgstr ""
 msgid "Player {n}: the memory card all games share"
 msgstr ""
 
-#: src/ui/consoles.rs:672
+#: src/ui/consoles.rs:678
 #: src/ui/sidebar.rs:495
 msgid "Players"
 msgstr ""
@@ -5210,7 +5210,7 @@ msgstr ""
 msgid "Pogue and its games start fullscreen, for a Steam Deck or a TV. F11 switches back."
 msgstr ""
 
-#: src/ui/consoles.rs:425
+#: src/ui/consoles.rs:431
 msgid "Pogue asks this once for each game."
 msgstr ""
 
@@ -5288,7 +5288,7 @@ msgstr ""
 msgid "Pogue looks through these folders when it starts and while it's open. Games that can be played at once are added to the library, and the others are offered for installing. The files stay where they are."
 msgstr ""
 
-#: src/ui/consoles.rs:512
+#: src/ui/consoles.rs:518
 msgid "Pogue makes a copy of its own and leaves yours where it is. One is enough for every game."
 msgstr ""
 
@@ -5355,6 +5355,10 @@ msgstr ""
 
 #: src/ui/runners.rs:44
 msgid "Pogue's menu in the game and its title bar are wine-pogue's: they aren't there with another runner. The game's files and saved files stay the same with each of them, but settings a game keeps in the Windows registry are kept apart."
+msgstr ""
+
+#: src/ui/consoles.rs:323
+msgid "Pogue's patches"
 msgstr ""
 
 #: src/setup.rs:241
@@ -5434,7 +5438,7 @@ msgstr ""
 msgid "Purchases in games and add-ons"
 msgstr ""
 
-#: src/ui/consoles.rs:793
+#: src/ui/consoles.rs:799
 msgid "Put commas between several. It counts for the games of every console, from their next start."
 msgstr ""
 
@@ -5632,7 +5636,7 @@ msgid "Registering the game in its prefix"
 msgstr ""
 
 #: src/ui/consoles.rs:249
-#: src/ui/consoles.rs:579
+#: src/ui/consoles.rs:585
 #: src/ui/dialogs.rs:240
 #: src/ui/dialogs.rs:502
 #: src/ui/folders.rs:477
@@ -5799,7 +5803,7 @@ msgstr ""
 msgid "Reset"
 msgstr ""
 
-#: src/ui/consoles.rs:827
+#: src/ui/consoles.rs:833
 #: src/ui/windows.rs:941
 #: src/ui/windows.rs:1202
 #: src/ui/windows.rs:1340
@@ -5813,8 +5817,8 @@ msgstr ""
 #: src/standard.rs:77
 #: src/standard.rs:102
 #: src/standard.rs:138
-#: src/ui/consoles.rs:537
-#: src/ui/consoles.rs:879
+#: src/ui/consoles.rs:543
+#: src/ui/consoles.rs:885
 msgid "Resolution"
 msgstr ""
 
@@ -6253,7 +6257,7 @@ msgstr ""
 msgid "Settings can show hidden games again"
 msgstr ""
 
-#: src/ui/consoles.rs:597
+#: src/ui/consoles.rs:603
 msgid "Settings made for each game are used by themselves. The last ones came: {when}"
 msgstr ""
 
@@ -6282,7 +6286,7 @@ msgstr ""
 msgid "Setup runs by itself, without questions, then Windows starts as it will each time."
 msgstr ""
 
-#: src/ui/consoles.rs:769
+#: src/ui/consoles.rs:775
 msgid "Several players at this computer"
 msgstr ""
 
@@ -6608,7 +6612,7 @@ msgstr ""
 msgid "Some games only play at the right web address, and others only without one. Change it if this one says that it can't be played here, or waits forever."
 msgstr ""
 
-#: src/consoles.rs:1131
+#: src/consoles.rs:1180
 msgid "Some games were added, but not all: {why}"
 msgstr ""
 
@@ -6677,7 +6681,7 @@ msgstr ""
 msgid "Speech"
 msgstr ""
 
-#: src/ui/consoles.rs:770
+#: src/ui/consoles.rs:776
 msgid "Spread the players over all screens"
 msgstr ""
 
@@ -6739,7 +6743,7 @@ msgstr ""
 msgid "Start in a window instead of full screen. In full screen, move the mouse to the top of the screen for the game's title bar."
 msgstr ""
 
-#: src/ui/consoles.rs:427
+#: src/ui/consoles.rs:433
 #: src/ui/dialogs.rs:487
 msgid "Start it"
 msgstr ""
@@ -6764,8 +6768,8 @@ msgstr ""
 msgid "Start without a network limit"
 msgstr ""
 
-#: src/run_mode.rs:293
-#: src/ui/consoles.rs:446
+#: src/run_mode.rs:295
+#: src/ui/consoles.rs:452
 msgid "Start without them"
 msgstr ""
 
@@ -6773,7 +6777,7 @@ msgstr ""
 msgid "Start {title} without a network limit?"
 msgstr ""
 
-#: src/run_mode.rs:256
+#: src/run_mode.rs:258
 msgid "Start {title} without all of its extra content?"
 msgstr ""
 
@@ -6845,7 +6849,7 @@ msgstr ""
 msgid "Stretched"
 msgstr ""
 
-#: src/run_mode.rs:379
+#: src/run_mode.rs:381
 #: src/ui/mod.rs:1844
 msgid "Submit Crash Report"
 msgstr ""
@@ -6974,7 +6978,7 @@ msgstr ""
 msgid "Textures"
 msgstr ""
 
-#: src/run_mode.rs:378
+#: src/run_mode.rs:380
 #: src/ui/mod.rs:3385
 msgid "Thanks: the crash report has been sent."
 msgstr ""
@@ -7021,13 +7025,13 @@ msgstr ""
 msgid "The PC's sound card. Windows 95, 98 and ME find the plug and play Sound Blaster 16 Vibra and have its driver; Windows 3.x needs Creative's driver installed for a Sound Blaster 16."
 msgstr ""
 
-#: src/ui/consoles.rs:493
-#: src/ui/consoles.rs:574
+#: src/ui/consoles.rs:499
+#: src/ui/consoles.rs:580
 msgid "The PlayStation 2 BIOS"
 msgstr ""
 
 #: src/ps2.rs:117
-#: src/ui/consoles.rs:497
+#: src/ui/consoles.rs:503
 msgid "The PlayStation 2 BIOS is in place ({names})"
 msgstr ""
 
@@ -7098,7 +7102,7 @@ msgstr ""
 msgid "The disc was opened"
 msgstr ""
 
-#: src/ui/consoles.rs:567
+#: src/ui/consoles.rs:573
 msgid "The fast one"
 msgstr ""
 
@@ -7166,7 +7170,7 @@ msgstr ""
 msgid "The game makes it again when it's next started, and its updates and extra content have to be installed again. A few games keep their progress there."
 msgstr ""
 
-#: src/consoles.rs:612
+#: src/consoles.rs:661
 #: src/ps3.rs:428
 msgid "The game patches can't be downloaded at the moment"
 msgstr ""
@@ -7279,7 +7283,7 @@ msgstr ""
 msgid "The link names a game Pogue doesn't have (any more). Open Pogue to see your games."
 msgstr ""
 
-#: src/ui/consoles.rs:790
+#: src/ui/consoles.rs:796
 msgid "The list isn't used until this is right."
 msgstr ""
 
@@ -7320,7 +7324,7 @@ msgstr ""
 msgid "The one that is large, on the left, or on the main monitor"
 msgstr ""
 
-#: src/ui/consoles.rs:568
+#: src/ui/consoles.rs:574
 msgid "The one that saves power"
 msgstr ""
 
@@ -7493,11 +7497,11 @@ msgid_plural "There are patches for versions {versions} of this game."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/ui/consoles.rs:710
+#: src/ui/consoles.rs:716
 msgid "There aren't enough controllers: plug in another one, or choose fewer players."
 msgstr ""
 
-#: src/ui/consoles.rs:710
+#: src/ui/consoles.rs:716
 msgid "There aren't enough controllers: plug one in."
 msgstr ""
 
@@ -7509,11 +7513,11 @@ msgstr ""
 msgid "There is no time left: give some first."
 msgstr ""
 
-#: src/ui/consoles.rs:517
+#: src/ui/consoles.rs:523
 msgid "There is none in your Downloads folder."
 msgstr ""
 
-#: src/ui/consoles.rs:586
+#: src/ui/consoles.rs:592
 msgid "There is none yet, and PlayStation 2 games need one."
 msgstr ""
 
@@ -7579,7 +7583,7 @@ msgstr ""
 msgid "These aren't where they were, and the game starts without them: {names}"
 msgstr ""
 
-#: src/run_mode.rs:257
+#: src/run_mode.rs:259
 msgid "These aren't where they were: {names}"
 msgstr ""
 
@@ -7591,7 +7595,7 @@ msgstr ""
 msgid "These computers can see the games on this one and copy them at any time, and you can do the same there."
 msgstr ""
 
-#: src/ui/consoles.rs:774
+#: src/ui/consoles.rs:780
 msgid "These consoles ask a lot of the computer, and once more for every player: even with two, large games can be too slow on a fast laptop."
 msgstr ""
 
@@ -7615,7 +7619,7 @@ msgstr ""
 msgid "They can't be found on the network any more."
 msgstr ""
 
-#: src/ui/consoles.rs:328
+#: src/ui/consoles.rs:333
 msgid "They count from the game's next start."
 msgstr ""
 
@@ -8053,7 +8057,7 @@ msgstr ""
 msgid "Up"
 msgstr ""
 
-#: src/ui/consoles.rs:722
+#: src/ui/consoles.rs:728
 #: src/ui/mod.rs:868
 #: src/ui/runners.rs:99
 msgid "Update"
@@ -8623,7 +8627,7 @@ msgstr ""
 msgid "What {console} games run on has to be updated first: this version can't keep the players' controllers apart."
 msgstr ""
 
-#: src/consoles.rs:555
+#: src/consoles.rs:604
 msgid "What {console} games run on is up to date"
 msgstr ""
 
@@ -8802,7 +8806,7 @@ msgstr ""
 msgid "Windows game"
 msgstr ""
 
-#: src/ui/consoles.rs:765
+#: src/ui/consoles.rs:771
 #: src/ui/ready.rs:58
 msgid "Windows games"
 msgstr ""
@@ -8920,7 +8924,7 @@ msgstr ""
 msgid "Xbox"
 msgstr ""
 
-#: src/ui/consoles.rs:773
+#: src/ui/consoles.rs:779
 msgid "Xbox 360 and PlayStation 3 games too"
 msgstr ""
 
@@ -8934,6 +8938,10 @@ msgstr ""
 
 #: src/ui/ready.rs:59
 msgid "Xbox games"
+msgstr ""
+
+#: src/ui/consoles.rs:323
+msgid "Xenia community patches"
 msgstr ""
 
 #: src/knownapps_schema.rs:386
@@ -9154,7 +9162,7 @@ msgstr ""
 #: src/archives.rs:523
 #: src/bundle.rs:1023
 #: src/bundle.rs:1158
-#: src/consoles.rs:1422
+#: src/consoles.rs:1471
 #: src/net/receive.rs:584
 #: src/net/receive.rs:595
 msgid "a file that can't be put anywhere safe: {file}"
@@ -9401,7 +9409,7 @@ msgid "couldn't download the framework package {n}: {detail}"
 msgstr ""
 
 #: src/downloads.rs:238
-#: src/play.rs:1521
+#: src/play.rs:1568
 msgid "couldn't download {name}: {why}"
 msgstr ""
 
@@ -9414,7 +9422,7 @@ msgid "couldn't finish the package: {e}"
 msgstr ""
 
 #: src/android.rs:270
-#: src/consoles.rs:547
+#: src/consoles.rs:596
 msgid "couldn't get the list of downloads: {e}"
 msgstr ""
 
@@ -9517,7 +9525,7 @@ msgstr ""
 msgid "couldn't run Wine: {e}"
 msgstr ""
 
-#: src/play.rs:1389
+#: src/play.rs:1436
 msgid "couldn't run bash: {e}"
 msgstr ""
 
@@ -9550,7 +9558,7 @@ msgstr ""
 msgid "couldn't set the Direct3D DLL overrides in the prefix"
 msgstr ""
 
-#: src/play.rs:1198
+#: src/play.rs:1245
 #: src/runners/prefix.rs:160
 #: src/wingames.rs:717
 #: src/wingames.rs:720
@@ -9565,11 +9573,11 @@ msgstr ""
 #: src/android.rs:1027
 #: src/android.rs:1704
 #: src/android.rs:1881
-#: src/consoles.rs:644
-#: src/consoles.rs:675
-#: src/consoles.rs:689
-#: src/consoles.rs:2163
-#: src/instances.rs:725
+#: src/consoles.rs:693
+#: src/consoles.rs:724
+#: src/consoles.rs:738
+#: src/consoles.rs:2219
+#: src/instances.rs:726
 #: src/jobs.rs:193
 #: src/runners.rs:336
 msgid "couldn't start {command}: {error}"
@@ -9585,7 +9593,7 @@ msgstr ""
 
 #: src/android.rs:556
 #: src/android.rs:592
-#: src/consoles.rs:646
+#: src/consoles.rs:695
 #: src/runners.rs:309
 #: src/runners.rs:322
 msgid "couldn't unpack {file}: {e}"
@@ -9656,7 +9664,7 @@ msgstr ""
 msgid "in your Steam library"
 msgstr ""
 
-#: src/xbox360.rs:49
+#: src/xbox360.rs:65
 msgid "it asks for disc {n}, which isn't in the library: add it to this game by dropping it on Pogue"
 msgstr ""
 
@@ -9695,7 +9703,7 @@ msgid "it ended at the start ({status})"
 msgstr ""
 
 #: src/android.rs:764
-#: src/consoles.rs:665
+#: src/consoles.rs:714
 #: src/open_android.rs:171
 msgid "it gave no reason"
 msgstr ""
@@ -9731,7 +9739,7 @@ msgstr ""
 msgid "it is for other computers"
 msgstr ""
 
-#: src/consoles.rs:2049
+#: src/consoles.rs:2102
 msgid "it isn't in the library any more"
 msgstr ""
 
@@ -9816,11 +9824,11 @@ msgstr ""
 #: src/playstation.rs:12
 #: src/standard.rs:362
 #: src/xbox.rs:42
-#: src/xbox360.rs:54
+#: src/xbox360.rs:70
 msgid "its files aren't where they were"
 msgstr ""
 
-#: src/consoles.rs:2059
+#: src/consoles.rs:2112
 msgid "its files aren't where they were: {path}"
 msgstr ""
 
@@ -9832,7 +9840,7 @@ msgstr ""
 msgid "its files can't be read: check their permissions"
 msgstr ""
 
-#: src/consoles.rs:2110
+#: src/consoles.rs:2163
 #: src/copies.rs:37
 msgid "its files couldn't be made ready: {error}"
 msgstr ""
@@ -9928,7 +9936,7 @@ msgstr ""
 msgid "no Steam user found (only the native Steam is supported, not the Flatpak)"
 msgstr ""
 
-#: src/play.rs:1326
+#: src/play.rs:1373
 msgid "no Wine in {folder}"
 msgstr ""
 
@@ -9952,14 +9960,14 @@ msgstr ""
 msgid "no one answered"
 msgstr ""
 
-#: src/consoles.rs:1072
-#: src/consoles.rs:1148
-#: src/consoles.rs:1201
+#: src/consoles.rs:1121
+#: src/consoles.rs:1197
+#: src/consoles.rs:1250
 #: src/incoming.rs:276
 #: src/playstation.rs:13
 #: src/standard.rs:347
 #: src/xbox.rs:44
-#: src/xbox360.rs:55
+#: src/xbox360.rs:71
 msgid "no {console} game was found in it"
 msgstr ""
 
@@ -10028,7 +10036,7 @@ msgstr ""
 msgid "player {n}'s controller isn't plugged in"
 msgstr ""
 
-#: src/instances.rs:783
+#: src/instances.rs:787
 msgid "player {n}'s game ended by itself: {why}"
 msgstr ""
 
@@ -10129,14 +10137,14 @@ msgstr ""
 msgid "the game couldn't be started, or stopped by itself: its log says more"
 msgstr ""
 
-#: src/xbox360.rs:53
+#: src/xbox360.rs:69
 msgid "the game couldn't be started: its files may be damaged or incomplete"
 msgstr ""
 
-#: src/consoles.rs:670
+#: src/consoles.rs:719
 #: src/playstation.rs:24
 #: src/xbox.rs:52
-#: src/xbox360.rs:52
+#: src/xbox360.rs:68
 msgid "the game crashed"
 msgstr ""
 
@@ -10153,7 +10161,7 @@ msgid "the game's program isn't in its package"
 msgstr ""
 
 #: src/xbox.rs:49
-#: src/xbox360.rs:56
+#: src/xbox360.rs:72
 msgid "the graphics card can't run it: {console} games need Vulkan"
 msgstr ""
 
@@ -10275,11 +10283,11 @@ msgstr ""
 msgid "the version installed is signed by somebody else: uninstall it first"
 msgstr ""
 
-#: src/instances.rs:776
+#: src/instances.rs:780
 msgid "the windows of the players couldn't be opened"
 msgstr ""
 
-#: src/instances.rs:776
+#: src/instances.rs:780
 msgid "the windows of the players couldn't be opened: {e}"
 msgstr ""
 
@@ -10324,7 +10332,7 @@ msgstr ""
 msgid "there isn't enough room in {folder}: it needs {size}"
 msgstr ""
 
-#: src/consoles.rs:541
+#: src/consoles.rs:590
 msgid "there isn't enough room in {folder}: {console} games need {size} free to set up"
 msgstr ""
 
@@ -10564,7 +10572,7 @@ msgstr ""
 msgid "what you do in this game couldn't be kept apart from the computer's own files: {error}"
 msgstr ""
 
-#: src/consoles.rs:548
+#: src/consoles.rs:597
 msgid "what {console} games run on can't be downloaded at the moment: try again later"
 msgstr ""
 
@@ -10577,7 +10585,7 @@ msgstr ""
 msgid "what {console} games run on isn't here"
 msgstr ""
 
-#: src/consoles.rs:2055
+#: src/consoles.rs:2108
 msgid "what {console} games run on isn't here: open Pogue and start it from there"
 msgstr ""
 
@@ -10599,7 +10607,7 @@ msgstr ""
 #: src/export/games.rs:31
 #: src/export.rs:159
 #: src/net/parts.rs:1372
-#: src/run_mode.rs:212
+#: src/run_mode.rs:214
 msgid "wine-pogue isn't installed"
 msgstr ""
 
@@ -10634,7 +10642,7 @@ msgstr ""
 msgid "wine-pogue isn't installed: open Pogue once to set it up"
 msgstr ""
 
-#: src/play.rs:1322
+#: src/play.rs:1369
 msgid "wine-pogue isn't installed: open Pogue once, it downloads the runner"
 msgstr ""
 
@@ -10705,11 +10713,11 @@ msgstr ""
 msgid "{capability}: a restricted capability, which Windows only grants apps the Store allows"
 msgstr ""
 
-#: src/consoles.rs:555
+#: src/consoles.rs:604
 msgid "{console} games are ready to be added"
 msgstr ""
 
-#: src/consoles.rs:390
+#: src/consoles.rs:392
 msgid "{console} games can't be played on this computer yet: what they run on isn't made for {arch} processors."
 msgstr ""
 
@@ -10778,7 +10786,7 @@ msgstr ""
 msgid "{file} grew past 4 GB when compressed"
 msgstr ""
 
-#: src/play.rs:1394
+#: src/play.rs:1441
 msgid "{file} has an error: {e}"
 msgstr ""
 
@@ -10970,7 +10978,7 @@ msgstr ""
 msgid "{game} isn't installed"
 msgstr ""
 
-#: src/run_mode.rs:219
+#: src/run_mode.rs:221
 msgid "{game} isn't set up"
 msgstr ""
 
@@ -11115,7 +11123,7 @@ msgid "{name} didn't come back"
 msgstr ""
 
 #: src/open_android.rs:99
-#: src/run_mode.rs:183
+#: src/run_mode.rs:185
 msgid "{name} didn't start"
 msgstr ""
 
@@ -11192,7 +11200,7 @@ msgstr ""
 msgid "{name} is not set up"
 msgstr ""
 
-#: src/play.rs:1329
+#: src/play.rs:1376
 msgid "{name} is not set up in {folder}"
 msgstr ""
 
@@ -11302,10 +11310,10 @@ msgstr ""
 #: src/consoles/extras.rs:424
 #: src/consoles/extras.rs:436
 #: src/consoles/extras.rs:444
-#: src/consoles.rs:1055
-#: src/consoles.rs:1063
-#: src/consoles.rs:1072
-#: src/consoles.rs:1086
+#: src/consoles.rs:1104
+#: src/consoles.rs:1112
+#: src/consoles.rs:1121
+#: src/consoles.rs:1135
 #: src/incoming.rs:68
 #: src/incoming.rs:131
 #: src/ui/consoles.rs:106
@@ -11403,7 +11411,7 @@ msgid_plural "{n} games are in the library: {titles}"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/consoles.rs:1134
+#: src/consoles.rs:1183
 msgid "{n} game is in your library"
 msgid_plural "{n} games are in your library"
 msgstr[0] ""
@@ -11540,7 +11548,7 @@ msgstr ""
 msgid "{program} is a 32-bit program, and this wine-pogue ({version}) can't run 32-bit programs: wine-uwp 11.22-uwp7 and later can. Update wine-pogue (Settings) and try again."
 msgstr ""
 
-#: src/play.rs:1339
+#: src/play.rs:1386
 msgid "{program}, chosen in {title}'s Options to start instead of {exe}, isn't in its package any more"
 msgstr ""
 
@@ -11636,14 +11644,14 @@ msgstr ""
 msgid "{title} crashed."
 msgstr ""
 
-#: src/run_mode.rs:239
+#: src/run_mode.rs:241
 msgid "{title} crashed. The backtrace and log below help when reporting it."
 msgstr ""
 
 #: src/run_mode.rs:128
-#: src/run_mode.rs:131
-#: src/run_mode.rs:146
-#: src/run_mode.rs:248
+#: src/run_mode.rs:133
+#: src/run_mode.rs:148
+#: src/run_mode.rs:250
 msgid "{title} didn't run"
 msgstr ""
 
@@ -11659,7 +11667,7 @@ msgstr ""
 msgid "{title} failed: {e}"
 msgstr ""
 
-#: src/ui/consoles.rs:661
+#: src/ui/consoles.rs:667
 msgid "{title} for several players"
 msgstr ""
 
@@ -11675,11 +11683,11 @@ msgstr ""
 msgid "{title} is 32-bit, and this wine-pogue runs 64-bit programs only"
 msgstr ""
 
-#: src/play.rs:1332
+#: src/play.rs:1379
 msgid "{title} is a 32-bit game and the 64-bit-only runner can't run it. It needs wine-pogue: check for updates in Settings."
 msgstr ""
 
-#: src/ui/consoles.rs:424
+#: src/ui/consoles.rs:430
 msgid "{title} is a program for Linux. When it runs, it can do whatever you can do on this computer. Start it only if you know where it comes from."
 msgstr ""
 
@@ -11716,11 +11724,11 @@ msgstr ""
 msgid "{title} is in the library: start it to install Windows"
 msgstr ""
 
-#: src/consoles.rs:1133
+#: src/consoles.rs:1182
 msgid "{title} is in your library"
 msgstr ""
 
-#: src/consoles.rs:1085
+#: src/consoles.rs:1134
 msgid "{title} is installed"
 msgstr ""
 
@@ -11832,7 +11840,7 @@ msgid "{title} starts in 386 mode now, on MS-DOS {version}."
 msgstr ""
 
 #: src/run_mode.rs:126
-#: src/run_mode.rs:243
+#: src/run_mode.rs:245
 msgid "{title} stopped after {n} second with exit status {status}."
 msgid_plural "{title} stopped after {n} seconds with exit status {status}."
 msgstr[0] ""
@@ -11995,7 +12003,7 @@ msgstr ""
 msgid "■  Stop player {n}'s game"
 msgstr ""
 
-#: src/ui/consoles.rs:736
+#: src/ui/consoles.rs:742
 #: src/ui/game_menu.rs:156
 #: src/ui/sidebar.rs:205
 msgid "▶  Play"

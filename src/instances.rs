@@ -720,6 +720,7 @@ pub fn run(c: Console, key: &str, id: &str, k: &Known, o: &Options, more: &[OsSt
     cmd.stderr(file.map_or_else(Stdio::null, Stdio::from));
     // (what they start is limited with this one)
     let (net, _) = netlimit::for_console(c, o.net, &settings);
+    let since = std::time::SystemTime::now();
     let mut child = match netlimit::spawn(cmd, net) {
         Ok(c) => c,
         Err(e) => return session.failed(127, netlimit::why(net, &e, || t!("couldn't start {command}: {error}", command = program.display(), error = e)), None),
@@ -760,6 +761,9 @@ pub fn run(c: Console, key: &str, id: &str, k: &Known, o: &Options, more: &[OsSt
             break;
         }
         std::thread::sleep(Duration::from_millis(100));
+    }
+    for (i, log) in logs.iter().enumerate() {
+        play::keep_runner_log(&c.data_of(i + 1), log, since);
     }
     clear_all();
     session.game_exited();
