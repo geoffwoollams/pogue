@@ -23,6 +23,7 @@
 //! Values from the list that would make Linux or another program load code from somewhere (LD_PRELOAD, PATH ...) are
 //! never used: see `UNSAFE_ENV`.
 use crate::apps::{App, AppOptions};
+use crate::netlimit::Net;
 use crate::runtime::Runtime;
 use crate::wingames::{self, WinGame};
 use crate::{github, paths, util};
@@ -861,7 +862,8 @@ pub fn refresh(rt: &Runtime, report: impl Fn(Vec<String>) + Sync) -> bool {
 }
 
 /// What the list sets for a console's game: how its options are until the player changes one. Only what the player could
-/// choose too.
+/// choose too. `net` is as the list says it, and patches by name only: `Options::to_start_with` keeps the level within
+/// Settings', and puts the patches in as the runner has them.
 pub fn console_options(db: &Db, c: crate::consoles::Console, id: &str) -> crate::consoles::Options {
     let mut o = crate::consoles::Options::default();
     let Some(e) = db.find_game(&format!("{}:{id}", c.source().key())) else { return o };
@@ -879,11 +881,67 @@ pub fn console_options(db: &Db, c: crate::consoles::Console, id: &str) -> crate:
             }
         }
     }
+    for &key in console_offers(c).map_or(&[][..], |x| x.switches) {
+        if let (Some(field), Some(on)) = (switch(&mut o, key), e.options.get(key).and_then(Value::as_bool)) {
+            *field = on;
+        }
+    }
+    o.net = e.options.get("net").and_then(Value::as_str).filter(|n| crate::knownapps_schema::LISTED_NET.iter().any(|x| x.0 == *n)).and_then(Net::from_key);
+    for (name, values) in listed_patches(db, c, id) {
+        match values {
+            Some(v) => {
+                if !v.is_empty() {
+                    o.patch_values.insert(name.clone(), v);
+                }
+                o.patches.insert(name);
+            }
+            None => drop(o.no_patches.insert(name)),
+        }
+    }
     o
 }
 
-/// A game's options as the list writes them.
-fn console_values(o: &crate::consoles::Options) -> Map<String, Value> {
+fn console_offers(c: crate::consoles::Console) -> Option<&'static crate::knownapps_schema::Offers> {
+    crate::knownapps_schema::offers(c.source().key())
+}
+
+/// The option one of `knownapps_schema::SWITCHES` names.
+fn switch<'a>(o: &'a mut crate::consoles::Options, key: &str) -> Option<&'a mut bool> {
+    Some(match key {
+        "frame_rate" => &mut o.frame_rate,
+        "vibration" => &mut o.vibration,
+        "sharp" => &mut o.sharp,
+        "full_games" => &mut o.full_games,
+        "widescreen" => &mut o.widescreen,
+        "fast_loading" => &mut o.fast_loading,
+        "no_advice" => &mut o.no_advice,
+        _ => return None,
+    })
+}
+
+/// What the list says of a console game's patches, by name: None for off, else on, with these values.
+pub fn listed_patches(db: &Db, c: crate::consoles::Console, id: &str) -> crate::consoles::ListedPatches {
+    let mut out = BTreeMap::new();
+    let entry = db.find_game(&format!("{}:{id}", c.source().key())).filter(|_| console_offers(c).is_some_and(|x| x.patches));
+    for (name, say) in entry.and_then(|e| e.options.get("patches")).and_then(Value::as_object).into_iter().flatten() {
+        let say = match say {
+            Value::Bool(false) => None,
+            Value::Bool(true) => Some(BTreeMap::new()),
+            Value::Object(values) => Some(values.iter().filter_map(|(k, v)| match v {
+                Value::String(s) => Some((k.clone(), s.clone())),
+                Value::Number(n) => Some((k.clone(), n.to_string())),
+                _ => None,
+            }).collect()),
+            _ => continue,
+        };
+        out.insert(name.clone(), say);
+    }
+    out
+}
+
+/// A game's options as the list writes them: what isn't as a new game has it. `patches`: those there are for the game,
+/// where known (which tell of a value whether its patch is on by itself).
+fn console_values(c: crate::consoles::Console, o: &crate::consoles::Options, patches: &[crate::consoles::Patch]) -> Map<String, Value> {
     let mut m = Map::new();
     if o.windowed {
         m.insert("windowed".into(), true.into());
@@ -894,7 +952,44 @@ fn console_values(o: &crate::consoles::Options) -> Map<String, Value> {
     if !o.set.is_empty() {
         m.insert("set".into(), o.set.iter().map(|(k, v)| format!("{k}={v}")).collect::<Vec<_>>().join("\n").into());
     }
+    let (mut now, mut plain) = (o.clone(), crate::consoles::Options::default());
+    for &key in console_offers(c).map_or(&[][..], |x| x.switches) {
+        if let (Some(a), Some(b)) = (switch(&mut now, key), switch(&mut plain, key)) {
+            if *a != *b {
+                m.insert(key.into(), (*a).into());
+            }
+        }
+    }
+    if let Some(n) = o.net.filter(|n| *n != Net::Internet) {
+        m.insert("net".into(), n.key().into());
+    }
+    let mut all = Map::new();
+    for name in &o.patches {
+        all.insert(name.clone(), true.into());
+    }
+    // (values alone are of a patch that is on by itself; one that was turned off again leaves them behind)
+    for (name, values) in &o.patch_values {
+        if !values.is_empty() && (o.patches.contains(name) || patches.iter().any(|p| p.default && p.name == *name)) {
+            all.insert(name.clone(), serde_json::to_value(values).unwrap_or_default());
+        }
+    }
+    for name in &o.no_patches {
+        all.insert(name.clone(), false.into());
+    }
+    if !all.is_empty() && console_offers(c).is_some_and(|x| x.patches) {
+        m.insert("patches".into(), Value::Object(all));
+    }
     m
+}
+
+/// A console game's options as the editor imports them. One nobody changed is as the list has it; of a changed one the
+/// network is the player's own choice, else the list's.
+fn console_game_values(db: &Db, c: crate::consoles::Console, id: &str) -> Map<String, Value> {
+    let listed = console_options(db, c, id);
+    let Some(changed) = crate::consoles::Options::changed(c, id) else { return console_values(c, &listed, &[]) };
+    let patches = if changed.patch_values.is_empty() { Vec::new() } else { c.patches_known(id).unwrap_or_default() };
+    let net = changed.net.or(listed.net);
+    console_values(c, &crate::consoles::Options { net, ..changed }, &patches)
 }
 
 /// The pictures of an entry of a Store app or a console's game, downloaded. Whether there are new ones.
@@ -1049,7 +1144,7 @@ pub fn games_for_list(rt: &Runtime) -> String {
         for (id, k) in c.games() {
             let key = format!("{}:{id}", c.source().key());
             let mut e = serde_json::json!({ "kind": "console", "id": key, "game": key, "title": k.name, "title_auto": true,
-                                            "options": console_values(&crate::consoles::Options::load(c, &id)) });
+                                            "options": console_game_values(&db, c, &id) });
             if let Some(known) = db.find_game(&key) {
                 e["known"] = Value::String(known.id.clone());
             }
@@ -1277,7 +1372,7 @@ mod tests {
         assert_eq!(size(Console::Xbox, &entry(r#"{"windowed":true}"#)), (None, Some("1")));
         // Automatic has no number in the list
         let auto = crate::consoles::Options { resolution: crate::consoles::AUTOMATIC, ..Default::default() };
-        assert!(!console_values(&auto).contains_key("resolution"));
+        assert!(!console_values(Console::Xbox, &auto, &[]).contains_key("resolution"));
     }
 
     /// Every option the list's editor offers (knownapps_schema::FIELDS) is a game's or Store app's own setting.
@@ -1287,7 +1382,7 @@ mod tests {
         let g = serde_json::to_value(WinGame { zoom: Some(1.0), winver: Some("win95".into()),
                                                   runner: wingames::Runner::Other(crate::runners::Family::Wine), ..Default::default() }).unwrap();
         let store = uwp_flat(&AppOptions::default());
-        let options = serde_json::to_value(crate::consoles::Options { windowed: true, set: [("a".to_string(), "b".to_string())].into(), ..Default::default() }).unwrap();
+        let options = serde_json::to_value(crate::consoles::Options { windowed: true, set: [("a".to_string(), "b".to_string())].into(), no_advice: true, net: Some(Net::Lan), ..Default::default() }).unwrap();
         for f in FIELDS {
             if f.games.contains(&For::Store) {
                 assert!(store.contains_key(f.key), "{} isn't a Store app option", f.key);
@@ -1321,6 +1416,117 @@ mod tests {
             apply(&mut g, Some(&of(ours)));
             assert_eq!(g.runner, wingames::Runner::WinePogue);
         }
+    }
+
+    /// The editor's table of what each console offers is what the runners have.
+    #[test]
+    fn schema_matches_the_consoles() {
+        use crate::consoles::{Console, Known, Options};
+        use crate::knownapps_schema::{Kind, CONSOLES, FIELDS, SWITCHES};
+        assert_eq!(CONSOLES.len(), Console::ALL.len());
+        for c in Console::ALL {
+            let (r, x) = (c.runner(), console_offers(c).unwrap_or_else(|| panic!("{c:?} isn't in CONSOLES")));
+            let real: Vec<_> = r.choices().iter().map(|x| (x.set, x.name, x.values)).collect();
+            let told: Vec<_> = x.choices.iter().map(|x| (x.set, x.label, x.values)).collect();
+            assert_eq!(real, told, "{c:?}: choices");
+            assert_eq!(r.resolutions(), x.resolutions, "{c:?}: resolutions");
+            let known = Known { hash: "x".into(), ..Default::default() };
+            assert_eq!(r.patches_of(&known).is_some(), x.patches, "{c:?}: patches");
+            for &key in SWITCHES {
+                let mut o = Options::default();
+                let field = switch(&mut o, key).unwrap();
+                *field = !*field;
+                // (the settings made for a game aren't said with --set)
+                let offered = if key == "no_advice" { c == Console::Ps3 } else { r.settings(&o) != r.settings(&Options::default()) };
+                assert_eq!(x.switches.contains(&key), offered, "{c:?}: {key}");
+            }
+        }
+        for key in SWITCHES {
+            assert!(FIELDS.iter().any(|f| f.key == *key && matches!(f.kind, Kind::Bool)), "{key}");
+        }
+    }
+
+    fn listed(options: serde_json::Value) -> Db {
+        let games: Vec<String> = crate::consoles::Console::ALL.iter().map(|c| format!("{}:g", c.source().key())).collect();
+        Db { format: 1, apps: vec![entry(&serde_json::json!({ "id": "x", "game": games, "options": options }).to_string())] }
+    }
+
+    #[test]
+    fn the_list_sets_what_a_console_offers() {
+        use crate::consoles::{Console, Options};
+        let every = serde_json::json!({ "frame_rate": true, "vibration": false, "sharp": true, "full_games": false, "widescreen": true,
+                                        "fast_loading": true, "no_advice": true });
+        let db = listed(every.clone());
+        for c in Console::ALL {
+            let mut o = console_options(&db, c, "g");
+            let offered = console_offers(c).unwrap().switches;
+            for &key in crate::knownapps_schema::SWITCHES {
+                let default = *switch(&mut Options::default(), key).unwrap();
+                let want = if offered.contains(&key) { every[key].as_bool().unwrap() } else { default };
+                assert_eq!(*switch(&mut o, key).unwrap(), want, "{c:?}: {key}");
+            }
+        }
+        // left out, or not true or false: as Pogue has it
+        let o = console_options(&listed(serde_json::json!({ "vibration": "no", "full_games": null })), Console::Xbox360, "g");
+        assert_eq!(o, Options::default());
+        let o = console_options(&listed(serde_json::json!({ "vibration": true, "full_games": true })), Console::Xbox360, "g");
+        assert_eq!(o, Options::default());
+    }
+
+    #[test]
+    fn the_list_only_limits_the_network() {
+        use crate::consoles::Console;
+        let net = |v: &str| console_options(&listed(serde_json::json!({ "net": v })), Console::Psp, "g").net;
+        assert_eq!((net("none"), net("lan"), net("remote")), (Some(Net::None), Some(Net::Lan), Some(Net::Remote)));
+        assert_eq!((net("internet"), net("all")), (None, None));
+    }
+
+    #[test]
+    fn listed_patches_are_read() {
+        use crate::consoles::Console;
+        let db = listed(serde_json::json!({ "patches": { "B": { "fov": 90, "shape": "Wide", "x": true }, "A": false, "C": true, "D": 1 } }));
+        let got = listed_patches(&db, Console::Ps2, "g");
+        assert_eq!(got.keys().collect::<Vec<_>>(), ["A", "B", "C"]);
+        assert_eq!(got["A"], None);
+        assert_eq!(got["B"], Some([("fov".to_string(), "90".to_string()), ("shape".to_string(), "Wide".to_string())].into()));
+        // a console without patches has none
+        assert!(listed_patches(&db, Console::Psx, "g").is_empty() && console_options(&db, Console::Psx, "g").patches.is_empty());
+        // by name, until the runner's are known
+        let o = console_options(&db, Console::Xbox360, "g");
+        assert!(o.patches.contains("B") && o.patches.contains("C") && o.no_patches.contains("A") && o.patch_values["B"]["fov"] == "90");
+    }
+
+    #[test]
+    fn console_options_go_there_and_back() {
+        use crate::consoles::{Console, Options};
+        for c in Console::ALL {
+            let offers = console_offers(c).unwrap();
+            let mut o = Options { windowed: true, net: Some(Net::Lan), ..Default::default() };
+            for &key in offers.switches {
+                let field = switch(&mut o, key).unwrap();
+                *field = !*field;
+            }
+            if let Some(r) = offers.resolutions.last() {
+                o.resolution = r.0;
+            }
+            for x in offers.choices {
+                o.set.insert(x.set.into(), x.values.last().unwrap().0.into());
+            }
+            if offers.patches {
+                o.patches.insert("60 FPS".into());
+                o.no_patches.insert("Fix".into());
+                o.patch_values.insert("60 FPS".into(), [("n".to_string(), "2".to_string())].into());
+            }
+            let written = console_values(c, &o, &[]);
+            let read = console_options(&listed(Value::Object(written.clone())), c, "g");
+            assert_eq!(read, o, "{c:?}: {written:?}");
+        }
+        assert!(console_values(Console::Xbox360, &Options::default(), &[]).is_empty());
+        // values without their patch on: it was turned off again, unless it is on by itself
+        let o = Options { patch_values: [("P".to_string(), [("n".to_string(), "2".to_string())].into())].into(), ..Default::default() };
+        assert!(console_values(Console::Ps2, &o, &[]).is_empty());
+        let p = crate::consoles::Patch { name: "P".into(), default: true, ..Default::default() };
+        assert_eq!(console_values(Console::Ps2, &o, &[p])["patches"], serde_json::json!({ "P": { "n": "2" } }));
     }
 
     #[test]

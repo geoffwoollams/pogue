@@ -1878,26 +1878,14 @@ enum Act {
 /// not (ticked), and its value.
 fn options_ui(ui: &mut egui::Ui, e: &mut Value, k: For) {
     egui::Grid::new("options").num_columns(2).spacing([18.0, 10.0]).striped(true).show(ui, |ui| {
-        for f in schema::FIELDS.iter().filter(|f| f.games.contains(&k)) {
-            if let Kind::Controls = f.kind {
-                continue;
-            }
-            let cur = data::option(e, f.key);
-            let mut on = cur.is_some();
-            let r = ui.checkbox(&mut on, f.label);
-            if !f.help.is_empty() {
-                r.clone().on_hover_text(f.help);
-            }
-            if r.changed() {
-                data::set_option(e, f.key, on.then(|| default_value(f.kind)));
-            }
-            ui.add_enabled_ui(on, |ui| {
-                let v = cur.unwrap_or_else(|| default_value(f.kind));
-                if let Some(nv) = value_ui(ui, f, &v) {
-                    data::set_option(e, f.key, Some(nv));
+        if k == For::Console {
+            console_rows(ui, e);
+        } else {
+            for f in schema::FIELDS.iter().filter(|f| f.games.contains(&k)) {
+                if !matches!(f.kind, Kind::Controls) {
+                    field_row(ui, e, f, f.label);
                 }
-            });
-            ui.end_row();
+            }
         }
     });
     if let Some(f) = schema::FIELDS.iter().find(|f| f.games.contains(&k) && matches!(f.kind, Kind::Controls)) {
@@ -1935,6 +1923,133 @@ fn options_ui(ui: &mut egui::Ui, e: &mut Value, k: For) {
     }
 }
 
+/// One option's row: ticked when the entry sets it, and its value.
+fn field_row(ui: &mut egui::Ui, e: &mut Value, f: &schema::Field, label: &str) {
+    let cur = data::option(e, f.key);
+    let mut on = cur.is_some();
+    let r = ui.checkbox(&mut on, label);
+    if !f.help.is_empty() {
+        r.clone().on_hover_text(f.help);
+    }
+    if r.changed() {
+        data::set_option(e, f.key, on.then(|| default_value(f.kind)));
+    }
+    ui.add_enabled_ui(on, |ui| {
+        let v = cur.unwrap_or_else(|| default_value(f.kind));
+        if let Some(nv) = value_ui(ui, f, &v) {
+            data::set_option(e, f.key, Some(nv));
+        }
+    });
+    ui.end_row();
+}
+
+/// " (PSP, Xbox)" where only some of the entry's consoles have something.
+fn only_on(have: &[&schema::Offers], all: &[&schema::Offers]) -> String {
+    if have.is_empty() || have.len() == all.len() {
+        return String::new();
+    }
+    format!(" ({})", have.iter().map(|c| c.name).collect::<Vec<_>>().join(", "))
+}
+
+/// A console game's options: what any of its releases' consoles offers, and whatever the entry sets already.
+fn console_rows(ui: &mut egui::Ui, e: &mut Value) {
+    let on = data::consoles_of(e);
+    let field = |key: &str| schema::FIELDS.iter().find(|f| f.games.contains(&For::Console) && f.key == key).expect("a console's field");
+    for key in ["windowed", "net"] {
+        field_row(ui, e, field(key), field(key).label);
+    }
+    // sizes that are a number of their own (the others are among `set`'s)
+    let have: Vec<&schema::Offers> = on.iter().copied().filter(|c| !c.resolutions.is_empty()).collect();
+    if !have.is_empty() || data::option(e, "resolution").is_some() {
+        let mut sizes: Vec<(u8, &str)> = Vec::new();
+        for &(n, name) in have.iter().flat_map(|c| c.resolutions).filter(|r| r.0 > 0) {
+            if !sizes.iter().any(|s| s.0 == n) {
+                sizes.push((n, name));
+            }
+        }
+        sizes.sort_by_key(|s| s.0);
+        let cur = data::option(e, "resolution").and_then(|v| v.as_f64());
+        let name = |n: f64| sizes.iter().find(|s| s.0 as f64 == n).map(|s| s.1.to_string()).unwrap_or_else(|| format!("{n}×"));
+        ui.label(format!("Resolution{}", only_on(&have, &on))).on_hover_text(field("resolution").help);
+        egui::ComboBox::from_id_salt("console-resolution").width(260.0).selected_text(cur.map(name).unwrap_or_else(|| "Not set".into())).show_ui(ui, |ui| {
+            if ui.selectable_label(cur.is_none(), "Not set").clicked() {
+                data::set_option(e, "resolution", None);
+            }
+            for (n, label) in &sizes {
+                if ui.selectable_label(cur == Some(*n as f64), *label).clicked() {
+                    data::set_option(e, "resolution", Some(Value::from(*n)));
+                }
+            }
+        });
+        ui.end_row();
+    }
+    for key in schema::SWITCHES {
+        let have: Vec<&schema::Offers> = on.iter().copied().filter(|c| c.switches.contains(key)).collect();
+        if !have.is_empty() || data::option(e, key).is_some() {
+            let f = field(key);
+            field_row(ui, e, f, &format!("{}{}", f.label, only_on(&have, &on)));
+        }
+    }
+    // the runners' own options, each one line of `set`
+    let mut names: Vec<&str> = Vec::new();
+    for x in on.iter().flat_map(|c| c.choices) {
+        if !names.contains(&x.set) {
+            names.push(x.set);
+        }
+    }
+    for name in names {
+        let have: Vec<&schema::Offers> = on.iter().copied().filter(|c| c.choices.iter().any(|x| x.set == name)).collect();
+        let mine: Vec<(&schema::Offers, &schema::Set)> = have.iter().filter_map(|c| Some((*c, c.choices.iter().find(|x| x.set == name)?))).collect();
+        // every value any of them takes, and who takes it
+        let mut values: Vec<(&str, &str, Vec<&schema::Offers>)> = Vec::new();
+        for (c, x) in &mine {
+            for &(value, label) in x.values {
+                match values.iter_mut().find(|v| v.0 == value) {
+                    Some(v) => v.2.push(c),
+                    None => values.push((value, label, vec![c])),
+                }
+            }
+        }
+        let shown: Vec<(&str, String)> = values.iter().map(|(value, label, who)| {
+            let text = match (*label, *value) {
+                ("", "on") => "On",
+                ("", "off") => "Off",
+                ("", v) => v,
+                (l, _) => l,
+            };
+            (*value, format!("{text}{}", only_on(who, &have)))
+        }).collect();
+        let text = data::option(e, "set").and_then(|v| v.as_str().map(String::from)).unwrap_or_default();
+        let cur = data::set_line(&text, name);
+        let selected = match &cur {
+            Some(c) => shown.iter().find(|v| v.0 == c).map(|v| v.1.clone()).unwrap_or_else(|| c.clone()),
+            None => "Not set".into(),
+        };
+        let mut new = None;
+        ui.label(format!("{}{}", mine[0].1.label, only_on(&have, &on))).on_hover_text(format!("{name} in the entry's options"));
+        egui::ComboBox::from_id_salt(("set", name)).width(260.0).selected_text(selected).show_ui(ui, |ui| {
+            if ui.selectable_label(cur.is_none(), "Not set").clicked() {
+                new = Some(None);
+            }
+            for (value, label) in &shown {
+                if ui.selectable_label(cur.as_deref() == Some(*value), label).clicked() {
+                    new = Some(Some(*value));
+                }
+            }
+        });
+        ui.end_row();
+        if let Some(value) = new {
+            let text = data::with_set_line(&text, name, value);
+            data::set_option(e, "set", (!text.is_empty()).then_some(Value::String(text)));
+        }
+    }
+    field_row(ui, e, field("set"), "Options, as written");
+    if on.iter().any(|c| c.patches) || data::option(e, "patches").is_some() {
+        let have: Vec<&schema::Offers> = on.iter().copied().filter(|c| c.patches).collect();
+        field_row(ui, e, field("patches"), &format!("Patches{}", only_on(&have, &on)));
+    }
+}
+
 /// A row of the entry list: the whole width, highlighted when hovered or selected.
 fn list_row(ui: &mut egui::Ui, selected: bool, text: RichText) -> egui::Response {
     let w = ui.available_width();
@@ -1967,7 +2082,7 @@ fn default_value(k: Kind) -> Value {
         Kind::Choice(c) => Value::String(c.first().map(|c| c.0).unwrap_or_default().to_string()),
         Kind::Preset { list, value, .. } => Value::String(list.first().map(|p| [p.0, p.1, p.2][value]).unwrap_or_default().to_string()),
         Kind::Number { min, .. } => Value::from(min.max(1.0) as f64),
-        Kind::Controls => Value::Object(Map::new()),
+        Kind::Controls | Kind::Patches => Value::Object(Map::new()),
     }
 }
 
@@ -2049,5 +2164,88 @@ fn value_ui(ui: &mut egui::Ui, f: &schema::Field, v: &Value) -> Option<Value> {
             r.changed().then(|| Value::from(n as f64))
         }
         Kind::Controls => None,
+        Kind::Patches => patches_ui(ui, v),
     }
+}
+
+/// A console game's patches: each by name, on or off, and what is chosen in one that is on.
+fn patches_ui(ui: &mut egui::Ui, v: &Value) -> Option<Value> {
+    let mut all = v.as_object().cloned().unwrap_or_default();
+    let before = all.clone();
+    let mono = |ui: &mut egui::Ui, t: &mut String, hint: &str, width: f32| {
+        ui.add(egui::TextEdit::singleline(t).roomy().hint_text(hint).desired_width(width).font(egui::TextStyle::Monospace)).changed()
+    };
+    // what is being typed for a new one, kept between frames
+    let typed = |ui: &egui::Ui, id: egui::Id| ui.data_mut(|d| d.get_temp::<String>(id).unwrap_or_default());
+    ui.vertical(|ui| {
+        let names: Vec<String> = all.keys().cloned().collect();
+        for name in names {
+            let mut on = all[&name] != Value::Bool(false);
+            let mut values = all[&name].as_object().cloned().unwrap_or_default();
+            let mut gone = false;
+            let mut changed = false;
+            ui.horizontal(|ui| {
+                ui.monospace(&name);
+                changed |= ui.radio_value(&mut on, true, "On").changed();
+                changed |= ui.radio_value(&mut on, false, "Off").changed();
+                gone = ui.button("✖").clicked();
+            });
+            if on {
+                ui.indent(("patch", &name), |ui| {
+                    let keys: Vec<String> = values.keys().cloned().collect();
+                    for key in keys {
+                        ui.horizontal(|ui| {
+                            ui.monospace(&key);
+                            let mut t = values[&key].as_str().map(String::from).unwrap_or_else(|| values[&key].to_string());
+                            if mono(ui, &mut t, "value", 160.0) {
+                                values.insert(key.clone(), Value::String(t));
+                                changed = true;
+                            }
+                            if ui.button("✖").clicked() {
+                                values.shift_remove(&key);
+                                changed = true;
+                            }
+                        });
+                    }
+                    ui.horizontal(|ui| {
+                        let (a, b) = (ui.id().with("name"), ui.id().with("value"));
+                        let (mut key, mut value) = (typed(ui, a), typed(ui, b));
+                        mono(ui, &mut key, "name", 140.0);
+                        mono(ui, &mut value, "value", 100.0);
+                        if ui.button("Add value").clicked() && !key.trim().is_empty() && !value.trim().is_empty() {
+                            values.insert(key.trim().to_string(), Value::String(value.trim().to_string()));
+                            changed = true;
+                            (key, value) = Default::default();
+                        }
+                        ui.data_mut(|d| {
+                            d.insert_temp(a, key);
+                            d.insert_temp(b, value);
+                        });
+                    });
+                });
+            }
+            if gone {
+                all.shift_remove(&name);
+            } else if changed {
+                let new = match (on, values.is_empty()) {
+                    (false, _) => Value::Bool(false),
+                    (true, true) => Value::Bool(true),
+                    (true, false) => Value::Object(values),
+                };
+                all.insert(name, new);
+            }
+        }
+        ui.horizontal(|ui| {
+            let id = ui.id().with("new-patch");
+            let mut name = typed(ui, id);
+            mono(ui, &mut name, "a patch's name, as Pogue shows it", 300.0);
+            if ui.button("Add patch").clicked() && !name.trim().is_empty() {
+                all.entry(name.trim().to_string()).or_insert(Value::Bool(true));
+                name.clear();
+            }
+            ui.data_mut(|d| d.insert_temp(id, name));
+        });
+    });
+    // (a Map's == ignores the order)
+    (all != before).then_some(Value::Object(all))
 }

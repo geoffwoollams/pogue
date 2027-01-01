@@ -69,6 +69,9 @@ impl List {
 
     pub fn save(&mut self) -> Result<(), String> {
         for e in self.apps_mut() {
+            if option(e, "patches").is_some_and(|v| v.as_object().is_some_and(Map::is_empty)) {
+                set_option(e, "patches", None);
+            }
             update_min_pogue(e);
         }
         let text = self.text();
@@ -249,7 +252,7 @@ pub fn update_min_pogue(e: &mut Value) {
     let mut need = schema::FIRST_VERSION.to_string();
     for f in schema::FIELDS.iter().filter(|f| f.games.contains(&k)) {
         let set = match f.kind {
-            Kind::Controls => option(e, f.key).is_some_and(|v| v.as_object().is_some_and(|m| !m.is_empty())),
+            Kind::Controls | Kind::Patches => option(e, f.key).is_some_and(|v| v.as_object().is_some_and(|m| !m.is_empty())),
             _ => option(e, f.key).is_some(),
         };
         if set && version(f.since) > version(&need) {
@@ -533,9 +536,82 @@ pub fn check(list: &List, published: &BTreeMap<String, Vec<String>>) -> Vec<Prob
         for (key, v) in flat_options(e) {
             match schema::FIELDS.iter().find(|f| f.games.contains(&k) && (f.key == key || (matches!(f.kind, Kind::Controls) && key.starts_with("controls.")))) {
                 None => p(Some(i), false, format!("{name}: {key} isn't an option for a {}", kind_label(k).to_lowercase())),
-                Some(f) if !value_fits(f.kind, &v) => p(Some(i), true, format!("{name}: {key} can't be {v} (Pogue skips the whole entry)")),
+                Some(f) if !value_fits(f.kind, &v) => {
+                    // (Pogue reads a console game's options one by one, and leaves out what it can't use)
+                    let what = if k == For::Console { "Pogue ignores it" } else { "Pogue skips the whole entry" };
+                    p(Some(i), true, format!("{name}: {key} can't be {v} ({what})"))
+                }
                 _ => {}
             }
+        }
+        if k == For::Console {
+            for text in not_offered(e) {
+                p(Some(i), false, format!("{name}: {text}"));
+            }
+        }
+    }
+    out
+}
+
+/// The consoles an entry's games are on (the part of each name before the ":"), each once.
+pub fn consoles_of(e: &Value) -> Vec<&'static schema::Offers> {
+    let mut out: Vec<&'static schema::Offers> = Vec::new();
+    for game in list_of(e, "game") {
+        if let Some(c) = game.split_once(':').and_then(|(key, _)| schema::offers(key.trim())) {
+            if !out.iter().any(|x| x.key == c.key) {
+                out.push(c);
+            }
+        }
+    }
+    out
+}
+
+/// What `set`'s lines say of NAME (the last line counts).
+pub fn set_line(text: &str, name: &str) -> Option<String> {
+    text.lines().filter_map(|l| l.trim().split_once('=')).filter(|l| l.0 == name).last().map(|l| l.1.to_string())
+}
+
+/// `set`'s lines with NAME saying `value` (None: not said), every other line as it was.
+pub fn with_set_line(text: &str, name: &str, value: Option<&str>) -> String {
+    let mine = |l: &str| l.trim().split_once('=').is_some_and(|l| l.0 == name);
+    let mut out: Vec<String> = Vec::new();
+    let mut put = value.map(|v| format!("{name}={v}"));
+    for l in text.lines() {
+        if mine(l) {
+            out.extend(put.take());
+        } else {
+            out.push(l.to_string());
+        }
+    }
+    out.extend(put);
+    out.join("\n")
+}
+
+/// What an entry of a console's game sets that none of its consoles offers (nothing said when its consoles aren't known).
+fn not_offered(e: &Value) -> Vec<String> {
+    let on = consoles_of(e);
+    let mut out = Vec::new();
+    if on.is_empty() {
+        return out;
+    }
+    for key in schema::SWITCHES {
+        if option(e, key).is_some() && !on.iter().any(|c| c.switches.contains(key)) {
+            out.push(format!("none of its consoles has {key}"));
+        }
+    }
+    if option(e, "patches").is_some() && !on.iter().any(|c| c.patches) {
+        out.push("none of its consoles has patches".to_string());
+    }
+    if let Some(r) = option(e, "resolution").and_then(|v| v.as_f64()) {
+        if !on.iter().any(|c| c.resolutions.iter().any(|x| x.0 as f64 == r)) {
+            out.push(format!("none of its consoles has resolution {r} (a size of `set` is written there)"));
+        }
+    }
+    let set = option(e, "set").and_then(|v| v.as_str().map(String::from)).unwrap_or_default();
+    for line in set.lines().map(str::trim).filter(|l| !l.is_empty()) {
+        let known = line.split_once('=').is_some_and(|(n, v)| on.iter().any(|c| c.choices.iter().any(|x| x.set == n && x.values.iter().any(|y| y.0 == v))));
+        if !known {
+            out.push(format!("none of its consoles has \"{line}\" among its options"));
         }
     }
     out
@@ -583,6 +659,8 @@ fn value_fits(k: Kind, v: &Value) -> bool {
         Kind::Text | Kind::Env | Kind::Preset { .. } | Kind::Controls => v.is_string(),
         Kind::Choice(c) => v.is_null() || v.as_str().is_some_and(|s| c.iter().any(|x| x.0 == s)),
         Kind::Number { .. } => v.is_number() || v.is_null(),
+        Kind::Patches => v.as_object().is_some_and(|m| m.values().all(|p| p.is_boolean()
+            || p.as_object().is_some_and(|values| values.values().all(|x| x.is_string() || x.is_number())))),
     }
 }
 
@@ -608,6 +686,42 @@ mod tests {
         set_option(&mut e, "dos.cycles", None);
         set_option(&mut e, "controls.a", None);
         assert!(e.get("options").is_none());
+    }
+
+    #[test]
+    fn set_lines_are_read_and_written() {
+        let text = "odd line\nscreen=sharp\nrumble=off";
+        assert_eq!((set_line(text, "screen").as_deref(), set_line(text, "size")), (Some("sharp"), None));
+        assert_eq!(with_set_line(text, "screen", Some("smooth")), "odd line\nscreen=smooth\nrumble=off");
+        assert_eq!(with_set_line(text, "size", Some("fill")), "odd line\nscreen=sharp\nrumble=off\nsize=fill");
+        assert_eq!(with_set_line(text, "screen", None), "odd line\nrumble=off");
+        assert_eq!(with_set_line("", "a", Some("1")), "a=1");
+    }
+
+    #[test]
+    fn a_console_entry_is_checked_against_its_consoles() {
+        let e = serde_json::json!({ "id": "x", "game": ["psp:a", "xbox360:b", "PSP:c", "none:d"],
+            "options": { "vibration": false, "widescreen": true, "set": "show_fps=on\nodd=1", "resolution": 3, "patches": { "A": true, "B": { "n": "2" } } } });
+        assert_eq!(consoles_of(&e).iter().map(|c| c.key).collect::<Vec<_>>(), ["psp", "xbox360"]);
+        assert_eq!(not_offered(&e), ["none of its consoles has widescreen", "none of its consoles has \"odd=1\" among its options"]);
+        assert!(value_fits(Kind::Patches, &e["options"]["patches"]) && !value_fits(Kind::Patches, &serde_json::json!({ "A": "on" })));
+        let mut e = e;
+        update_min_pogue(&mut e);
+        assert_eq!(str_of(&e, "min_pogue"), "1.0.0");
+    }
+
+    #[test]
+    fn saving_keeps_what_the_editor_doesnt_know() {
+        let dir = std::env::temp_dir().join(format!("known-editor-keep-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("knownapps.json");
+        std::fs::write(&path, r#"{"format":1,"apps":[{"id":"t","game":["psp:a"],"new":[1],"options":{"later":{"a":1},"set":"later=1","patches":{}}}]}"#).unwrap();
+        let mut l = List::load(&path).unwrap();
+        l.save().unwrap();
+        let v: Value = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
+        assert_eq!(v["apps"][0]["new"], serde_json::json!([1]));
+        assert_eq!(v["apps"][0]["options"], serde_json::json!({ "later": { "a": 1 }, "set": "later=1" }));
+        let _ = std::fs::remove_dir_all(dir);
     }
 
     #[test]

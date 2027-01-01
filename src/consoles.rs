@@ -1565,6 +1565,26 @@ pub struct PatchChoice {
     pub value: f64,
 }
 
+impl PatchValue {
+    /// `v` as `Options::patch_values` keeps it: a choice's name, or a number in its range. None: it can't be chosen.
+    fn takes(&self, v: &str) -> Option<String> {
+        if !self.choices.is_empty() {
+            return self.choices.iter().any(|c| c.name == v).then(|| v.to_string());
+        }
+        let n: f64 = v.trim().parse().ok().filter(|n: &f64| n.is_finite() && (!self.whole || n.fract() == 0.0))?;
+        (self.min.is_none_or(|m| n >= m) && self.max.is_none_or(|m| n <= m)).then(|| n.to_string())
+    }
+}
+
+/// What both levels allow.
+fn tighter(a: Net, b: Net) -> Net {
+    match (a, b) {
+        _ if a == b => a,
+        (Net::Internet, x) | (x, Net::Internet) => x,
+        _ => Net::None,
+    }
+}
+
 /// What there is for one game besides the options every game has.
 #[derive(Clone, Debug, Default)]
 pub struct Extras {
@@ -1617,6 +1637,8 @@ pub struct Options {
 
 /// `Options::resolution`: Automatic, whatever the console's setting is.
 pub const AUTOMATIC: u8 = 255;
+/// What the list of known games says of a game's patches: None for off, else on, with these values.
+pub type ListedPatches = BTreeMap<String, Option<BTreeMap<String, String>>>;
 const NUMBERS: [&str; 11] = ["auto", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10"];
 
 impl Default for Options {
@@ -1641,7 +1663,14 @@ impl Options {
         util::check_options::<Options>(&Self::file(c), id)
     }
     pub fn load(c: Console, id: &str) -> Options {
-        Self::changed(c, id).unwrap_or_else(|| Self::to_start_with(c, id))
+        match Self::changed(c, id) {
+            // (no level of its own: as it starts)
+            Some(mut o) => {
+                o.net = o.net.or_else(|| Self::listed_net(c, id));
+                o
+            }
+            None => Self::to_start_with(c, id),
+        }
     }
     /// How a game is set up, if somebody changed something.
     pub fn changed(c: Console, id: &str) -> Option<Options> {
@@ -1663,7 +1692,43 @@ impl Options {
     }
     /// How they are until the player changes one: the list of known games may have something for it.
     fn to_start_with(c: Console, id: &str) -> Options {
-        crate::knownapps::console_options(&crate::knownapps::load(), c, id)
+        let db = crate::knownapps::load();
+        let mut o = crate::knownapps::console_options(&db, c, id);
+        o.net = o.net.map(|n| Self::within_settings(c, n));
+        let patches = crate::knownapps::listed_patches(&db, c, id);
+        if !patches.is_empty() {
+            // (not known yet: they stay by name, and are put in properly once they are)
+            if let Some(all) = c.patches_known(id).filter(|a| !a.is_empty()) {
+                o.put_listed(&patches, &all);
+            }
+        }
+        o
+    }
+    /// The level the list has for a game, never more than Settings allow.
+    fn listed_net(c: Console, id: &str) -> Option<Net> {
+        crate::knownapps::console_options(&crate::knownapps::load(), c, id).net.map(|n| Self::within_settings(c, n))
+    }
+    fn within_settings(c: Console, listed: Net) -> Net {
+        tighter(listed, crate::settings::Settings::load().net_on(netlimit::On::Console(c)))
+    }
+    /// The list's patches, put on a game that has only what is on by itself: turned on and off as by the player (what
+    /// changes the same thing goes off), in the order of their names. Names and values the game's patches don't have are
+    /// left out.
+    pub fn put_listed(&mut self, listed: &ListedPatches, all: &[Patch]) {
+        self.patches.clear();
+        self.no_patches.clear();
+        self.patch_values.clear();
+        let every: Vec<&Patch> = all.iter().collect();
+        for (name, say) in listed {
+            let Some(p) = all.iter().find(|p| p.name == *name) else { continue };
+            self.choose(p, &every, say.is_some());
+            let values: BTreeMap<String, String> = say.iter().flatten().filter_map(|(n, v)| Some((n.clone(), p.values.iter().find(|x| x.name == *n)?.takes(v)?))).collect();
+            if !values.is_empty() {
+                // (a value is given to the runner only with its patch named, one on by itself too)
+                self.patches.insert(name.clone());
+                self.patch_values.insert(name.clone(), values);
+            }
+        }
     }
     pub fn has(&self, p: &Patch) -> bool {
         self.patches.contains(&p.name) || p.default && !self.no_patches.contains(&p.name)
@@ -1685,13 +1750,30 @@ impl Options {
             if on { &mut self.patches } else { &mut self.no_patches }.insert(p.name.clone());
         }
     }
+    /// Without the names and values that the game's patches don't have.
+    pub fn only_of(&mut self, all: &[Patch]) {
+        let there = |n: &String| all.iter().any(|p| p.name == *n);
+        self.patches.retain(there);
+        self.no_patches.retain(there);
+        for (name, values) in &mut self.patch_values {
+            let p = all.iter().find(|p| p.name == *name);
+            values.retain(|n, v| p.and_then(|p| p.values.iter().find(|x| x.name == *n)).is_some_and(|x| x.takes(v).is_some()));
+        }
+        self.patch_values.retain(|_, values| !values.is_empty());
+    }
     pub fn save(&self, c: Console, id: &str) -> Result<(), String> {
         Self::check(c, id)?;
         let mut all = Self::all(c);
-        if *self == Self::to_start_with(c, id) {
+        let (mut start, mut kept) = (Self::to_start_with(c, id), self.clone());
+        // (a level that is the list's isn't kept: it goes on following the list and Settings)
+        if kept.net == start.net {
+            kept.net = None;
+        }
+        start.net = None;
+        if kept == start {
             all.remove(id);
         } else {
-            all.insert(id.to_string(), self.clone());
+            all.insert(id.to_string(), kept);
         }
         Self::save_all(c, &all)
     }
@@ -1790,6 +1872,25 @@ impl Console {
         }
         let has: Vec<Has> = self.ask(self.command().arg("info").arg(&k.path)).unwrap_or_default();
         has.into_iter().next().unwrap_or_default().patches
+    }
+
+    /// A game's patches, as asked within the last minute, else asked now. None: they can't be asked.
+    pub fn patches_known(self, id: &str) -> Option<Vec<Patch>> {
+        type Asked = BTreeMap<(usize, PathBuf), (Instant, Vec<Patch>)>;
+        static ASKED: Mutex<Asked> = Mutex::new(BTreeMap::new());
+        if !self.installed() {
+            return None;
+        }
+        let k = self.known(id)?;
+        let key = (self as usize, k.path.clone());
+        if let Some((at, all)) = ASKED.lock().unwrap_or_else(|e| e.into_inner()).get(&key) {
+            if at.elapsed() < Duration::from_secs(60) {
+                return Some(all.clone());
+            }
+        }
+        let all = self.patches_for(&k)?;
+        ASKED.lock().unwrap_or_else(|e| e.into_inner()).insert(key, (Instant::now(), all.clone()));
+        Some(all)
     }
 
     /// None: it couldn't be asked.
@@ -1977,9 +2078,17 @@ pub fn run(c: Console, g: &Game) -> play::Outcome {
         session.without(&missing);
     }
     let mut options = Options::load(c, g.native_id());
-    if c.runner().has_fixes() || c.runner().strict_patches() && !options.patches.is_empty() {
+    let listed = crate::knownapps::listed_patches(&crate::knownapps::load(), c, g.native_id());
+    let rebuilt = c.runner().has_fixes() || c.runner().strict_patches() && !options.patches.is_empty();
+    if rebuilt || !listed.is_empty() {
         if let Some(there) = c.patches_for(&k) {
-            options.patches = there.iter().filter(|p| options.has(p)).map(|p| p.name.clone()).collect();
+            if rebuilt {
+                options.patches = there.iter().filter(|p| options.has(p)).map(|p| p.name.clone()).collect();
+            }
+            // (the list's names and values may have been kept while the runner's weren't known)
+            if !listed.is_empty() && !there.is_empty() {
+                options.only_of(&there);
+            }
         }
     }
     let settings = crate::settings::Settings::load();
@@ -2188,6 +2297,45 @@ mod tests {
         assert!(put(&new, &to, "other", None).is_err());
         util::switching::check(&to, "is", "old", "new", &|| put(&new, &to, "play", None));
         std::fs::remove_dir_all(&d).unwrap();
+    }
+
+    #[test]
+    fn the_lists_patches_are_put_in_as_the_player_would() {
+        let patch = |name: &str, default: bool, group: &str| Patch { name: name.into(), default, group: group.into(), ..Default::default() };
+        let number = PatchValue { name: "fov".into(), default: 60.0, whole: true, min: Some(30.0), max: Some(120.0), choices: Vec::new() };
+        let shape = PatchValue { name: "shape".into(), choices: vec![PatchChoice { name: "Wide".into(), value: 1.0 }], ..Default::default() };
+        let all = [patch("16:9", true, "shape"), patch("21:9", false, "shape"), Patch { values: vec![number, shape], ..patch("View", false, "") },
+                   Patch { clashes: vec!["Fix".into()], ..patch("60 FPS", false, "") }, patch("Fix", true, ""), patch("Other", true, "")];
+        let say = |v: &[(&str, &str)]| Some(v.iter().map(|(a, b)| (a.to_string(), b.to_string())).collect::<BTreeMap<_, _>>());
+        let listed: ListedPatches = [("21:9".to_string(), say(&[])), ("60 FPS".to_string(), say(&[])), ("Other".to_string(), None),
+                                     ("View".to_string(), say(&[("fov", "90"), ("shape", "Tall"), ("none", "1")])), ("Gone".to_string(), say(&[]))].into();
+        let mut o = Options { patches: ["Gone".to_string()].into(), ..Default::default() };
+        o.put_listed(&listed, &all);
+        let on: Vec<&str> = all.iter().filter(|p| o.has(p)).map(|p| p.name.as_str()).collect();
+        assert_eq!(on, ["21:9", "View", "60 FPS"]);
+        assert_eq!(o.patch_values, [("View".to_string(), [("fov".to_string(), "90".to_string())].into())].into());
+        assert!(!o.patches.contains("Gone") && !o.no_patches.contains("Gone"));
+        // on what is on by itself, and off what is off: nothing
+        let mut o = Options::default();
+        o.put_listed(&[("Fix".to_string(), say(&[])), ("21:9".to_string(), None)].into(), &all);
+        assert_eq!(o, Options::default());
+        // out of range, and not whole
+        for v in ["200", "60.5", "nan", "x"] {
+            o.put_listed(&[("View".to_string(), say(&[("fov", v)]))].into(), &all);
+            assert!(o.patch_values.is_empty(), "{v}");
+        }
+        // what was kept by name before they were known
+        let mut o = Options { patches: ["View".to_string(), "Gone".to_string()].into(), patch_values: [("View".to_string(), [("fov".to_string(), "900".to_string())].into())].into(), ..Default::default() };
+        o.only_of(&all);
+        assert!(o.patches.len() == 1 && o.patch_values.is_empty());
+    }
+
+    #[test]
+    fn the_level_of_the_list_only_limits() {
+        for a in Net::ALL {
+            assert_eq!((tighter(a, Net::Internet), tighter(Net::Internet, a), tighter(a, Net::None), tighter(a, a)), (a, a, Net::None, a));
+        }
+        assert_eq!((tighter(Net::Lan, Net::Remote), tighter(Net::Remote, Net::Lan)), (Net::None, Net::None));
     }
 
     #[test]

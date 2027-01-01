@@ -37,6 +37,8 @@ pub enum Kind {
     Number { min: f32, max: f32, step: f32 },
     /// A controller layout: input -> action (PAD_INPUTS, PAD_KEYS, PAD_STICKS).
     Controls,
+    /// A console game's patches: name -> true (on), false (off), or on with { value's name: value }.
+    Patches,
 }
 
 pub struct Field {
@@ -119,7 +121,211 @@ pub const FIELDS: &[Field] = &[
             kind: Kind::Number { min: 1.0, max: 8.0, step: 1.0 }, games: CONSOLE, since: "0.8.0" },
     Field { key: "set", label: "Options", help: "NAME=value, one per line, as the program that plays it calls them (the names after --set)",
             kind: Kind::Env, games: CONSOLE, since: "0.8.0" },
+    Field { key: "net", label: "Network", help: "The most the game may reach. It never reaches more than the player's Settings allow.",
+            kind: Kind::Choice(LISTED_NET), games: CONSOLE, since: "1.0.0" },
+    Field { key: "frame_rate", label: "Show the frame rate", help: "", kind: Kind::Bool, games: CONSOLE, since: "1.0.0" },
+    Field { key: "vibration", label: "Controller vibration", help: "On unless turned off", kind: Kind::Bool, games: CONSOLE, since: "1.0.0" },
+    Field { key: "sharp", label: "Sharper textures", help: "", kind: Kind::Bool, games: CONSOLE, since: "1.0.0" },
+    Field { key: "full_games", label: "Unlock full arcade games", help: "On unless turned off", kind: Kind::Bool, games: CONSOLE, since: "1.0.0" },
+    Field { key: "widescreen", label: "Widescreen", help: "The game is told the television is wide", kind: Kind::Bool, games: CONSOLE, since: "1.0.0" },
+    Field { key: "fast_loading", label: "Faster loading", help: "", kind: Kind::Bool, games: CONSOLE, since: "1.0.0" },
+    Field { key: "no_advice", label: "Without the settings made for this game", help: "On: the runner's own settings for the game are left out", kind: Kind::Bool, games: CONSOLE, since: "1.0.0" },
+    Field { key: "patches", label: "Patches", help: "Patches by the name the runner gives them: on, off, or on with its values. A name the player's runner doesn't have is ignored.",
+            kind: Kind::Patches, games: CONSOLE, since: "1.0.0" },
 ];
+
+/// The network levels the list may name for a console game: only ones that limit it.
+pub const LISTED_NET: &[(&str, &str)] = &[("remote", "Internet only, no local"), ("lan", "Local network only"), ("none", "No network")];
+
+/// The fields of CONSOLE that only some consoles offer, as true or false (`Offers::switches`).
+pub const SWITCHES: &[&str] = &["frame_rate", "vibration", "sharp", "full_games", "widescreen", "fast_loading", "no_advice"];
+
+/// What one console's games offer, as its runner has it (a test in knownapps.rs compares them).
+pub struct Offers {
+    /// What comes before the ":" in a game's name ("psp:ulus10160").
+    pub key: &'static str,
+    pub name: &'static str,
+    /// Which of SWITCHES.
+    pub switches: &'static [&'static str],
+    /// The `resolution` field's numbers; empty where the size is one of `set`'s choices.
+    pub resolutions: &'static [(u8, &'static str)],
+    pub patches: bool,
+    /// What `set` can say.
+    pub choices: &'static [Set],
+}
+
+/// A NAME of `set`, and its values with what they are called (no names: on and off).
+pub struct Set {
+    pub set: &'static str,
+    pub label: &'static str,
+    pub values: &'static [(&'static str, &'static str)],
+}
+
+#[rustfmt::skip]
+pub const CONSOLES: &[Offers] = &[
+    Offers { key: "xbox360", name: "Xbox 360", switches: &["frame_rate", "vibration", "sharp", "full_games"], patches: true,
+        resolutions: &[(0, "Automatic"), (1, "Console's own, 720p (fastest)"), (2, "2x (1440p)"), (3, "3x (2160p)")],
+        choices: &[
+        ] },
+    Offers { key: "xbox", name: "Xbox", switches: &["frame_rate", "vibration", "widescreen", "fast_loading"], patches: true,
+        resolutions: &[(0, "Automatic"), (1, "Console's own, 480p (fastest)"), (2, "2x (960p)"), (3, "3x (1440p)"), (4, "4x (1920p)"), (5, "5x (2400p)")],
+        choices: &[
+        ] },
+    Offers { key: "psx", name: "PlayStation", switches: &[], patches: false,
+        resolutions: &[],
+        choices: &[
+            Set { set: "resolution", label: "Resolution", values: &[("auto", "Automatic"), ("1", "Console's own (fastest)"), ("2", "2x"), ("3", "3x"), ("4", "4x"), ("5", "5x"), ("6", "6x"), ("7", "7x"), ("8", "8x")] },
+            Set { set: "widescreen", label: "Widescreen", values: &[("off", ""), ("on", "")] },
+            Set { set: "steady_3d", label: "Steady 3D", values: &[("on", ""), ("off", "")] },
+            Set { set: "texture_filter", label: "Smooth textures", values: &[("off", "Off"), ("bilinear", "Soft"), ("jinc2", "Softer"), ("xbr", "Drawn")] },
+            Set { set: "screen", label: "Picture", values: &[("smooth", "Smooth"), ("sharp", "Sharp"), ("scanlines", "Scanlines")] },
+            Set { set: "true_color", label: "True colours", values: &[("on", ""), ("off", "")] },
+            Set { set: "sixty_hz", label: "60 Hz", values: &[("off", ""), ("on", "")] },
+            Set { set: "fast_loading", label: "Faster loading", values: &[("off", ""), ("on", "")] },
+            Set { set: "memory_cards", label: "Memory card", values: &[("game", "This game's own"), ("shared", "Shared")] },
+            Set { set: "show_fps", label: "Show the frame rate", values: &[("off", ""), ("on", "")] },
+            Set { set: "rumble", label: "Controller vibration", values: &[("on", ""), ("off", "")] },
+            Set { set: "controller", label: "Controller type", values: &[("auto", "Automatic"), ("analog", "Sticks always on"), ("digital", "Without sticks")] },
+            Set { set: "second_card", label: "Second memory card", values: &[("off", ""), ("on", "")] },
+        ] },
+    Offers { key: "ps2", name: "PlayStation 2", switches: &[], patches: true,
+        resolutions: &[],
+        choices: &[
+            Set { set: "resolution", label: "Resolution", values: &[("auto", "Automatic"), ("1", "Console's own (fastest)"), ("2", "2x"), ("3", "3x"), ("4", "4x"), ("5", "5x"), ("6", "6x"), ("7", "7x"), ("8", "8x")] },
+            Set { set: "widescreen", label: "Widescreen", values: &[("off", ""), ("on", "")] },
+            Set { set: "no_interlacing", label: "Whole pictures", values: &[("on", ""), ("off", "")] },
+            Set { set: "picture_shape", label: "Picture shape", values: &[("auto", "Automatic"), ("4:3", "4:3"), ("16:9", "16:9"), ("stretch", "Stretched")] },
+            Set { set: "texture_filter", label: "Textures", values: &[("game", "As the game"), ("smooth", "Smooth"), ("sharp", "Sharp")] },
+            Set { set: "accuracy", label: "Accuracy", values: &[("normal", "Normal"), ("fast", "Fast"), ("high", "High"), ("full", "Full")] },
+            Set { set: "fast_loading", label: "Faster loading", values: &[("off", ""), ("on", "")] },
+            Set { set: "memory_cards", label: "Memory card", values: &[("game", "This game's own"), ("shared", "Shared")] },
+            Set { set: "show_fps", label: "Show the frame rate", values: &[("off", ""), ("on", "")] },
+            Set { set: "rumble", label: "Controller vibration", values: &[("on", ""), ("off", "")] },
+            Set { set: "fast_boot", label: "Skip the console's start", values: &[("on", ""), ("off", "")] },
+            Set { set: "screen", label: "Picture", values: &[("smooth", "Smooth"), ("sharp", "Sharp"), ("pixels", "Pixels")] },
+            Set { set: "second_card", label: "Second memory card", values: &[("off", ""), ("on", "")] },
+        ] },
+    Offers { key: "ps3", name: "PlayStation 3", switches: &["no_advice"], patches: true,
+        resolutions: &[],
+        choices: &[
+            Set { set: "resolution", label: "Resolution", values: &[("auto", "Automatic"), ("1", "Console's own, 720p (fastest)"), ("1.5", "1.5x (1080p)"), ("2", "2x (1440p)"), ("3", "3x (2160p)"), ("4", "4x (2880p)")] },
+            Set { set: "frame_limit", label: "Frame rate limit", values: &[("auto", "As the game"), ("30", "30"), ("60", "60"), ("off", "No limit")] },
+            Set { set: "shaders", label: "New graphics", values: &[("background", "Appear late"), ("wait", "Pause the game briefly")] },
+            Set { set: "processor", label: "Processor", values: &[("safe", "Safe"), ("fast", "Fast"), ("fastest", "Fastest")] },
+            Set { set: "smooth_edges", label: "Smooth edges", values: &[("on", ""), ("off", "")] },
+            Set { set: "screen", label: "Picture", values: &[("smooth", "Smooth"), ("sharp", "Sharp")] },
+            Set { set: "sound", label: "Sound", values: &[("stereo", "Stereo"), ("surround", "Surround")] },
+            Set { set: "show_fps", label: "Show the frame rate", values: &[("off", ""), ("on", "")] },
+            Set { set: "rumble", label: "Controller vibration", values: &[("on", ""), ("off", "")] },
+            Set { set: "motion", label: "Motion sensors", values: &[("on", ""), ("off", "")] },
+            Set { set: "vsync", label: "No torn pictures", values: &[("off", ""), ("on", "")] },
+            Set { set: "frame_skip", label: "Leave pictures out", values: &[("off", ""), ("on", "")] },
+            Set { set: "picture_shape", label: "Stretch the picture", values: &[("game", ""), ("stretch", "")] },
+        ] },
+    Offers { key: "gamecube", name: "GameCube and Wii", switches: &[], patches: false,
+        resolutions: &[],
+        choices: &[
+            Set { set: "resolution", label: "Resolution", values: &[("auto", "Automatic"), ("1", "Console's own (fastest)"), ("2", "2x"), ("3", "3x"), ("4", "4x"), ("5", "5x"), ("6", "6x"), ("7", "7x"), ("8", "8x")] },
+            Set { set: "wii_controller", label: "Wii controller", values: &[("auto", "Automatic"), ("remote", "Wii Remote"), ("sideways", "Wii Remote, on its side"), ("nunchuk", "Wii Remote and Nunchuk"), ("classic", "Classic Controller"), ("gamecube", "GameCube controller")] },
+            Set { set: "motion", label: "Motion controls", values: &[("on", ""), ("off", "")] },
+            Set { set: "wii_remotes", label: "Real Wii Remotes", values: &[("off", ""), ("on", "")] },
+            Set { set: "widescreen", label: "Widescreen", values: &[("on", ""), ("off", "")] },
+            Set { set: "stretch_3d", label: "Widescreen", values: &[("off", ""), ("on", "")] },
+            Set { set: "smooth_edges", label: "Smooth edges", values: &[("off", ""), ("on", "")] },
+            Set { set: "picture", label: "Picture", values: &[("smooth", "Smooth"), ("sharp", "Sharp")] },
+            Set { set: "sixty_hz", label: "60 Hz", values: &[("on", ""), ("off", "")] },
+            Set { set: "surround", label: "Surround sound", values: &[("off", ""), ("on", "")] },
+            Set { set: "memory_card", label: "Memory card", values: &[("game", "This game's own"), ("shared", "Shared")] },
+            Set { set: "lan", label: "Network play", values: &[("on", ""), ("off", "")] },
+            Set { set: "show_fps", label: "Show the frame rate", values: &[("off", ""), ("on", "")] },
+            Set { set: "rumble", label: "Controller vibration", values: &[("on", ""), ("off", "")] },
+        ] },
+    Offers { key: "psp", name: "PSP", switches: &[], patches: false,
+        resolutions: &[],
+        choices: &[
+            Set { set: "resolution", label: "Resolution", values: &[("auto", "Automatic"), ("1", "Console's own (fastest)"), ("2", "2x"), ("3", "3x"), ("4", "4x"), ("5", "5x"), ("6", "6x"), ("7", "7x"), ("8", "8x"), ("9", "9x"), ("10", "10x")] },
+            Set { set: "right_stick", label: "Right stick", values: &[("off", "Off"), ("buttons", "The four buttons"), ("direction_pad", "The D-pad"), ("shoulders", "L and R")] },
+            Set { set: "texture_filter", label: "Textures", values: &[("auto", "Automatic"), ("best", "Best"), ("smooth", "Smooth"), ("sharp", "Sharp")] },
+            Set { set: "picture", label: "Picture", values: &[("smooth", "Smooth"), ("sharp", "Sharp")] },
+            Set { set: "stretch", label: "Fill the screen", values: &[("off", ""), ("on", "")] },
+            Set { set: "ad_hoc", label: "Network play", values: &[("on", ""), ("off", "")] },
+            Set { set: "show_fps", label: "Show the frame rate", values: &[("off", ""), ("on", "")] },
+        ] },
+    Offers { key: "dreamcast", name: "Dreamcast", switches: &[], patches: false,
+        resolutions: &[],
+        choices: &[
+            Set { set: "resolution", label: "Resolution", values: &[("auto", "Automatic"), ("1", "Console's own (fastest)"), ("2", "2x"), ("3", "3x"), ("4", "4x"), ("5", "5x"), ("6", "6x"), ("7", "7x"), ("8", "8x")] },
+            Set { set: "widescreen", label: "Widescreen", values: &[("off", ""), ("on", "")] },
+            Set { set: "texture_filter", label: "Textures", values: &[("off", "As the game has it"), ("sharp", "Sharp"), ("smooth", "Smooth"), ("xbrz", "Redrawn")] },
+            Set { set: "screen", label: "Picture", values: &[("smooth", "Smooth"), ("sharp", "Sharp"), ("scanlines", "Scanlines")] },
+            Set { set: "fast_loading", label: "Faster loading", values: &[("off", ""), ("on", "")] },
+            Set { set: "memory_cards", label: "Memory card", values: &[("game", "This game's own"), ("shared", "Shared")] },
+            Set { set: "vmu_screen", label: "The memory unit's screen", values: &[("on", ""), ("off", "")] },
+            Set { set: "keyboard_mouse", label: "Keyboard and mouse", values: &[("auto", "Automatic"), ("on", "On"), ("off", "Off")] },
+            Set { set: "transparency", label: "Transparency", values: &[("auto", "Automatic"), ("fast", "Fast"), ("exact", "Exact")] },
+            Set { set: "network", label: "Network play", values: &[("auto", "On"), ("off", "Off")] },
+            Set { set: "show_fps", label: "Show the frame rate", values: &[("off", ""), ("on", "")] },
+            Set { set: "rumble", label: "Controller vibration", values: &[("on", ""), ("off", "")] },
+        ] },
+    Offers { key: "nds", name: "Nintendo DS", switches: &[], patches: false,
+        resolutions: &[],
+        choices: &[
+            Set { set: "screens", label: "Screens", values: &[("", "As in the game's menu"), ("above", "One above the other"), ("beside", "Side by side"), ("large", "One large"), ("windows", "A window on each monitor")] },
+            Set { set: "main_screen", label: "Main screen", values: &[("", "As in the game's menu"), ("top", "Upper"), ("bottom", "Lower")] },
+            Set { set: "resolution", label: "Resolution", values: &[("auto", "Automatic"), ("1", "Console's own (fastest)"), ("2", "2x"), ("3", "3x"), ("4", "4x"), ("5", "5x"), ("6", "6x"), ("7", "7x"), ("8", "8x")] },
+            Set { set: "screen", label: "Picture", values: &[("smooth", "Smooth"), ("sharp", "Sharp")] },
+            Set { set: "microphone", label: "Microphone", values: &[("off", ""), ("on", "")] },
+            Set { set: "wireless", label: "Network play", values: &[("on", ""), ("off", "")] },
+            Set { set: "show_fps", label: "Show the frame rate", values: &[("off", ""), ("on", "")] },
+            Set { set: "rumble", label: "Controller vibration", values: &[("on", ""), ("off", "")] },
+        ] },
+    Offers { key: "cartridge", name: "Nintendo or Sega", switches: &[], patches: false,
+        resolutions: &[],
+        choices: &[
+            Set { set: "screen", label: "Picture", values: &[("sharp", "Sharp"), ("smooth", "Smooth"), ("scanlines", "Scanlines"), ("handheld", "Handheld")] },
+            Set { set: "size", label: "Size", values: &[("auto", "Automatic"), ("whole", "Even dots"), ("fill", "Fill")] },
+            Set { set: "game_boy_colors", label: "Colours", values: &[("color", "Colour"), ("gray", "Gray"), ("green", "Green")] },
+            Set { set: "play_together", label: "Play one console together", values: &[("menu", "From the game's menu"), ("on", "From the start"), ("off", "Off")] },
+            Set { set: "link_cable", label: "Link cable", values: &[("on", ""), ("off", "")] },
+            Set { set: "show_fps", label: "Show the frame rate", values: &[("off", ""), ("on", "")] },
+            Set { set: "rumble", label: "Controller vibration", values: &[("on", ""), ("off", "")] },
+        ] },
+    Offers { key: "adventure", name: "Classic adventure", switches: &[], patches: false,
+        resolutions: &[],
+        choices: &[
+            Set { set: "screen", label: "Picture", values: &[("sharp", "Sharp"), ("smooth", "Smooth"), ("scanlines", "Scanlines")] },
+            Set { set: "correct_shape", label: "Original shape", values: &[("on", ""), ("off", "")] },
+            Set { set: "speech", label: "Speech", values: &[("game", "As the game has it"), ("voice", "Voices"), ("text", "Text"), ("both", "Voices and text")] },
+            Set { set: "music", label: "Music", values: &[("adlib", "AdLib"), ("general_midi", "General MIDI")] },
+            Set { set: "autosave", label: "Save by itself", values: &[("on", ""), ("off", "")] },
+            Set { set: "resume", label: "Continue where you left off", values: &[("off", ""), ("on", "")] },
+            Set { set: "smooth_edges", label: "Smooth edges", values: &[("off", "Off"), ("2", "2x"), ("4", "4x"), ("8", "8x")] },
+            Set { set: "pointer_speed", label: "Pointer speed", values: &[("4", "Normal"), ("2", "Slow"), ("7", "Fast")] },
+            Set { set: "lan_play", label: "Network play", values: &[("on", ""), ("off", "")] },
+        ] },
+    Offers { key: "flash", name: "Flash", switches: &[], patches: false,
+        resolutions: &[],
+        choices: &[
+            Set { set: "scale", label: "Size", values: &[("fit", "As large as fits"), ("exact", "As it was made"), ("stretch", "Stretched")] },
+            Set { set: "quality", label: "Quality", values: &[("best", "Best"), ("high", "High"), ("medium", "Medium"), ("low", "Low"), ("game", "As the game has it")] },
+            Set { set: "left_stick", label: "Left stick", values: &[("arrows", "Arrow keys"), ("wasd", "W A S D"), ("pointer", "Mouse pointer"), ("off", "Nothing")] },
+            Set { set: "right_stick", label: "Right stick", values: &[("pointer", "Mouse pointer"), ("arrows", "Arrow keys"), ("wasd", "W A S D"), ("off", "Nothing")] },
+            Set { set: "pointer_speed", label: "Pointer speed", values: &[("normal", "Normal"), ("slow", "Slow"), ("fast", "Fast")] },
+            Set { set: "address", label: "The game's address", values: &[("web", "A web page"), ("file", "A file")] },
+            Set { set: "show_fps", label: "Show the frame rate", values: &[("off", ""), ("on", "")] },
+        ] },
+    Offers { key: "linux", name: "Linux", switches: &[], patches: false,
+        resolutions: &[],
+        choices: &[
+            Set { set: "window", label: "Window", values: &[("game", "As the game has it"), ("full_screen", "Full screen"), ("window", "In a window")] },
+            Set { set: "home", label: "Saves", values: &[("player", "In your home folder"), ("own", "In a folder of its own")] },
+        ] },
+];
+
+pub fn offers(key: &str) -> Option<&'static Offers> {
+    CONSOLES.iter().find(|c| c.key.eq_ignore_ascii_case(key))
+}
+
 
 /// The Windows versions a Windows game can be told it runs on (WinGame::winver, wine-pogue's WINE_WINVER).
 pub const WINVER: &[(&str, &str)] = &[("win95", "Windows 95"), ("win98", "Windows 98"), ("winme", "Windows ME"), ("win2k", "Windows 2000"),
