@@ -432,7 +432,7 @@ impl Gui {
             if let ([p], None) = (peers.as_slice(), &peer) {
                 *peer = Some(p.id.clone());
             }
-            let trusted = crate::net::identity::trusted();
+            let trusted = super::lately(ui.ctx(), "trusted", crate::net::identity::trusted);
             for p in &peers {
                 let mine = trusted.iter().any(|t| crate::net::identity::unhex(&t.key).is_some_and(|k| crate::net::identity::fingerprint(&k) == p.id));
                 let label = if mine { format!("🖥  {}   ✔", p.name) } else { format!("🖥  {}", p.name) };
@@ -517,7 +517,7 @@ impl Gui {
             }
         }
         super::theme::headline(ui, t!("Trusted computers"));
-        let trusted = crate::net::identity::trusted();
+        let trusted = super::lately(ui.ctx(), "trusted", crate::net::identity::trusted);
         if trusted.is_empty() {
             ui.dim(t!("None yet. A computer is trusted when you tick \"Always trust this computer\" while accepting from it."));
         }

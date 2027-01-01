@@ -3,10 +3,14 @@
 //! controllers plugged in later are found by looking again every two seconds. Only what Pogue needs is read, and
 //! nothing is grabbed, so games and Steam see the controller as before.
 use std::collections::HashSet;
+use std::ffi::CString;
 use std::io::Read;
+use std::os::fd::{AsRawFd, FromRawFd, OwnedFd};
+use std::os::unix::ffi::OsStrExt;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::Sender;
 use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Dir {
@@ -71,6 +75,58 @@ pub fn devices() -> Vec<PathBuf> {
         .map(|e| e.path()).filter(|p| std::fs::File::open(p).is_ok()).collect();
     all.sort_by_key(|p| p.to_string_lossy().trim_start_matches(|c: char| !c.is_ascii_digit()).parse::<u32>().unwrap_or(0));
     all
+}
+
+/// After a change, so long it is looked again and again: a new device takes a moment until it can be read.
+const SETTLES: Duration = Duration::from_secs(1);
+/// And so often without any, should one go unnoticed.
+const LOOKS_ANYWAY: Duration = Duration::from_secs(5);
+
+/// Tells when `devices` may give something else than it did, so that it needn't be asked all the time.
+pub struct Changes {
+    /// An inotify watch on the folder. None: there is none to be had.
+    watch: Option<OwnedFd>,
+    looked: Instant,
+    unsettled: Instant,
+}
+
+impl Changes {
+    /// To be made before `devices` is first asked.
+    pub fn new() -> Changes {
+        Changes::of(Path::new("/dev/input"))
+    }
+
+    fn of(folder: &Path) -> Changes {
+        let watch = || {
+            let folder = CString::new(folder.as_os_str().as_bytes()).ok()?;
+            let fd = unsafe { libc::inotify_init1(libc::IN_NONBLOCK | libc::IN_CLOEXEC) };
+            // (closed when dropped, also when the watch fails)
+            let fd = (fd >= 0).then(|| unsafe { OwnedFd::from_raw_fd(fd) })?;
+            let what = libc::IN_CREATE | libc::IN_DELETE | libc::IN_ATTRIB;
+            (unsafe { libc::inotify_add_watch(fd.as_raw_fd(), folder.as_ptr(), what) } >= 0).then_some(fd)
+        };
+        Changes { watch: watch(), looked: Instant::now(), unsettled: Instant::now() }
+    }
+
+    /// Whether to look now.
+    pub fn due(&mut self) -> bool {
+        let mut seen = false;
+        if let Some(fd) = &self.watch {
+            let mut buf = [0u8; 1024];
+            while unsafe { libc::read(fd.as_raw_fd(), buf.as_mut_ptr().cast(), buf.len()) } > 0 {
+                seen = true;
+            }
+        }
+        let now = Instant::now();
+        if seen {
+            self.unsettled = now + SETTLES;
+        }
+        let due = seen || now < self.unsettled || now.duration_since(self.looked) >= LOOKS_ANYWAY;
+        if due {
+            self.looked = now;
+        }
+        due
+    }
 }
 
 /// What a controller calls itself.
@@ -389,6 +445,37 @@ mod tests {
         assert!(has_bit(xbox, BTN_SOUTH as usize));
         assert!(!has_bit("1 0 0 0 0", BTN_SOUTH as usize));
         assert!(!has_bit("", BTN_SOUTH as usize));
+    }
+
+    #[test]
+    fn a_change_in_the_folder_is_seen() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = std::env::temp_dir().join(format!("pogue-changes-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let mut c = Changes::of(&dir);
+        assert!(c.watch.is_some() && !c.due());
+        let event = dir.join("event0");
+        // a new device, one that may now be read, and one that is gone
+        let all: [&dyn Fn(); 3] = [
+            &|| std::fs::write(&event, "").unwrap(),
+            &|| std::fs::set_permissions(&event, std::fs::Permissions::from_mode(0o600)).unwrap(),
+            &|| std::fs::remove_file(&event).unwrap(),
+        ];
+        for change in all {
+            c.unsettled = Instant::now();
+            assert!(!c.due());
+            change();
+            assert!(c.due());
+        }
+        std::fs::remove_dir_all(&dir).unwrap();
+        // without a watch it is looked now and then
+        let mut none = Changes::of(&dir);
+        assert!(none.watch.is_none() && !none.due());
+        if let Some(then) = Instant::now().checked_sub(LOOKS_ANYWAY) {
+            none.looked = then;
+            assert!(none.due() && !none.due());
+        }
     }
 
     #[test]

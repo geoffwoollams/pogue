@@ -438,6 +438,8 @@ pub struct Gui {
     iso_job_started: bool,
     frames: u64,
     rt_version: Option<String>,
+    /// The package names the library has several versions of.
+    names_twice: HashSet<String>,
     logo: egui::TextureHandle,
     /// The gradient buttons are shaded with (shade.rs).
     /// Each app's colour, from its logo, and the one the window is shaded with now (eased toward the selected app's).
@@ -682,6 +684,7 @@ impl Gui {
             iso_job_started: false,
             frames: 0,
             rt_version: None,
+            names_twice: HashSet::new(),
             logo: ctx.load_texture("logo", egui::ColorImage::from_rgba_unmultiplied([crate::icon::SIZE as usize; 2], &crate::icon::rgba()), Default::default()),
             tints: tint::Tints::default(),
             art: backdrop::Art::default(),
@@ -1423,6 +1426,8 @@ impl Gui {
         all.extend(self.other_apps.iter().filter(|a| !dup(a)).cloned());
         crate::others::tell_apart(&mut all, |a| self.state.renamed.contains_key(&a.name));
         all.sort_by_key(|a| (self.title_of(a).to_lowercase(), a.version.clone().unwrap_or_default()));
+        let mut seen = HashSet::new();
+        self.names_twice = all.iter().filter(|a| !seen.insert(&a.name)).map(|a| a.name.clone()).collect();
         self.apps = all;
         self.apps_rev += 1;
         self.playable_follow();
@@ -1601,6 +1606,7 @@ impl Gui {
             }
         }
         if !finished.is_empty() {
+            look_again(&self.ctx);
             self.finish_job_banners();
         }
         for (title, r) in finished {
@@ -1780,6 +1786,7 @@ impl Gui {
     }
 
     fn game_ended(&mut self, key: &str) {
+        look_again(&self.ctx);
         let r = play::record(key);
         let game = crate::controllers::game_of(key).0;
         let title = self.apps.iter().find(|a| a.play_key() == game).map(|a| self.title_of(a)).unwrap_or_else(|| key.to_string());
@@ -1923,7 +1930,7 @@ impl Gui {
 
     /// The version to show beside the title, when there is more than one version of the game in the library.
     pub fn version_label(&self, a: &App) -> Option<String> {
-        (self.apps.iter().filter(|o| o.name == a.name).nth(1).is_some()).then(|| a.version.clone().unwrap_or_else(|| "?".into()))
+        self.names_twice.contains(&a.name).then(|| a.version.clone().unwrap_or_else(|| "?".into()))
     }
 
     /// A button or touch that went down here and came up in another window (a game started by a double-click or tap
@@ -2563,6 +2570,10 @@ impl Gui {
     /// what's left needs importing from a Windows PC), and mrt100.dll for .NET Native apps when the Wine build
     /// doesn't have its own (before wine-uwp 11.23-uwp12).
     pub fn missing_frameworks(&self, a: &App) -> Vec<String> {
+        lately(&self.ctx, ("frameworks", &a.settings_file), || self.find_missing_frameworks(a))
+    }
+
+    fn find_missing_frameworks(&self, a: &App) -> Vec<String> {
         if a.dependencies.is_empty() {
             return Vec::new();
         }
@@ -2583,10 +2594,7 @@ impl Gui {
     }
 
     pub fn latest_log(&self, a: &App) -> Option<(PathBuf, Option<PathBuf>)> {
-        if !a.is_uwp() {
-            return apps::latest_log(&play::own_logs(), a);
-        }
-        apps::latest_log(&paths::uwp_logs(), a)
+        lately(&self.ctx, ("log", &a.settings_file), || apps::latest_log(&if a.is_uwp() { paths::uwp_logs() } else { play::own_logs() }, a))
     }
 
     pub fn options_for(&mut self, a: &App) -> &mut (PathBuf, AppOptions, AppOptions) {
@@ -2727,6 +2735,12 @@ impl eframe::App for Gui {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         touch_mode(ctx);
         fonts::waiting(ctx);
+        // (what was just done may have changed what lately() keeps)
+        let acted = ctx.input(|i| i.events.iter().any(|e| matches!(e, egui::Event::Key { pressed: true, .. } |
+            egui::Event::PointerButton { pressed: false, .. } | egui::Event::WindowFocused(true))));
+        if acted {
+            look_again(ctx);
+        }
         if self.frames == 2 {
             crate::focus::started();
         }
@@ -2760,7 +2774,9 @@ impl eframe::App for Gui {
         self.last_focus = focus;
         ctx.data_mut(|d| d.insert_temp(egui::Id::new(FOCUS_MOVED), moved));
         self.ease_shade(ctx);
-        let art = self.selected_app().filter(|_| self.settings.backdrop_art).and_then(backdrop::source);
+        // (looking which pictures are there)
+        let art = self.selected_app().filter(|_| self.settings.backdrop_art)
+            .and_then(|a| lately(ctx, ("backdrop", &a.wide_image, &a.splash_image), || backdrop::source(a)));
         self.art.update(ctx, art, self.wake());
         self.nav_keys(ctx);
         self.handle_checks();
@@ -3259,9 +3275,6 @@ impl Gui {
             }
             let top = ui.cursor().top();
             let mut pressed = false;
-            if job.is_some() {
-                animating |= job.is_some_and(|j| j.progress.is_none());
-            }
             let output = b.output.filter(|id| self.jobs.list.iter().any(|j| j.id == *id && !j.lines.is_empty()));
             banner_frame(ui, b.level, |ui| {
                 // the buttons first, from the right, so the text wraps in the width left of them
@@ -3986,6 +3999,43 @@ fn sidebar_button(ui: &mut egui::Ui, shown: bool) -> egui::Response {
 
 pub fn file_uri(p: &Path) -> String {
     format!("file://{}", p.display())
+}
+
+/// When something was last done or finished (egui's time): what lately() read up to then is read again.
+const STALE: &str = "stale";
+
+/// What `read` gave, kept for about a second: for what is on disk and shown, which isn't read again at every frame.
+pub(super) fn lately<T: Clone + Send + Sync + 'static>(ctx: &egui::Context, key: impl std::hash::Hash, read: impl FnOnce() -> T) -> T {
+    let id = egui::Id::new(("lately", key));
+    let now = ctx.input(|i| i.time);
+    let (kept, stale) = ctx.data_mut(|d| (d.get_temp::<(f64, T)>(id), d.get_temp::<f64>(egui::Id::new(STALE))));
+    if let Some((_, v)) = kept.filter(|(at, _)| now - at < 0.9 && stale.is_none_or(|s| *at > s)) {
+        return v;
+    }
+    let v = read();
+    ctx.data_mut(|d| d.insert_temp(id, (now, v.clone())));
+    v
+}
+
+/// Have lately() read everything anew.
+pub(super) fn look_again(ctx: &egui::Context) {
+    let now = ctx.input(|i| i.time);
+    ctx.data_mut(|d| d.insert_temp(egui::Id::new(STALE), now));
+}
+
+/// Whether what this console's games run on is here, as of lately.
+pub(super) fn console_here(ctx: &egui::Context, c: Console) -> bool {
+    lately(ctx, ("console", c as usize), || c.installed())
+}
+
+/// The same for Android's.
+pub(super) fn android_here(ctx: &egui::Context) -> bool {
+    lately(ctx, "android", crate::android::installed)
+}
+
+/// Whether a program is on the PATH, as of lately.
+pub(super) fn have(ctx: &egui::Context, cmd: &str) -> bool {
+    lately(ctx, ("have", cmd), || util::have(cmd))
 }
 
 #[cfg(test)]

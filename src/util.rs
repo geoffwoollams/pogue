@@ -362,16 +362,29 @@ fn replace(path: &Path, data: &[u8], sync: bool) -> std::io::Result<()> {
     use std::io::Write;
     // (a name of its own for each write: threads write at once, and files that differ only in their ending)
     static N: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
-    let n = N.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-    let tmp = path.with_extension(format!("tmp{}-{n}", std::process::id()));
-    let done = std::fs::File::create(&tmp).and_then(|mut f| {
-        f.write_all(data)?;
-        if sync { f.sync_all() } else { Ok(()) }
-    }).and_then(|_| std::fs::rename(&tmp, path));
+    let (tmp, mut f) = new_file(|| path.with_extension(format!("tmp{}-{}", std::process::id(), N.fetch_add(1, std::sync::atomic::Ordering::Relaxed))))?;
+    let done = f.write_all(data).and_then(|()| if sync { f.sync_all() } else { Ok(()) }).and_then(|_| std::fs::rename(&tmp, path));
     if done.is_err() {
         let _ = std::fs::remove_file(&tmp);
     }
     done
+}
+
+/// A file made anew under the name `name` gives: never through a link that is there, or over another file. What has the
+/// name already goes (a link, not what it leads to), and the next name is tried, once.
+fn new_file(mut name: impl FnMut() -> std::path::PathBuf) -> std::io::Result<(std::path::PathBuf, std::fs::File)> {
+    use std::os::unix::fs::OpenOptionsExt;
+    let open = |p: &Path| std::fs::OpenOptions::new().write(true).create_new(true).custom_flags(libc::O_NOFOLLOW).open(p);
+    let mut at = name();
+    let f = match open(&at) {
+        Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {
+            let _ = std::fs::remove_file(&at);
+            at = name();
+            open(&at)
+        }
+        f => f,
+    }?;
+    Ok((at, f))
 }
 
 /// A file that doesn't read as what it should be, out of the way of the one written next: it may still be put right by hand.
@@ -592,6 +605,26 @@ mod tests {
     }
 
     #[test]
+    fn a_new_file_is_never_written_through_a_link() {
+        let d = std::env::temp_dir().join(format!("pogue-link-{}", std::process::id()));
+        std::fs::create_dir_all(&d).unwrap();
+        std::fs::write(d.join("target"), b"kept").unwrap();
+        std::os::unix::fs::symlink(d.join("target"), d.join("a")).unwrap();
+        std::os::unix::fs::symlink(d.join("nowhere"), d.join("c")).unwrap();
+        for (first, next) in [("a", "b"), ("c", "d")] {
+            let mut names = [first, next].into_iter();
+            let (at, _) = new_file(|| d.join(names.next().unwrap())).unwrap();
+            assert_eq!(at, d.join(next));
+            assert!(d.join(first).symlink_metadata().is_err());
+        }
+        assert_eq!(std::fs::read(d.join("target")).unwrap(), b"kept");
+        assert!(!d.join("nowhere").exists());
+        write_atomic(&d.join("target"), b"new").unwrap();
+        assert_eq!(std::fs::read(d.join("target")).unwrap(), b"new");
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
     fn manifest_paths_ignore_case() {
         let d = std::env::temp_dir().join(format!("pogue-ci-{}", std::process::id()));
         std::fs::create_dir_all(d.join("real/bin")).unwrap();
@@ -605,6 +638,10 @@ mod tests {
         assert_eq!(find_case_insensitive(&pkg, "Bin\\ForzaMotorsport7.exe"), Some(pkg.join("bin/forzamotorsport7.exe")));
         assert_eq!(find_case_insensitive(&pkg, "Game.exe"), Some(pkg.join("Game.exe")));
         assert_eq!(find_case_insensitive(&pkg, "Other.exe"), None);
+        std::fs::write(d.join("outside.exe"), b"MZ").unwrap();
+        for out in ["..\\outside.exe", "../outside.exe", "bin\\..\\..\\outside.exe"] {
+            assert_eq!(find_case_insensitive(&pkg, out), None, "{out}");
+        }
         assert_eq!(find_exes(&pkg, 2), vec!["bin\\forzamotorsport7.exe".to_string(), "Game.exe".to_string()]);
         let _ = std::fs::remove_dir_all(&d);
     }
@@ -731,8 +768,11 @@ fn gamertag_of(typed: &str, room: impl Fn(&str, &str) -> bool) -> String {
 /// (`Bin\Game.exe`), sorted.
 /// `root` joined with a path from a manifest (`\\` or `/` between its parts), each part matched regardless of case as
 /// Windows and Wine do: a manifest's ForzaMotorsport7.exe is the package's forzamotorsport7.exe. None if a part isn't
-/// there in any case.
+/// there in any case, or for a `..`, which could lead out of `root`.
 pub fn find_case_insensitive(root: &std::path::Path, relative: &str) -> Option<std::path::PathBuf> {
+    if relative.split(['\\', '/']).any(|p| p == "..") {
+        return None;
+    }
     let mut path = root.to_path_buf();
     for part in relative.split(['\\', '/']).filter(|p| !p.is_empty() && *p != ".") {
         let exact = path.join(part);

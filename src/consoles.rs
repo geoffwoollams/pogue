@@ -682,7 +682,10 @@ impl Console {
     /// The same for something that takes a while: how far it is comes in lines of {"progress": ...} before the answer.
     pub fn ask_with_progress<T: serde::de::DeserializeOwned>(self, ctx: &Ctx, cmd: &mut Command) -> Result<T, String> {
         use std::io::{BufRead, Read};
-        let mut child = cmd.stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn()
+        use std::os::unix::process::CommandExt;
+        use std::sync::mpsc::RecvTimeoutError;
+        // (a group of its own: what it starts is ended with it)
+        let mut child = cmd.stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped()).process_group(0).spawn()
             .map_err(|e| t!("couldn't start {command}: {error}", command = self.binary().display(), error = e))?;
         let mut stderr = child.stderr.take().unwrap();
         let errors = std::thread::spawn(move || {
@@ -691,20 +694,38 @@ impl Console {
             String::from_utf8_lossy(&b).to_string()
         });
         let mut said = String::new();
-        for line in std::io::BufReader::new(child.stdout.take().unwrap()).lines().map_while(Result::ok) {
+        let out = child.stdout.take().unwrap();
+        let (tx, rx) = std::sync::mpsc::channel();
+        std::thread::spawn(move || std::io::BufReader::new(out).lines().map_while(Result::ok).try_for_each(|l| tx.send(l)));
+        // Cancel is looked for also while the runner says nothing
+        let end = |child: &mut std::process::Child| {
+            unsafe { libc::kill(-(child.id() as i32), libc::SIGKILL) };
+            let _ = child.wait();
+            Err(crate::downloads::stopped())
+        };
+        loop {
             if ctx.cancelled() {
-                let _ = child.kill();
+                return end(&mut child);
             }
-            match progress_line(&line) {
-                Some(p) => ctx.progress(p),
-                None => said += &(line + "\n"),
+            match rx.recv_timeout(std::time::Duration::from_millis(100)) {
+                Ok(line) => match progress_line(&line) {
+                    Some(p) => ctx.progress(p),
+                    None => said += &(line + "\n"),
+                },
+                Err(RecvTimeoutError::Timeout) => {}
+                Err(RecvTimeoutError::Disconnected) => break,
             }
         }
-        let status = child.wait().map_err(|e| e.to_string())?;
+        let status = loop {
+            if ctx.cancelled() {
+                return end(&mut child);
+            }
+            match child.try_wait().map_err(|e| e.to_string())? {
+                Some(s) => break s,
+                None => std::thread::sleep(std::time::Duration::from_millis(50)),
+            }
+        };
         let errors = errors.join().unwrap_or_default();
-        if ctx.cancelled() {
-            return Err(crate::downloads::stopped());
-        }
         if !status.success() {
             return Err(self.why(&(said + &errors)));
         }
@@ -2109,6 +2130,22 @@ pub fn last_line<'a>(program: &str, said: &'a str) -> &'a str {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_silent_runner_can_be_cancelled() {
+        let cancel = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let ctx = Ctx::quiet().with_cancel(cancel.clone());
+        let later = std::thread::spawn(move || {
+            std::thread::sleep(std::time::Duration::from_millis(200));
+            cancel.store(true, std::sync::atomic::Ordering::SeqCst);
+        });
+        let began = std::time::Instant::now();
+        // (the sleep it starts holds its output open, and is ended with it)
+        let r = Console::Xbox360.ask_with_progress::<serde_json::Value>(&ctx, Command::new("sh").args(["-c", "sleep 30; echo {}"]));
+        assert_eq!(r.unwrap_err(), crate::downloads::stopped());
+        assert!(began.elapsed() < std::time::Duration::from_secs(10));
+        later.join().unwrap();
+    }
 
     #[test]
     fn an_error_for_pogue() {

@@ -108,6 +108,8 @@ pub fn uninstall(gui: &Gui, app: &App) -> Dialog {
 
 pub(super) enum Outcome {
     Keep,
+    /// Kept, and not to be closed just now: Escape does nothing.
+    Hold,
     Close,
 }
 
@@ -126,15 +128,49 @@ pub const SECTIONS: &[(&str, &str)] = &[
     ("🛠", "Development"),
 ];
 
+/// What a dialog was like when last drawn: in which pass, whether a text field had the keys, and whether Escape has
+/// taken them out of one.
+#[derive(Clone, Copy)]
+struct Keys {
+    pass: u64,
+    typing: bool,
+    left: bool,
+}
+
+/// Whether Escape has taken the keys out of a text field of this dialog: it isn't given them again by itself.
+fn left_field(ctx: &egui::Context, id: &str) -> bool {
+    ctx.data_mut(|d| d.get_temp::<Keys>(egui::Id::new(("dialog keys", id)))).is_some_and(|k| k.left)
+}
+
 fn modal(ctx: &egui::Context, id: &str, width: f32, add: impl FnOnce(&mut egui::Ui) -> Outcome) -> bool {
-    let mut close = false;
+    let (mut close, mut held) = (false, false);
+    let key = egui::Id::new(("dialog keys", id));
+    let pass = ctx.cumulative_pass_nr();
+    let mut keys = ctx.data_mut(|d| d.get_temp::<Keys>(key)).filter(|k| k.pass + 1 >= pass).unwrap_or(Keys { pass, typing: false, left: false });
+    let escape = ctx.input(|i| i.key_pressed(egui::Key::Escape));
+    // Escape closes a list that is open or leaves a text field first (looked at before either has done so)
+    let popup = ctx.memory(|m| m.any_popup_open());
+    keys.pass = pass;
+    keys.left |= escape && keys.typing;
+    ctx.data_mut(|d| d.insert_temp(key, keys));
     // closed by its buttons or Escape (not by a click beside it: that loses what was typed)
-    theme::modal(ctx, id, width, |ui| {
-        if let Outcome::Close = add(ui) {
-            close = true;
-        }
+    theme::modal(ctx, id, width, |ui| match add(ui) {
+        Outcome::Close => close = true,
+        Outcome::Hold => held = true,
+        Outcome::Keep => {}
     });
-    close || ctx.input(|i| i.key_pressed(egui::Key::Escape))
+    let typed = keys.typing;
+    keys.typing = ctx.memory(|m| m.focused()).is_some_and(|f| egui::TextEdit::load_state(ctx, f).is_some());
+    ctx.data_mut(|d| d.insert_temp(key, keys));
+    if escape && popup {
+        // (also one that is no longer drawn, which would keep Escape from ever closing the dialog)
+        ctx.memory_mut(|m| m.close_popup());
+    }
+    let close = close || escape && !popup && !typed && !held;
+    if close {
+        ctx.data_mut(|d| d.remove::<Keys>(key));
+    }
+    close
 }
 
 impl Gui {
@@ -250,7 +286,7 @@ impl Gui {
                     super::check(ui, saves, t!("Include its saves and settings"))
                         .on_hover_text(t!("The app's data folder (LocalState and the rest). Without it the copy starts as if new."));
                     if let Some(n) = net {
-                        let game = app.id().strip_prefix("win:").and_then(crate::wingames::load);
+                        let game = app.id().strip_prefix("win:").and_then(|id| super::lately(ui.ctx(), ("wingame", id), || crate::wingames::load(id)));
                         let (here, may) = game.map_or((*n, &Net::ALL[..]), |g| self.export_nets(&g));
                         theme::choices(ui, t!("Network"), t!("What the copy can reach. BLOCK_NET, LOCAL_NET and INTERNET_ONLY in game.conf change it later."), |ui| for each in may {
                             theme::radio(ui, n, *each, crate::i18n::tr(each.label())).on_hover_text(crate::i18n::tr(each.about()));
@@ -363,7 +399,7 @@ impl Gui {
                     let r = ui.add(egui::TextEdit::singleline(text).desired_width(f32::INFINITY).roomy());
                     super::text_nav(ui, &r, text);
                     // the field to start with; the arrows can leave it for the buttons
-                    if ui.memory(|m| m.focused().is_none()) {
+                    if ui.memory(|m| m.focused().is_none()) && !left_field(ui.ctx(), "rename") {
                         r.request_focus();
                     }
                     ui.dim(t!("Only the name shown here changes."));
@@ -1084,7 +1120,7 @@ impl Gui {
             .on_hover_text(t!("Without it, start Pogue again to have its window back when it keeps running after you close it.")).changed() {
             self.settings.save();
         }
-        let mut on = autostart::is_on(PLAYER);
+        let mut on = super::lately(ui.ctx(), "autostart", || autostart::is_on(PLAYER));
         if super::check(ui, &mut on, t!("Start Pogue when you log in")).changed() {
             if let Err(e) = autostart::set(PLAYER, on) {
                 self.banner(About::Topic("autostart"), Level::Error, e);

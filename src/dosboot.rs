@@ -459,6 +459,9 @@ pub fn build(dos: &DosFiles, folder: &Path, windir: &str, out: &Path) -> Result<
     crate::util::write_atomic(&list_path(out), list.as_bytes()).map_err(|e| e.to_string())
 }
 
+/// The deepest folder copied back (DOS's paths are too short for half as many).
+const DEEPEST: usize = 32;
+
 /// Copies back into the folder what DOS changed on an image `build` made: files it added or changed (a file also
 /// changed in the folder meanwhile is still taken from the image: it was Windows'), files and empty folders it
 /// deleted (only those the image was made with, and only when unchanged in the folder). The image and its list are
@@ -480,12 +483,19 @@ pub fn sync_back(image: &Path, folder: &Path) -> Result<Vec<String>, String> {
     let mut out = Vec::new();
     let mut seen_files = std::collections::HashSet::new();
     let mut seen_dirs = std::collections::HashSet::new();
-    // a depth-first walk of the image, Pogue's own root files left out
+    // a depth-first walk of the image, Pogue's own root files left out. A damaged image may lead back into a folder
+    // or go on for ever: such folders aren't walked, and nothing in them counts as deleted
+    let mut walked = std::collections::HashSet::from([0]);
+    let mut skipped: Vec<String> = Vec::new();
     let mut stack: Vec<(Option<Entry>, String)> = vec![(None, String::new())];
     while let Some((dir, rel)) = stack.pop() {
         let entries = match &dir { None => fat.root(), Some(d) => fat.list(d) };
         for e in entries {
             let name = e.name.to_ascii_uppercase();
+            // (never out of the folder)
+            if name == "." || name == ".." || name.contains(['/', '\\']) {
+                continue;
+            }
             if rel.is_empty() && OWN.contains(&name.as_str()) {
                 continue;
             }
@@ -502,7 +512,11 @@ pub fn sync_back(image: &Path, folder: &Path) -> Result<Vec<String>, String> {
                     std::fs::create_dir_all(&target).map_err(|err| format!("{}: {err}", target.display()))?;
                     out.push(format!("new folder {path}"));
                 }
-                stack.push((Some(e), path));
+                if path.split('/').count() <= DEEPEST && walked.insert(e.first()) {
+                    stack.push((Some(e), path));
+                } else {
+                    skipped.push(format!("{path}/"));
+                }
                 continue;
             }
             seen_files.insert(path.clone());
@@ -518,8 +532,9 @@ pub fn sync_back(image: &Path, folder: &Path) -> Result<Vec<String>, String> {
             out.push(format!("{} {path}", if files.contains_key(&path) { "changed" } else { "new" }));
         }
     }
+    let unknown = |path: &str| skipped.iter().any(|s| path.starts_with(s.as_str()));
     for (path, print) in &files {
-        if seen_files.contains(path) {
+        if seen_files.contains(path) || unknown(path) {
             continue;
         }
         let parts: Vec<&str> = path.split('/').collect();
@@ -530,7 +545,7 @@ pub fn sync_back(image: &Path, folder: &Path) -> Result<Vec<String>, String> {
         }
     }
     dirs.sort_by_key(|d| std::cmp::Reverse(d.len()));
-    for path in dirs.iter().filter(|d| !seen_dirs.contains(*d)) {
+    for path in dirs.iter().filter(|d| !seen_dirs.contains(*d) && !unknown(d)) {
         let parts: Vec<&str> = path.split('/').collect();
         if let Some(p) = Folder(folder.to_path_buf()).resolve(&parts) {
             if std::fs::remove_dir(&p).is_ok() {
@@ -687,6 +702,32 @@ mod tests {
         assert!(!img.exists());
         let _ = std::fs::remove_dir_all(&c);
         let _ = std::fs::remove_file(&fl);
+    }
+
+    /// A folder that is the one above it, and a name that would lead out of the folder.
+    #[test]
+    fn copies_back_from_a_damaged_image() {
+        let img = temp("damaged.img");
+        let c = temp("damaged-C");
+        std::fs::create_dir_all(c.join("SUB/DEEP")).unwrap();
+        std::fs::write(c.join("SUB/DEEP/KEPT.TXT"), b"kept").unwrap();
+        let mut raw = testimg::build(&[("SUB/DEEP/KEPT.TXT", b"x"), ("SUB/A.TXT", b"a")], false, true);
+        let find = |raw: &[u8], name: &[u8; 11]| raw.windows(11).position(|w| w == name).unwrap();
+        // DEEP is SUB again
+        let (sub, deep) = (find(&raw, b"SUB        "), find(&raw, b"DEEP       "));
+        let first = [raw[sub + 26], raw[sub + 27]];
+        raw[deep + 26..deep + 28].copy_from_slice(&first);
+        // A.TXT's name becomes ".."
+        let a = find(&raw, b"A       TXT");
+        raw[a..a + 11].copy_from_slice(b"        .  ");
+        std::fs::write(&img, raw).unwrap();
+        let print = fingerprint(b"kept");
+        std::fs::write(list_path(&img), format!("D SUB\nD SUB/DEEP\nF {print:x} SUB/DEEP/KEPT.TXT\n")).unwrap();
+        let done = sync_back(&img, &c).unwrap();
+        // nothing of the folder that couldn't be walked is taken for deleted
+        assert!(done.is_empty(), "{done:?}");
+        assert!(c.join("SUB/DEEP/KEPT.TXT").exists());
+        let _ = std::fs::remove_dir_all(&c);
     }
 
     /// Marks a file deleted on a FAT16 image, as DOS does (its entry's first byte E5h; its clusters stay, unused).

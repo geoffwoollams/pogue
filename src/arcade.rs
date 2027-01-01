@@ -149,14 +149,26 @@ impl Config {
         if let Some((c, _)) = BEFORE.get() {
             return c.clone();
         }
-        read_json(&Self::file())
+        Self::read(&Self::file())
+    }
+    /// None yet is the default. One that is there but can't be read (empty, damaged) counts as on: a computer in arcade mode
+    /// stays locked, and what is saved next keeps it so.
+    fn read(file: &Path) -> Config {
+        match std::fs::read(file) {
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Config::default(),
+            read => read.ok().and_then(|d| serde_json::from_slice(&d).ok()).unwrap_or_else(|| Config { on: true, ..Default::default() }),
+        }
     }
     pub fn closes_after(&self) -> u32 {
         self.close_after.unwrap_or(3).min(CLOSE_AFTER_MAX)
     }
     pub fn save(&self) -> Result<(), String> {
-        std::fs::create_dir_all(config_dir()).map_err(|e| e.to_string())?;
-        write_json(&Self::file(), self)
+        self.write(&Self::file())
+    }
+    /// On the disk before it takes the old one's place: the power may go at any time.
+    fn write(&self, file: &Path) -> Result<(), String> {
+        let json = serde_json::to_vec_pretty(self).map_err(|e| e.to_string())?;
+        crate::util::write_safely(file, &json).map_err(|e| format!("{}: {e}", file.display()))
     }
     pub fn called(&self) -> String {
         let host = || std::fs::read_to_string("/proc/sys/kernel/hostname").map(|h| h.trim().to_string()).unwrap_or_default();
@@ -624,9 +636,22 @@ pub fn still_playing() -> bool {
     Now::read().playing().and_then(session_dir).is_some_and(|d| d == v)
 }
 
+/// Looking through all processes takes a while: where it is done again and again, it is so often.
+const LOOKS_EVERY: Duration = Duration::from_secs(1);
+
+/// Whether to look now, which is noted.
+fn due(looked: &mut Option<Instant>) -> bool {
+    let due = looked.is_none_or(|t| t.elapsed() >= LOOKS_EVERY);
+    if due {
+        *looked = Some(Instant::now());
+    }
+    due
+}
+
 /// Pause the game while the computer is locked.
 fn mind(session: &str) {
     let mut paused = false;
+    let mut looked = None;
     loop {
         let now = Now::read();
         if now.session != session {
@@ -635,8 +660,13 @@ fn mind(session: &str) {
                 signal(session, libc::SIGCONT);
             }
         } else if now.stands() {
-            // (again and again: something may have been starting)
-            hold(session);
+            // (at once, then again and again: something may have been starting)
+            if !paused {
+                looked = None;
+            }
+            if due(&mut looked) {
+                hold(session);
+            }
             if !std::mem::replace(&mut paused, true) {
                 log::tell(log::What::Paused);
             }
@@ -718,8 +748,24 @@ fn held<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
     m.lock().unwrap_or_else(|e| e.into_inner())
 }
 
+/// The time, which is still being started when what was cut off before a restart is carried out.
+fn started(time: &OnceLock<Weak<Arcade>>) -> Option<Arc<Arcade>> {
+    let until = Instant::now() + Duration::from_secs(20);
+    while time.get().is_none() && Instant::now() < until {
+        std::thread::sleep(Duration::from_millis(50));
+    }
+    time.get().and_then(Weak::upgrade)
+}
+
 impl Station for Side {
     fn begin(&self, session: &str, fresh: bool) {
+        // a customer's session that is still here was never ended: what they saved is kept before it is thrown away
+        let left = others(&sessions(), session);
+        if let Some(a) = (!left.is_empty()).then(|| started(&self.time)).flatten() {
+            for old in left.iter().filter(|old| a.customer(old).is_some()) {
+                keep(&a, old);
+            }
+        }
         begin(session, fresh);
         log::player();
         held(&self.shown).session = Some(session.to_string());
@@ -728,16 +774,17 @@ impl Station for Side {
         if let Some(h) = &self.hub {
             h.visitor_gone();
         }
-        let a = self.time.get().and_then(Weak::upgrade);
-        if let Some(a) = a.filter(|a| a.customer(session).is_some()) {
+        let a = started(&self.time);
+        if let Some(a) = a.as_ref().filter(|a| a.customer(session).is_some()) {
             held(&self.shown).keeping = true;
             (self.wake)();
             finish(session, ENDS_IN);
             // (nothing more is written while the saves are read)
             close_games(session);
-            keep(&a, session);
+            keep(a, session);
         }
-        end(session);
+        // (without the time there is no saying what is to be kept: the folder waits for the next start)
+        if a.is_some() { end(session) } else { close_games(session) }
         log::player();
         let mut s = held(&self.shown);
         (s.session, s.message, s.game, s.keeping, s.asks, s.away) = (None, None, None, false, false, false);
@@ -818,11 +865,7 @@ impl Station for Side {
         std::thread::spawn(move || {
             let is_here = || preparing.load(Ordering::SeqCst) == mine && Now::read().session == session;
             // (after a restart this comes while the time is still being started)
-            let until = Instant::now() + Duration::from_secs(20);
-            while time.get().is_none() && Instant::now() < until {
-                std::thread::sleep(Duration::from_millis(50));
-            }
-            let Some(a) = time.get().and_then(Weak::upgrade) else { return };
+            let Some(a) = started(&time) else { return };
             static ONE: Mutex<()> = Mutex::new(());
             {
                 let _one = held(&ONE);
@@ -1054,10 +1097,9 @@ impl Alone {
             }
             return;
         };
-        if self.looked.is_some_and(|t| t.elapsed() < Duration::from_secs(1)) {
+        if !due(&mut self.looked) {
             return;
         }
-        self.looked = Some(Instant::now());
         let all: Vec<i32> = procs::scan().into_iter().filter(|p| p.var(GAME_VAR) == Some(&session) && p.comm != "wineserver" && !p.var(ID_VAR).is_some_and(stuck::closing)).map(|p| p.pid).collect();
         if !all.is_empty() && !all.iter().any(|p| is_run(*p)) {
             procs::signal(&all, libc::SIGSTOP);
@@ -1067,6 +1109,18 @@ impl Alone {
 }
 
 // ------------------------------------------------------------------------------------------------------------- sessions
+
+/// The other sessions that have folders here.
+fn others(sessions: &Path, session: &str) -> Vec<String> {
+    std::fs::read_dir(sessions).into_iter().flatten().flatten().filter_map(|f| f.file_name().into_string().ok())
+        .filter(|n| n != session && session_dir(n).is_some()).collect()
+}
+
+/// A session's folder under a name that is no session's, before it is deleted: one that is half gone is never read for saves.
+fn thrown_away(folder: &Path) -> PathBuf {
+    let to = folder.with_extension("gone");
+    if std::fs::rename(folder, &to).is_ok() { to } else { folder.to_path_buf() }
+}
 
 /// Make a session's folder ready, and throw away any other's: a crash may have cut the end of one short.
 fn begin(session: &str, fresh: bool) {
@@ -1244,11 +1298,17 @@ pub fn finish(session: &str, within: Duration) {
 
 /// End a session: its games are closed first, or they would write their saves again.
 fn end(session: &str) {
-    let _ = std::fs::remove_file(now_file());
-    let _ = std::fs::remove_file(visitor_file());
+    // (an end that is carried out again after a restart may find another session's there)
+    if Now::read().session == session {
+        let _ = std::fs::remove_file(now_file());
+    }
+    if read_json::<Visitor>(&visitor_file()).session == session {
+        let _ = std::fs::remove_file(visitor_file());
+    }
     close_games(session);
     let Some(folder) = session_dir(session) else { return };
     shaders::gather(&folder);
+    let folder = thrown_away(&folder);
     let until = Instant::now() + Duration::from_secs(5);
     while folder.symlink_metadata().is_ok() && Instant::now() < until {
         remove(&folder);
@@ -1474,6 +1534,50 @@ mod tests {
             assert_eq!(session_dir(bad), None, "{bad}");
         }
         assert_eq!(session_dir("a1b2").unwrap().parent().unwrap(), sessions());
+    }
+
+    #[test]
+    fn a_damaged_config_leaves_it_locked() {
+        let dir = std::env::temp_dir().join(format!("pogue-arcade-config-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let file = dir.join("pogue.json");
+        // none yet
+        assert_eq!(Config::read(&file), Config::default());
+        let c = Config { name: "PC 4".into(), ..Default::default() };
+        c.write(&file).unwrap();
+        assert_eq!(Config::read(&file), c);
+        for bad in ["", "{", "null", "{\"on\": 3}", "\0\0\0"] {
+            std::fs::write(&file, bad).unwrap();
+            assert!(Config::read(&file).on, "{bad:?}");
+        }
+        // one that can't be read
+        std::fs::remove_file(&file).unwrap();
+        std::fs::create_dir(&file).unwrap();
+        assert!(Config::read(&file).on);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn processes_are_looked_through_now_and_then() {
+        let mut looked = None;
+        assert!(due(&mut looked) && !due(&mut looked));
+        looked = Instant::now().checked_sub(LOOKS_EVERY);
+        assert!(due(&mut looked) && !due(&mut looked));
+    }
+
+    #[test]
+    fn a_session_that_was_not_ended_is_found() {
+        let dir = std::env::temp_dir().join(format!("pogue-arcade-left-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        for f in ["old1/layers", "now2", "half3"] {
+            std::fs::create_dir_all(dir.join(f)).unwrap();
+        }
+        let gone = thrown_away(&dir.join("half3"));
+        assert!(gone.is_dir() && !dir.join("half3").exists());
+        // the one that begins and the ones that are being thrown away are not among them
+        assert_eq!(others(&dir, "now2"), ["old1"]);
+        assert!(dir.join("old1/layers").is_dir());
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]

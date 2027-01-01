@@ -56,7 +56,8 @@ fn young() -> Duration {
     Duration::from_secs(86400)
 }
 
-/// Once a day, in the window or beside the clock, whether files are handed on or not: what is kept and has no use goes.
+/// Once a day, in the window or beside the clock, whether files are handed on or not: what is kept and has no use goes,
+/// and downloads that were never finished.
 pub fn tidy_now_and_then() {
     let _ = std::thread::Builder::new().name("pogue-tidies".into()).spawn(|| loop {
         std::thread::sleep(after().min(Duration::from_secs(120)));
@@ -64,6 +65,7 @@ pub fn tidy_now_and_then() {
         let due = seen.metadata().and_then(|m| m.modified()).ok().and_then(|t| t.elapsed().ok()).is_none_or(|a| a > young().min(EVERY));
         if due && quiet::nothing_runs() {
             parts::tidy_kept(young());
+            crate::downloads::clean(&paths::fetched());
             let _ = util::write_atomic(&seen, b"");
         }
         std::thread::sleep(after());
@@ -72,7 +74,6 @@ pub fn tidy_now_and_then() {
 
 /// False: it was stopped, or somebody began to play.
 fn fill(stop: &Arc<AtomicBool>) -> bool {
-    crate::downloads::clean(&paths::fetched());
     if let Err(e) = signed::fetch() {
         eprintln!("pogue: {e}");
     }
@@ -202,7 +203,7 @@ pub fn without_internet(ctx: &Ctx) -> Result<Option<Came>, String> {
     let part = |f: &signed::File| Part { name: f.name.clone(), version: f.version.clone(), sha256: f.sha256.clone(), size: f.size, arch: f.arch.clone(), ..Default::default() };
     // the newest that somebody has
     let newest = |round: &Round, name: &str| list.files.iter().filter(|f| f.name == name && f.is_for_here() && round.has(&f.sha256))
-        .reduce(|a, b| if github::newer(&b.version, &a.version) { b } else { a }).map(&part);
+        .reduce(|a, b| if is_newer(name, &b.version, &a.version) { b } else { a }).map(&part);
     let sums: Vec<String> = list.files.iter().filter(|f| f.is_for_here() && ["pogue", "wine-pogue"].contains(&f.name.as_str())).map(|f| f.sha256.clone()).collect();
     let mut round = Round::ask(&sums);
     if let Some(p) = newest(&round, "pogue").filter(|p| github::newer(&p.version, selfinstall::version()) && selfinstall::can_self_update()) {
@@ -230,9 +231,15 @@ pub fn without_internet(ctx: &Ctx) -> Result<Option<Came>, String> {
     }
 }
 
+/// Whether of two versions of this file in the signed list the first is the newer: wine-pogue's tags have an order of
+/// their own.
+fn is_newer(name: &str, candidate: &str, current: &str) -> bool {
+    if name == "wine-pogue" { github::runtime_newer(candidate, current) } else { github::newer(candidate, current) }
+}
+
 fn put_pogue(p: &Part) -> Result<(), String> {
     let cur = selfinstall::exe_path().ok_or(t!("can't tell where Pogue is"))?;
-    let tmp = cur.parent().ok_or(t!("bad path"))?.join(".pogue.download");
+    let tmp = selfinstall::download_name(cur.parent().ok_or(t!("bad path"))?);
     let r = selfinstall::lay_program(&paths::fetched().join(&p.sha256), &tmp, &p.version, &p.sha256)
         .and_then(|()| selfinstall::says(&tmp, &p.version)).and_then(|()| crate::util::switch(&[(&tmp, &cur)]).map_err(|e| format!("{}: {e}", cur.display()))); // not translated: a path and the system's error
     if r.is_err() {
@@ -274,4 +281,16 @@ pub fn picture(sha256: &str, to: &Path) -> bool {
         let _ = std::fs::remove_file(to);
     }
     came
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_newest_of_each_name() {
+        assert!(is_newer("wine-pogue", "12.0-rc3-pogue23", "12.0-rc3-pogue22"));
+        assert!(is_newer("wine-pogue", "12.0-pogue23", "12.0-rc3-pogue22") && !is_newer("wine-pogue", "12.0-rc3-pogue22", "12.0-pogue23"));
+        assert!(is_newer("pogue", "1.0.0", "1.0.0-rc1") && !is_newer("pogue", "0.9.3", "0.10.0"));
+    }
 }

@@ -197,19 +197,33 @@ pub fn parse_sha256(text: &str) -> Option<String> {
     (h.len() == 64 && h.chars().all(|c| c.is_ascii_hexdigit())).then_some(h)
 }
 
-/// Compare dotted versions, ignoring a leading "v" and treating non-numeric parts as 0: "0.10.0" > "0.9.3".
+/// Compare dotted versions, ignoring a leading "v" and treating non-numeric parts as 0: "0.10.0" > "0.9.3". A
+/// pre-release ("-alpha", "-beta", "-pre", "-rc") comes before its release: "1.0.0-rc1" < "1.0.0-rc2" < "1.0.0".
 pub fn newer(candidate: &str, current: &str) -> bool {
-    fn parts(v: &str) -> Vec<u64> {
-        v.trim_start_matches('v').split(['.', '-']).map(|p| p.parse().unwrap_or(0)).collect()
-    }
-    let (a, b) = (parts(candidate), parts(current));
-    for i in 0..a.len().max(b.len()) {
-        let (x, y) = (a.get(i).copied().unwrap_or(0), b.get(i).copied().unwrap_or(0));
-        if x != y {
-            return x > y;
+    /// The numbers, and for a pre-release which kind and number it is (a release is after every one).
+    fn key(v: &str) -> (Vec<u64>, (u8, Vec<u64>)) {
+        let number = |p: &str| p.parse().unwrap_or(0);
+        let mut numbers = Vec::new();
+        let v = v.trim_start_matches('v');
+        let mut stage = (u8::MAX, Vec::new());
+        for (i, part) in v.split('-').enumerate() {
+            let lower = part.to_ascii_lowercase();
+            let kind = ["alpha", "beta", "pre", "rc"].iter().position(|k| lower.starts_with(k)).filter(|_| i > 0);
+            match kind {
+                Some(k) if stage.0 == u8::MAX => {
+                    stage = (k as u8, lower.split('.').map(|p| number(p.trim_start_matches(char::is_alphabetic))).filter(|n| *n > 0).collect());
+                }
+                _ if stage.0 == u8::MAX => numbers.extend(part.split('.').map(number)),
+                _ => stage.1.extend(part.split('.').map(number)),
+            }
         }
+        // ("1.0" is "1.0.0")
+        while numbers.last() == Some(&0) {
+            numbers.pop();
+        }
+        (numbers, stage)
     }
-    false
+    key(candidate) > key(current)
 }
 
 /// The N of a release's "-pogueN", as win16rt reads it: 0 where there is none.
@@ -243,6 +257,12 @@ mod tests {
         assert!(newer("v0.10.0", "0.9.3"));
         assert!(!newer("v0.1.0", "0.1.0"));
         assert!(newer("0.1.1", "0.1"));
+        assert!(!newer("1.0", "1.0.0") && !newer("1.0.0", "1.0"));
+        for (old, new) in [("1.0.0-rc1", "1.0.0"), ("1.0.0-rc1", "1.0.0-rc2"), ("1.0.0-rc2", "1.0.0-rc10"), ("1.0.0-rc.1", "v1.0.0-rc.2"),
+                           ("1.0.0-alpha", "1.0.0-beta1"), ("1.0.0-beta2", "1.0.0-rc1"), ("0.9.3", "1.0.0-rc1"), ("1.0.0", "1.0.1-rc1"), ("0.9.3", "0.10.0")] {
+            assert!(newer(new, old) && !newer(old, new), "{old} < {new}");
+        }
+        assert!(!newer("1.0.0-rc1", "1.0.0-rc1"));
         assert!(runtime_newer("11.22-uwp6", "11.22-uwp5"));
         assert!(runtime_newer("11.23-uwp1", "11.22-uwp9"));
         assert!(!runtime_newer("11.22-uwp5", "11.22-uwp5"));

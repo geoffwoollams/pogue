@@ -12,7 +12,7 @@ use std::time::{Duration, Instant};
 pub struct Boxes {
     pub ticked: Ticked,
     /// What each would take, as the window shows it.
-    offer: Option<Offer>,
+    offer: Option<Arc<Offer>>,
     /// What was found since, looked for in the background: as the window opens, and again while files are gone.
     found: Arc<Mutex<Option<Offer>>>,
     look: Box<dyn Fn() + Send + Sync>,
@@ -45,7 +45,7 @@ impl Boxes {
             if let Some(before) = &self.offer {
                 self.ticked = new.still(before, self.ticked);
             }
-            self.offer = Some(new);
+            self.offer = Some(Arc::new(new));
             (self.looking, self.looked) = (false, Instant::now());
         }
         let gone = self.offer.as_ref().is_some_and(|o| [&o.files, &o.saves, &o.extras].iter().any(|c| c.why == Some(Why::Gone)));
@@ -88,6 +88,11 @@ fn counted(files: &[PathBuf]) -> Option<(String, String)> {
     (!files.is_empty()).then(|| (what.join(", "), names.join(", ")))
 }
 
+/// counted(), which sorts all the files, as of lately.
+fn summed(ctx: &egui::Context, files: &[PathBuf]) -> Option<(String, String)> {
+    super::lately(ctx, ("counted", files.as_ptr() as usize, files.len()), || counted(files))
+}
+
 /// The folders and files a box is about, or why it can't be ticked.
 fn about(ui: &mut egui::Ui, c: &Choice, title: &str, what: &str) {
     /// (then the list scrolls)
@@ -112,10 +117,10 @@ fn about(ui: &mut egui::Ui, c: &Choice, title: &str, what: &str) {
         } else {
             egui::ScrollArea::vertical().id_salt(what).max_height(110.0).auto_shrink([false, true]).show(ui, list);
         }
-        if let Some((what, names)) = counted(&c.also) {
+        if let Some((what, names)) = summed(ui.ctx(), &c.also) {
             ui.dim(t!("Also in it: {what} ({names})", what, names));
         }
-        if let Some((what, names)) = counted(&c.stays) {
+        if let Some((what, names)) = summed(ui.ctx(), &c.stays) {
             ui.dim(t!("It didn't come with the game, so it stays: {what} ({names})", what, names));
         }
     });
@@ -156,7 +161,7 @@ impl Gui {
         }
         about(ui, &o.extras, title, "extras");
         // (before anything is ticked: with both boxes the whole prefix goes)
-        if let Some((what, names)) = counted(&o.also) {
+        if let Some((what, names)) = summed(ui.ctx(), &o.also) {
             ui.dim(t!("If its whole Wine prefix goes, this goes too: {what} ({names})", what, names));
         }
         if there && o.none_found {
@@ -172,7 +177,7 @@ impl Gui {
 
     pub(super) fn remove_game(&mut self, app: &App, slot: Option<&str>, boxes: &Boxes) {
         let (title, ticked) = (self.title_of(app), boxes.ticked);
-        let shown = boxes.offer.clone().unwrap_or_default();
+        let shown = boxes.offer.as_deref().cloned().unwrap_or_default();
         let (rt, app, slot) = (self.rt.clone(), app.clone(), slot.map(str::to_string));
         let from_steam = slot.is_none() && self.steam_state(&app);
         self.in_steam.remove(&app.id());
@@ -209,7 +214,7 @@ impl Gui {
         let mut b = Boxes::new(self, app, None);
         let on = std::env::var("POGUE_TEST_TICKED").unwrap_or_default();
         if !on.is_empty() {
-            b.offer = Some(removal::offer(app, None));
+            b.offer = Some(Arc::new(removal::offer(app, None)));
         }
         (b.ticked.files, b.ticked.saves, b.ticked.extras) = (on.contains("files"), on.contains("saves"), on.contains("extras"));
         b

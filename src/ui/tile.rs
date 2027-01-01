@@ -362,8 +362,8 @@ impl Gui {
         let shown = self.tiles.shown(a);
         // newest first: the queue turns over from the latest
         let names = self.tile_names(a);
-        let keys: Vec<String> = match &shown {
-            Some(s) if !s.notes.is_empty() => s.notes.iter().rev().map(|n| n.xml.clone())
+        let keys: Vec<&str> = match &shown {
+            Some(s) if !s.notes.is_empty() => s.notes.iter().rev().map(|n| n.xml.as_str())
                 .filter(|x| self.tiles.content(x, &names).is_some()).collect(),
             _ => Vec::new(),
         };
@@ -384,21 +384,23 @@ impl Gui {
                 return false;
             }
         } else {
-            let newest = &keys[0];
+            let newest = keys[0];
             if !anim.known.contains(newest) && !anim.known.is_empty() {
                 anim.base = t;
             }
-            anim.known = keys.iter().cloned().collect();
+            if !keys.iter().all(|k| anim.known.contains(*k)) || !anim.known.iter().all(|k| keys.contains(&k.as_str())) {
+                anim.known = keys.iter().map(|k| k.to_string()).collect();
+            }
         }
         let period = 6.0 + anim.offset * 2.5;
         let index = if keys.len() > 1 { ((t - anim.base) / period).floor().max(0.0) as usize % keys.len() } else { 0 };
-        let target = keys.get(index).cloned().unwrap_or_else(|| ICON.to_string());
+        let target = keys.get(index).copied().unwrap_or(ICON);
         if anim.current != target {
             if !anim.current.is_empty() && !still && !back {
                 anim.prev = Some(std::mem::take(&mut anim.current));
                 anim.since = t;
             }
-            anim.current = target;
+            anim.current = target.to_string();
         }
         let progress = t - anim.since;
         if progress >= SLIDE {

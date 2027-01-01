@@ -96,6 +96,9 @@ pub fn parse(d: &[u8]) -> Option<Link> {
     Some(link)
 }
 
+/// More than a Windows path has: as far as one is read.
+const LONGEST: usize = 1024;
+
 /// The longest "X:\..." path in the file, as UTF-16 or ANSI.
 fn drive_path_in(d: &[u8]) -> Option<String> {
     let mut best: Option<String> = None;
@@ -112,7 +115,7 @@ fn drive_path_in(d: &[u8]) -> Option<String> {
             let mut v = Vec::new();
             let mut i = start;
             while let Some(c) = u16_at(d, i) {
-                if !ok(c) {
+                if !ok(c) || v.len() >= LONGEST {
                     break;
                 }
                 v.push(c);
@@ -121,7 +124,8 @@ fn drive_path_in(d: &[u8]) -> Option<String> {
             consider(String::from_utf16_lossy(&v));
         }
         if d[start].is_ascii_alphabetic() && d.get(start + 1) == Some(&b':') && d.get(start + 2) == Some(&b'\\') {
-            let end = d[start..].iter().position(|&b| b < 0x20 || b >= 0x7F || b == b'"').map(|e| start + e).unwrap_or(d.len());
+            let most = &d[start..d.len().min(start + LONGEST)];
+            let end = start + most.iter().position(|&b| b < 0x20 || b >= 0x7F || b == b'"').unwrap_or(most.len());
             consider(String::from_utf8_lossy(&d[start..end]).to_string());
         }
     }
@@ -186,6 +190,14 @@ mod tests {
         d[0] = 0x4C;
         d.extend(b"junk\0C:\\Program Files\\Game\\game.exe\0more");
         assert_eq!(parse(&d).unwrap().target.as_deref(), Some("C:\\Program Files\\Game\\game.exe"));
+    }
+
+    #[test]
+    fn a_path_without_end() {
+        let mut d = vec![0u8; 0x4C];
+        d[0] = 0x4C;
+        d.extend("C:\\".repeat(200_000).bytes());
+        assert_eq!(parse(&d).unwrap().target.map(|t| t.len()), Some(LONGEST));
     }
 
     #[test]

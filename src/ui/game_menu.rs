@@ -10,8 +10,8 @@ use eframe::egui;
 
 /// The options a game menu can switch: the sidebar has the rest (environment variables, add-ons).
 pub fn option_checks(ui: &mut egui::Ui, opts: &mut AppOptions, all: crate::netlimit::Net) {
-    let mangohud = util::have("mangohud");
-    let gamemode = util::have("gamemoderun");
+    let mangohud = super::have(ui.ctx(), "mangohud");
+    let gamemode = super::have(ui.ctx(), "gamemoderun");
     super::check(ui, &mut opts.windowed, t!("Start in a window"))
         .on_hover_text(t!("Games start full screen: this starts it in a window instead. Its title bar's button switches either way."));
     super::check(ui, &mut opts.dxvk_hud, t!("Show the frame rate (DXVK)"));

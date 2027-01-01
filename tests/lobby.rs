@@ -2274,8 +2274,9 @@ fn a_first_start_without_internet() {
     let mine = ben.home.join(ours(".local/share/pogue/signed.txt"));
     let old = std::fs::read(&mine).unwrap();
     let theirs = cleo.home.join(ours(".local/share/pogue/signed.txt"));
-    list("bad.pem", "web/signed.txt");
-    std::fs::copy(web.dir.join("signed.txt"), &mine).unwrap();
+    // (a list of its own: the script takes no list before it that another key signed)
+    list("bad.pem", "web/bad.txt");
+    std::fs::copy(web.dir.join("bad.txt"), &mine).unwrap();
     assert_eq!(cleo.say("source\tfirst"), "Ok(None)", "it took a list with another's signature");
     assert!(!theirs.exists());
     list("good.pem", "web/signed.txt");

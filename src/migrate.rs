@@ -58,7 +58,7 @@ fn fix_script_launchers() {
 
 /// A launcher's text with `Exec=".../scripts/run-app.sh" "<package>"` made `Exec=<pogue> --run "<package>"`.
 fn fix_script_launcher_text(text: &str) -> String {
-    let exe = util::desktop_quote(&paths::launcher_exe().to_string_lossy());
+    let exe = crate::selfinstall::exec_quote(&paths::launcher_exe().to_string_lossy());
     let mut out = String::new();
     for line in text.lines() {
         let mut l = line.to_string();
@@ -213,7 +213,7 @@ fn new_desktop_name(name: &str) -> Option<String> {
 
 /// A desktop entry's text with Pogue's binary as it is called now and the folders' new paths.
 fn fix_desktop_text(text: &str, renames: &[(String, String)]) -> String {
-    let exe = util::desktop_quote(&paths::launcher_exe().to_string_lossy());
+    let exe = crate::selfinstall::exec_quote(&paths::launcher_exe().to_string_lossy());
     let mut out = String::new();
     for line in text.lines() {
         let mut l = replace_all(line, renames);
@@ -315,7 +315,7 @@ mod tests {
                  Exec=\"/home/u/src/wine-uwp-gui/app/wine-uwp-gui-x86_64\" --run \"Microsoft.Dakota\"\n\
                  Icon=/home/u/.local/share/wine-uwp/icons/Microsoft.Dakota.png\n";
         let f = fix_desktop_text(t, &r);
-        let exe = util::desktop_quote(&paths::launcher_exe().to_string_lossy());
+        let exe = crate::selfinstall::exec_quote(&paths::launcher_exe().to_string_lossy());
         assert!(f.contains(&format!("Exec={exe} --run \"Microsoft.Dakota\"\n")), "{f}");
         assert!(f.contains("Icon=/home/u/.local/share/wine-pogue/icons/Microsoft.Dakota.png"));
         assert!(f.contains("(UWP app, run with wine-pogue)"));

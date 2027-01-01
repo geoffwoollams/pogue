@@ -4,12 +4,14 @@ use super::theme::Listed;
 use super::{Dim, Gui, Roomy};
 use crate::apps::App;
 use crate::arcade::log::What;
+use crate::consoles::Console;
 use crate::arcade::{self, Mode, Place};
 use crate::{play, util};
 use eframe::egui::{self, Color32, FontId, RichText, Sense, Vec2};
 use pogue_arcade_protocol::code::Wrong;
 use pogue_arcade_protocol::message::{Command, NotReady, Refusal, State, Step};
 use pogue_arcade_protocol::station::Pairing;
+use std::cell::RefCell;
 use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -25,6 +27,32 @@ fn owner_idle() -> Duration {
 }
 /// The shortest code.
 const CODE_MIN: usize = 4;
+/// So long a right code waits for an update that is being installed: after that the owner may be gone.
+const RIGHT_WAITS: Duration = Duration::from_secs(60);
+/// So long what the visitors' screens read from files counts: they are drawn again and again.
+const READ_EVERY: Duration = Duration::from_secs(1);
+
+/// What was read last, and when.
+struct Kept<T>(RefCell<Option<(Instant, Arc<T>)>>);
+
+impl<T> Default for Kept<T> {
+    fn default() -> Self {
+        Kept(RefCell::new(None))
+    }
+}
+
+impl<T> Kept<T> {
+    fn get(&self, read: impl FnOnce() -> T) -> Arc<T> {
+        let mut kept = self.0.borrow_mut();
+        match &*kept {
+            Some((at, what)) if at.elapsed() < READ_EVERY => what.clone(),
+            _ => kept.insert((Instant::now(), Arc::new(read()))).1.clone(),
+        }
+    }
+    fn forget(&self) {
+        *self.0.borrow_mut() = None;
+    }
+}
 
 #[derive(Default)]
 pub struct ArcadeUi {
@@ -62,6 +90,9 @@ pub struct ArcadeUi {
     closes: Option<u64>,
     /// The QR code of the address it was made for.
     page: Option<(String, qrcodegen::QrCode)>,
+    /// What the owner set, and which consoles are installed, for the visitors' screens.
+    config: Kept<arcade::Config>,
+    consoles: Kept<[bool; Console::ALL.len()]>,
 }
 
 impl ArcadeUi {
@@ -75,8 +106,21 @@ enum Checking {
     #[default]
     No,
     Busy,
-    Right,
+    /// Since when.
+    Right(Instant),
     Wrong(String),
+}
+
+impl Checking {
+    /// What a right code does now. True: the owner's view opens. False: it waited too long, and is forgotten. None: it waits,
+    /// or there is none.
+    fn opens(&self, installing: bool) -> Option<bool> {
+        match self {
+            Checking::Right(at) if at.elapsed() > RIGHT_WAITS => Some(false),
+            Checking::Right(_) if !installing => Some(true),
+            _ => None,
+        }
+    }
 }
 
 impl Gui {
@@ -123,10 +167,13 @@ impl Gui {
         let title = |k: &String| self.apps.iter().find(|a| a.play_key() == *k).map_or_else(|| k.clone(), |a| self.title_of(a));
         mode.set_game(running.first().map(title));
         // (the owner's view waits for an update that is being installed)
-        if !installing && *self.arcade_ui.checking.lock().unwrap() == Checking::Right {
+        let opens = self.arcade_ui.checking.lock().unwrap().opens(installing);
+        if let Some(opens) = opens {
             *self.arcade_ui.checking.lock().unwrap() = Checking::No;
             self.arcade_ui.asking = None;
-            self.owner_comes();
+            if opens {
+                self.owner_comes();
+            }
         }
         if let Some(last) = &mut self.arcade_ui.owner {
             if ctx.input(|i| !i.events.is_empty()) {
@@ -232,6 +279,9 @@ impl Gui {
             a.changed();
         }
         self.arcade_ui.owner = None;
+        // (what the owner changed is there at once)
+        self.arcade_ui.config.forget();
+        self.arcade_ui.consoles.forget();
         self.dialog = None;
         self.asks.clear();
         self.arcade_ui.search.clear();
@@ -275,7 +325,7 @@ impl Gui {
         let station = self.arcade.as_ref().and_then(|m| m.arcade.as_ref().ok());
         let waiting = test_waiting().or_else(|| station?.waiting()).filter(|_| why == State::Free);
         let coming = test_coming().or_else(|| station?.contents()).filter(|c| c.done < c.of && matches!(c.step, Step::Receiving | Step::Checking | Step::Waiting | Step::Installing));
-        let texts = arcade::Config::load();
+        let texts = self.arcade_config();
         let own = |name: &str| texts.text(name).map(String::from);
         let about: String = match why {
             _ if waiting.is_some() => t!("Pogue Manager adds it by itself once it is open there, and sends the games.").into(),
@@ -479,7 +529,7 @@ impl Gui {
             // (slow on purpose)
             std::thread::spawn(move || {
                 let r = match arcade::check_code(&typed) {
-                    Ok(()) => Checking::Right,
+                    Ok(()) => Checking::Right(Instant::now()),
                     Err(Wrong::Code) => Checking::Wrong(t!("That isn't the code.").into()),
                     Err(Wrong::Wait(secs)) => Checking::Wrong(tn!(secs, "Too many wrong codes. Try again in {n} second.", "Too many wrong codes. Try again in {n} seconds.")),
                     Err(Wrong::File(e)) => Checking::Wrong(e),
@@ -492,9 +542,9 @@ impl Gui {
 
     /// The games visitors may play, by name, or those they played last first. `played`: when, in former sessions.
     fn offered(&self, played: &arcade::Played) -> Vec<App> {
-        let config = arcade::Config::load();
+        let config = self.arcade_config();
         let q = self.arcade_ui.search.to_lowercase();
-        let here = crate::consoles::Console::ALL.map(|c| c.installed());
+        let here = self.arcade_ui.consoles.get(|| Console::ALL.map(|c| c.installed()));
         let mut all: Vec<App> = self.apps.iter()
             .filter(|a| !self.settings.hidden.contains(&a.id()) && config.offers(&a.id()))
             .filter(|a| a.other.as_ref().and_then(|g| crate::consoles::Console::of(g.source)).is_none_or(|c| here[c as usize]))
@@ -643,7 +693,11 @@ impl Gui {
 
     /// Whether visitors here play together with those at the other computers in arcade mode.
     pub(super) fn visitors_together(&self) -> bool {
-        self.for_visitors() && arcade::Config::load().together
+        self.for_visitors() && self.arcade_config().together
+    }
+
+    fn arcade_config(&self) -> Arc<arcade::Config> {
+        self.arcade_ui.config.get(arcade::Config::load)
     }
 
     /// The invites that wait, and why a lobby is over.
@@ -1084,5 +1138,29 @@ impl Gui {
             }
             Err(e) => self.arcade_ui.said = Some(Err(e)),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_right_code_does_not_wait_for_long() {
+        let now = Checking::Right(Instant::now());
+        assert_eq!((now.opens(false), now.opens(true)), (Some(true), None));
+        if let Some(then) = Instant::now().checked_sub(RIGHT_WAITS + Duration::from_secs(1)) {
+            let old = Checking::Right(then);
+            assert_eq!((old.opens(false), old.opens(true)), (Some(false), Some(false)));
+        }
+        assert_eq!((Checking::No.opens(false), Checking::Busy.opens(false)), (None, None));
+    }
+
+    #[test]
+    fn what_was_read_is_kept_a_moment() {
+        let kept = Kept::<u32>::default();
+        assert_eq!((*kept.get(|| 1), *kept.get(|| 2)), (1, 1));
+        kept.forget();
+        assert_eq!(*kept.get(|| 3), 3);
     }
 }

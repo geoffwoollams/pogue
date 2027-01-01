@@ -176,17 +176,33 @@ pub fn done_asking(id: &str) {
     ASKING.lock().unwrap().retain(|x| x != id);
 }
 
-/// Whether somebody who wants to ask the player here something isn't let to: too many ask, or this one was declined a moment
-/// ago, or is ignored.
-fn too_many(id: &str, ip: &str) -> bool {
+/// A place among those asking, given up when dropped (`keep`: it stays until `done_asking`).
+struct Asking(String);
+
+impl Asking {
+    fn keep(self) {
+        std::mem::forget(self);
+    }
+}
+
+impl Drop for Asking {
+    fn drop(&mut self) {
+        done_asking(&self.0);
+    }
+}
+
+/// A place for somebody who wants to ask the player here something, unless they aren't let to: too many ask, or this one
+/// was declined a moment ago, or is ignored.
+fn may_ask(id: &str, ip: &str) -> Option<Asking> {
     let mut recent = RECENT.lock().unwrap();
     recent.retain(|t| t.elapsed() < Duration::from_secs(60));
-    let asking = ASKING.lock().unwrap();
+    let mut asking = ASKING.lock().unwrap();
     if muted(id, ip) || super::ignore::is_ignored(id) || recent.len() >= 10 || asking.len() >= 3 || asking.iter().any(|a| a == id) {
-        return true;
+        return None;
     }
     recent.push(Instant::now());
-    false
+    asking.push(id.to_string());
+    Some(Asking(id.to_string()))
 }
 
 /// Why somebody isn't let to (that they are ignored isn't told).
@@ -384,9 +400,7 @@ fn answer(s: std::net::TcpStream, id: &Identity, hub: &Arc<super::lobby::Hub>, e
         wake();
         return Ok(());
     }
-    if too_many(&fp, &ip_s) {
-        return decline(&mut ch, &not_now(&fp, &ip_s, &mine.name));
-    }
+    let Some(place) = may_ask(&fp, &ip_s) else { return decline(&mut ch, &not_now(&fp, &ip_s, &mine.name)) };
     let mut inc = match check(offer, &name, trusted, &fp) {
         Ok(i) => i,
         Err(e) => return decline(&mut ch, &e),
@@ -401,7 +415,7 @@ fn answer(s: std::net::TcpStream, id: &Identity, hub: &Arc<super::lobby::Hub>, e
     let transfer = inc.transfer.clone();
     let session = inc.session.clone();
     *session.lock().unwrap() = Some(Session { ch, hello: theirs });
-    ASKING.lock().unwrap().push(fp.clone());
+    place.keep();
     let _ = events.send(Event::Offer(Box::new(inc)));
     wake();
     wait_for_answer(&session, &fp, || {
@@ -434,15 +448,13 @@ fn wait_for_answer(session: &Mutex<Option<Session>>, fp: &str, on_gone: impl Fn(
 fn asked_to_connect(mut ch: Channel, theirs: Hello, hub: &super::lobby::Hub, me: &str, events: &Sender<Event>, wake: &(dyn Fn() + Send + Sync)) -> Result<(), String> {
     let fp = identity::fingerprint(&ch.remote);
     let ip = ch.peer_addr().map(|a| a.ip().to_string()).unwrap_or_default();
-    if !hub.family.can_ask() || too_many(&fp, &ip) {
-        return decline(&mut ch, &not_now(&fp, &ip, me));
-    }
+    let Some(place) = hub.family.can_ask().then(|| may_ask(&fp, &ip)).flatten() else { return decline(&mut ch, &not_now(&fp, &ip, me)) };
     ch.send_json(&Msg::Wait)?;
     let name = clean_name(&theirs.name);
     let asked = super::family::Asked { key: hex(&identity::random::<16>()), name: if name.is_empty() { identity::short(&fp) } else { name }, id: fp.clone(),
                                        session: Arc::new(Mutex::new(Some(Session { ch, hello: theirs }))) };
     let (session, key) = (asked.session.clone(), asked.key.clone());
-    ASKING.lock().unwrap().push(fp.clone());
+    place.keep();
     let _ = events.send(Event::Connect(asked));
     wake();
     wait_for_answer(&session, &fp, || {
@@ -599,12 +611,8 @@ fn check_files(files: &[FileEntry], m: &crate::bundle::Manifest, allowed: u64, c
         if !matches!(want, Some(Want::All | Want::Saves)) {
             return Err(t!("a game that wasn't accepted").into());
         }
-        for s in &g.saves {
-            let top = s.place.split('/').take(2).collect::<Vec<_>>().join("/").to_lowercase();
-            if crate::bundle::safe_relative(&s.place).is_none_or(|p| p.components().count() < 2)
-                || !["documents", "saved games", "appdata/roaming", "appdata/local", "appdata/locallow"].iter().any(|t| top.starts_with(t)) {
-                return Err(t!("saves that would go outside the game's places").into());
-            }
+        if g.saves.iter().any(|s| crate::bundle::safe_save_place(&s.place).is_none()) {
+            return Err(t!("saves that would go outside the game's places").into());
         }
     }
     for f in &m.folders {
@@ -959,7 +967,10 @@ fn wait_for_sender(ctx: &Ctx, transfer: &str, name: &str, _hello: &mut Hello) ->
             break Err(t!("Cancelled").to_string());
         }
         match rx.recv_timeout(Duration::from_millis(300)) {
-            Ok(s) => break Ok(s.ch),
+            Ok(mut s) => {
+                s.ch.set_timeout(Duration::from_secs(60));
+                break Ok(s.ch);
+            }
             // (`take_over`)
             Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => break Err(t!("Cancelled").to_string()),
             Err(_) if start.elapsed() > RESUME_WAIT => break Err(t!("{name} didn't come back", name = name)),
@@ -1209,6 +1220,17 @@ mod tests {
         assert!(check_files(&[], &m2, 100, &c2).is_ok());
         m2.folders.push(crate::bundle::Folder { drive_c: Some("windows/system32".into()), ..Default::default() });
         assert!(check_files(&[], &m2, 100, &c2).is_err());
+    }
+
+    #[test]
+    fn a_place_to_ask_is_taken_at_once() {
+        let first = may_ask("test-one", "").unwrap();
+        assert!(may_ask("test-one", "").is_none());
+        let others: Vec<_> = ["test-two", "test-three"].iter().map(|id| may_ask(id, "").unwrap()).collect();
+        assert!(may_ask("test-four", "").is_none());
+        drop(first);
+        assert!(may_ask("test-four", "").is_some());
+        drop(others);
     }
 
     #[test]

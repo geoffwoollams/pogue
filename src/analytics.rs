@@ -102,6 +102,16 @@ fn leave_out_places(v: &mut Value) {
     }
 }
 
+/// A report's game without where it is (folders' paths, free space and file systems), which isn't wanted here.
+fn leave_out_folders(g: &mut Value) {
+    if let Some(o) = g.as_object_mut() {
+        ["folder", "prefix", "runner_prefix", "package", "last_good"].iter().for_each(|k| { o.remove(*k); });
+    }
+    if let Some(r) = g.get_mut("runner").and_then(|r| r.as_object_mut()) {
+        r.remove("folder");
+    }
+}
+
 /// The games set up in Pogue itself: the Store apps, and the Windows, 3.x and DOS games added here.
 fn games() -> Vec<App> {
     let mut out = crate::apps::Cached::load().uwp;
@@ -126,13 +136,7 @@ fn program_cached(app: &App, cache: &mut serde_json::Map<String, Value>) -> Valu
 
 fn game(app: &App, cache: &mut serde_json::Map<String, Value>) -> Value {
     let mut g = crate::diag::game(app);
-    // where it is (folders' free space, file systems) isn't wanted here
-    if let Some(o) = g.as_object_mut() {
-        o.remove("folder");
-        o.remove("prefix");
-        o.remove("package");
-        o.remove("last_good");
-    }
+    leave_out_folders(&mut g);
     match &app.other {
         None => {
             let default = crate::diag::uwp_settings(app, &crate::apps::AppOptions::default());
@@ -272,6 +276,15 @@ mod tests {
         let s = crate::settings::Settings { library_folders: vec!["/SECRET".into()], games_folder: Some("/SECRET".into()), games_folder_disk: Some("/SECRET".into()), games_folders_before: vec!["/SECRET".into()], network_name: "SECRET".into(), lan_peers: "SECRET".into(), gamertag: "SECRET".into(), ..Default::default() };
         let v = changed(&serde_json::to_value(&s).unwrap(), &serde_json::to_value(crate::settings::Settings::default()).unwrap(), PRIVATE_SETTINGS);
         assert_eq!(v, json!({}));
+    }
+
+    #[test]
+    fn no_folders_of_a_game() {
+        let folder = json!({ "path": "/SECRET", "free_mb": 5 });
+        let mut g = json!({ "kind": "x", "folder": folder, "prefix": folder, "runner_prefix": folder, "package": {}, "last_good": {},
+                            "runner": { "kind": "k", "version": "1", "folder": "/SECRET" } });
+        leave_out_folders(&mut g);
+        assert_eq!(g, json!({ "kind": "x", "runner": { "kind": "k", "version": "1" } }));
     }
 
     #[test]

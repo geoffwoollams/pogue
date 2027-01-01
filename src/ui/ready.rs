@@ -522,10 +522,10 @@ impl Gui {
                         n => n,
                     }
                 }
-                Kind::Android if android::installed() => job(r.android).filter(|_| !on.android).unwrap_or_else(|| idle(on.android)),
+                Kind::Android if super::android_here(&self.ctx) => job(r.android).filter(|_| !on.android).unwrap_or_else(|| idle(on.android)),
                 Kind::Windows | Kind::Android => continue,
                 _ => {
-                    let here: Vec<Console> = k.consoles().iter().copied().filter(|c| c.installed()).collect();
+                    let here: Vec<Console> = k.consoles().iter().copied().filter(|c| super::console_here(&self.ctx, *c)).collect();
                     if here.is_empty() {
                         continue;
                     }
@@ -607,7 +607,10 @@ impl Gui {
             _ if here => Now::Done,
             _ => Now::Waiting,
         };
-        let no_bios = Console::Ps2.installed() && !self.has_bios();
+        let ctx = self.ctx.clone();
+        let here = |c: Console| super::console_here(&ctx, c);
+        let android_here = super::android_here(&ctx);
+        let no_bios = here(Console::Ps2) && !self.has_bios();
         let setup = self.job(self.ready.setup);
         let part = |p: setup::Part| match setup {
             _ if self.setup_done() => Now::Done,
@@ -630,9 +633,9 @@ impl Gui {
         windows.extend([(WINE, self.ready.wine)].into_iter().chain(Family::ALL.into_iter().map(|f| (f.size() as f32 / 1e6, self.ready.runners[f as usize])))
             .filter_map(|(size, id)| Some((size, of(Some(self.job(id)?), true)))));
         let windows = together(windows);
-        let there = |c: &Console| !c.may_not_be_out() || c.installed() || c.unsupported().is_some() || self.ready.consoles[*c as usize].is_some();
+        let there = |c: &Console| !c.may_not_be_out() || here(*c) || c.unsupported().is_some() || self.ready.consoles[*c as usize].is_some();
         let consoles = |k: Kind| together(k.consoles().iter().filter(|c| there(c)).map(|c| {
-            let now = c.unsupported().map_or_else(|| of(self.job(self.ready.consoles[*c as usize]), c.installed()), Now::Never);
+            let now = c.unsupported().map_or_else(|| of(self.job(self.ready.consoles[*c as usize]), here(*c)), Now::Never);
             (c.runner().parts().iter().map(|p| p.size as f32).sum(), now)
         }).collect());
         let mut playstation = consoles(Kind::PlayStation);
@@ -650,8 +653,8 @@ impl Gui {
             (Kind::Adventures, consoles(Kind::Adventures)),
             (Kind::Linux, consoles(Kind::Linux)),
             (Kind::Android, match no_android {
-                Some(why) if !android::installed() => Now::Never(why),
-                _ => of(self.job(self.ready.android), android::installed()),
+                Some(why) if !android_here => Now::Never(why),
+                _ => of(self.job(self.ready.android), android_here),
             }),
         ];
         all.retain(|(k, _)| some(*k));
@@ -890,7 +893,9 @@ impl Gui {
 
     /// Whether the first setup has gone through for this wine-pogue version.
     pub(super) fn setup_done(&self) -> bool {
-        self.state.first_setup_done && self.state.first_setup_for.is_some() && self.state.first_setup_for == self.rt.wine_version()
+        // (the tag is a file; without one wine would be started to ask, which rt_version has done)
+        self.state.first_setup_done && self.state.first_setup_for.is_some()
+            && self.state.first_setup_for == self.rt.installed_tag().or_else(|| self.rt_version.clone())
     }
 }
 

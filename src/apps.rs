@@ -372,7 +372,7 @@ impl AppOptions {
                 // a list of more ad servers stays among the other variables
                 "WINE_UWP_BLOCK_ADS" if v == "1" || v == "0" => o.block_ads = v == "1",
                 "UWP_RUNNER" => o.runner = RunnerKind::from_key(&v),
-                "UWP_EXE" => o.exe = Some(v).filter(|v| !v.trim().is_empty()),
+                "UWP_EXE" => o.exe = Some(v).filter(|v| !v.trim().is_empty() && in_package(v.trim())),
                 "WINE_POINTER" if Pointer::from_key(&v).is_some() => o.pointer = Pointer::from_key(&v).unwrap_or_default(),
                 "UWP_DLC_OFF" => o.dlc_off = v.split(';').map(str::trim).filter(|e| !e.is_empty()).map(String::from).collect(),
                 "WINE_APP_STORE_PACKAGES" => {
@@ -488,6 +488,11 @@ impl AppOptions {
     }
 }
 
+/// A path that stays inside its package: relative (no drive either), and without `..`.
+fn in_package(path: &str) -> bool {
+    !path.starts_with(['\\', '/']) && path.as_bytes().get(1) != Some(&b':') && path.split(['\\', '/']).all(|p| p != "..")
+}
+
 fn unquote(v: &str) -> String {
     let v = v.trim();
     if v.len() >= 2 && v.starts_with('\'') && v.ends_with('\'') {
@@ -502,6 +507,22 @@ fn unquote(v: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_program_chosen_stays_in_the_package() {
+        let f = std::env::temp_dir().join(format!("pogue-exe-{}", std::process::id()));
+        let exe = |v: &str| {
+            std::fs::write(&f, format!("UWP_EXE={}\n", util::shell_quote(v))).unwrap();
+            AppOptions::load(&f).exe
+        };
+        for good in ["Game.exe", "Bin\\Game.exe", "bin/My..Game.exe"] {
+            assert_eq!(exe(good).as_deref(), Some(good));
+        }
+        for bad in ["..\\x.exe", "Bin/../../x.exe", "/usr/bin/x", "\\x.exe", "C:\\x.exe", " ../x"] {
+            assert_eq!(exe(bad), None, "{bad}");
+        }
+        let _ = std::fs::remove_file(&f);
+    }
 
     #[test]
     fn cached_library_keeps_every_field() {

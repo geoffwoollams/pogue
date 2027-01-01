@@ -206,6 +206,9 @@ pub struct Settings {
     pub tray_icon: bool,
     /// Started at the login without its window, while it stays without one at all.
     pub login_quiet: bool,
+    /// The file is there and couldn't be read: these are the defaults, never written over it.
+    #[serde(skip)]
+    pub unread: bool,
 }
 
 /// Parental controls: what a game may do, as groups of Xbox Live privileges (wine-pogue's WINE_UWP_XBL_DENY).
@@ -392,6 +395,7 @@ impl Default for Settings {
             keep_running_told: false,
             tray_icon: true,
             login_quiet: true,
+            unread: false,
         }
     }
 }
@@ -408,9 +412,15 @@ impl Settings {
         paths::gui_config().join("settings.json")
     }
     pub fn load() -> Self {
-        match std::fs::read(Self::path()) {
+        Self::load_from(&Self::path())
+    }
+    fn load_from(path: &std::path::Path) -> Self {
+        match std::fs::read(path) {
             Ok(d) => Self::read(&d),
-            Err(e) if e.kind() != std::io::ErrorKind::NotFound => Settings { games_net: Net::None, ..Default::default() },
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => {
+                eprintln!("pogue: {}: {e}", path.display());
+                Settings { games_net: Net::None, unread: true, ..Default::default() }
+            }
             // the first start: maximised, or fullscreen on a Steam Deck (or in gamescope); after that the window opens
             // as it was last closed (ui::window_state keeps both)
             Err(_) => {
@@ -432,8 +442,14 @@ impl Settings {
         s
     }
     pub fn save(&self) {
+        self.save_to(&Self::path());
+    }
+    fn save_to(&self, path: &std::path::Path) {
+        if self.unread {
+            return;
+        }
         if let Ok(data) = serde_json::to_vec_pretty(self) {
-            let _ = util::write_atomic(&Self::path(), &data);
+            let _ = util::write_atomic(path, &data);
         }
     }
 
@@ -480,6 +496,9 @@ pub struct State {
     pub tutorial_done: bool,
     /// Who sent a game that came with an invite, by app id.
     pub received_from: BTreeMap<String, String>,
+    /// The file is there and couldn't be read: these are the defaults, never written over it.
+    #[serde(skip)]
+    pub unread: bool,
 }
 
 impl State {
@@ -487,11 +506,27 @@ impl State {
         paths::gui_data().join("state.json")
     }
     pub fn load() -> Self {
-        std::fs::read(Self::path()).map(|d| util::json_settings(&Self::path(), &d)).unwrap_or_default()
+        Self::load_from(&Self::path())
+    }
+    fn load_from(path: &std::path::Path) -> Self {
+        match std::fs::read(path) {
+            Ok(d) => util::json_settings(path, &d),
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => {
+                eprintln!("pogue: {}: {e}", path.display());
+                State { unread: true, ..Default::default() }
+            }
+            Err(_) => State::default(),
+        }
     }
     pub fn save(&self) {
+        self.save_to(&Self::path());
+    }
+    fn save_to(&self, path: &std::path::Path) {
+        if self.unread {
+            return;
+        }
         if let Ok(data) = serde_json::to_vec_pretty(self) {
-            let _ = util::write_atomic(&Self::path(), &data);
+            let _ = util::write_atomic(path, &data);
         }
     }
 }
@@ -550,6 +585,30 @@ impl GameFilter {
 mod tests {
     use super::*;
     use crate::others::Source;
+
+    #[test]
+    fn what_cant_be_read_is_not_written_over() {
+        let d = std::env::temp_dir().join(format!("pogue-unread-{}", std::process::id()));
+        // (a folder in the file's place can't be read as a file)
+        std::fs::create_dir_all(d.join("there")).unwrap();
+        let (there, out) = (d.join("there"), d.join("out.json"));
+        let s = Settings::load_from(&there);
+        assert!(s.unread && s.games_net == Net::None);
+        s.clone().save_to(&out);
+        State::load_from(&there).save_to(&out);
+        assert!(!out.exists());
+        // none yet is another matter
+        let state = State::load_from(&out);
+        assert!(!state.unread);
+        state.save_to(&out);
+        assert!(out.is_file() && !State::load_from(&out).unread);
+        let _ = std::fs::remove_file(&out);
+        let s = Settings::load_from(&out);
+        assert!(!s.unread);
+        s.save_to(&out);
+        assert!(out.is_file());
+        let _ = std::fs::remove_dir_all(&d);
+    }
 
     #[test]
     fn filters_from_before_are_kept() {

@@ -340,6 +340,7 @@ pub fn hold() -> Option<Held> {
     let all = Controllers::new(None);
     all.fd()?;
     all.give(Some(&ids));
+    let mut changes = gamepad::Changes::new();
     let mut before = gamepad::devices();
     all.plugged(&before);
     let over = Arc::new(AtomicBool::new(false));
@@ -348,10 +349,13 @@ pub fn hold() -> Option<Held> {
         // (one that comes back is nobody's for a moment, which is long enough for this to see it)
         while !is_over.load(Ordering::Relaxed) {
             std::thread::sleep(Duration::from_millis(250));
-            let now = gamepad::devices();
-            if now != before {
-                all.plugged(&now);
-                before = now;
+            // (opening every controller takes a while: only when /dev/input has changed, or now and then)
+            if changes.due() {
+                let now = gamepad::devices();
+                if now != before {
+                    all.plugged(&now);
+                    before = now;
+                }
             }
             all.changed();
         }

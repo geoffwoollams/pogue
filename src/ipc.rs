@@ -74,8 +74,14 @@ fn pass(tx: &Sender<Message>, m: Message) -> bool {
 /// Send the files to a running instance; true if there is one.
 pub fn forward(files: &[PathBuf], select: Option<&str>) -> bool {
     let Ok(mut s) = UnixStream::connect(paths::runtime_socket()) else { return false };
+    s.write_all(message(files, select).as_bytes()).is_ok()
+}
+
+/// What `forward` says, a line for each.
+fn message(files: &[PathBuf], select: Option<&str>) -> String {
     let mut msg = String::from("SHOW\n");
-    if let Some(id) = select {
+    // (one with a line break or a tab in it would be read as more than it is)
+    if let Some(id) = select.filter(|id| !id.contains(char::is_control)) {
         msg += &format!("SELECT\t{id}\n");
     }
     for f in files {
@@ -85,7 +91,7 @@ pub fn forward(files: &[PathBuf], select: Option<&str>) -> bool {
             msg += &format!("OPEN\t{f}\n");
         }
     }
-    s.write_all(msg.as_bytes()).is_ok()
+    msg
 }
 
 /// The same before a new version takes the window's place.
@@ -343,6 +349,15 @@ pub fn took_over() -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_message_has_no_lines_of_its_own_making() {
+        let files = [PathBuf::from("/a b"), PathBuf::from("/x\nQUIT")];
+        assert_eq!(message(&files, Some("kye")), "SHOW\nSELECT\tkye\nOPEN\t/a b\n");
+        for id in ["kye\nQUIT", "kye\r", "a\tb"] {
+            assert_eq!(message(&[], Some(id)), "SHOW\n");
+        }
+    }
 
     #[test]
     fn what_comes_while_the_window_closes_is_kept() {

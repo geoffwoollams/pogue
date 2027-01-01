@@ -12,7 +12,7 @@ pub const PLAYER: &str = "pogue";
 pub const ARCADE: &str = "pogue-arcade";
 
 fn entry(exe: &str, args: &str) -> String {
-    format!("[Desktop Entry]\nType=Application\nName=Pogue\nIcon={}\nExec={}{args}\nX-GNOME-Autostart-enabled=true\n", selfinstall::APP_ID, util::desktop_quote(exe))
+    format!("[Desktop Entry]\nType=Application\nName=Pogue\nIcon={}\nExec={}{args}\nX-GNOME-Autostart-enabled=true\n", selfinstall::APP_ID, selfinstall::exec_quote(exe))
 }
 
 /// Whether an entry's text is in force: desktops switch one off by a line in it.
@@ -48,5 +48,6 @@ mod tests {
         assert!(counts(&e) && e.contains("Exec=\"/home/player/my games/pogue\" --at-login\n"), "{e}");
         assert!(!counts(&e.replace("enabled=true", "enabled=false")));
         assert!(!counts(&format!("{e}Hidden=true\n")));
+        assert!(entry("/home/player/100% Games/pogue", "").contains("Exec=\"/home/player/100%% Games/pogue\"\n"));
     }
 }

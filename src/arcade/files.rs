@@ -16,6 +16,8 @@ use pogue_arcade_protocol::files::{Asked, Files, Keeping, Look, Put};
 use pogue_arcade_protocol::message::{FileKind, OwnFile, SharedFile, Step};
 use pogue_arcade_protocol::station::Arcade;
 use std::collections::{BTreeMap, BTreeSet, HashSet};
+use std::io::Read;
+use std::os::unix::fs::OpenOptionsExt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -37,7 +39,63 @@ pub fn wanted_in(session: &Path) -> PathBuf {
 /// All the places where somebody may ask now, for the library.
 fn asked_in() -> Vec<PathBuf> {
     let session = super::session_dir(&super::Now::read().session).map(|s| wanted_in(&s)).filter(|w| w.is_dir());
-    [super::dir().join("wanted")].into_iter().chain(session).collect()
+    [super::dir().join("wanted")].into_iter().chain(session).filter(|w| super::is_folder(w)).collect()
+}
+
+// (a visitor's game writes in its folder of these: whatever is there may be a trap for the library, which is outside its layer)
+
+/// The most that is read of an answer.
+const MOST_SAID: u64 = 500;
+
+/// A file by itself: no link, pipe or folder.
+fn is_file(p: &Path) -> bool {
+    p.symlink_metadata().is_ok_and(|m| m.is_file())
+}
+
+/// The files that are in a folder where somebody asks.
+fn entries(place: &Path) -> impl Iterator<Item = PathBuf> {
+    std::fs::read_dir(place).into_iter().flatten().flatten().filter(|f| f.file_type().is_ok_and(|t| t.is_file())).map(|f| f.path())
+}
+
+/// The answer that is there, if it is a file; never more than `MOST_SAID` of it.
+fn said_in(answer: &Path) -> Option<Vec<u8>> {
+    // (not through a link, nor waiting for a pipe)
+    let f = std::fs::OpenOptions::new().read(true).custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK).open(answer).ok()?;
+    if !f.metadata().ok()?.is_file() {
+        return None;
+    }
+    let mut said = Vec::new();
+    f.take(MOST_SAID).read_to_end(&mut said).ok()?;
+    Some(said)
+}
+
+/// Take away what is at this name and isn't a file.
+fn clear(p: &Path) {
+    match p.symlink_metadata() {
+        Ok(m) if m.is_dir() => { let _ = std::fs::remove_dir_all(p); }
+        Ok(m) if !m.is_file() => { let _ = std::fs::remove_file(p); }
+        _ => {}
+    }
+}
+
+fn answer(at: &Path, said: &str) {
+    clear(at);
+    if said_in(at).as_deref() != Some(said.as_bytes()) {
+        let _ = util::write_atomic(at, said.as_bytes());
+    }
+}
+
+/// Lay a file beside what asks for it. A copy, never a link to it: what a game writes into its own must not reach the one
+/// that is put in place.
+fn lay(file: &Path, ask: &Path) -> std::io::Result<()> {
+    let (new, to) = (ask.with_extension("part"), ask.with_extension("file"));
+    clear(&new);
+    let _ = std::fs::remove_file(&new);
+    // (a new file, and nothing that a link leads to)
+    let mut out = std::fs::OpenOptions::new().write(true).create_new(true).custom_flags(libc::O_NOFOLLOW).open(&new)?;
+    std::io::copy(&mut std::fs::File::open(file)?, &mut out)?;
+    clear(&to);
+    std::fs::rename(&new, &to)
 }
 
 /// Whether what Pogue would download comes from the desk now. Not for an owner who uses Pogue here.
@@ -230,12 +288,9 @@ pub(crate) fn take(f: &SharedFile, file: &Path) -> Put {
         return super::shaders::take(f, file);
     }
     // (what somebody waits for is laid there first: where it belongs is out of the reach of a game's own view)
-    for ask in asked_in().into_iter().map(|w| w.join(&f.sha256)).filter(|a| is_fresh(a) && is_listed(&f.sha256)) {
-        let (new, to) = (ask.with_extension("part"), ask.with_extension("file"));
-        let _ = std::fs::remove_file(&new);
-        let laid = std::fs::hard_link(file, &new).or_else(|_| std::fs::copy(file, &new).map(|_| ())).and_then(|()| std::fs::rename(&new, &to));
-        if let Err(e) = laid {
-            eprintln!("pogue: arcade mode: {}: {e}", to.display());
+    for ask in asked_in().into_iter().map(|w| w.join(&f.sha256)).filter(|a| is_file(a) && is_fresh(a) && is_listed(&f.sha256)) {
+        if let Err(e) = lay(file, &ask) {
+            eprintln!("pogue: arcade mode: {}: {e}", ask.display());
         }
     }
     let copy = |to: PathBuf| match copy(file, &to) {
@@ -269,7 +324,7 @@ pub(crate) fn take(f: &SharedFile, file: &Path) -> Put {
         Some(("font", _)) => copy(crate::ui::cjk_download()),
         Some(("art", _)) => {
             let mut head = [0; 8];
-            let read = std::fs::File::open(file).and_then(|mut f| std::io::Read::read_exact(&mut f, &mut head));
+            let read = std::fs::File::open(file).and_then(|mut f| f.read_exact(&mut head));
             if read.is_ok() && knownapps::is_picture(&head) { copy(knownapps::picture_at(&f.sha256)) } else { wrong("no picture") }
         }
         Some(("android", _)) if may_come(android::LIST_FILE) => Put::Later,
@@ -414,7 +469,7 @@ fn is_fresh(ask: &Path) -> bool {
     age(ask).is_some_and(|a| a < Duration::from_secs(5))
 }
 fn age(p: &Path) -> Option<Duration> {
-    Some(p.metadata().ok()?.modified().ok()?.elapsed().unwrap_or_default())
+    Some(p.symlink_metadata().ok()?.modified().ok()?.elapsed().unwrap_or_default())
 }
 
 /// The library's part: pass on what is asked for. `playing`: a visitor sees `tell`.
@@ -434,7 +489,7 @@ pub fn mind(a: &Arcade, playing: &dyn Fn() -> bool, tell: &dyn Fn(String), ends:
         let mut waits = false;
         let places = asked_in();
         asked.retain(|s| places.iter().any(|w| w.join(s).exists()));
-        for f in places.iter().filter_map(|w| std::fs::read_dir(w).ok()).flatten().flatten().map(|f| f.path()) {
+        for f in places.iter().flat_map(|w| entries(w)) {
             let Some(sum) = f.file_name().and_then(|n| n.to_str()).filter(|n| github::parse_sha256(n).as_deref() == Some(n)) else {
                 // an answer that nobody waits for any more
                 if laid.entry(f.clone()).or_insert_with(Instant::now).elapsed() > Duration::from_secs(60) && !is_fresh(&f.with_extension("")) {
@@ -461,10 +516,7 @@ pub fn mind(a: &Arcade, playing: &dyn Fn() -> bool, tell: &dyn Fn(String), ends:
                 }
             };
             waits |= !said.starts_with("no");
-            let answer = f.with_extension("said");
-            if std::fs::read_to_string(&answer).ok().as_deref() != Some(said.as_str()) {
-                let _ = util::write_atomic(&answer, said.as_bytes());
-            }
+            answer(&f.with_extension("said"), &said);
         }
         if waits && playing() && told.is_none_or(|t| t.elapsed() > Duration::from_secs(10)) {
             told = Some(Instant::now());
@@ -552,6 +604,60 @@ mod tests {
             assert_eq!(of(name, FileKind::Published), Look::NoUse, "{name}");
         }
         assert_eq!(of("list/downloads.txt", FileKind::Unknown), Look::NoUse);
+    }
+
+    #[test]
+    fn what_a_game_plants_where_it_asks_leads_nowhere() {
+        use std::os::unix::fs::symlink;
+        let dir = std::env::temp_dir().join(format!("pogue-wanted-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let place = dir.join("wanted");
+        std::fs::create_dir_all(place.join("folder")).unwrap();
+        let (victim, ask) = (dir.join("victim"), place.join("a"));
+        std::fs::write(&victim, "mine").unwrap();
+        std::fs::write(&ask, "").unwrap();
+        symlink(&victim, place.join("link")).unwrap();
+        assert_eq!(entries(&place).collect::<Vec<_>>(), [ask.clone()]);
+        assert!(!is_file(&place.join("link")) && !is_file(&place.join("folder")));
+
+        // answers: not through a link, not from a pipe, and only so much
+        let said = ask.with_extension("said");
+        symlink("/dev/zero", &said).unwrap();
+        assert_eq!(said_in(&said), None);
+        answer(&said, "waiting");
+        assert!(is_file(&said) && said_in(&said).unwrap() == b"waiting");
+        std::fs::remove_file(&said).unwrap();
+        symlink(&victim, &said).unwrap();
+        answer(&said, "waiting");
+        assert!(is_file(&said));
+        std::fs::remove_file(&said).unwrap();
+        let name = std::ffi::CString::new(said.to_str().unwrap()).unwrap();
+        assert_eq!(unsafe { libc::mkfifo(name.as_ptr(), 0o600) }, 0);
+        assert_eq!(said_in(&said), None);
+        answer(&said, "coming");
+        assert_eq!(said_in(&said).unwrap(), b"coming");
+        std::fs::remove_file(&said).unwrap();
+        std::fs::create_dir_all(said.join("in")).unwrap();
+        answer(&said, "coming");
+        assert!(is_file(&said));
+        std::fs::write(&said, vec![b'x'; 100_000]).unwrap();
+        assert_eq!(said_in(&said).unwrap().len() as u64, MOST_SAID);
+
+        // the file that is laid there
+        let file = dir.join("came");
+        std::fs::write(&file, "the file").unwrap();
+        symlink(&victim, ask.with_extension("part")).unwrap();
+        symlink(&victim, ask.with_extension("file")).unwrap();
+        lay(&file, &ask).unwrap();
+        assert!(is_file(&ask.with_extension("file")));
+        std::fs::write(ask.with_extension("file"), "the game's").unwrap();
+        assert_eq!(std::fs::read_to_string(&file).unwrap(), "the file");
+        std::fs::remove_file(ask.with_extension("file")).unwrap();
+        std::fs::create_dir_all(ask.with_extension("file").join("in")).unwrap();
+        lay(&file, &ask).unwrap();
+        assert_eq!(std::fs::read_to_string(ask.with_extension("file")).unwrap(), "the file");
+        assert_eq!(std::fs::read_to_string(&victim).unwrap(), "mine");
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]

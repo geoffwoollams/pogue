@@ -423,7 +423,7 @@ pub fn tidy_kept(young: Duration) {
         _ if !k.contents.is_empty() && in_place.contains(&(name.to_string(), k.version.clone())) => true,
         _ if name == "pogue" => !github::newer(crate::selfinstall::VERSION, &k.version),
         // (it waits for its turn to be put in place)
-        What::Wine => tag.as_ref().is_none_or(|t| github::newer(&k.version, t)),
+        What::Wine => tag.as_ref().is_none_or(|t| github::runtime_newer(&k.version, t)),
         // (without wine-pogue nobody knows; and one stays until the newer one is in place)
         What::Electron | What::DosBox => table.is_empty(),
         What::Runtime => table.is_empty() || table.iter().any(|t| t.0 == name && !t.2),

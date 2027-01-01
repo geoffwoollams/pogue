@@ -13,6 +13,7 @@
 use crate::consoles::{self, detect, read_json, write_json, Console};
 use crate::{archives, gamesdir, install, paths, play, playable, reach, wingames};
 use serde::{Deserialize, Serialize};
+use std::ops::Bound;
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::io::{Read, Write};
 use std::os::fd::AsRawFd;
@@ -580,7 +581,9 @@ impl Walk<'_> {
                 return below;
             }
         }
-        self.many = top || self.old.places.iter().any(|(p, x)| matches!(x.what, What::Game(_)) && p.parent() == Some(dir));
+        // (what is below a folder follows it in the map)
+        let below_here = self.old.places.range::<Path, _>((Bound::Included(dir), Bound::Unbounded)).take_while(|(p, _)| p.starts_with(dir));
+        self.many = top || { below_here }.any(|(p, x)| matches!(x.what, What::Game(_)) && p.parent() == Some(dir));
         self.beside = files.clone();
         files.sort_by_key(|p| (rank(p), !detect::is_program_name(&name(p)), p.clone()));
         // an Xbox game's folder: the rest in it is its own
@@ -631,7 +634,9 @@ impl Walk<'_> {
             owned.extend(it.parts.iter().cloned());
         }
         // (a track looked at before its .cue came belongs to it now)
-        self.places.retain(|p, _| !owned.contains(p));
+        for p in &owned {
+            self.places.remove(p);
+        }
         let console = self.console;
         for f in folders.iter().filter(|f| !has_ext(f, "data")) {
             if depth == 0 {

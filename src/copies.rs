@@ -119,8 +119,16 @@ fn mirror(from: &Path, to: &Path, top: &Path, list: &mut BTreeMap<PathBuf, Stamp
             }
             mirror(&from, &to, top, list)?;
         } else if m.is_symlink() || m.len() > SMALL {
+            let place = to.strip_prefix(top).unwrap_or(&to).to_path_buf();
             if to.symlink_metadata().is_err() {
                 symlink(&from, &to)?;
+            } else if list.get(&place).is_some_and(|was| stamp(&to) == Some(*was)) {
+                // (a copy made when it was small, unchanged since: the link takes its place)
+                let new = to.with_file_name(format!(".pogue-copied.{}", std::process::id()));
+                let _ = std::fs::remove_file(&new);
+                symlink(&from, &new)?;
+                std::fs::rename(&new, &to)?;
+                list.remove(&place);
             }
         } else if let Some(is) = stamp(&from) {
             let place = to.strip_prefix(top).unwrap_or(&to).to_path_buf();
@@ -193,6 +201,13 @@ mod tests {
         write(game.join("data/new"), "newer");
         again();
         assert_eq!(read(its.join("data/new")), "newer");
+        // one grown large is linked where the copy was left as it was, not where it was changed
+        for f in ["data/new", "data/one"] {
+            std::fs::OpenOptions::new().write(true).open(game.join(f)).unwrap().set_len(SMALL + 1).unwrap();
+        }
+        again();
+        assert_eq!(std::fs::read_link(its.join("data/new")).unwrap(), game.join("data/new"));
+        assert!(its.join("data/one").symlink_metadata().unwrap().is_file() && read(its.join("data/one")) == "two");
         std::fs::remove_dir_all(&d).unwrap();
     }
 }

@@ -97,7 +97,7 @@ fn exe() -> PathBuf {
 }
 
 fn entry(exe: &Path) -> String {
-    format!("[Desktop Entry]\nName=Pogue Arcade\nComment=Only Pogue\nExec={} --arcade-session\nType=Application\n", util::desktop_quote(&exe.to_string_lossy()))
+    format!("[Desktop Entry]\nName=Pogue Arcade\nComment=Only Pogue\nExec={} --arcade-session\nType=Application\n", crate::selfinstall::exec_quote(&exe.to_string_lossy()))
 }
 
 /// A shell script that the system asks for the password for.

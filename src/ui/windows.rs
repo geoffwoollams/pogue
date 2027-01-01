@@ -55,6 +55,8 @@ pub struct ManyRow {
     pub title: String,
     pub on: bool,
     pub in_prefix: Option<PathBuf>,
+    /// The kind of the chosen program, and which choice it was read for.
+    pub kind: Option<(usize, ExeKind)>,
 }
 
 /// "setup_the_witcher_3_wild_hunt_4.04.exe" -> "The Witcher 3 Wild Hunt"; a plain setup.exe takes its folder's name.
@@ -112,7 +114,7 @@ impl Gui {
         let games = self.games_in(&programs);
         if games.len() > 1 {
             let all_known = games.iter().all(|(_, _, k)| *k);
-            let rows: Vec<ManyRow> = games.into_iter().map(|(p, title, _)| ManyRow { path: p.clone(), folder: false, programs: vec![p], choice: 0,
+            let rows: Vec<ManyRow> = games.into_iter().map(|(p, title, _)| ManyRow { path: p.clone(), folder: false, programs: vec![p], choice: 0, kind: None,
                                                                                     title, on: true, in_prefix: in_prefix.clone() }).collect();
             if all_known {
                 // every one a game Pogue's list knows: nothing to ask
@@ -205,16 +207,19 @@ impl Gui {
             None => {}
         }
         let program = if f.kind == WinKind::Installer { Some(&f.path) } else { f.programs.get(f.choice) };
-        let windows = program.is_some_and(|p| wingames::GameKind::of(p) == wingames::GameKind::Windows);
+        // (its headers are read from the file)
+        let kind_of = |p: &PathBuf| super::lately(ui.ctx(), ("exe", p), || crate::peicon::kind(p));
+        let windows = program.is_some_and(|p| !matches!(kind_of(p), ExeKind::Win16 | ExeKind::Dos));
+        let chosen = f.programs.get(f.choice).map(kind_of);
         if let Some(r) = super::runners::choice(ui, &mut f.runner, program.map(|p| runners::begins_on(Runner::Default, p).0).unwrap_or_default(), windows) {
             self.runner_set_up(r);
         }
-        if let Some(exe) = f.programs.get(f.choice) {
-            match crate::peicon::kind(exe) {
+        if let Some(kind) = chosen {
+            match kind {
                 ExeKind::Win16 => {
                     ui.dim(t!("A Windows 3.x program: Wine runs it with its 16-bit support, in the program's folder."));
                 }
-                ExeKind::Dos => match crate::runtime::Runtime::dosbox() {
+                ExeKind::Dos => match super::lately(ui.ctx(), "dosbox", crate::runtime::Runtime::dosbox) {
                     Some(d) => {
                         ui.dim(t!("A DOS program: Wine runs it in {dosbox}, in the program's folder.",
                                   dosbox = d.file_name().unwrap_or_default().to_string_lossy()));
@@ -291,7 +296,7 @@ impl Gui {
             let programs = wingames::programs_in(p);
             let games = self.games_in(&programs);
             if games.len() > 1 {
-                return games.into_iter().map(|(x, title, _)| ManyRow { path: x.clone(), folder: false, programs: vec![x], choice: 0, title,
+                return games.into_iter().map(|(x, title, _)| ManyRow { path: x.clone(), folder: false, programs: vec![x], choice: 0, kind: None, title,
                                                                         on: true, in_prefix: in_prefix.clone() }).collect();
             }
             if !games.iter().any(|(_, _, k)| *k) && in_prefix.is_none() && wingames::installer_only(&programs).is_some() {
@@ -361,12 +366,13 @@ impl Gui {
             true => wingames::title_from_folder(p),
             false => wingames::title_from_exe(p),
         });
-        Some(ManyRow { path: p.to_path_buf(), folder, programs, choice: 0, title, on: true, in_prefix })
+        Some(ManyRow { path: p.to_path_buf(), folder, programs, choice: 0, kind: None, title, on: true, in_prefix })
     }
 
     pub(super) fn add_many_dialog(&mut self, ui: &mut egui::Ui, rows: &mut [ManyRow], launcher: &mut bool) -> Outcome {
         ui.heading(tn!(rows.len(), "Add {n} game", "Add {n} games"));
         ui.label(t!("Each is added as a game of its own, its files left where they are. Its options (the runner and the rest) can be changed once it's added."));
+        let no_dosbox = super::lately(ui.ctx(), "dosbox", crate::runtime::Runtime::dosbox).is_none();
         super::theme::scrolls(ui, 420.0, |ui| {
             for (i, r) in rows.iter_mut().enumerate() {
                 ui.push_id(i, |ui| {
@@ -399,8 +405,10 @@ impl Gui {
                                 }
                             }
                         }
-                        let kind = r.programs.get(r.choice).map(|p| crate::peicon::kind(p));
-                        let no_dosbox = crate::runtime::Runtime::dosbox().is_none();
+                        if r.kind.is_none_or(|(at, _)| at != r.choice) {
+                            r.kind = r.programs.get(r.choice).map(|p| (r.choice, crate::peicon::kind(p)));
+                        }
+                        let kind = r.kind.map(|k| k.1);
                         ui.dim(match (&r.in_prefix, kind) {
                             (Some(p), Some(ExeKind::Win16)) => t!("A Windows 3.x game, in the Wine prefix {prefix}: it runs there.", prefix = p.display()),
                             (Some(p), Some(ExeKind::Dos)) if no_dosbox => t!("A DOS game, which runs in the Wine prefix {prefix}. It needs DOSBox, which isn't installed.", prefix = p.display()),
@@ -1369,8 +1377,8 @@ impl Gui {
         let mut choose = false;
         let (mut choose_icon, mut reset_icon) = (false, false);
         let mut get_runner = None;
-        let mangohud = util::have("mangohud");
-        let gamemode = util::have("gamemoderun");
+        let mangohud = super::have(ui.ctx(), "mangohud");
+        let gamemode = super::have(ui.ctx(), "gamemoderun");
         super::check(ui, &mut g.dxvk_hud, t!("Show the frame rate (DXVK)"));
         ui.add_enabled(mangohud || g.mangohud, super::Check::new(&mut g.mangohud, t!("MangoHud overlay")))
             .on_disabled_hover_text(t!("MangoHud isn't installed"));

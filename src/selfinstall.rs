@@ -54,12 +54,17 @@ fn android_marker() -> PathBuf {
     paths::gui_data().join("opens-android-games")
 }
 
+/// A path as a word of an entry's Exec line, where a single % begins a field code.
+pub fn exec_quote(s: &str) -> String {
+    util::desktop_quote(&s.replace('%', "%%"))
+}
+
 /// The entry that plays Android games' files. Whether it changed.
 fn write_android_entry(exe: &Path) -> std::io::Result<bool> {
     let entry = format!(
         "[Desktop Entry]\nType=Application\nName=Pogue\nGenericName=Game Launcher\nComment=Play Android games\nExec={} --android %f\nIcon={}\n\
          Terminal=false\nNoDisplay=true\nMimeType={};\nStartupNotify=true\n",
-        util::desktop_quote(&exe.to_string_lossy()),
+        exec_quote(&exe.to_string_lossy()),
         icon_file().display(),
         ANDROID_MIME_TYPES.join(";")
     );
@@ -121,7 +126,7 @@ pub fn set_wine_default(on: bool) {
             "[Desktop Entry]\nType=Application\nName=Wine (wine-pogue)\nGenericName=Windows program loader\n\
              Comment=Run Windows programs with wine-pogue\nExec={} --wine %f\nIcon={}\nTerminal=false\nNoDisplay=true\n\
              MimeType={};\nStartupNotify=true\n",
-            util::desktop_quote(&paths::launcher_exe().to_string_lossy()),
+            exec_quote(&paths::launcher_exe().to_string_lossy()),
             icon_file().display(),
             WINE_MIME_TYPES.join(";")
         );
@@ -310,8 +315,8 @@ fn repoint_text(text: &str, exe: &Path) -> Option<String> {
                 None => cmd.split_at(cmd.find(' ').unwrap_or(cmd.len())),
             };
             let file = Path::new(first).file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
-            if (file.starts_with("pogue") || file.starts_with("wine-uwp-gui")) && Path::new(first) != exe {
-                out += &format!("{key}{}{rest}\n", util::desktop_quote(&exe.to_string_lossy()));
+            if (file.starts_with("pogue") || file.starts_with("wine-uwp-gui")) && Path::new(&first.replace("%%", "%")) != exe {
+                out += &format!("{key}{}{rest}\n", exec_quote(&exe.to_string_lossy()));
                 changed = true;
                 continue;
             }
@@ -356,7 +361,7 @@ fn write_entry(exe: &Path) -> Result<(), String> {
          Comment=Install and play Windows games and apps with wine-pogue: Microsoft Store and UWP, Windows 8, Windows Phone, Silverlight, Windows 3.x and DOS, and Linux, Android and console games\n\
          Exec={} %U\nIcon={}\nTerminal=false\nCategories=Game;\nKeywords=pogue;uwp;appx;msix;xap;wine;xbox;store;windows;phone;silverlight;dos;retro;android;apk;xbox360;playstation;ps1;ps2;ps3;\n\
          MimeType={};x-scheme-handler/pogue;\nStartupWMClass={APP_ID}\nStartupNotify=true\n",
-        util::desktop_quote(&exe.to_string_lossy()),
+        exec_quote(&exe.to_string_lossy()),
         icon_file().display(),
         mimes.join(";")
     );
@@ -564,12 +569,25 @@ pub fn can_self_update() -> bool {
 /// Download the release's binary, check it, and put it in place of this one. The caller restarts.
 pub fn apply_update(r: &github::Release, progress: impl FnMut(Option<f32>)) -> Result<PathBuf, String> {
     let cur = exe_path().ok_or(t!("can't tell where Pogue is"))?;
-    let tmp = cur.parent().ok_or(t!("bad path"))?.join(".pogue.download");
-    fetch_update(r, &tmp, &|| false, progress)?;
-    util::switch(&[(&tmp, &cur)]).map_err(|e| e.to_string())?;
+    let tmp = download_name(cur.parent().ok_or(t!("bad path"))?);
+    fetch_update(r, &tmp, &|| false, progress).and_then(|()| util::switch(&[(&tmp, &cur)]).map_err(|e| e.to_string()))
+        .inspect_err(|_| drop(std::fs::remove_file(&tmp)))?;
     #[cfg(feature = "dev")]
     crate::dev::rehearsal::done();
     Ok(cur)
+}
+
+/// The file a newer Pogue is made in, beside the one it replaces: each process has its own, as two may update at once.
+/// Those that others left more than a day ago go.
+pub fn download_name(dir: &Path) -> PathBuf {
+    const NAME: &str = ".pogue.download";
+    for f in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+        let old = || f.metadata().and_then(|m| m.modified()).is_ok_and(|t| t.elapsed().is_ok_and(|a| a.as_secs() > 86400));
+        if f.file_name().to_string_lossy().starts_with(NAME) && old() {
+            let _ = std::fs::remove_file(f.path());
+        }
+    }
+    dir.join(format!("{NAME}.{}", std::process::id()))
 }
 
 /// Download the release's binary to this file, and check it.
@@ -703,5 +721,27 @@ mod tests {
         // already the installed copy, or not Pogue at all: left alone
         assert_eq!(repoint_text("Exec=\"/h/.local/share/pogue/bin/pogue\" --run X\n", exe), None);
         assert_eq!(repoint_text("Exec=/usr/bin/wine game.exe\n", exe), None);
+        // a % in the path is written twice
+        let exe = Path::new("/h/100% Games/pogue");
+        let fixed = repoint_text("Exec=/h/Downloads/pogue-x86_64 %f\n", exe).unwrap();
+        assert_eq!(fixed, "Exec=\"/h/100%% Games/pogue\" %f\n");
+        assert_eq!(repoint_text(&fixed, exe), None);
+    }
+
+    #[test]
+    fn a_download_of_its_own() {
+        let dir = std::env::temp_dir().join(format!("pogue-test-download-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let (old, new, other) = (dir.join(".pogue.download.1"), dir.join(".pogue.download.2"), dir.join("pogue"));
+        for f in [&old, &new, &other] {
+            std::fs::write(f, "x").unwrap();
+        }
+        let long_ago = std::time::SystemTime::now() - std::time::Duration::from_secs(2 * 86400);
+        for f in [&old, &other] {
+            std::fs::File::options().write(true).open(f).unwrap().set_modified(long_ago).unwrap();
+        }
+        assert_eq!(download_name(&dir), dir.join(format!(".pogue.download.{}", std::process::id())));
+        assert!(!old.exists() && new.exists() && other.exists());
+        let _ = std::fs::remove_dir_all(dir);
     }
 }

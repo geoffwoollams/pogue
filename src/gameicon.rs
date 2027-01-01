@@ -63,7 +63,7 @@ fn beside(exe: &Path, alone: bool) -> Option<Vec<u8>> {
     }
     // autorun.inf: icon=GAME.ICO, or icon=GAME.EXE,0
     if let Some(inf) = all.iter().find(|p| is(p, "inf") && stem(p) == "autorun") {
-        let text = String::from_utf8_lossy(&std::fs::read(inf).ok().filter(|d| d.len() < 1 << 20).unwrap_or_default()).to_string();
+        let text = String::from_utf8_lossy(&crate::iso::small_file(inf).unwrap_or_default()).to_string();
         let line = text.lines().filter_map(|l| l.split_once('=')).find(|(k, _)| k.trim().eq_ignore_ascii_case("icon")).map(|(_, v)| v.trim().trim_matches('"').to_string());
         let place = line.map(|v| v.split(',').next().unwrap_or_default().trim().replace('\\', "/")).and_then(|v| crate::bundle::safe_relative(v.trim_start_matches("./")));
         if let Some(p) = place.and_then(|r| {
@@ -145,13 +145,27 @@ pub fn fill() -> Vec<String> {
     changed
 }
 
+/// icons.json, held while `with` looks things up in it: read once, and written only when an entry changed.
+fn with_seen<T>(with: impl FnOnce(&mut BTreeMap<String, Seen>) -> T) -> T {
+    let _one = ONE.lock().unwrap_or_else(|e| e.into_inner());
+    let before: BTreeMap<String, Seen> = read_json(&file());
+    let mut all = before.clone();
+    let out = with(&mut all);
+    if all != before {
+        let _ = write_json(&file(), &all);
+    }
+    out
+}
+
 /// The icon for another kind of game that has no picture: its program's (`at`: that, or the folder it is in), kept at `dest`.
 pub fn of_other(key: &str, at: &Path, dest: &Path) -> Option<PathBuf> {
-    let _one = ONE.lock().unwrap_or_else(|e| e.into_inner());
+    with_seen(|all| other(all, key, at, dest))
+}
+
+fn other(all: &mut BTreeMap<String, Seen>, key: &str, at: &Path, dest: &Path) -> Option<PathBuf> {
     // (a disk that is away: what was found stays)
     let have = || dest.is_file().then(|| dest.to_path_buf());
     let Some(now) = Seen::now(at) else { return have() };
-    let mut all: BTreeMap<String, Seen> = read_json(&file());
     if let Some(s) = all.get(key).filter(|s| s.same(&now)) {
         if !s.had || dest.is_file() {
             return have();
@@ -159,7 +173,6 @@ pub fn of_other(key: &str, at: &Path, dest: &Path) -> Option<PathBuf> {
     }
     let png = if at.is_dir() { of_folder(at) } else { find(at) };
     all.insert(key.into(), Seen { had: png.is_some(), ..now });
-    let _ = write_json(&file(), &all);
     if let Some(png) = png {
         let _ = util::write_atomic(dest, &png);
     }
@@ -190,16 +203,16 @@ fn of_folder(dir: &Path) -> Option<Vec<u8>> {
 /// For Store apps whose package has no picture that can be shown.
 pub fn fill_apps(all: &mut [crate::apps::App]) {
     let there = |p: &Option<PathBuf>| p.as_ref().is_some_and(|i| i.is_file());
-    for a in all.iter_mut().filter(|a| !there(&a.icon) && !there(&a.square_image) && a.app_dir.is_absolute()) {
+    with_seen(|seen| for a in all.iter_mut().filter(|a| !there(&a.icon) && !there(&a.square_image) && a.app_dir.is_absolute()) {
         let exe = a.executable.as_ref().and_then(|e| crate::bundle::safe_relative(&e.replace('\\', "/"))).map(|e| a.app_dir.join(e)).filter(|e| e.is_file());
         let dest = paths::gui_cache().join("art").join(format!("{}-program.png", util::slug(&a.id())));
-        a.icon = of_other(&a.id(), exe.as_ref().unwrap_or(&a.app_dir), &dest).or(a.icon.take());
-    }
+        a.icon = other(seen, &a.id(), exe.as_ref().unwrap_or(&a.app_dir), &dest).or(a.icon.take());
+    });
 }
 
 /// For games of others that came without a picture.
 pub fn fill_others(all: &mut [others::Game]) {
-    for g in all.iter_mut().filter(|g| ![others::Source::Windows, others::Source::Android].contains(&g.source) && !g.icon.as_ref().is_some_and(|i| i.is_file())) {
+    with_seen(|seen| for g in all.iter_mut().filter(|g| ![others::Source::Windows, others::Source::Android].contains(&g.source) && !g.icon.as_ref().is_some_and(|i| i.is_file())) {
         // (what a console's game is made of has no program in it that could be asked)
         if crate::consoles::Console::of(g.source).is_some_and(|c| c != crate::consoles::Console::Linux) {
             continue;
@@ -207,7 +220,7 @@ pub fn fill_others(all: &mut [others::Game]) {
         let Some(at) = g.dir.clone().filter(|d| d.is_absolute()) else { continue };
         if crate::playable::is_there(&g.id, &at) == Some(true) && !crate::removal::is_shared_folder(&at) {
             let dest = paths::gui_cache().join("art").join(format!("{}-program.png", util::slug(&g.id)));
-            g.icon = of_other(&g.id, &at, &dest).or(g.icon.take());
+            g.icon = other(seen, &g.id, &at, &dest).or(g.icon.take());
         }
-    }
+    });
 }

@@ -384,8 +384,8 @@ fn folder(dir: &Path, depth: u32, left: &mut Left, found: &mut Vec<Console>) {
     }
     // (a CD's music, and its data, are looked at with the .cue that names them)
     let list = |p: &PathBuf| p.extension().is_some_and(|e| ["cue", "gdi"].iter().any(|l| e.eq_ignore_ascii_case(l)));
-    let parts: Vec<PathBuf> = files.iter().filter(|p| list(p) && matches!(file(p), Seen::Games(_))).flat_map(|p| parts(p).0).collect();
-    for p in files.iter().filter(|p| worth_opening(&p.to_string_lossy())).filter(|p| !parts.contains(p)) {
+    let parts: std::collections::HashSet<PathBuf> = files.iter().filter(|p| list(p) && matches!(file(p), Seen::Games(_))).flat_map(|p| parts(p).0).collect();
+    for p in files.iter().filter(|p| worth_opening(&p.to_string_lossy())).filter(|p| !parts.contains(p.as_path())) {
         if found.len() == Console::ALL.len() {
             return;
         }

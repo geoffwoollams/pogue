@@ -3,7 +3,7 @@
 //! Everything here can be deleted: it is downloaded again (net/source.rs).
 use crate::github;
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
 use std::cell::Cell;
 use std::sync::Mutex;
@@ -347,7 +347,28 @@ pub fn whole(sha256: &str) -> Option<PathBuf> {
 
 fn whole_in(dir: &Path, sha256: &str) -> Option<PathBuf> {
     let f = dir.join(github::parse_sha256(sha256)?);
-    (f.is_file() && github::sha256_file(&f).is_ok_and(|s| s == sha256)).then_some(f)
+    (f.is_file() && checksum(&f).is_ok_and(|s| s == sha256)).then_some(f)
+}
+
+/// What says that a file is still the one it was: its size, when it was written, and its inode.
+type Stamp = (u64, i64, i64, u64, u64);
+
+/// The checksums of the files read so far: they are large, and asked for often.
+static SUMS: Mutex<Option<HashMap<PathBuf, (Stamp, String)>>> = Mutex::new(None);
+
+/// A file's SHA-256, read again only when the file has changed.
+fn checksum(f: &Path) -> Result<String, String> {
+    use std::os::unix::fs::MetadataExt;
+    // (taken before it is read: what is written meanwhile is read again the next time)
+    let m = f.metadata().map_err(|e| e.to_string())?;
+    let stamp = (m.len(), m.mtime(), m.mtime_nsec(), m.dev(), m.ino());
+    let sums = || SUMS.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some((_, sum)) = sums().get_or_insert_default().get(f).filter(|(s, _)| *s == stamp) {
+        return Ok(sum.clone());
+    }
+    let sum = github::sha256_file(f)?;
+    sums().get_or_insert_default().insert(f.to_path_buf(), (stamp, sum.clone()));
+    Ok(sum)
 }
 
 #[cfg(test)]
@@ -475,6 +496,29 @@ mod tests {
         std::fs::write(d.join("kept").join(&two), "tampered").unwrap();
         assert!(!whole(&two) && !whole("../kept.json"));
         std::fs::remove_dir_all(&d).unwrap();
+    }
+
+    #[test]
+    fn a_changed_file_is_read_again() {
+        let d = std::env::temp_dir().join(format!("pogue-given-sums-{}", std::process::id()));
+        std::fs::create_dir_all(&d).unwrap();
+        let f = d.join("file");
+        std::fs::write(&f, "one").unwrap();
+        assert_eq!(checksum(&f).unwrap(), github::sha256_of(b"one"));
+        let written = f.metadata().unwrap().modified().unwrap();
+        let set = |t| std::fs::File::options().write(true).open(&f).unwrap().set_modified(t).unwrap();
+        // what looks the same isn't read again
+        std::fs::write(&f, "two").unwrap();
+        set(written);
+        assert_eq!(checksum(&f).unwrap(), github::sha256_of(b"one"));
+        // another time, or another size
+        set(written + Duration::from_secs(1));
+        assert_eq!(checksum(&f).unwrap(), github::sha256_of(b"two"));
+        std::fs::write(&f, "three").unwrap();
+        set(written + Duration::from_secs(1));
+        assert_eq!(checksum(&f).unwrap(), github::sha256_of(b"three"));
+        std::fs::remove_dir_all(&d).unwrap();
+        assert!(checksum(&f).is_err());
     }
 
     /// Contents that a delta made lie beside the published files, and a Pogue that knows only those takes no harm from them.

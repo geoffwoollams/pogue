@@ -4,6 +4,11 @@ use std::path::Path;
 
 const RT_ICON: u32 = 3;
 const RT_GROUP_ICON: u32 = 14;
+/// Far more than any program has: what one look through its resources reads of directory entries, and gives back.
+const MOST_ENTRIES: usize = 1 << 16;
+const MOST_LEAVES: usize = 4096;
+/// The icon groups tried, one after another, until one has an image that can be read.
+const MOST_GROUPS: usize = 32;
 
 fn u16_at(d: &[u8], o: usize) -> Option<u16> {
     d.get(o..o + 2).map(|b| u16::from_le_bytes([b[0], b[1]]))
@@ -34,30 +39,75 @@ impl Rsrc {
         out
     }
 
-    /// The bytes of every leaf under a directory entry (one for each language).
-    fn leaves(&self, off: usize, is_dir: bool, depth: u32) -> Vec<&[u8]> {
+    /// The entries of a directory, as many as the walk may still look at (`left`).
+    fn some_entries(&self, dir: usize, left: &mut usize) -> Vec<(Option<u32>, usize, bool)> {
+        if *left == 0 {
+            return Vec::new();
+        }
+        let mut all = self.entries(dir);
+        all.truncate(*left);
+        *left -= all.len();
+        all
+    }
+
+    /// The bytes of the leaves under a directory entry (one for each language) into `w`, until it has enough.
+    fn leaves<'a>(&'a self, off: usize, is_dir: bool, w: &mut Walk<'a>) {
+        if w.out.len() >= w.most {
+            return;
+        }
         if is_dir {
-            let all = if depth < 4 { self.entries(off) } else { Vec::new() };
-            return all.into_iter().take(64).flat_map(|(_, o, d)| self.leaves(o, d, depth + 1)).collect();
+            // (a directory that leads back to itself isn't followed)
+            if w.path.len() < 4 && !w.path.contains(&off) {
+                w.path.push(off);
+                for (_, o, d) in self.some_entries(off, &mut w.left).into_iter().take(64) {
+                    self.leaves(o, d, w);
+                }
+                w.path.pop();
+            }
+            return;
         }
         let one = || {
             let e = self.root.checked_add(off)?;
             let start = (u32_at(&self.data, e)? as usize).checked_sub(self.va)?;
             self.data.get(start..start + u32_at(&self.data, e + 4)? as usize)
         };
-        one().into_iter().collect()
+        w.out.extend(one());
+    }
+
+    /// The first `most` resources of a type with this id (or of all of them), in the program's order.
+    fn first(&self, kind: u32, id: Option<u32>, most: usize) -> Vec<&[u8]> {
+        let mut w = Walk { left: MOST_ENTRIES, most, path: Vec::new(), out: Vec::new() };
+        for (_, types, _) in self.some_entries(0, &mut w.left).into_iter().filter(|(i, _, d)| *i == Some(kind) && *d) {
+            for (i, o, d) in self.some_entries(types, &mut w.left) {
+                if w.out.len() >= w.most {
+                    return w.out;
+                }
+                if id.is_none() || i == id {
+                    self.leaves(o, d, &mut w);
+                }
+            }
+        }
+        w.out
     }
 
     /// The resources of a type with this id (or all of them), in the program's order.
     fn all(&self, kind: u32, id: Option<u32>) -> Vec<&[u8]> {
-        let types = self.entries(0).into_iter().filter(|(i, _, d)| *i == Some(kind) && *d);
-        types.flat_map(|(_, off, _)| self.entries(off)).filter(|(i, ..)| id.is_none() || *i == id).flat_map(|(_, o, d)| self.leaves(o, d, 0)).collect()
+        self.first(kind, id, MOST_LEAVES)
     }
 
     /// A resource by type and id (or the first of the type).
     fn find(&self, kind: u32, id: Option<u32>) -> Option<&[u8]> {
-        self.all(kind, id).into_iter().next()
+        self.first(kind, id, 1).pop()
     }
+}
+
+/// A look through a program's resources: the directory entries it may still read, the leaves found and how many are
+/// wanted, and the directories it is in.
+struct Walk<'a> {
+    left: usize,
+    most: usize,
+    path: Vec<usize>,
+    out: Vec<&'a [u8]>,
 }
 
 /// Read the resource section of a program: only its headers and that section, as games' programs can be large.
@@ -538,7 +588,7 @@ pub fn group_icon_png(f: &mut (impl std::io::Read + std::io::Seek), id: Option<u
     }
     let r = rsrc(f)?;
     // the first group is the one Windows shows; the next ones, if nothing of it can be read
-    r.all(RT_GROUP_ICON, id).into_iter().find_map(|g| group_png(g, |i| r.all(RT_ICON, Some(i))))
+    r.first(RT_GROUP_ICON, id, MOST_GROUPS).into_iter().find_map(|g| group_png(g, |i| r.all(RT_ICON, Some(i))))
 }
 
 /// The largest image of the program's main icon, as PNG bytes.
@@ -724,6 +774,37 @@ mod tests {
         named[raw..raw + 4].copy_from_slice(&0x3400u32.to_le_bytes());
         assert_eq!(of(named), Some(red));
         assert_eq!(of(program(&[], &[])), None);
+    }
+
+    /// A resource section whose directories lead back to themselves, or to many others many times over.
+    #[test]
+    fn a_resource_tree_that_never_ends() {
+        let sub = 0x8000_0000u32;
+        let dir = |entries: &[(u32, u32)]| {
+            let mut d = vec![0u8; 16];
+            d[14..16].copy_from_slice(&(entries.len() as u16).to_le_bytes());
+            entries.iter().for_each(|(id, to)| d.extend([id.to_le_bytes(), to.to_le_bytes()].concat()));
+            d
+        };
+        let started = std::time::Instant::now();
+        // the type's directory has 4096 names, each leading to one directory of 64 that lead to itself
+        let mut data = dir(&[(RT_GROUP_ICON, sub | 24)]);
+        let names = 24 + 16 + 4096 * 8;
+        data.extend(dir(&vec![(1, sub | names); 4096]));
+        data.extend(dir(&vec![(1, sub | names); 64]));
+        let r = Rsrc { data, root: 0, va: 0 };
+        assert_eq!(r.find(RT_GROUP_ICON, None), None);
+        assert!(r.all(RT_GROUP_ICON, Some(1)).is_empty());
+        // and one whose every path ends in a leaf, of which only so many are given
+        let mut data = dir(&[(RT_GROUP_ICON, sub | 24)]);
+        data.extend(dir(&vec![(1, sub | names); 4096]));
+        let leaf = names + 16 + 64 * 8;
+        data.extend(dir(&vec![(1, leaf); 64]));
+        data.extend([0u32.to_le_bytes(), 4u32.to_le_bytes()].concat());
+        let r = Rsrc { data, root: 0, va: 0 };
+        assert_eq!(r.all(RT_GROUP_ICON, None).len(), MOST_LEAVES);
+        assert!(r.find(RT_GROUP_ICON, None).is_some());
+        assert!(started.elapsed().as_secs() < 10);
     }
 
     #[test]

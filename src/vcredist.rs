@@ -27,15 +27,17 @@ fn imports(exe: &Path) -> Option<(Vec<String>, bool)> {
     let mut mz = [0u8; 0x40];
     f.read_exact(&mut mz).ok()?;
     let pe = u32_at(&mz, 0x3c)?;
-    let mut nt = vec![0u8; 0x400];
+    let mut nt = Vec::new();
     f.seek(SeekFrom::Start(pe as u64)).ok()?;
-    let n = f.read(&mut nt).ok()?;
-    nt.truncate(n);
+    Read::by_ref(&mut f).take(24).read_to_end(&mut nt).ok()?;
     if nt.get(..4)? != b"PE\0\0" {
         return None;
     }
-    let sections = u16_at(&nt, 6)?;
+    // (Windows loads no more than 96 sections)
+    let sections = u16_at(&nt, 6)?.min(96);
     let opt_size = u16_at(&nt, 20)?;
+    // the rest of the header, and the table of sections after it
+    Read::by_ref(&mut f).take((opt_size + sections * 40).max(0x400) as u64).read_to_end(&mut nt).ok()?;
     let magic = u16_at(&nt, 24)?;
     let (is32, dir) = match magic {
         0x10b => (true, 24 + 96),
@@ -242,11 +244,13 @@ pub fn install_for(rt: &Runtime, exe: &Path, prefix: &Path, directx: &str) -> bo
         let beside = |n: &str| dir.join(n).exists();
         // Visual C++ MFC
         let wanted: Vec<&str> = MFC.iter().copied().filter(|m| has(m) && !beside(m)).collect();
-        if !wanted.is_empty() {
-            let mut c = rt.python();
-            c.arg("install-vcredist").arg(&drive_c).arg(&store).arg(arch).args(&wanted)
-                .stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
-            let _ = c.status();
+        let key = format!("vcredist:{arch}:{}", wanted.join(","));
+        if !wanted.is_empty() && !done(prefix, &key) {
+            let mut args: Vec<&std::ffi::OsStr> = vec!["install-vcredist".as_ref(), drive_c.as_os_str(), store.as_os_str(), arch.as_ref()];
+            args.extend(wanted.iter().map(|m| std::ffi::OsStr::new(*m)));
+            if tool(rt, &args).is_some_and(|out| !failed(&out)) {
+                mark(prefix, &key);
+            }
         }
         // Visual Basic
         let vb: Vec<&str> = VB_RUNTIMES.iter().copied().filter(|m| has(m) && !beside(m)).collect();
@@ -412,6 +416,18 @@ mod tests {
         assert_eq!(imports(&exe), Some((vec!["mfc110u.dll".to_string(), "kernel32.dll".to_string()], true)));
         std::fs::write(&exe, pe_with(&["msvbvm60.dll"], false)).unwrap();
         assert_eq!(imports(&exe), Some((vec!["msvbvm60.dll".to_string()], false)));
+        // more sections than the first KiB of the header holds, the one with the imports last
+        let mut many = pe_with(&["MFC140.dll"], false);
+        let (table, n) = (0x40 + 24 + 0xf0, 30);
+        let section = many[table..table + 40].to_vec();
+        many[table..table + 40].fill(0);
+        // (the headers grow over the file's first bytes, so what was there moves up)
+        many.splice(0x200..0x200, vec![0; 0x600]);
+        many[table + (n - 1) * 40..table + n * 40].copy_from_slice(&section);
+        many[table + (n - 1) * 40 + 20..table + (n - 1) * 40 + 24].copy_from_slice(&0x800u32.to_le_bytes());
+        many[0x40 + 6] = n as u8;
+        std::fs::write(&exe, &many).unwrap();
+        assert_eq!(imports(&exe), Some((vec!["mfc140.dll".to_string()], false)));
         // a control named in the program's bytes, as ASCII or UTF-16
         let mut b = pe_with(&["msvbvm60.dll"], true);
         b.extend_from_slice(b"..MSCOMCTL.OCX..");
@@ -437,6 +453,7 @@ mod tests {
         std::fs::write(&exe, pe_with(&["mfc90u.dll", "mfc100u.dll"], false)).unwrap();
         assert!(!install_for(&rt, &exe, &prefix, ""));
         assert!(c.join("windows/system32/mfc100u.dll").is_file());
+        assert!(done(&prefix, "vcredist:x64:mfc90u.dll,mfc100u.dll"));
         assert!(std::fs::read_dir(c.join("windows/winsxs")).unwrap().any(|e| e.unwrap().file_name().to_string_lossy().contains("vc90.mfc")));
         // Visual Basic
         std::fs::write(&exe, pe_with(&["msvbvm60.dll"], true)).unwrap();

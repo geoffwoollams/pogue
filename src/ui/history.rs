@@ -25,7 +25,7 @@ struct Shown {
     index: Index,
 }
 
-type Looked = Arc<Mutex<Option<Vec<Shown>>>>;
+type Looked = Arc<Mutex<Option<Arc<Vec<Shown>>>>>;
 
 pub struct Earlier {
     title: String,
@@ -80,7 +80,7 @@ impl Gui {
         let (app, to, wake) = (e.app.clone(), e.looked.clone(), self.wake());
         std::thread::spawn(move || {
             let found = look(&app);
-            *to.lock().unwrap() = Some(found);
+            *to.lock().unwrap() = Some(Arc::new(found));
             wake();
         });
     }
@@ -113,7 +113,7 @@ impl Gui {
                 }
             });
         }
-        let Some(s) = all.get(e.chosen).cloned() else {
+        let Some(s) = all.get(e.chosen) else {
             ui.label(t!("There are none yet. When a game has changed its saves, a copy of them is made after it has closed."));
             return if ui.button(t!("Close")).clicked() { Outcome::Close } else { Outcome::Keep };
         };
@@ -128,7 +128,7 @@ impl Gui {
         if let Some(why) = &s.index.failed {
             ui.colored_label(super::theme::warn(ui), t!("No copy was made the last time: {why}", why));
         }
-        let (busy, going) = (s.busy(), e.back.is_some());
+        let (busy, going) = (super::lately(ui.ctx(), ("saves busy", &s.key, s.shared), || s.busy()), e.back.is_some());
         let (mut to, mut pin) = (None, None);
         let height = (super::theme::room(ui.ctx()).y - 370.0).clamp(120.0, 400.0);
         egui::ScrollArea::vertical().drag_to_scroll(false).max_height(height).auto_shrink([false, true]).show(ui, |ui| super::in_view(ui, |ui| {
@@ -168,13 +168,13 @@ impl Gui {
             if let Err(why) = s.history.pin(id, on) {
                 self.banner(About::Of("saves", e.title.clone()), Level::Error, why);
             }
-            if let Some(shown) = e.looked.lock().unwrap().as_mut().and_then(|l| l.get_mut(e.chosen)) {
+            if let Some(shown) = e.looked.lock().unwrap().as_mut().and_then(|l| Arc::make_mut(l).get_mut(e.chosen)) {
                 shown.index = s.history.load();
             }
         }
         if let Some((id, at)) = to {
             let said = Arc::new(Mutex::new(None));
-            let (tell, wake) = (said.clone(), self.wake());
+            let (tell, wake, s) = (said.clone(), self.wake(), s.clone());
             std::thread::spawn(move || {
                 let done = s.history.go_back(&s.base, &s.units, id, || s.busy()).map(|_| at);
                 *tell.lock().unwrap() = Some(done);
@@ -188,7 +188,7 @@ impl Gui {
             if going {
                 super::shade::turning(ui, None);
             }
-            if close { Outcome::Close } else { Outcome::Keep }
+            if close { Outcome::Close } else if going { Outcome::Hold } else { Outcome::Keep }
         })
     }
 }

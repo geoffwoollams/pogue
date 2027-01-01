@@ -488,7 +488,7 @@ impl Gui {
     }
 
     pub(super) fn bios_dialog(&mut self, ui: &mut egui::Ui, play: &Option<String>, looked: &Arc<Mutex<Option<String>>>) -> Outcome {
-        let all = crate::ps2::all_bios();
+        let all = super::lately(ui.ctx(), "bios", crate::ps2::all_bios);
         let looked = looked.lock().unwrap().clone();
         ui.heading(t!("The PlayStation 2 BIOS"));
         if !all.is_empty() {
@@ -529,7 +529,7 @@ impl Gui {
 
     /// The resolution of each console's games, of those that are set up.
     fn resolution_settings(&mut self, ui: &mut egui::Ui) -> bool {
-        let here: Vec<Console> = Console::ALL.into_iter().filter(|c| c.installed() && !c.sizes().is_empty()).collect();
+        let here: Vec<Console> = Console::ALL.into_iter().filter(|c| super::console_here(ui.ctx(), *c) && !c.sizes().is_empty()).collect();
         if here.is_empty() {
             return false;
         }
@@ -570,9 +570,9 @@ impl Gui {
             ui.dim(t!("For the games of the PlayStation and most other consoles, from their next start. The one that saves power makes a laptop last longer and is slower."));
             ui.add_space(6.0);
         }
-        if Console::Ps2.installed() {
+        if super::console_here(ui.ctx(), Console::Ps2) {
             super::theme::headline(ui, t!("The PlayStation 2 BIOS"));
-            let all = crate::ps2::all_bios();
+            let all = super::lately(ui.ctx(), "bios", crate::ps2::all_bios);
             for b in &all {
                 ui.horizontal(|ui| {
                     ui.label(&b.name);
@@ -589,7 +589,7 @@ impl Gui {
             }
             ui.add_space(6.0);
         }
-        if Console::Ps3.installed() {
+        if super::console_here(ui.ctx(), Console::Ps3) {
             ui.label(RichText::new("PlayStation 3").bold()); // not translated: product name
             changed |= super::check(ui, &mut self.settings.playstation_circle, t!("Circle confirms, and cross goes back"))
                 .on_hover_text(t!("As on Japanese consoles. Games made elsewhere may not follow it.")).changed();
@@ -598,7 +598,7 @@ impl Gui {
             }
             ui.add_space(6.0);
         }
-        if ![Console::Psx, Console::Ps2, Console::Ps3].iter().any(|c| c.installed()) {
+        if ![Console::Psx, Console::Ps2, Console::Ps3].iter().any(|c| super::console_here(ui.ctx(), *c)) {
             ui.label(t!("PlayStation games aren't set up yet: drop one on Pogue."));
         }
         if changed {

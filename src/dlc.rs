@@ -107,7 +107,7 @@ impl Target {
     pub fn for_app(rt: &Runtime, app: &crate::apps::App) -> Target {
         // the app list knows the executable; a launch (--run) reads it from the manifest
         let exe = app.executable.clone().or_else(|| crate::uwp::package_info(rt, &app.app_dir).ok().map(|(_, e)| e))
-            .map(|e| crate::util::find_case_insensitive(&app.app_dir, &e).unwrap_or_else(|| app.app_dir.join(e.replace('\\', "/"))))
+            .and_then(|e| in_package(&app.app_dir, &e))
             .unwrap_or_default();
         let store_id = crate::export::conf_vars(rt, &app.name).get("WINE_APP_STORE_ID").cloned()
             .or_else(|| crate::export::defaults_vars(rt, &app.name).get("WINE_APP_STORE_ID").cloned())
@@ -116,9 +116,27 @@ impl Target {
     }
 }
 
+/// A manifest's program in its package's folder, matched regardless of case. None for a path that could lead out of it
+/// (an absolute one, or one with a `..`).
+fn in_package(dir: &std::path::Path, program: &str) -> Option<PathBuf> {
+    let relative = program.replace('\\', "/");
+    if relative.starts_with('/') || relative.split('/').any(|p| p == "..") {
+        return None;
+    }
+    Some(crate::util::find_case_insensitive(dir, &relative).unwrap_or_else(|| dir.join(relative)))
+}
+
 /// Marks a failed fetch (offline, or a package the Store doesn't know), so launches don't retry it more than once a day.
 fn failed_file(name: &str) -> PathBuf {
     cache_file(name).with_extension("failed")
+}
+
+fn mark_failed(name: &str) {
+    let file = failed_file(name);
+    if let Some(dir) = file.parent() {
+        let _ = std::fs::create_dir_all(dir);
+    }
+    let _ = std::fs::write(file, b"");
 }
 
 /// Did a fetch fail in the last day? Then neither a launch nor the background tries again before then.
@@ -209,14 +227,14 @@ fn fetch_store(rt: &Runtime, name: &str, target: &Target) -> Result<Catalogue, S
     let text = String::from_utf8_lossy(&out.stdout);
     let json = text.find('{').map(|i| &text[i..]).unwrap_or("");
     if !out.status.success() || json.is_empty() {
-        let _ = std::fs::write(failed_file(name), b"");
+        mark_failed(name);
         let err = String::from_utf8_lossy(&out.stderr);
         let last = err.lines().rev().find(|l| !l.trim().is_empty() && !l.contains("MESA") && !l.starts_with("pci id"))
             .unwrap_or(t!("no message"));
         return Err(last.trim().to_string());
     }
     let mut cat: Catalogue = serde_json::from_str(json).map_err(|e| {
-        let _ = std::fs::write(failed_file(name), b"");
+        mark_failed(name);
         t!("the Store's add-on list couldn't be read: {e}", e)
     })?;
     cat.fetched = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
@@ -378,6 +396,15 @@ mod tests {
             addon("9PASS", "", "Bundle", Some(0.0)),
             addon("9GONE", "Gone", "Durable", None),
         ] }
+    }
+
+    #[test]
+    fn a_manifests_program_stays_in_its_package() {
+        let dir = std::path::Path::new("/nowhere/package");
+        assert_eq!(in_package(dir, "Bin\\Game.exe"), Some(dir.join("Bin/Game.exe")));
+        for bad in ["..\\Game.exe", "Bin/../../x", "/usr/bin/env", "\\x.exe"] {
+            assert_eq!(in_package(dir, bad), None, "{bad}");
+        }
     }
 
     #[test]

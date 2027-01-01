@@ -1297,6 +1297,24 @@ pub(crate) fn safe_relative(name: &str) -> Option<PathBuf> {
     p.components().all(|c| matches!(c, Component::Normal(_))).then(|| p.to_path_buf())
 }
 
+/// A Windows game's saves folder as it may be put into the user's folder: a folder inside Documents, Saved Games or
+/// AppData's Roaming, Local or LocalLow, never one of those itself, and nothing the Start menu runs from.
+pub(crate) fn safe_save_place(place: &str) -> Option<PathBuf> {
+    let p = safe_relative(place)?;
+    let parts: Vec<String> = p.iter().map(|c| c.to_string_lossy().to_lowercase()).collect();
+    let parts: Vec<&str> = parts.iter().map(String::as_str).collect();
+    let inside = match parts.as_slice() {
+        ["documents", "my games", rest @ ..] => !rest.is_empty(),
+        ["documents" | "saved games", rest @ ..] => !rest.is_empty(),
+        ["appdata", "roaming" | "local" | "locallow", rest @ ..] => !rest.is_empty(),
+        _ => false,
+    };
+    // (nor a folder the Start menu is in)
+    let menu = matches!(parts.as_slice(), ["appdata", "roaming", "microsoft"] | ["appdata", "roaming", "microsoft", "windows"]
+                        | ["appdata", "roaming", "microsoft", "windows", "start menu", ..]);
+    (inside && !menu && !parts.contains(&"startup")).then_some(p)
+}
+
 /// How files already where a bundle's go are treated.
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub(crate) enum Put {
@@ -1395,14 +1413,22 @@ impl Source for ZipSource {
             let mode = f.unix_mode().map(|m| m & 0o777).unwrap_or(0o644) | 0o600;
             let time = f.last_modified().and_then(file_time);
             if !wanted(&out, put, time) {
-                *done += f.size();
+                *done = done.saturating_add(f.size());
                 continue;
             }
             let mut w = File::create(&out).map_err(|e| format!("{}: {e}", out.display()))?;
+            // (never more than it says it is, nor all of them much more than the list says)
+            let mut left = f.size();
             loop {
                 let k = f.read(&mut buf).map_err(|e| format!("{}: {e}", rel.display()))?;
                 if k == 0 {
                     break;
+                }
+                left = left.checked_sub(k as u64).ok_or_else(|| t!("more of {file} than its size", file = rel.display()))?;
+                let most = total.saturating_add((total / 50).max(256 << 20));
+                if done.saturating_add(k as u64) > most {
+                    return Err(t!("more was sent ({sent}) than was offered ({offered})", sent = util::human_size(done.saturating_add(k as u64)),
+                                  offered = util::human_size(total)));
                 }
                 w.write_all(&buf[..k]).map_err(|e| format!("{}: {e}", out.display()))?;
                 *done += k as u64;
@@ -1673,7 +1699,7 @@ fn put_win_saves(ctx: &Ctx, src: &mut dyn Source, item: &Item, prefix: &Path, ta
     ctx.step(t!("Putting back {title}'s saves", title = item.title));
     let user = this_user_dir(prefix);
     for s in &item.saves {
-        let Some(place) = safe_relative(&s.place).filter(|p| p.components().count() >= 2) else { continue };
+        let Some(place) = safe_save_place(&s.place) else { continue };
         // (an empty folder isn't sent)
         if s.size > 0 || src.has(&s.dir) {
             put_saves(ctx, src, &s.dir, &user.join(place), target, &item.title, done, total)?;
@@ -1711,13 +1737,61 @@ fn adopt_prefix(prefix: &Path, user: Option<&str>, home: Option<&str>) {
     }
 }
 
+/// A Store app's settings file as another computer had it, written to `file` as Pogue writes it itself: bash reads it,
+/// so nothing of the other's text goes in as it came. `here`: the options it has on this computer, whose network settings
+/// stay. What was left out is returned.
+fn foreign_options(text: &[u8], file: &Path, app_dir: &Path, here: &crate::apps::AppOptions) -> std::io::Result<Vec<String>> {
+    let text = String::from_utf8_lossy(text);
+    let dir = file.parent().unwrap_or(Path::new("/"));
+    std::fs::create_dir_all(dir)?;
+    // (read only, never by bash)
+    let theirs = file.with_extension("env.bundle");
+    util::write_atomic(&theirs, text.as_bytes())?;
+    let mut o = crate::apps::AppOptions::load_with_defaults(&theirs, here.offline_default, here.block_net_default);
+    let _ = std::fs::remove_file(&theirs);
+    let mut dropped: Vec<String> = text.lines().map(str::trim).filter(|l| !l.is_empty() && !l.starts_with('#') && !l.contains('='))
+        .map(|l| l.chars().take(80).collect()).collect();
+    if o.net.is_some() {
+        dropped.push("the network settings".into());
+    }
+    o.net = here.net;
+    // (reading it already leaves out one that leads elsewhere)
+    let named = text.lines().any(|l| l.trim().trim_start_matches("export ").starts_with("UWP_EXE="));
+    o.exe = o.exe.take().filter(|exe| safe_relative(&exe.replace('\\', "/")).is_some()
+        && util::find_case_insensitive(app_dir, exe).is_some_and(|p| p.is_file()));
+    if named && o.exe.is_none() {
+        dropped.push("UWP_EXE".into());
+    }
+    let (extra, unsafe_ones) = safe_env(&o.extra);
+    o.extra = extra;
+    dropped.extend(unsafe_ones);
+    o.save(file)?;
+    Ok(dropped)
+}
+
+/// Another computer's NAME=value lines without those that may not be set from outside, and the names left out. (The
+/// network's settings are this computer's own.)
+fn safe_env(lines: &str) -> (String, Vec<String>) {
+    let (mut kept, mut dropped) = (Vec::new(), Vec::new());
+    for line in lines.lines() {
+        let Some((k, _)) = line.trim().split_once('=') else { continue };
+        let k = k.trim().trim_start_matches("export ").trim();
+        if crate::knownapps_schema::env_name_safe(k) && k != crate::netlimit::WINE_NET && k != crate::netlimit::WINE_BLOCK_NET {
+            kept.push(line);
+        } else {
+            dropped.push(k.chars().take(80).collect());
+        }
+    }
+    (kept.join("\n"), dropped)
+}
+
 /// Set the chosen games up here from a bundle's files.
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn import_from(ctx: &Ctx, rt: &Runtime, m: &Manifest, src: &mut dyn Source, games: &[(String, String)], launcher: bool,
                           set_up: &[String], target: &Target) -> Result<String, String> {
     let chosen: Vec<(&Item, &String)> = games.iter()
         .filter_map(|(id, title)| m.games.iter().find(|g| &g.id == id).map(|g| (g, title))).collect();
-    let total: u64 = chosen.iter().map(|(g, _)| g.size).sum();
+    let total: u64 = chosen.iter().map(|(g, _)| g.size).fold(0, u64::saturating_add);
     let mut done = 0u64;
     let _putting = crate::gamesdir::putting();
     // a folder several games share is unpacked once
@@ -1773,7 +1847,12 @@ pub(crate) fn import_from(ctx: &Ctx, rt: &Runtime, m: &Manifest, src: &mut dyn S
                     if let Some(d) = app.settings_file.parent() {
                         let _ = std::fs::create_dir_all(d);
                     }
-                    util::write_atomic(&app.settings_file, &env).map_err(|e| format!("{}: {e}", app.settings_file.display()))?;
+                    let here = crate::export::app_options(rt, &app);
+                    let dropped = foreign_options(&env, &app.settings_file, &app.app_dir, &here)
+                        .map_err(|e| format!("{}: {e}", app.settings_file.display()))?;
+                    if !dropped.is_empty() {
+                        ctx.line(format!("Left out of {title}'s options: {}", dropped.join(", ")));
+                    }
                 }
                 if let Some(list) = src.entry(&format!("{}addons.json", item.dir)).and_then(|l| serde_json::from_slice::<crate::dlc::Catalogue>(&l).ok()) {
                     crate::dlc::came_along(&name, &list);
@@ -1802,6 +1881,20 @@ pub(crate) fn import_from(ctx: &Ctx, rt: &Runtime, m: &Manifest, src: &mut dyn S
         let json = src.entry(&format!("{}game.json", item.dir)).ok_or_else(|| t!("{title}'s settings aren't in the bundle", title))?;
         let mut g: WinGame = serde_json::from_slice(&json).map_err(|e| t!("{title}'s settings can't be read: {e}", title, e))?;
         let retro = matches!(g.kind, Some(GameKind::Dos | GameKind::Win3x | GameKind::Os(_)));
+        // its program, starting folder and CD images are in its folder, as they were sent
+        let inside = |p: &Path| p.to_str().and_then(safe_relative);
+        if inside(&g.exe).is_none() {
+            return Err(t!("{title}'s program isn't in the bundle ({file})", title, file = g.exe.display()));
+        }
+        g.workdir = g.workdir.take().filter(|w| inside(w).is_some());
+        g.cd_image = g.cd_image.split(';').map(str::trim).filter(|c| safe_relative(c).is_some()).collect::<Vec<_>>().join(";");
+        let (env, dropped) = safe_env(&g.env);
+        if !dropped.is_empty() {
+            ctx.line(format!("Left out of {title}'s variables: {}", dropped.join(", ")));
+        }
+        g.env = env;
+        // what it may reach is as for any game added here
+        g.net = None;
         let fi = item.folder.ok_or_else(|| t!("{title} has no folder in the bundle", title))?;
         let folder = m.folders.get(fi).ok_or_else(|| t!("{title}'s folder isn't in the bundle", title))?;
         // Settings' "Each app gets its own prefix": one for the games of a folder, which stay together
@@ -1867,7 +1960,7 @@ pub(crate) fn import_from(ctx: &Ctx, rt: &Runtime, m: &Manifest, src: &mut dyn S
             }
         }
         g.workdir = g.workdir.take().map(here);
-        g.cd_image = g.cd_image.split(';').map(str::trim).filter(|s| !s.is_empty())
+        g.cd_image = g.cd_image.split(';').filter(|s| !s.is_empty())
             .map(|c| root.join(c).to_string_lossy().to_string()).collect::<Vec<_>>().join(";");
         g.prefix = prefix.clone();
         // a prefix of its own Pogue put here: removing the game may offer to delete it
@@ -1941,6 +2034,71 @@ mod tests {
         // installed in a prefix: its folder there
         let g = WinGame { exe: "/p/drive_c/Program Files/Game/Bin/game.exe".into(), prefix: "/p".into(), ..Default::default() };
         assert_eq!(game_root(&g), PathBuf::from("/p/drive_c/Program Files/Game"));
+    }
+
+    #[test]
+    fn saves_go_only_in_the_users_own_folders() {
+        for ok in ["Documents/Kites", "documents/My Games/Kites", "Saved Games/Kites", "AppData/Roaming/Studio", "AppData/LocalLow/Studio/Game",
+                   "AppData/Roaming/Microsoft/Kites"] {
+            assert!(safe_save_place(ok).is_some(), "{ok}");
+        }
+        for bad in ["Documents", "Documents/My Games", "Saved Games", "AppData", "AppData/Roaming", "appdata/local", "Desktop/x", "DocumentsX/a",
+                    "../Documents/x", "/Documents/x", "AppData/Roaming/Microsoft", "AppData/Roaming/microsoft/WINDOWS",
+                    "AppData/Roaming/Microsoft/Windows/Start Menu", "appdata/roaming/Microsoft/Windows/start menu/Programs",
+                    "Documents/x/StartUp"] {
+            assert!(safe_save_place(bad).is_none(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn a_sent_settings_file_runs_nothing() {
+        let d = std::env::temp_dir().join(format!("pogue-bundle-env-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        let pkg = d.join("pkg");
+        std::fs::create_dir_all(pkg.join("Bin")).unwrap();
+        std::fs::write(pkg.join("Bin/Game.exe"), "x").unwrap();
+        let file = d.join("apps/x.env");
+        let mark = d.join("ran");
+        let m = mark.display();
+        let text = format!("touch {m}\nexport FOO=$(touch {m})\nexport BAR=\"`touch {m}`\"\nexport BAZ='a'; touch {m}; '\'\n\
+                            export LD_PRELOAD=/x.so\nexport WINE_UWP_BLOCK_NET=0\n$(touch {m})=1\nUWP_EXE='..\\x.exe'\n\
+                            export WINE_APP_STORE_PACKAGES=\"$(touch {m})\"\nexport UWP_WRAPPER='mangohud; touch {m}'\n");
+        let here = crate::apps::AppOptions { net: Some(crate::netlimit::Net::None), ..Default::default() };
+        let dropped = foreign_options(text.as_bytes(), &file, &pkg, &here).unwrap();
+        assert!(dropped.iter().any(|d| d == "LD_PRELOAD") && dropped.iter().any(|d| d == "UWP_EXE"), "{dropped:?}");
+        let written = std::fs::read_to_string(&file).unwrap();
+        assert!(!written.contains("LD_PRELOAD") && written.contains("export WINE_UWP_BLOCK_NET=1"));
+        assert!(std::process::Command::new("bash").args(["-c", "source \"$1\"", "bash"]).arg(&file).status().unwrap().success());
+        assert!(!mark.exists());
+        // a program in the package, and starting in a window, stay
+        let here = crate::apps::AppOptions::default();
+        let o = crate::apps::AppOptions { windowed: true, exe: Some("Bin\\Game.exe".into()), ..Default::default() };
+        o.save(&file).unwrap();
+        let text = std::fs::read(&file).unwrap();
+        assert!(foreign_options(&text, &file, &pkg, &here).unwrap().is_empty());
+        assert_eq!(crate::apps::AppOptions::load(&file), o);
+        std::fs::remove_dir_all(&d).unwrap();
+    }
+
+    #[test]
+    fn a_file_larger_than_it_says_stops_the_unpacking() {
+        let d = std::env::temp_dir().join(format!("pogue-bundle-size-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        let path = d.join("a.zip");
+        let mut w = zip::ZipWriter::new(File::create(&path).unwrap());
+        w.start_file("g/file", zip::write::SimpleFileOptions::default().compression_method(zip::CompressionMethod::Stored)).unwrap();
+        w.write_all(&[7u8; 1000]).unwrap();
+        w.finish().unwrap();
+        // the size its central directory gives made smaller
+        let mut bytes = std::fs::read(&path).unwrap();
+        let at = bytes.windows(4).position(|x| x == b"PK\x01\x02").unwrap() + 24;
+        bytes[at..at + 4].copy_from_slice(&10u32.to_le_bytes());
+        std::fs::write(&path, bytes).unwrap();
+        let mut src = ZipSource(zip::ZipArchive::new(File::open(&path).unwrap()).unwrap());
+        let mut done = 0;
+        assert!(src.unpack(&Ctx::quiet(), "g/", &d.join("out"), Put::All, &mut done, 1000).is_err());
+        std::fs::remove_dir_all(&d).unwrap();
     }
 
     #[test]

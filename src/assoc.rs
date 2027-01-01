@@ -211,7 +211,7 @@ pub fn apply(owners: &BTreeMap<String, String>, apps: &[App], handled: &BTreeMap
             by_app.entry(id.as_str()).or_default().push(key.as_str());
         }
     }
-    let exe = util::desktop_quote(&paths::launcher_exe().to_string_lossy());
+    let exe = crate::selfinstall::exec_quote(&paths::launcher_exe().to_string_lossy());
     let mut defaults: Vec<(String, String)> = Vec::new();
     let mut own_types: BTreeMap<String, String> = BTreeMap::new();
     let _ = std::fs::create_dir_all(&apps_dir);

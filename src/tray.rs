@@ -146,7 +146,7 @@ impl Menu {
     #[zbus(property)]
     fn status(&self) -> &str { "normal" }
     #[zbus(property)]
-    fn text_direction(&self) -> &str { "ltr" }
+    fn text_direction(&self) -> &str { if crate::i18n::current().right_to_left() { "rtl" } else { "ltr" } }
     #[zbus(property)]
     fn icon_theme_path(&self) -> Vec<String> { Vec::new() }
 

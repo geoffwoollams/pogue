@@ -22,6 +22,7 @@ use crate::others::Source;
 use super::parts::{self, Sifted};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
+use std::net::IpAddr;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
@@ -30,6 +31,8 @@ const MOST_GUESTS: usize = 15;
 const MOST_INVITED: usize = 32;
 /// Invites waiting for an answer here.
 const MOST_WAITING: usize = 10;
+/// Invites taken from one player, and from one address, in a minute.
+const MOST_A_MINUTE: usize = 10;
 /// An invite nobody used for this long is over (seconds).
 const INVITE_LIFE: u64 = 3600;
 /// A guest not heard of for this long is away, and then gone.
@@ -704,6 +707,10 @@ impl Hub {
 
     /// Everybody in the lobby here, the host first.
     pub fn seats(&self) -> Vec<SeatSeen> {
+        // (the settings are read only where there is a lobby, and not while it is locked)
+        if self.lock().host.is_none() {
+            return Vec::new();
+        }
         let settings = crate::settings::Settings::load();
         let me = self.net().map(|n| n.0.fingerprint()).unwrap_or_default();
         let mut s = self.lock();
@@ -1238,6 +1245,24 @@ impl Visit {
     }
 }
 
+/// Whether an invite is taken: not from one who is muted or ignored, and only so many a minute from
+/// one player, or from one address under whatever names.
+fn lets_invite(id: &str, from: Option<IpAddr>) -> bool {
+    static CAME: Mutex<Vec<(String, Instant)>> = Mutex::new(Vec::new());
+    let ip = from.map(|a| a.to_string()).unwrap_or_default();
+    if super::receive::muted(id, "") || super::ignore::is_ignored(id) {
+        return false;
+    }
+    let mut came = CAME.lock().unwrap();
+    came.retain(|(_, t)| t.elapsed() < Duration::from_secs(60));
+    let keys = [id, ip.as_str()];
+    if keys.iter().any(|k| !k.is_empty() && came.iter().filter(|(c, _)| c == k).count() >= MOST_A_MINUTE) {
+        return false;
+    }
+    came.extend(keys.map(|k| (k.to_string(), Instant::now())));
+    true
+}
+
 /// Whether a player is here: always but at a locked computer in arcade mode.
 fn somebody_here() -> bool {
     !crate::arcade::is_on() || crate::arcade::is_playing()
@@ -1291,7 +1316,8 @@ pub(super) fn answer(hub: &Arc<Hub>, mut ch: Channel, first: Msg) -> Result<(), 
         Msg::Who { picture } => ch.send_json(&Msg::Card(hub.my_card(picture))),
         Msg::Invite(i) if !somebody_here() => ch.send_json(&Msg::No { room: i.room, key: i.key }),
         Msg::Invite(i) => {
-            if !super::receive::muted(&id, "") && !super::ignore::is_ignored(&id) {
+            let from = ch.peer_addr().map(|a| a.ip());
+            if lets_invite(&id, from) {
                 hub.invited(&id, i);
             }
             ch.send_json(&Msg::Got)
@@ -1466,6 +1492,17 @@ mod tests {
             hub.invited(&format!("{:032x}", n / 2), good.clone());
         }
         assert_eq!(hub.invites().len(), MOST_WAITING);
+    }
+
+    #[test]
+    fn invites_come_only_so_often() {
+        let ip = |n: u8| Some(IpAddr::from([198, 51, 100, n]));
+        let id = |n: u32| format!("{n:032x}");
+        // one player, from wherever
+        assert_eq!((0..50u8).filter(|n| lets_invite(&id(0xa000), ip(100 + n))).count(), MOST_A_MINUTE);
+        // one address, under whatever names
+        assert_eq!((0..50).filter(|n| lets_invite(&id(0xb000 + n), ip(1))).count(), MOST_A_MINUTE);
+        assert!(lets_invite(&id(0xc000), ip(2)));
     }
 
     #[test]

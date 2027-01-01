@@ -20,6 +20,8 @@ const TAG_AED: u16 = 258;
 const TAG_IE: u16 = 259;
 const TAG_FE: u16 = 261;
 const TAG_EFE: u16 = 266;
+/// A sparing table's header and as many entries as its count can say.
+const LONGEST_SPARING: usize = 56 + 8 * 0xffff;
 
 fn u16le(b: &[u8], at: usize) -> u16 {
     u16::from_le_bytes([b[at], b[at + 1]])
@@ -236,7 +238,8 @@ impl Udf {
                 if continued > 100_000 {
                     return Err(t!("allocation extent descriptors loop").into());
                 }
-                let b = self.read(r, &self.locate(p, block, len.max(24))?)?;
+                // (one takes a block at most)
+                let b = self.read(r, &self.locate(p, block, len.clamp(24, self.bs))?)?;
                 if tag(&b) != Some(TAG_AED) {
                     return Err(t!("block {block} isn't an allocation extent descriptor", block));
                 }
@@ -376,7 +379,7 @@ pub fn list(r: &mut Reader) -> Result<Listing, String> {
                         let (packet, tables, table_len) = (u16le(m, 40) as u32, m[42] as usize, u32le(m, 44) as usize);
                         let locs: Vec<u32> = (0..tables.min(4)).filter_map(|k| m.get(48 + 4 * k..52 + 4 * k).map(|b| u32le(b, 0))).collect();
                         let moved = locs.iter().find_map(|&loc| {
-                            let t = r.bytes(loc as u64 * SECTOR, table_len.max(56)).ok()?;
+                            let t = r.bytes(loc as u64 * SECTOR, table_len.clamp(56, LONGEST_SPARING)).ok()?;
                             (tag(&t) == Some(0) && &t[17..35] == b"*UDF Sparing Table").then(|| {
                                 (0..u16le(&t, 48) as usize).filter_map(|k| t.get(56 + 8 * k..64 + 8 * k))
                                     .map(|e| (u32le(e, 0), u32le(e, 4))).filter(|e| e.0 < 0xffff_fff0).collect::<Vec<_>>()
@@ -648,6 +651,21 @@ pub mod tests {
             _ => {}
         }
         img
+    }
+
+    /// Lengths far past any structure's, in raw sectors, where room for a read is made at once.
+    #[test]
+    fn huge_lengths() {
+        let dir = super::super::tests::temp("udf-huge");
+        let path = dir.join("huge.bin");
+        let mut img = image(Kind::Sparable);
+        img[34 * S + 440 + 44..][..4].copy_from_slice(&u32::MAX.to_le_bytes());
+        std::fs::write(&path, super::super::tests::raw(&img, 1, 2352)).unwrap();
+        let mut r = Reader::open(super::super::track(&path).unwrap()).unwrap();
+        assert_eq!(list(&mut r).unwrap().entries.len(), 4);
+        assert!(r.bytes(0, u32::MAX as usize).is_err());
+        assert!(r.bytes(u64::MAX, 2).is_err());
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]

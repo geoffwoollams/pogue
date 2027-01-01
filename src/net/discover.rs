@@ -12,6 +12,9 @@ use std::time::{Duration, Instant};
 /// A Pogue found only by broadcasts is forgotten this long after its last.
 const BROADCAST_TTL: Duration = Duration::from_secs(40);
 const BROADCAST_EVERY: Duration = Duration::from_secs(5);
+/// The most Pogues listed, and from one address (a computer has one for each user).
+const MOST_FOUND: usize = 64;
+const MOST_FROM_ONE: usize = 4;
 
 #[derive(Serialize, Deserialize, Default)]
 #[serde(default)]
@@ -228,13 +231,37 @@ fn found(peers: &Mutex<Vec<Peer>>, p: Peer) -> bool {
             says(x) != before
         }
         None => {
-            let room = list.len() < 64;
+            let room = make_room(&mut list, &p);
             if room {
                 list.push(p);
             }
             room
         }
     }
+}
+
+/// Whether a newcomer is listed: not when its address has its share already. In a full list it takes the place of the one
+/// heard of longest ago at the address with the most, when that has more than its own.
+fn make_room(list: &mut Vec<Peer>, p: &Peer) -> bool {
+    // (where it was first found: addresses that come later go in front)
+    let from = |p: &Peer| p.addrs.last().map(SocketAddr::ip);
+    let mut held = std::collections::HashMap::new();
+    for x in list.iter() {
+        *held.entry(from(x)).or_insert(0usize) += 1;
+    }
+    let mine = held.get(&from(p)).copied().unwrap_or(0);
+    if mine >= MOST_FROM_ONE {
+        return false;
+    }
+    if list.len() < MOST_FOUND {
+        return true;
+    }
+    let most = held.values().copied().max().unwrap_or(0);
+    if mine >= most {
+        return false;
+    }
+    let oldest = list.iter().enumerate().filter(|(_, x)| held[&from(x)] == most).min_by_key(|(_, x)| x.seen).map(|(i, _)| i);
+    oldest.map(|i| list.remove(i)).is_some()
 }
 
 /// The answers of the last few seconds. The Pogue that stays on a computer gets one. What else asks there gets some: each part of
@@ -386,6 +413,27 @@ mod tests {
         assert!(a.may(at(2), false));
         assert!((0..1000u32).filter(|i| a.may(IpAddr::from((0x0a00_0000 + i).to_be_bytes()), true)).count() < 256);
         assert!(a.0.len() <= 256);
+    }
+
+    #[test]
+    fn one_address_cannot_fill_the_list() {
+        let peers = Mutex::new(Vec::new());
+        let start = Instant::now();
+        let peer = |id: u32, ip: u8, after: u64| Peer { id: format!("{id:032x}"), name: "x".into(), addrs: vec![SocketAddr::from(([192, 0, 2, ip], 1))], pogue: "1".into(),
+                                                        seen: start + Duration::from_secs(after), mdns: false, player: false, offers: true, arcade: false };
+        assert_eq!((0..64).filter(|i| found(&peers, peer(*i, 1, 0))).count(), MOST_FROM_ONE);
+        // others still get in, until it is full
+        for i in 0..60 {
+            assert!(found(&peers, peer(100 + i, 2 + (i / 4) as u8, 1 + i as u64)));
+        }
+        assert_eq!(peers.lock().unwrap().len(), MOST_FOUND);
+        // one from a new address takes the place of the oldest at an address with the most
+        assert!(found(&peers, peer(200, 100, 100)));
+        let list = peers.lock().unwrap().clone();
+        assert!(list.len() == MOST_FOUND && list.iter().any(|p| p.id == format!("{:032x}", 200)));
+        assert_eq!(list.iter().filter(|p| p.addrs[0].ip() == IpAddr::from([192, 0, 2, 1])).count(), MOST_FROM_ONE - 1);
+        // an address with as many as any other doesn't
+        assert!(!found(&peers, peer(201, 2, 101)));
     }
 
     #[test]

@@ -542,6 +542,9 @@ pub fn copy_dir(ctx: &Ctx, from: &Path, to: &Path) -> Result<(), String> {
     walk(from, &mut files, &mut total);
     let mut done = 0u64;
     for f in files {
+        if ctx.cancelled() {
+            return Err(t!("cancelled").into());
+        }
         let rel = f.strip_prefix(from).unwrap();
         let dest = to.join(rel);
         if let Some(p) = dest.parent() {
@@ -556,6 +559,18 @@ pub fn copy_dir(ctx: &Ctx, from: &Path, to: &Path) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_cancelled_copy_stops() {
+        let dir = std::env::temp_dir().join(format!("pogue-test-copy-{}", std::process::id()));
+        let (from, to) = (dir.join("from"), dir.join("to"));
+        std::fs::create_dir_all(&from).unwrap();
+        std::fs::write(from.join("a"), "a").unwrap();
+        let ctx = Ctx::quiet().with_cancel(std::sync::Arc::new(std::sync::atomic::AtomicBool::new(true)));
+        assert!(copy_dir(&ctx, &from, &to).is_err() && !to.join("a").exists());
+        assert!(copy_dir(&Ctx::quiet(), &from, &to).is_ok() && to.join("a").exists());
+        let _ = std::fs::remove_dir_all(dir);
+    }
 
     #[test]
     fn slots() {

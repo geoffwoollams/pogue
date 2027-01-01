@@ -461,8 +461,16 @@ fn with_kind(mut g: WinGame) -> WinGame {
         if crate::playable::is_followed() {
             // (the window doesn't wait for that)
             let mut g = g.clone();
-            let _ = std::thread::Builder::new().name("moved".into()).spawn(move || if find_moved(&mut g) && g.save().is_ok() {
-                crate::playable::news();
+            let _ = std::thread::Builder::new().name("moved".into()).spawn(move || {
+                let old = g.exe.clone();
+                if !find_moved(&mut g) {
+                    return;
+                }
+                // (the search takes a while: what was changed meanwhile stays, and a removed game stays removed)
+                let Some(mut now) = as_written(|| load(&g.id)) else { return };
+                if !now.exe.is_file() && moved_to(&mut now, &old, &g.exe) && now.save().is_ok() {
+                    crate::playable::news();
+                }
             });
         } else if find_moved(&mut g) {
             let _ = g.save();
@@ -517,19 +525,27 @@ fn find_moved(g: &mut WinGame) -> bool {
                 && e.metadata().is_ok_and(|m| m.len() == hash.size)
                 && crate::github::sha256_file(&p).is_ok_and(|s| s.eq_ignore_ascii_case(&hash.sha256))
             {
-                let (old_dir, new_dir) = (g.exe.parent().map(Path::to_path_buf), p.parent().map(Path::to_path_buf));
-                if let (Some(w), Some(old_dir), Some(new_dir)) = (g.workdir.as_ref(), old_dir, new_dir) {
-                    if let Ok(rest) = w.strip_prefix(&old_dir) {
-                        g.workdir = Some(new_dir.join(rest));
-                    }
-                }
                 eprintln!("{}: its program moved to {}", g.title, p.display());
-                g.exe = p;
-                return true;
+                let old = g.exe.clone();
+                return moved_to(g, &old, &p);
             }
         }
     }
     false
+}
+
+/// The game's program is at `new` now, its working folder with it. False: the game no longer has the program that was at `old`.
+fn moved_to(g: &mut WinGame, old: &Path, new: &Path) -> bool {
+    if g.exe != old {
+        return false;
+    }
+    if let (Some(w), Some(old_dir), Some(new_dir)) = (g.workdir.as_ref(), old.parent(), new.parent()) {
+        if let Ok(rest) = w.strip_prefix(old_dir) {
+            g.workdir = Some(new_dir.join(rest));
+        }
+    }
+    g.exe = new.to_path_buf();
+    true
 }
 
 /// A picture the player chose as the game's icon, saved as a PNG (no bigger than 256 pixels): never replaced by
@@ -2088,6 +2104,17 @@ mod tests {
     }
 
     use super::*;
+
+    #[test]
+    fn a_moved_program_takes_its_working_folder() {
+        let mut g: WinGame = serde_json::from_str(r#"{"id":"x","title":"X","exe":"/g/old/bin/x.exe","workdir":"/g/old/bin/data","args":"-w"}"#).unwrap();
+        let (old, new) = (PathBuf::from("/g/old/bin/x.exe"), PathBuf::from("/g/new/x.exe"));
+        assert!(moved_to(&mut g, &old, &new));
+        assert_eq!((&g.exe, g.workdir.as_deref()), (&new, Some(Path::new("/g/new/data"))));
+        // one that was given another program meanwhile keeps it
+        assert!(!moved_to(&mut g, &old, Path::new("/g/else/x.exe")));
+        assert_eq!(g.exe, new);
+    }
 
     #[test]
     fn dos_settings_env() {

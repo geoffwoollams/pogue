@@ -353,7 +353,7 @@ pub fn what_stays() -> String {
 pub fn write_menu_entry(exe: &Path) -> Result<(), String> {
     let (file, picture) = (crate::selfinstall::desktop_file(), crate::selfinstall::icon_file());
     let entry = format!("[Desktop Entry]\nType=Application\nName={}\nComment=Pogue, to try things out in\nExec={}\nIcon={}\nTerminal=false\nCategories=Game;\nStartupWMClass={}\nStartupNotify=true\n",
-        paths::NAME, util::desktop_quote(&exe.to_string_lossy()), picture.display(), paths::ID);
+        paths::NAME, crate::selfinstall::exec_quote(&exe.to_string_lossy()), picture.display(), paths::ID);
     util::write_if_changed(&picture, &icon::png()).map_err(|e| e.to_string())?;
     util::write_if_changed(&file, entry.as_bytes()).map_err(|e| e.to_string())?;
     Ok(())

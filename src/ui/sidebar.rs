@@ -109,7 +109,7 @@ impl Gui {
         let color = app.background().or_else(|| app.splash_color.as_deref().and_then(crate::apps::parse_color))
             .map(|[r, g, b]| Color32::from_rgb(r, g, b)).unwrap_or(theme::tile(ui));
         let fills = art.is_some_and(|p| Some(p) != app.icon.as_ref() && self.tints.look(p).is_some_and(|l| l.picture));
-        let range = super::tint::logo(app).and_then(|p| self.tints.look(p)).and_then(|l| l.range);
+        let range = super::lately(ui.ctx(), ("logo", &app.icon, &app.square_image), || super::tint::logo(app).cloned()).and_then(|p| self.tints.look(&p)).and_then(|l| l.range);
         match range.filter(|_| !fills) {
             Some((bright, dark)) => {
                 let (bright, dark) = super::tint::widen(bright, dark);
@@ -360,7 +360,7 @@ impl Gui {
                 row(ui, t!("Type"), k.clone());
             }
             row(ui, t!("Install size"), install.map(util::human_size).unwrap_or_else(|| t!("counting…").into()));
-            row(ui, t!("Saves and settings"), if app.data_dir.exists() { saves.map(util::human_size).unwrap_or_else(|| t!("counting…").into()) } else { t!("none yet").into() });
+            row(ui, t!("Saves and settings"), if super::lately(ui.ctx(), ("data", &app.data_dir), || app.data_dir.exists()) { saves.map(util::human_size).unwrap_or_else(|| t!("counting…").into()) } else { t!("none yet").into() });
             row(ui, t!("Last opened"), if rec.last_played > 0 { util::human_when(rec.last_played) } else { t!("never").into() });
             row(ui, t!("Play time"), util::human_duration(rec.seconds));
             row(ui, t!("Package"), app.name.clone());

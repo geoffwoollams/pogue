@@ -768,6 +768,9 @@ fn adopt() -> io::Result<()> {
                 orphans().into_iter().filter(|p| !ours.contains(p)).for_each(|p| {
                     libc::waitpid(p, std::ptr::null_mut(), libc::WNOHANG);
                 });
+                drop(ours);
+                // (all of /proc was looked through: what ends meanwhile is counted up, and taken together)
+                std::thread::sleep(Duration::from_millis(250));
             }
         });
     }

@@ -29,16 +29,20 @@ type Starts = Option<(PathBuf, String)>;
 fn command(line: &str) -> Option<(String, String)> {
     let line = line.trim().trim_start_matches('@').trim_start();
     // (where its words go is nothing to the program)
-    let line = line.split(['>', '<', '|']).next().unwrap_or_default().trim();
-    let (first, rest) = line.split_once(char::is_whitespace).unwrap_or((line, ""));
-    let rest = rest.trim();
-    match first.to_lowercase().as_str() {
-        "" | "rem" | "echo" | "echo." | "set" | "path" | "prompt" | "cls" | "pause" | "if" | "goto" | "for" | "shift" | "exit" | "ver" | "break" => None,
-        "call" => command(rest),
-        // (these load a program high, and may be told where)
-        "lh" | "loadhigh" | "loadfix" => command(rest.trim_start_matches(|c: char| c != ' ' && rest.starts_with('/')).trim_start()),
-        f if f.starts_with(':') => None,
-        _ => Some((first.to_string(), rest.split_whitespace().filter(|w| !w.starts_with('%')).collect::<Vec<_>>().join(" "))),
+    let mut line = line.split(['>', '<', '|']).next().unwrap_or_default().trim();
+    // (a loop: a line may name these any number of times)
+    loop {
+        let (first, rest) = line.split_once(char::is_whitespace).unwrap_or((line, ""));
+        let rest = rest.trim();
+        let next = match first.to_lowercase().as_str() {
+            "" | "rem" | "echo" | "echo." | "set" | "path" | "prompt" | "cls" | "pause" | "if" | "goto" | "for" | "shift" | "exit" | "ver" | "break" => return None,
+            "call" => rest,
+            // (these load a program high, and may be told where)
+            "lh" | "loadhigh" | "loadfix" => rest.trim_start_matches(|c: char| c != ' ' && rest.starts_with('/')),
+            f if f.starts_with(':') => return None,
+            _ => return Some((first.to_string(), rest.split_whitespace().filter(|w| !w.starts_with('%')).collect::<Vec<_>>().join(" "))),
+        };
+        line = next.trim_start().trim_start_matches('@').trim_start();
     }
 }
 
@@ -354,6 +358,13 @@ mod tests {
     }
 
     const DOS: &[u8] = b"MZ program, long enough to be one: .................................";
+
+    #[test]
+    fn a_line_of_thousands_of_loaders() {
+        let line = format!("{}KITES /fast", "lh call loadfix ".repeat(50_000));
+        assert_eq!(command(&line), Some(("KITES".into(), "/fast".into())));
+        assert_eq!(command(&"lh ".repeat(50_000)), None);
+    }
 
     #[test]
     fn what_batch_files_start() {

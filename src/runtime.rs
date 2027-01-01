@@ -595,9 +595,17 @@ fn put_release(ctx: &Ctx, rel: &github::Release, background: bool) -> Result<boo
     let mut got = Update::look(&stop, "wine-pogue", &e, &fetched, asset.size, Vec::new())
         .fetch(&stop, &|l| ctx.line(l), false, &mut |n, of| ctx.progress(Some((n as f32 / of as f32).min(1.0))))?;
     ctx.progress(None);
+    // the downloaded file stays where it is until the runner is in place: another Pogue that waits for it finds it there
+    let mut downloaded = None;
     if !got.is_contents() {
-        std::fs::create_dir_all(&download_dir).and_then(|()| std::fs::rename(&got.file, &archive)).map_err(|e| format!("{}: {e}", archive.display()))?;
-        got.file = archive;
+        if let Err(e) = std::fs::create_dir_all(&download_dir).and_then(|()| take_along(&got.file, &archive)) {
+            // (another Pogue has installed it and removed the file just now)
+            if rt.installed() && rt.installed_tag().as_deref() == Some(tag.as_str()) {
+                return Ok(false);
+            }
+            return Err(format!("{}: {e}", archive.display()));
+        }
+        downloaded = Some(std::mem::replace(&mut got.file, archive));
     }
     let r = put_archive(ctx, tag, &got.file, background);
     if r.is_ok() {
@@ -606,8 +614,17 @@ fn put_release(ctx: &Ctx, rel: &github::Release, background: bool) -> Result<boo
         }
         got.keep("wine-pogue", &e);
     }
+    if let Some(f) = downloaded {
+        let _ = std::fs::remove_file(f);
+    }
     let _ = std::fs::remove_dir_all(&download_dir);
     r
+}
+
+/// A second name for a file, or a copy where the file system has no such thing.
+fn take_along(from: &Path, to: &Path) -> std::io::Result<()> {
+    let _ = std::fs::remove_file(to);
+    std::fs::hard_link(from, to).or_else(|_| std::fs::copy(from, to).map(drop))
 }
 
 /// A release's archive as it is published.
@@ -1058,6 +1075,19 @@ fn lists_dosbox(downloads: &str, arch: Arch) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_download_taken_along_stays() {
+        let dir = std::env::temp_dir().join(format!("pogue-test-along-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let (from, to) = (dir.join("from"), dir.join("to"));
+        std::fs::write(&from, "runner").unwrap();
+        std::fs::write(&to, "old").unwrap();
+        take_along(&from, &to).unwrap();
+        std::fs::remove_file(&to).unwrap();
+        assert_eq!(std::fs::read_to_string(&from).unwrap(), "runner");
+        let _ = std::fs::remove_dir_all(dir);
+    }
 
     #[test]
     fn a_runner_is_replaced() {

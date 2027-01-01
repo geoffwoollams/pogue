@@ -11,13 +11,16 @@ pub enum Link {
     Show(String),
 }
 
-/// A pogue:// link's action and game ID.
+/// A pogue:// link's action and game ID. None for one that holds a line break, a tab or another control character.
 pub fn parse(s: &str) -> Option<Link> {
     let (scheme, rest) = s.split_once(':')?;
     if !scheme.eq_ignore_ascii_case("pogue") {
         return None;
     }
     let rest = decode(rest.trim_start_matches('/').trim_end_matches('/'));
+    if rest.contains(char::is_control) {
+        return None;
+    }
     let (verb, id) = match rest.split_once('/') {
         Some((v, i)) => (v.to_ascii_lowercase(), i.to_string()),
         None => ("show".to_string(), rest.clone()),
@@ -107,6 +110,9 @@ mod tests {
         assert_eq!(parse("pogue://frob/kye"), None);
         assert_eq!(parse("pogue://"), None);
         assert_eq!(parse("http://run/kye"), None);
+        for bad in ["pogue://show/kye%0AQUIT", "pogue://run/kye%0d", "pogue://show/kye%09x", "pogue://kye%0AOPEN%09/x", "pogue://run/kye%00", "pogue://run/ky\ne"] {
+            assert_eq!(parse(bad), None, "{bad}");
+        }
     }
 
     #[test]

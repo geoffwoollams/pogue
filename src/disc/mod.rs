@@ -136,7 +136,12 @@ pub fn parse_cue(text: &str, dir: &Path) -> Option<Track> {
                 if let (Some("01"), Some(at), Some((stride, offset)), Some(file)) = (f.next(), f.next(), mode, file.as_ref()) {
                     let n: Vec<u64> = at.split(':').filter_map(|v| v.parse().ok()).collect();
                     if let [m, s, fr] = n[..] {
-                        return Some(Track { file: file.clone(), start: ((m * 60 + s) * 75 + fr) * stride, stride, offset });
+                        // (numbers too large to be a place make it a line that can't be read)
+                        let start = m.checked_mul(60).and_then(|v| v.checked_add(s)).and_then(|v| v.checked_mul(75))
+                            .and_then(|v| v.checked_add(fr)).and_then(|v| v.checked_mul(stride));
+                        if let Some(start) = start {
+                            return Some(Track { file: file.clone(), start, stride, offset });
+                        }
                     }
                 }
             }
@@ -239,6 +244,11 @@ impl Reader {
             read.and_then(|n| if n == len { Ok(()) } else { Err(std::io::ErrorKind::UnexpectedEof.into()) })
                 .map_err(|e| t!("the image ends early (at byte {pos}): {e}", pos, e))?;
             return Ok(out);
+        }
+        // (room is made for all of it at once: never more than the image has)
+        if pos.checked_add(len as u64).is_none_or(|end| end > self.data_size()) {
+            let e = std::io::Error::from(std::io::ErrorKind::UnexpectedEof);
+            return Err(t!("the image ends early (at byte {pos}): {e}", pos, e));
         }
         let first = pos / SECTOR;
         let n = (pos + len as u64).div_ceil(SECTOR) - first;
@@ -499,6 +509,18 @@ mod tests {
         std::fs::write(dir.join("other.bin"), b"not a disc").unwrap();
         assert!(!is_disc_image(&dir.join("other.bin")));
         assert!(!is_disc_image(&dir.join("missing.mds")));
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn a_cue_with_numbers_past_any_disc() {
+        let dir = temp("cue-huge");
+        std::fs::write(dir.join("a.bin"), b"x").unwrap();
+        let cue = |at: &str| parse_cue(&format!("FILE \"a.bin\" BINARY\n TRACK 01 MODE1/2352\n INDEX 01 {at}\n"), &dir);
+        assert!(cue("18446744073709551615:00:00").is_none());
+        assert!(cue("00:18446744073709551615:00").is_none());
+        assert!(cue("00:00:18446744073709551615").is_none());
+        assert_eq!(cue("00:00:01").map(|t| t.start), Some(2352));
         std::fs::remove_dir_all(&dir).unwrap();
     }
 

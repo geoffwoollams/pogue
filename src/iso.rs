@@ -77,7 +77,7 @@ pub fn mount(ctx: &Ctx, iso: &Path) -> Result<Mount, String> {
     } else {
         why.push(t!("udisksctl isn't installed").into());
     }
-    let dir = paths::gui_cache().join("mnt").join(util::slug(&iso.file_stem().unwrap_or_default().to_string_lossy()));
+    let dir = paths::gui_cache().join("mnt").join(folder_name(iso));
     if util::have("fuseiso") {
         ctx.step(t!("Mounting the ISO with fuseiso"));
         let _ = std::fs::create_dir_all(&dir);
@@ -114,7 +114,15 @@ pub fn mount(ctx: &Ctx, iso: &Path) -> Result<Mount, String> {
 
 /// Where a disc image is unpacked when it isn't mounted.
 fn unpack_dir(iso: &Path) -> PathBuf {
-    paths::gui_cache().join("iso").join(util::slug(&iso.file_stem().unwrap_or_default().to_string_lossy()))
+    paths::gui_cache().join("iso").join(folder_name(iso))
+}
+
+/// A disc image's own name for a folder: its file's, and a hash of its whole path, as files in different folders may
+/// have the same name (and names in other alphabets come to the same one here).
+fn folder_name(image: &Path) -> String {
+    use sha2::{Digest, Sha256};
+    let id = format!("{:x}", Sha256::digest(image.to_string_lossy().as_bytes()));
+    format!("{}-{}", util::slug(&image.file_stem().unwrap_or_default().to_string_lossy()), &id[..10])
 }
 
 fn room_to_unpack(iso: &Path, why: &mut Vec<String>) -> bool {
@@ -172,9 +180,7 @@ fn free_space(p: &Path) -> u64 {
 /// Where a game's disc image is kept unpacked (a .cue/.bin, .mdf ...: Pogue reads these itself, so they are unpacked
 /// once and kept while a game uses them; an .iso is mounted at each start instead).
 pub fn disc_dir(image: &Path) -> PathBuf {
-    use sha2::{Digest, Sha256};
-    let id = format!("{:x}", Sha256::digest(image.to_string_lossy().as_bytes()));
-    paths::gui_data().join("discs").join(format!("{}-{}", util::slug(&image.file_stem().unwrap_or_default().to_string_lossy()), &id[..10]))
+    paths::gui_data().join("discs").join(folder_name(image))
 }
 
 const DISC_DONE: &str = ".pogue-unpacked";
@@ -304,9 +310,9 @@ pub fn inspect(ctx: &Ctx, iso: &Path) -> Result<Inspection, String> {
     let mount = mount(ctx, iso)?;
     ctx.step(t!("Looking at what is on the disc"));
     let root = mount.dir.clone();
-    // a mounted disc's folder has its name; an unpacked one's is the image's file name made safe, so not that
+    // the folder of a disc udisks mounted has its name; Pogue's own folders are named for the image's file, so not that
     let label = mount.label.clone()
-        .or_else(|| (mount.kind != MountKind::Extracted).then(|| root.file_name().map(|n| n.to_string_lossy().to_string())).flatten())
+        .or_else(|| matches!(mount.kind, MountKind::Udisks { .. }).then(|| root.file_name().map(|n| n.to_string_lossy().to_string())).flatten())
         .filter(|n| !n.is_empty())
         .unwrap_or_else(|| iso.file_stem().unwrap_or_default().to_string_lossy().to_string());
     let mut packages = Vec::new();
@@ -356,11 +362,22 @@ fn walk(dir: &Path, depth: usize, f: &mut dyn FnMut(&Path)) {
     }
 }
 
+/// The first MiB of a small text file on a disc (autorun.inf). Only a real file: a link may lead to one with no end.
+pub fn small_file(p: &Path) -> Option<Vec<u8>> {
+    use std::io::Read;
+    if !p.symlink_metadata().is_ok_and(|m| m.is_file()) {
+        return None;
+    }
+    let mut out = Vec::new();
+    std::fs::File::open(p).ok()?.take(1 << 20).read_to_end(&mut out).ok()?;
+    Some(out)
+}
+
 /// autorun.inf's open= first, then setup/install programs near the root, then the other programs at the root.
 fn rank_installers(root: &Path, exes: Vec<PathBuf>) -> Vec<PathBuf> {
     let mut out: Vec<PathBuf> = Vec::new();
     if let Some(autorun) = std::fs::read_dir(root).ok().and_then(|rd| rd.flatten().find(|e| e.file_name().to_string_lossy().eq_ignore_ascii_case("autorun.inf"))) {
-        if let Ok(text) = std::fs::read(autorun.path()) {
+        if let Some(text) = small_file(&autorun.path()) {
             let text = String::from_utf8_lossy(&text);
             for line in text.lines() {
                 let l = line.trim();
@@ -775,6 +792,26 @@ mod tests {
         let r = rank_installers(&root, vec![root.join("setup.exe"), root.join("Start.exe")]);
         assert_eq!(r[0], root.join("Start.exe"));
         let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn an_autorun_that_is_a_link_or_endless() {
+        let root = std::env::temp_dir().join(format!("pogue-autorun-link-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(&root).unwrap();
+        std::os::unix::fs::symlink("/dev/zero", root.join("autorun.inf")).unwrap();
+        assert_eq!(small_file(&root.join("autorun.inf")), None);
+        assert_eq!(rank_installers(&root, vec![root.join("setup.exe")]), [root.join("setup.exe")]);
+        std::fs::write(root.join("big"), vec![b'a'; (1 << 20) + 5]).unwrap();
+        assert_eq!(small_file(&root.join("big")).map(|d| d.len()), Some(1 << 20));
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn images_of_one_name_have_their_own_folders() {
+        let (a, b) = (unpack_dir(Path::new("/a/Game.iso")), unpack_dir(Path::new("/b/Game.iso")));
+        assert_ne!(a, b);
+        assert_eq!(a.file_name(), disc_dir(Path::new("/a/Game.iso")).file_name());
     }
 
     #[test]

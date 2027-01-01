@@ -43,6 +43,13 @@ pub struct Entry {
     at: u64,
 }
 
+impl Entry {
+    /// Its first cluster: which folder it is, whatever it is called.
+    pub fn first(&self) -> u32 {
+        self.first
+    }
+}
+
 /// The letters DOS has beyond ASCII (code page 437).
 const LETTERS: &str = "ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜ¢£¥₧ƒáíóúñÑªº¿⌐¬½¼¡«»░▒▓│┤╡╢╖╕╣║╗╝╜╛┐└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀αßΓπΣσµτΦΘΩδ∞φε∩≡±≥≤⌠⌡÷≈°∙·√ⁿ²■\u{a0}";
 
@@ -117,7 +124,7 @@ impl Fat {
         }
         // (one that says it is larger than its file has nothing there)
         let has = file.metadata().map_or(0, |m| m.len()) / (sector * per_cluster);
-        let clusters = if has > 0 { clusters.min(has.min(u32::MAX as u64) as u32) } else { clusters };
+        let clusters = clusters.min(has.min(u32::MAX as u64) as u32);
         Some(Fat {
             file: file.try_clone().ok()?,
             base,
@@ -200,12 +207,12 @@ impl Fat {
         Some((raw, at))
     }
 
-    /// A chain's clusters (at most as many as the file system has: a loop ends it).
+    /// A chain's clusters, each once and at most as many as the file system has: a loop ends it.
     fn chain(&mut self, first: u32) -> Vec<u32> {
-        let mut out = Vec::new();
+        let (mut out, mut seen) = (Vec::new(), std::collections::HashSet::new());
         let mut c = Some(first).filter(|c| *c >= 2 && *c < self.clusters + 2);
         while let Some(cl) = c {
-            if out.len() as u32 > self.clusters {
+            if out.len() as u32 >= self.clusters || !seen.insert(cl) {
                 break;
             }
             out.push(cl);
@@ -233,8 +240,8 @@ impl Fat {
                 continue;
             }
             let name = if ext.is_empty() { base } else { format!("{base}.{ext}") };
-            // (DOS has no such names)
-            if name.is_empty() || name.contains(['/', '\\', '\0']) {
+            // (DOS has no such names, and one of only dots would be a folder or the one above)
+            if name.trim_matches(['.', ' ']).is_empty() || name.contains(['/', '\\', '\0']) {
                 continue;
             }
             let first = ((le16(e, 20) << 16) | le16(e, 26)) as u32;
@@ -311,7 +318,7 @@ impl Fat {
 
     /// A file's contents, when it is no bigger than `max` bytes.
     pub fn read(&mut self, e: &Entry, max: u64) -> Option<Vec<u8>> {
-        if e.dir || e.size > max {
+        if e.dir || e.size > max || e.size > self.clusters as u64 * self.cluster {
             return None;
         }
         let mut v = self.read_chain(e.first, e.size)?;
@@ -618,7 +625,8 @@ mod tests {
             e[..11].copy_from_slice(name);
             e
         };
-        let raw = [entry(b"GOOD    TXT"), entry(b"../../AB   "), entry(b"/TMP/AB XYZ"), entry(b"A\\B     TXT"), entry(b"..      /X "), entry(b"NOEXT      "), entry(b"B\x9aRO    WRI"), entry(b"\x05A      TXT")].concat();
+        let raw = [entry(b"GOOD    TXT"), entry(b"../../AB   "), entry(b"/TMP/AB XYZ"), entry(b"A\\B     TXT"), entry(b"..      /X "), entry(b"NOEXT      "), entry(b"B\x9aRO    WRI"), entry(b"\x05A      TXT"),
+                   entry(b"        .  "), entry(b"        .. "), entry(b".       .  "), entry(b"...        ")].concat();
         let names: Vec<String> = Fat::parse_dir(&raw, &[]).into_iter().map(|e| e.name).collect();
         assert_eq!(names, ["GOOD.TXT", "NOEXT", "BÜRO.WRI", "\u{5}A.TXT"]);
     }
@@ -680,6 +688,30 @@ mod tests {
             assert_eq!(free_after, free_before + longer.len().div_ceil(512) - 1);
             let _ = std::fs::remove_file(&p);
         }
+    }
+
+    #[test]
+    fn loops_and_short_images_end() {
+        let img = testimg::build(&[("SUB/A.TXT", b"a")], false, false);
+        let p = std::env::temp_dir().join(format!("pogue-test-fat-loop-{}.img", std::process::id()));
+        std::fs::write(&p, &img).unwrap();
+        let mut f = Fat::open_rw(&p).unwrap();
+        let sub = f.find(&["SUB"]).unwrap();
+        f.set_next(sub.first, sub.first).unwrap();
+        assert_eq!(f.chain(sub.first), [sub.first]);
+        assert_eq!(f.list(&sub).len(), 1);
+        // a file said to be larger than the disk isn't read
+        let mut a = f.find(&["SUB", "A.TXT"]).unwrap();
+        a.size = u32::MAX as u64;
+        assert!(f.read(&a, u32::MAX as u64).is_none());
+        // a boot sector alone: smaller than a cluster of its own
+        let mut short = img[..512].to_vec();
+        short[13] = 2;
+        std::fs::write(&p, &short).unwrap();
+        let mut f = Fat::open(&p).unwrap();
+        assert_eq!(f.clusters, 0);
+        assert!(f.chain(2).is_empty());
+        let _ = std::fs::remove_file(&p);
     }
 
     #[test]

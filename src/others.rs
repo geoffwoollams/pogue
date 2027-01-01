@@ -482,11 +482,12 @@ fn scan_lutris() -> Vec<Game> {
                 },
                 uninstall: None,
                 open_launcher: lutris.clone(),
-                matcher: Matcher {
-                    dirs: if native { exe.as_ref().and_then(|e| e.parent()).map(|p| vec![p.to_path_buf()]).unwrap_or_default() } else { Vec::new() },
-                    prefix,
-                    hint,
-                    ..Default::default()
+                matcher: {
+                    let mut m = Matcher { prefix, hint, ..Default::default() };
+                    if let Some((exe, dir)) = exe.as_ref().filter(|_| native).and_then(|e| Some((e, e.parent()?))) {
+                        m.folder(dir, Some(exe), &home);
+                    }
+                    m
                 },
                 kind: None,
                 system: None,
@@ -656,11 +657,13 @@ fn scan_heroic(todo: &mut Vec<(String, PathBuf)>) -> Vec<Game> {
                 launch,
                 uninstall: None,
                 open_launcher: heroic.clone(),
-                matcher: Matcher {
-                    dirs: if dir.as_os_str().is_empty() { exe.and_then(|e| e.parent().map(Path::to_path_buf)).into_iter().collect() } else { vec![dir] },
-                    prefix,
-                    hint,
-                    ..Default::default()
+                matcher: {
+                    let mut m = Matcher { prefix, hint, ..Default::default() };
+                    let own = if dir.as_os_str().is_empty() { exe.as_ref().and_then(|e| e.parent()) } else { Some(dir.as_path()) };
+                    if let Some(own) = own {
+                        m.folder(own, exe.as_deref(), &home);
+                    }
+                    m
                 },
                 kind: None,
                 system: None,
@@ -914,15 +917,16 @@ fn window_class(id: &str) -> Option<String> {
     let class = |g: &wingames::WinGame| Some(g.exe.file_name()?.to_str()?.to_lowercase()).filter(|n| n.ends_with(".exe"));
     let id = id.strip_prefix("win:")?;
     let own = class(&wingames::load(id)?)?;
-    (!wingames::load_all().iter().any(|g| g.id != id && class(g).as_ref() == Some(&own))).then_some(own)
+    // (as written: what is looked at is the program's name, which a folder that is gone doesn't change)
+    (!wingames::as_written(wingames::load_all).iter().any(|g| g.id != id && class(g).as_ref() == Some(&own))).then_some(own)
 }
 
 /// A menu entry that starts the game through `pogue --run`, so its play time counts.
 pub fn write_launcher(id: &str, title: &str, icon: Option<&Path>) -> Result<(), String> {
-    let exe = util::desktop_quote(&paths::launcher_exe().to_string_lossy());
+    let exe = crate::selfinstall::exec_quote(&paths::launcher_exe().to_string_lossy());
     let entry = format!("[Desktop Entry]\nType=Application\nName={}\nExec={exe} --run {}\nIcon={}\nTerminal=false\nCategories=Game;\n\
                          Comment=Played with Pogue\n{}",
-                        title.replace('\n', " "), util::desktop_quote(id), icon.map(|p| p.to_string_lossy().to_string()).unwrap_or_else(|| "applications-games".into()),
+                        title.replace(char::is_control, " "), crate::selfinstall::exec_quote(id), icon.map(|p| p.to_string_lossy().to_string()).unwrap_or_else(|| "applications-games".into()),
                         window_class(id).map(|c| format!("StartupWMClass={c}\n")).unwrap_or_default());
     let file = launcher_file(id);
     util::write_atomic(&file, entry.as_bytes()).map_err(|e| e.to_string())?;
@@ -1019,10 +1023,14 @@ pub fn run(g: &Game) -> play::Outcome {
             stopped = true;
             // its windows are asked to close first, so that it can save
             let mut closing = play::Closing::default();
-            let mut gone = 0;
-            while !closing.end_now(&session, || crate::focus::ask_to_close(|p| pids.contains(&p))) && gone < 5 {
+            // (all processes are read only every third time round: gone twice in a row is over)
+            let (mut gone, mut round) = (0, 0);
+            while !closing.end_now(&session, || crate::focus::ask_to_close(|p| pids.contains(&p))) && gone < 2 {
                 std::thread::sleep(std::time::Duration::from_millis(100));
-                gone = if g.matcher.find(&procs::scan()).is_empty() { gone + 1 } else { 0 };
+                round += 1;
+                if round % 3 == 0 {
+                    gone = if g.matcher.find(&procs::scan()).is_empty() { gone + 1 } else { 0 };
+                }
             }
             if !closing.ended() {
                 break;
@@ -1032,17 +1040,19 @@ pub fn run(g: &Game) -> play::Outcome {
             if launcher_exit.is_none() && g.source != Source::Steam {
                 unsafe { libc::kill(-(child.id() as i32), libc::SIGTERM) };
             }
-            // (three seconds to end by themselves; over when they have been gone for half a second. One still being started
-            // may come in that time)
+            // (three seconds to end by themselves; over when they have been gone for two looks in a row. One still being
+            // started may come in that time)
             let (asked, mut gone) = (std::time::Instant::now(), 0);
-            while (pids.is_empty() || gone < 5) && asked.elapsed() < std::time::Duration::from_secs(3) {
-                std::thread::sleep(std::time::Duration::from_millis(100));
+            while (pids.is_empty() || gone < 2) && asked.elapsed() < std::time::Duration::from_secs(3) {
+                std::thread::sleep(std::time::Duration::from_millis(300));
                 gone = if g.matcher.find(&procs::scan()).is_empty() { gone + 1 } else { 0 };
             }
             let procs = procs::scan();
+            // (the prefix's own wineserver, found while what names it still runs)
+            let servers: Vec<_> = g.matcher.prefixes(&procs).into_iter().map(|p| (procs::wineserver_of(&procs, &p).unwrap_or_else(|| "wineserver".into()), p)).collect();
             procs::signal(&g.matcher.find(&procs), libc::SIGKILL);
-            for p in g.matcher.prefixes(&procs) {
-                let _ = Command::new("wineserver").arg("-k").env("WINEPREFIX", p).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status();
+            for (server, p) in servers {
+                let _ = Command::new(server).arg("-k").env("WINEPREFIX", p).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status();
             }
             break;
         }

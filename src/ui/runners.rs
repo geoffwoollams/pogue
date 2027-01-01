@@ -10,6 +10,19 @@ use crate::util;
 use crate::wingames::{self, Runner};
 use eframe::egui::{self, RichText};
 
+/// What is here of a runner, as of lately (each of these reads the list of what is installed).
+#[derive(Clone)]
+struct Here {
+    installed: bool,
+    version: Option<String>,
+    /// About how much there is to download.
+    size: u64,
+}
+
+fn here(ctx: &egui::Context, f: Family) -> Here {
+    super::lately(ctx, ("family", f as usize), || Here { installed: f.installed(), version: f.version(), size: f.size() })
+}
+
 #[derive(Default)]
 pub(super) struct RunnersUi {
     jobs: [Option<usize>; Family::ALL.len()],
@@ -66,7 +79,7 @@ impl Gui {
         });
         for f in Family::ALL {
             ui.add_space(4.0);
-            let version = f.version();
+            let Here { version, size, .. } = here(ui.ctx(), f);
             let busy = self.runner_job(f).map(|j| (j.progress, j.step.clone()));
             let (mut get, mut ask) = (false, false);
             ui.horizontal_wrapped(|ui| {
@@ -80,7 +93,7 @@ impl Gui {
                             None => step.clone(),
                         });
                     }
-                    (None, None) => get = ui.button(t!("Download ({size})", size = util::human_size(f.size()))).on_hover_text(t!("It takes about {size} on the disk", size = util::human_size(f.disk()))).clicked(),
+                    (None, None) => get = ui.button(t!("Download ({size})", size = util::human_size(size))).on_hover_text(t!("It takes about {size} on the disk", size = util::human_size(f.disk()))).clicked(),
                     (None, Some(_)) => {
                         if self.runners.available.contains(&f) {
                             get = ui.button(t!("Update")).clicked();
@@ -140,16 +153,17 @@ impl Gui {
         let f = Family::GeProton;
         let mut hint = t!("Ordinary Windows games, 32-bit and 64-bit, that have no runner chosen in their options and haven't been started yet. Those you have played stay on the \
                            runner they have, and what is installed from a disc image begins with wine-pogue. Store apps, DOS and Windows 3.x games always run with wine-pogue.").to_string();
-        if !f.installed() {
-            hint = format!("{hint}\n{}", t!("Ticking this downloads GE-Proton ({size}).", size = util::human_size(f.size())));
+        let Here { installed, size, .. } = here(ui.ctx(), f);
+        if !installed {
+            hint = format!("{hint}\n{}", t!("Ticking this downloads GE-Proton ({size}).", size = util::human_size(size)));
         }
         if super::check(ui, &mut self.settings.ge_proton_by_default, t!("Default win32 games to use GE-Proton runner")).on_hover_text(hint).changed() {
             self.settings.save();
-            if self.settings.ge_proton_by_default && !f.installed() {
+            if self.settings.ge_proton_by_default && !installed {
                 self.runner_set_up(f);
             }
         }
-        if self.settings.ge_proton_by_default && !f.installed() {
+        if self.settings.ge_proton_by_default && !installed {
             let line = match self.runner_job(f).map(|j| (j.progress, j.step.clone())) {
                 Some((Some(p), step)) => t!("{step}: {percent}%", step, percent = (p * 100.0) as u32),
                 Some((None, step)) => step,
@@ -205,9 +219,10 @@ pub(super) fn choice(ui: &mut egui::Ui, runner: &mut Runner, default: Runner, wi
     if f == Family::Wine {
         ui.dim(about(f));
     }
-    if f.installed() {
+    let Here { installed, size, .. } = here(ui.ctx(), f);
+    if installed {
         return None;
     }
     ui.colored_label(theme::warn(ui), t!("{runner} isn't on this computer: until it is, the game runs with wine-pogue's Wine.", runner = f.name()));
-    ui.button(t!("Download ({size})", size = util::human_size(f.size()))).clicked().then_some(f)
+    ui.button(t!("Download ({size})", size = util::human_size(size))).clicked().then_some(f)
 }

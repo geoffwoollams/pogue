@@ -1012,7 +1012,7 @@ pub fn new_log(key: &str) -> (PathBuf, Option<std::fs::File>) {
     let _ = std::fs::create_dir_all(&dir);
     let stem = format!("run-{key}-");
     let mut old: Vec<(std::time::SystemTime, PathBuf)> = std::fs::read_dir(&dir).into_iter().flatten().flatten()
-        .filter(|e| e.file_name().to_string_lossy().starts_with(&stem))
+        .filter(|e| is_log_of(&e.file_name().to_string_lossy(), &stem))
         .filter_map(|e| Some((e.metadata().ok()?.modified().ok()?, e.path())))
         .collect();
     old.sort();
@@ -1027,6 +1027,11 @@ pub fn new_log(key: &str) -> (PathBuf, Option<std::fs::File>) {
         keep_open(&p, f);
     }
     (p, f)
+}
+
+/// Whether a file is a log of the game with this stem: its time follows at once (not more of another game's id).
+fn is_log_of(name: &str, stem: &str) -> bool {
+    name.strip_prefix(stem).and_then(|rest| rest.split_once('.')).is_some_and(|(at, _)| !at.is_empty() && at.bytes().all(|b| b.is_ascii_digit()))
 }
 
 /// The logs this process made, by their names. The game may have put something else in their place since.
@@ -1542,6 +1547,14 @@ pub fn wait_until_idle(ctx: &crate::jobs::Ctx) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_games_logs_are_its_own() {
+        assert!(is_log_of("run-win:doom-1700000000.log", "run-win:doom-"));
+        assert!(!is_log_of("run-win:doom-2-1700000000.log", "run-win:doom-"));
+        assert!(!is_log_of("run-win:doom-two-1700000000.log", "run-win:doom-"));
+        assert!(is_log_of("run-win:doom-2-1700000000.log", "run-win:doom-2-"));
+    }
 
     #[test]
     fn a_program_that_ended_is_not_taken_for_one_that_runs() {

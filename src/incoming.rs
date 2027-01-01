@@ -285,7 +285,7 @@ fn sort(ctx: &Ctx, base: &Path, from: &Path, name: &str, hint: Option<&'static s
         .filter(|(c, k)| seen.is_empty() && c.installed() && (*c != Console::Linux || !k.engine.is_empty() || hint == Some(gamesdir::LINUX))) {
         (gamesdir::of_console(c, &k.system, &k.path.to_string_lossy()), title_of(&k, from, name))
     } else if let Some(exe) = folders::clear_program(from, hint.unwrap_or(gamesdir::WINDOWS)) {
-        return program(ctx, base, from, name, hint, &exe, &mut put).map(|()| put);
+        return program(ctx, base, from, name, hint, &exe, &mut put).map(|_| put);
     } else {
         // (which program is the game isn't clear, but the likeliest is one of its kind)
         let program = wingames::programs_in(from).into_iter().next().map(|p| gamesdir::of_windows(GameKind::of(&p)));
@@ -297,18 +297,18 @@ fn sort(ctx: &Ctx, base: &Path, from: &Path, name: &str, hint: Option<&'static s
     Ok(put)
 }
 
-/// A folder with a Windows or DOS game goes to those, unless the library has it.
-fn program(ctx: &Ctx, base: &Path, from: &Path, name: &str, hint: Option<&'static str>, exe: &Path, put: &mut Put) -> Result<(), String> {
+/// A folder with a Windows or DOS game goes to those, unless the library has it. Returns the folder made for it, if one was.
+fn program(ctx: &Ctx, base: &Path, from: &Path, name: &str, hint: Option<&'static str>, exe: &Path, put: &mut Put) -> Result<Option<PathBuf>, String> {
     if let Some(title) = in_library(ctx, from, exe) {
         put.known.push(title);
-        return Ok(());
+        return Ok(None);
     }
     let title = knownapps::title_for(&knownapps::load(), exe).unwrap_or_else(|| wingames::title_from_folder(Path::new(name)));
     let kind = gamesdir::of_windows(GameKind::of(exe));
     let what = Some(hint.filter(|h| kind == gamesdir::WINDOWS && *h == gamesdir::WINDOWS_9X).unwrap_or(kind));
-    let dir = settle(ctx, from, &gamesdir::place(base, what), &title, name, true, &mut put.links)?.0;
-    put.games.push((dir, what));
-    Ok(())
+    let (dir, is_new) = settle(ctx, from, &gamesdir::place(base, what), &title, name, true, &mut put.links)?;
+    put.games.push((dir.clone(), what));
+    Ok(is_new.then_some(dir))
 }
 
 /// The game of the library that this folder is a copy of, wherever that one is: it has all the files, with the same in them.
@@ -347,12 +347,13 @@ fn games(ctx: &Ctx, base: &Path, from: &Path, name: &str, found: Vec<(Console, K
                 continue;
             };
             let n = put.games.len();
-            program(ctx, base, &d, &file_name(&d), None, &exe, put)?;
+            let made = program(ctx, base, &d, &file_name(&d), None, &exe, put)?;
             if put.games.len() == n {
                 // (the library's: this copy of it isn't anybody else's)
                 std::fs::remove_dir_all(&d).map_err(|e| archives::plain(&e, &d))?;
             }
-            moved.new.extend(put.games[n..].iter().map(|g| g.0.clone()));
+            // (one that was there before isn't taken away after an error)
+            moved.new.extend(made);
         }
     }
     // (the discs of one game are one)

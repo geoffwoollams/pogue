@@ -110,13 +110,13 @@ impl Gui {
             .filter(|(_, (on, t))| *on && !t.trim().is_empty()).map(|(g, (_, t))| (g.id.clone(), t.trim().to_string())).collect();
         // a folder several games share counts once
         let mut folders = std::collections::BTreeSet::new();
-        let size: u64 = m.games.iter().filter(|g| picked.iter().any(|(id, _)| id == &g.id)).map(|g| {
+        let size = m.games.iter().filter(|g| picked.iter().any(|(id, _)| id == &g.id)).map(|g| {
             let shared = g.folder.and_then(|f| m.folders.get(f).map(|x| (f, x.size)));
             match shared {
                 Some((f, folder_size)) if !folders.insert(f) => g.size.saturating_sub(folder_size),
                 _ => g.size,
             }
-        }).sum();
+        }).fold(0, u64::saturating_add);
         ui.horizontal(|ui| {
             let label = tn!(picked.len(), "Add {n} game ({size})", "Add {n} games ({size})", size = util::human_size(size));
             if ui.add_enabled(can && !picked.is_empty(), egui::Button::new(RichText::new(label).bold())).clicked() {

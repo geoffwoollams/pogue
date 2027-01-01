@@ -245,14 +245,16 @@ pub fn pad_default(input: &str, dos: bool) -> &'static str {
 }
 
 /// Environment variables the list may never set: they make Linux, the shell, or a library load code or programs
-/// from a path (LD_PRELOAD loads any library into the game; PATH decides which programs run), or move the user's
-/// own folders. Players can still set any of them in a game's options; only the list's are dropped. Everything a game
+/// from a path (LD_PRELOAD loads any library into the game; PATH decides which programs run; gamemoderun starts
+/// what GAMEMODERUNEXEC says, umu-run what is in UMU_FOLDERS_PATH, SDL loads SDL_DYNAMIC_API), choose the program
+/// that is started (UWP_EXE), or move the user's own folders. Players can still set any of them in a game's options; only the list's are dropped. Everything a game
 /// genuinely needs (WINEDLLOVERRIDES, DXVK_*, VKD3D_*, MESA_*, __GL_*, SDL_*, PROTON_* ...) is left alone.
 pub const UNSAFE_ENV: &[&str] = &[
     "PATH", "HOME", "SHELL", "ENV", "BASH_ENV", "BASHOPTS", "SHELLOPTS", "PROMPT_COMMAND", "IFS", "PS4", "CDPATH",
     "GCONV_PATH", "PERLLIB", "RUBYOPT", "RUBYLIB", "NODE_OPTIONS", "GTK_PATH", "GTK_MODULES", "GIO_EXTRA_MODULES",
     "QT_PLUGIN_PATH", "LIBGL_DRIVERS_PATH", "VK_LAYER_PATH", "VK_ADD_LAYER_PATH", "VK_ICD_FILENAMES", "VK_DRIVER_FILES",
     "VK_ADD_DRIVER_FILES", "WINELOADER", "WINESERVER", "WINEDLLPATH", "WINEPREFIX", "WINE", "UWP_WRAPPER", "UWP_DATA_DIR",
+    "UWP_EXE", "GAMEMODERUNEXEC", "SDL_DYNAMIC_API", "UMU_FOLDERS_PATH",
     "PROTONPATH", "STEAM_COMPAT_DATA_PATH", "STEAM_COMPAT_CLIENT_INSTALL_PATH", "STEAM_COMPAT_TOOL_PATHS",
 ];
 /// And any beginning with these.
@@ -282,3 +284,16 @@ pub const ALIGNS: &[(&str, &str)] = &[
     ("", "Centre"), ("top", "Top"), ("bottom", "Bottom"), ("left", "Left"), ("right", "Right"),
     ("top left", "Top left"), ("top right", "Top right"), ("bottom left", "Bottom left"), ("bottom right", "Bottom right"),
 ];
+
+#[cfg(test)]
+mod env_tests {
+    use super::env_name_safe;
+
+    #[test]
+    fn what_runs_or_loads_code_is_not_the_lists_to_set() {
+        for name in ["GAMEMODERUNEXEC", "export SDL_DYNAMIC_API", "uwp_exe", "UMU_FOLDERS_PATH", "LD_PRELOAD"] {
+            assert!(!env_name_safe(name), "{name}");
+        }
+        assert!(env_name_safe("SDL_GAMECONTROLLERCONFIG") && env_name_safe("VK_INSTANCE_LAYERS") && env_name_safe("WINEDLLOVERRIDES"));
+    }
+}

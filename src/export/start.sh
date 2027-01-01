@@ -71,7 +71,8 @@ case "${1:-}" in
             echo "Type=Application"
             echo "Name=${TITLE:-$PACKAGE}"
             echo "Comment=${TITLE:-$PACKAGE} (standalone, from ${LAUNCH%/start.sh})"
-            echo "Exec=$(desktop_quote "$LAUNCH")"
+            # (a single % in an Exec line begins a field code)
+            echo "Exec=$(desktop_quote "${LAUNCH//\%/%%}")"
             [ -f "$DATA/icon.png" ] && echo "Icon=$DATA/icon.png"
             echo "Terminal=false"
             echo "Categories=Game;"

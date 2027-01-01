@@ -791,7 +791,8 @@ impl Gui {
         super::fonts::for_names(ui.ctx(), around.iter().map(|(_, s)| s.card.name.as_str()));
         let host = self.hub.hosting();
         let visiting = self.hub.visiting().filter(|v| !matches!(v.standing, Standing::Out(_)));
-        let seats: Vec<String> = self.hub.seats().into_iter().map(|s| s.id).collect();
+        // (seats() reads the settings: only asked with a lobby open here)
+        let seats: Vec<String> = host.as_ref().map(|_| self.hub.seats()).unwrap_or_default().into_iter().map(|s| s.id).collect();
         let rest: Vec<_> = around.into_iter().filter(|(p, _)| !seats.contains(&p.id) && visiting.as_ref().is_none_or(|v| !v.seats.iter().any(|s| s.id == p.id))).collect();
         if rest.is_empty() {
             if host.is_none() && visiting.is_none() || seats.len() == 1 {
@@ -957,7 +958,7 @@ impl Gui {
                 self.settings.save();
             }
         });
-        let ignored = crate::net::ignore::list();
+        let ignored = super::lately(ui.ctx(), "ignored", crate::net::ignore::list);
         if !ignored.is_empty() {
             super::theme::headline(ui, t!("Players you ignore"));
         }
