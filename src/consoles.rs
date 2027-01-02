@@ -673,6 +673,7 @@ impl Console {
 
     /// Whether something newer than what is in place is out.
     pub fn outdated(self) -> Result<bool, String> {
+        crate::net::signed::asked()?;
         let have = Installed::load(self.dir());
         Ok(self.online_list()?.is_some_and(|l| l.iter().any(|e| !have.has(e))))
     }
@@ -796,6 +797,7 @@ pub fn progress_line(line: &str) -> Option<Option<f32>> {
 #[serde(default)]
 pub struct Known {
     pub path: PathBuf,
+    #[serde(deserialize_with = "crate::util::mended")]
     pub name: String,
     #[serde(alias = "id")]
     pub title_id: String,
@@ -846,12 +848,17 @@ pub struct Known {
     /// Linux games: the folder that was added, when this was the only game in it.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub within: Option<PathBuf>,
-    #[serde(skip_serializing)]
+    #[serde(skip_serializing, deserialize_with = "mended_names")]
     pub names: BTreeMap<String, String>,
     #[serde(skip_serializing)]
     pub key: String,
     #[serde(skip_serializing)]
     pub playable: Option<bool>,
+}
+
+fn mended_names<'de, D: serde::Deserializer<'de>>(d: D) -> Result<BTreeMap<String, String>, D::Error> {
+    let all = BTreeMap::<String, String>::deserialize(d)?;
+    Ok(all.into_iter().map(|(k, v)| (k, util::unmangled(&v).unwrap_or(v))).collect())
 }
 
 /// (another console's runner has something else under that name)
@@ -2066,8 +2073,15 @@ fn named(s: &crate::settings::Settings) -> String {
 
 /// The runner's title bar and menu (pogue-overlay), as Pogue is set up: the game's picture, the player's name and
 /// picture, and the language. A variable that is set already wins.
-pub fn overlay_env(k: &Known) -> Vec<(&'static str, String)> {
-    overlay_env_of(k.icon.clone())
+pub fn overlay_env(c: Console, id: &str, k: &Known) -> Vec<(&'static str, String)> {
+    let game = format!("{}:{id}", c.source().key());
+    let mut vars = overlay_env_of(crate::covericon::or_own(k.icon.as_deref(), &game, &k.name));
+    let title = crate::settings::State::load().renamed.remove(&game).unwrap_or_else(|| k.name.clone());
+    // (a station shows one game at a time, and has no taskbar)
+    if !crate::arcade::is_on() && std::env::var_os("POGUE_OVERLAY_APP_ID").is_none() {
+        vars.extend(crate::others::window_id(&game, &title, k.icon.as_deref()).map(|w| ("POGUE_OVERLAY_APP_ID", w)));
+    }
+    vars
 }
 
 /// The same for a game of any kind with this picture.
@@ -2202,7 +2216,7 @@ pub fn run(c: Console, g: &Game) -> play::Outcome {
     if let Some(name) = crate::instances::name_set(c, player) {
         cmd.args(["--set", &name]);
     }
-    let mut overlay = overlay_env(&k);
+    let mut overlay = overlay_env(c, g.native_id(), &k);
     if player > 1 {
         // (the picture and the name are player 1's)
         overlay.retain(|(n, _)| !matches!(*n, "POGUE_OVERLAY_GAMERTAG" | "POGUE_OVERLAY_GAMERPIC"));

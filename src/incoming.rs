@@ -1,6 +1,7 @@
 //! Archives that are dropped: what is in them goes into the folder of games by itself, by what it is for and its game. A game
-//! goes to <console>/<title>, its updates and extra content to <console>/Updates/<title> and <console>/DLC/<title>. The archive
-//! stays. Nothing in one is ever run, and one with something to install is left to the player.
+//! goes to <console>/<title>. Its updates and extra content go to Updates and DLC in its folder, if it is in the library with a
+//! folder of its own; else to <console>/Updates/<title> and <console>/DLC/<title>. The archive stays. Nothing in one is ever
+//! run, and one with something to install is left to the player.
 use crate::consoles::{detect, extras::Extra, Console, Known};
 use crate::jobs::Ctx;
 use crate::runtime::Runtime;
@@ -20,8 +21,8 @@ pub fn takes(p: &Path) -> bool {
 /// What became of an archive that was unpacked.
 #[derive(Default)]
 struct Put {
-    /// Updates and extra content: whose, the folder they are all in, and where each is.
-    extras: Vec<(Console, PathBuf, PathBuf)>,
+    /// Updates and extra content that came out of the archive.
+    extras: Vec<Come>,
     /// Folders with games, and what they are for (as the consoles' folders are called).
     games: Vec<(PathBuf, Option<&'static str>)>,
     /// Games that are in the library already.
@@ -34,6 +35,18 @@ struct Put {
     left: Option<String>,
     /// Files that stayed in the archive, since the library has the game that is with them.
     rest: Vec<String>,
+}
+
+/// An update or some extra content that came out of an archive.
+struct Come {
+    console: Console,
+    /// The folder of its kind that it was put into, and where it is now.
+    home: PathBuf,
+    at: PathBuf,
+    /// As its runner told of it.
+    extra: Extra,
+    /// It wasn't there before.
+    new: bool,
 }
 
 /// Where the updates and the extra content of each game go, by the folder of their kind and the game.
@@ -50,6 +63,8 @@ pub fn take(ctx: &Ctx, rt: &Runtime, next: &mut dyn FnMut() -> Option<PathBuf>, 
     // (how many there were, and those of which nothing is needed any more)
     let (mut n, mut free): (usize, Vec<String>) = Default::default();
     let mut extras: BTreeMap<&str, (Console, Vec<PathBuf>)> = BTreeMap::new();
+    // (they go into their games' folders once the games are in the library)
+    let mut came: Vec<Come> = Vec::new();
     // (the one that was being unpacked as the player stopped it, and where one went of which that is said by itself)
     let (mut stopped, mut told) = (None, None);
     while let Some(p) = next() {
@@ -81,10 +96,7 @@ pub fn take(ctx: &Ctx, rt: &Runtime, next: &mut dyn FnMut() -> Option<PathBuf>, 
         }
         // (it can go only if all of it is somewhere else)
         let whole = !put.links && put.left.is_none() && put.rest.is_empty();
-        for (c, home, file) in put.extras {
-            places.push(home);
-            extras.entry(c.source().key()).or_insert((c, Vec::new())).1.push(file);
-        }
+        came.extend(put.extras);
         let mut open = None;
         for (dir, what) in put.games {
             let nobodys = what.is_none();
@@ -106,6 +118,30 @@ pub fn take(ctx: &Ctx, rt: &Runtime, next: &mut dyn FnMut() -> Option<PathBuf>, 
             free.push(name);
         }
         done(&p, open);
+    }
+    {
+        let _putting = gamesdir::putting();
+        let settings = crate::settings::Settings::load();
+        let roots: Vec<PathBuf> = gamesdir::all_of(&settings).into_iter().chain(settings.library_folders.iter().cloned()).collect();
+        let games: Vec<(Console, Known)> = Console::ALL.iter().flat_map(|c| c.games().into_values().map(|k| (*c, k))).collect();
+        let mut emptied: Vec<(Console, PathBuf)> = Vec::new();
+        for e in came {
+            let file = match into_game(ctx, &e, &roots, &games) {
+                Some(to) => {
+                    emptied.extend(e.at.parent().map(|p| (e.console, p.to_path_buf())));
+                    places.extend(to.parent().map(Path::to_path_buf));
+                    to
+                }
+                None => {
+                    places.push(e.home);
+                    e.at
+                }
+            };
+            extras.entry(e.console.source().key()).or_insert((e.console, Vec::new())).1.push(file);
+        }
+        for (c, dir) in &emptied {
+            tidy(*c, std::iter::once(dir));
+        }
     }
     for (c, mut files) in extras.into_values() {
         files.sort();
@@ -153,13 +189,60 @@ fn home_for(c: Console, base: &Path) -> PathBuf {
     gamesdir::place(base, gamesdir::of_console(c, if c == Console::Nintendo { "wii" } else { "" }, ""))
 }
 
+/// The folder of a game of the library that is its own and can be written to, if its runner and Pogue look for updates and
+/// extra content in it. `roots`: the folders of games and of the library. `games`: those of the library.
+fn own_folder(c: Console, k: &Known, roots: &[PathBuf], games: &[(Console, Known)]) -> Option<PathBuf> {
+    let name = file_name(&k.path);
+    // (an Xbox or PSP game's folder with its program in it: their runners list nothing that is in it)
+    if c == Console::Xbox && has_ext(&k.path, "xbe") || c == Console::Psp && name.eq_ignore_ascii_case("EBOOT.PBP") || crate::bundle::is_inside(c, k) {
+        return None;
+    }
+    let dir = k.path.parent()?;
+    // (one file directly in a console's folder, or a folder of many games, is no game's own folder)
+    let below = roots.iter().any(|r| dir.starts_with(r) && dir != r);
+    if !below || removal::is_shared_folder(dir) || dir.file_name().is_none_or(gamesdir::is_for_many) || !k.path.is_file() {
+        return None;
+    }
+    let id = c.base(k);
+    if games.iter().any(|(of, o)| o.path.starts_with(dir) && (*of != c || c.base(o) != id)) {
+        return None;
+    }
+    let writable = std::ffi::CString::new(std::os::unix::ffi::OsStrExt::as_bytes(dir.as_os_str()))
+        .is_ok_and(|p| unsafe { libc::access(p.as_ptr(), libc::W_OK) } == 0);
+    writable.then(|| dir.to_path_buf())
+}
+
+/// Move an update or some extra content that just came into its game's folder, if that has one. Says where it is then.
+fn into_game(ctx: &Ctx, e: &Come, roots: &[PathBuf], games: &[(Console, Known)]) -> Option<PathBuf> {
+    if !e.new {
+        return None;
+    }
+    let dir = games.iter().filter(|(c, k)| *c == e.console && e.extra.is_for(k)).find_map(|(c, k)| own_folder(*c, k, roots, games))?;
+    // (as it lay in the folder for its game: <kind>/<title>/…)
+    let rel: PathBuf = e.at.strip_prefix(&e.home).ok()?.components().skip(1).collect();
+    if rel.as_os_str().is_empty() {
+        return None;
+    }
+    let to = move_to(ctx, &e.at, &dir.join(file_name(&e.home)), &rel, &mut Vec::new()).ok()?;
+    // (the same was there already, or it was copied to another disk)
+    // (only once the copy is on the disk)
+    if e.at.symlink_metadata().is_ok() && util::sync(&to).is_ok() {
+        let _ = if e.at.is_dir() { std::fs::remove_dir_all(&e.at) } else { std::fs::remove_file(&e.at) };
+    }
+    Some(to)
+}
+
 /// Some were taken out of these folders: those that archives are unpacked to and that are empty now go too.
 pub fn tidy<'a>(c: Console, from: impl Iterator<Item = &'a PathBuf>) {
     let place = home_for(c, &crate::settings::Settings::load().games_dir());
     let homes: Vec<PathBuf> = [UPDATES, EXTRA].iter().filter_map(|k| place.join(k).canonicalize().ok()).collect();
+    let games = crate::settings::Settings::load().games_dir().canonicalize().unwrap_or_default();
     for d in from {
+        // (also those in a game's folder: <game>/Updates and <game>/DLC)
+        let in_one = |a: &&Path| homes.iter().any(|h| a.starts_with(h))
+            || a.starts_with(&games) && a.strip_prefix(&games).is_ok_and(|r| r.components().any(|c| [UPDATES, EXTRA].iter().any(|k| c.as_os_str() == *k)));
         // (one with something in it isn't removed by this)
-        let _ = d.ancestors().take_while(|a| homes.iter().any(|h| a.starts_with(h))).try_for_each(std::fs::remove_dir);
+        let _ = d.ancestors().take_while(in_one).try_for_each(std::fs::remove_dir);
     }
 }
 
@@ -256,9 +339,10 @@ fn sort(ctx: &Ctx, base: &Path, from: &Path, name: &str, hint: Option<&'static s
                 let rel = e.path.strip_prefix(all).map_err(|_| e.path.display().to_string())?;
                 // (never the game's folder itself: the next one is to be beside it)
                 let rel = if rel.as_os_str().is_empty() { PathBuf::from(folder_name(name, "in")) } else { rel.to_path_buf() };
+                let before = moved.new.len();
                 let at = move_to(ctx, &e.path, &folder, &rel, &mut moved.new)?;
                 taken.push(&e.path);
-                put.extras.push((c, home, at));
+                put.extras.push(Come { console: c, home, at, extra: e.clone(), new: moved.new.len() > before });
                 together.get_or_insert(folder);
             }
         }
@@ -529,7 +613,7 @@ fn settle(ctx: &Ctx, from: &Path, home: &Path, title: &str, name: &str, one: boo
     let title = if taken { format!("{title} game") } else { title };
     // (another edition of a game there is called as its archive: "Kites (French)" says more than "Kites (2)")
     let edition = Some(folder_name(name, "")).filter(|n| one && n.len() > title.len() && wingames::title_from_folder(n.as_ref()) == title);
-    let there = |t: &String| (1u32..).map(|n| home.join(numbered(t, n))).take_while(|d| d.symlink_metadata().is_ok()).find(|d| same(ctx, from, d));
+    let there = |t: &String| (1u32..).map(|n| home.join(numbered(t, n))).take_while(|d| d.symlink_metadata().is_ok()).find(|d| same_game(ctx, from, d));
     if let Some(there) = there(&title).or_else(|| there(edition.as_ref()?)) {
         return Ok((there, false));
     }
@@ -599,7 +683,16 @@ fn move_to(ctx: &Ctx, file: &Path, folder: &Path, rel: &Path, new: &mut Vec<Path
 
 /// Whether two files, or folders, have the same in them.
 fn same(ctx: &Ctx, a: &Path, b: &Path) -> bool {
-    let list = |d: &Path| removal::all_in(d).map(|mut l| { l.sort(); l });
+    alike(ctx, a, b, &|_| false)
+}
+
+/// The same for a game's folder: one that is there may have updates and extra content in it since.
+fn same_game(ctx: &Ctx, new: &Path, there: &Path) -> bool {
+    alike(ctx, new, there, &|f| f.components().next().is_some_and(|c| [UPDATES, EXTRA].iter().any(|k| c.as_os_str() == *k && !new.join(k).exists())))
+}
+
+fn alike(ctx: &Ctx, a: &Path, b: &Path, besides: &dyn Fn(&Path) -> bool) -> bool {
+    let list = |d: &Path| removal::all_in(d).map(|mut l| { l.retain(|f| !besides(f)); l.sort(); l });
     let kind = |p: &Path| p.symlink_metadata().ok().map(|m| (m.is_dir(), m.is_file(), if m.is_file() { m.len() } else { 0 }));
     let files = match (kind(a), kind(b)) {
         (Some((true, ..)), Some((true, ..))) => {
@@ -680,6 +773,74 @@ mod tests {
         ["one", "two", "one", "two"].iter().for_each(|w| put(w));
         let read = |f: &str| std::fs::read_to_string(d.join("Kites").join(f)).unwrap();
         assert_eq!((read("TU 1/a"), read("2/TU 1/a"), d.join("Kites/3").exists()), ("one".into(), "two".into(), false));
+        std::fs::remove_dir_all(&d).unwrap();
+    }
+
+    #[test]
+    fn updates_into_their_games_own_folder() {
+        let d = std::env::temp_dir().join(format!("pogue-into-game-{}", std::process::id())).canonicalize().unwrap_or_else(|_| {
+            let d = std::env::temp_dir().join(format!("pogue-into-game-{}", std::process::id()));
+            std::fs::create_dir_all(&d).unwrap();
+            d.canonicalize().unwrap()
+        });
+        let games = d.join("Games");
+        let put = |p: &str| {
+            let p = games.join(p);
+            std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+            std::fs::write(&p, "x").unwrap();
+            p
+        };
+        let roots = vec![games.clone()];
+        let game = |c: Console, path: &str| (c, Known { path: put(path), title_id: "4D530001".into(), ..Default::default() });
+        let come = |c: Console, name: &str| {
+            let home = games.join("Xbox 360/Updates");
+            let at = put(&format!("Xbox 360/Updates/{name}"));
+            Come { console: c, home, at, extra: Extra { title_id: "4D530001".into(), kind: "update".into(), ..Default::default() }, new: true }
+        };
+        let ctx = Ctx::quiet();
+
+        // with its game, in a folder of the game's own
+        let library = [game(Console::Xbox360, "Xbox 360/Kites/default.xex")];
+        let to = into_game(&ctx, &come(Console::Xbox360, "Kites/TU 1"), &roots, &library).unwrap();
+        assert_eq!(to, games.join("Xbox 360/Kites/Updates/TU 1"));
+        assert!(to.is_file() && !games.join("Xbox 360/Updates/Kites/TU 1").exists());
+        // the same again isn't kept twice
+        let again = come(Console::Xbox360, "Kites/TU 1");
+        assert_eq!(into_game(&ctx, &again, &roots, &library).unwrap(), to);
+        assert!(!again.at.exists());
+
+        // without its game: stays
+        let alone = come(Console::Xbox360, "Boats/TU 1");
+        assert_eq!(into_game(&ctx, &alone, &roots, &[]), None);
+        assert!(alone.at.is_file());
+        // one that was there before this archive stays too
+        let old = Come { new: false, ..come(Console::Xbox360, "Kites/TU 2") };
+        assert_eq!(into_game(&ctx, &old, &roots, &library), None);
+
+        // a game that is one file directly in its console's folder has no folder of its own
+        let loose = [game(Console::Xbox360, "Xbox 360/Loose.iso")];
+        assert_eq!(own_folder(Console::Xbox360, &loose[0].1, &roots, &loose), None);
+        // nor one that shares its folder with another game
+        let two = [game(Console::Xbox360, "Xbox 360/Two/a.iso"), (Console::Xbox360, Known { path: put("Xbox 360/Two/b.iso"), title_id: "4D530002".into(), ..Default::default() })];
+        assert_eq!(own_folder(Console::Xbox360, &two[0].1, &roots, &two), None);
+        // runners that list nothing in a game's folder
+        for (c, path) in [(Console::Xbox, "Xbox/Kites/default.xbe"), (Console::Psp, "PSP/Kites/PSP_GAME/SYSDIR/EBOOT.PBP")] {
+            let g = game(c, path);
+            assert_eq!(own_folder(c, &g.1, &roots, std::slice::from_ref(&g)), None, "{path}");
+        }
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn a_game_with_updates_in_it_is_still_the_same_game() {
+        let d = std::env::temp_dir().join(format!("pogue-same-game-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        for f in ["new/a", "there/a", "there/Updates/TU 1", "there/DLC/x"] {
+            std::fs::create_dir_all(d.join(f).parent().unwrap()).unwrap();
+            std::fs::write(d.join(f), "x").unwrap();
+        }
+        assert!(same_game(&Ctx::quiet(), &d.join("new"), &d.join("there")));
+        assert!(!same(&Ctx::quiet(), &d.join("new"), &d.join("there")));
         std::fs::remove_dir_all(&d).unwrap();
     }
 }

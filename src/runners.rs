@@ -251,6 +251,7 @@ pub fn outdated() -> Result<Vec<Family>, String> {
     if wanted.is_empty() {
         return Ok(wanted);
     }
+    crate::net::signed::asked()?;
     let (list, have) = (online_list()?, Installed::load(dir()));
     Ok(wanted.into_iter().filter(|f| !f.installed() || f.parts().iter().any(|p| entry(&list, p.name).is_ok_and(|e| !have.has(e)))).collect())
 }

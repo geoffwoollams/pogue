@@ -241,7 +241,11 @@ impl Gui {
                             ui.horizontal(|ui| {
                                 match o.icons.get(k).and_then(|t| t.as_ref()) {
                                     Some(t) => { ui.add(egui::Image::new(t).fit_to_exact_size(egui::vec2(40.0, 40.0))); }
-                                    None => { ui.add_space(44.0); }
+                                    None => {
+                                        let (r, _) = ui.allocate_exact_size(egui::vec2(40.0, 40.0), egui::Sense::hover());
+                                        let logo = super::cover::Logo::of_kind(&g.kind, g.console.as_deref());
+                                        super::cover::paint(ui, ui.painter(), r, 5.0, &g.title, &g.title, logo);
+                                    }
                                 }
                                 ui.vertical(|ui| {
                                     let (want, name) = &mut o.rows[k];

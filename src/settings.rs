@@ -97,6 +97,8 @@ pub struct Settings {
     pub tile_web: bool,
     /// Tiles change without sliding (and anything else that moves, where it can).
     pub reduce_motion: bool,
+    /// What happens to a game that is given to Pogue and isn't in its folder of games.
+    pub bring_in: crate::bringin::How,
     /// The app selected when the window was last closed.
     pub last_selected: Option<String>,
     /// The window's size (points) when it was last closed.
@@ -342,6 +344,7 @@ impl Default for Settings {
             live_tiles: true,
             tile_web: true,
             reduce_motion: false,
+            bring_in: Default::default(),
             last_selected: None,
             window_size: None,
             window_pos: None,

@@ -233,6 +233,10 @@ msgstr "Kütüphaneniz açılmadan önce birkaç seçim."
 msgid "A file"
 msgstr "Dosya"
 
+#: src/transfer.rs:293
+msgid "A folder can't be put into itself."
+msgstr "Bir klasör kendi içine konulamaz."
+
 #: src/ui/network.rs:534
 msgid "A game is a program that somebody else gives you: it can do on this computer what you can."
 msgstr "Oyun, size başkasının verdiği bir programdır: bu bilgisayarda sizin yapabildiğiniz her şeyi yapabilir."
@@ -760,6 +764,10 @@ msgstr "Arcade modu başlatılamadı. İşletmeci burada Pogue'u açıp nedenini
 msgid "Arcade mode is on, and you opened Pogue as its owner."
 msgstr "Arcade modu açık ve Pogue'u işletmeci olarak açtınız."
 
+#: src/ui/details.rs:221
+msgid "Architecture"
+msgstr "Mimari"
+
 #: src/ui/windows.rs:1524
 msgid "Arguments"
 msgstr "Bağımsız değişkenler"
@@ -854,6 +862,10 @@ msgstr "Kapatılmadan önce sormak"
 #: src/ui/arcade.rs:984
 msgid "Ask each visitor for a name"
 msgstr "Her ziyaretçiye adını sor"
+
+#: src/ui/bringin.rs:230
+msgid "Ask every time"
+msgstr "Her seferinde sor"
 
 #: src/manifest.rs:206
 msgid "Ask to run as administrator"
@@ -1481,6 +1493,10 @@ msgstr "{name} bilgisayarına bağlanılıyor"
 msgid "Connect…"
 msgstr "Bağla…"
 
+#: src/ui/details.rs:164
+msgid "Console"
+msgstr "Konsol"
+
 #: src/ui/consoles.rs:733
 msgid "Console games find other computers in your network, and in most VPNs, by themselves. If one isn't found, enter its address or name here."
 msgstr "Konsol oyunları, ağınızdaki ve çoğu VPN'deki diğer bilgisayarları kendiliğinden bulur. Biri bulunamazsa adresini veya adını buraya yazın."
@@ -1541,6 +1557,10 @@ msgstr "Kumanda türü"
 msgid "Controller vibration"
 msgstr "Kumanda titreşimi"
 
+#: src/ui/details.rs:406
+msgid "Copied"
+msgstr "Kopyalandı"
+
 #: src/ui/sidebar.rs:326
 msgid "Copied {link}"
 msgstr "Kopyalandı: {link}"
@@ -1573,6 +1593,14 @@ msgstr "Kopyala"
 msgid "Copy a problem report"
 msgstr "Sorun raporunu kopyala"
 
+#: src/ui/details.rs:399
+msgid "Copy all"
+msgstr "Tümünü kopyala"
+
+#: src/ui/bringin.rs:230
+msgid "Copy it to Pogue's games folder"
+msgstr "Pogue'un oyun klasörüne kopyala"
+
 #: src/ui/activity.rs:30
 msgid "Copy output"
 msgstr "Çıktıyı kopyala"
@@ -1585,6 +1613,10 @@ msgstr "Ekranı başka bir cihaza yansıtmak"
 msgid "Copy this game, its saves and settings, and Wine into a folder of their own that runs without Pogue: for moving it to another computer"
 msgstr "Bu oyunu, kayıtlarını, ayarlarını ve Wine'ı Pogue olmadan çalışan ayrı bir klasöre kopyala: başka bir bilgisayara taşımak için"
 
+#: src/ui/bringin.rs:187
+msgid "Copy to Pogue's games folder"
+msgstr "Pogue'un oyun klasörüne kopyala"
+
 #: src/ui/dialogs.rs:600
 msgid "Copy {name} {version} to your folder of games and install it"
 msgstr "{name} {version} paketini oyun klasörünüze kopyala ve yükle"
@@ -1593,6 +1625,10 @@ msgstr "{name} {version} paketini oyun klasörünüze kopyala ve yükle"
 msgid "Copying Windows' setup disks into one folder"
 msgstr "Windows'un kurulum disketleri tek bir klasöre kopyalanıyor"
 
+#: src/ui/bringin.rs:95
+msgid "Copying games to the games folder"
+msgstr "Oyunlar oyun klasörüne kopyalanıyor"
+
 #: src/export/games.rs:370
 msgid "Copying its disc"
 msgstr "Diski kopyalanıyor"
@@ -1600,6 +1636,11 @@ msgstr "Diski kopyalanıyor"
 #: src/ui/dialogs.rs:663
 msgid "Copying the package to {folder}"
 msgstr "Paket kopyalanıyor: {folder}"
+
+#: src/ui/bringin.rs:93
+#: src/ui/bringin.rs:107
+msgid "Copying {title}"
+msgstr "Kopyalanıyor: {title}"
 
 #: src/ui/mod.rs:2182
 #: src/ui/mod.rs:2191
@@ -1751,9 +1792,83 @@ msgstr "Delete"
 msgid "Also move its updates and extra content to the Trash ({size})"
 msgstr "Güncellemelerini ve ek içeriğini de çöp kutusuna taşı ({size})"
 
+#: src/ui/details.rs:162
+msgid "Description"
+msgstr "Açıklama"
+
+#: src/ui/game_menu.rs:112
+#: src/ui/game_menu.rs:324
+#: src/ui/sidebar.rs:598
+msgid "Details…"
+msgstr "Ayrıntılar…"
+
+#: src/ui/details.rs:171
+msgid "Discs"
+msgstr "Diskler"
+
+#: src/ui/details.rs:244
+msgid "Extra content"
+msgstr "Ek içerik"
+
+#: src/ui/details.rs:220
+msgid "Family name"
+msgstr "Paket ailesi adı"
+
+#: src/ui/details.rs:183
+msgid "File"
+msgstr "Dosya"
+
+#: src/ui/details.rs:223
+msgid "Frameworks"
+msgstr "Framework'ler"
+
+#: src/ui/details.rs:259
+msgid "Known games list"
+msgstr "Bilinen oyunlar listesi"
+
+#: src/ui/details.rs:213
+msgid "Log"
+msgstr "Günlük"
+
+#: src/ui/details.rs:222
+msgid "Made for"
+msgstr "Hedef platform"
+
+#: src/ui/details.rs:173
+msgid "Made with"
+msgstr "Yapıldığı araç"
+
+#: src/ui/details.rs:153
+msgid "Original name"
+msgstr "Özgün ad"
+
+#: src/ui/details.rs:157
+msgid "Publisher"
+msgstr "Yayıncı"
+
+#: src/ui/details.rs:167
+msgid "Region"
+msgstr "Bölge"
+
+#: src/ui/details.rs:238
+msgid "Runs with"
+msgstr "Çalıştıran"
+
+#: src/ui/details.rs:236
+msgid "Times played"
+msgstr "Oynanma sayısı"
+
+#: src/ui/details.rs:168
+msgid "Title ID"
+msgstr "Oyun kimliği"
+
 #: src/ui/consoles.rs
 msgid "To play with them again, you have to install them again."
 msgstr "Onlarla yeniden oynamak için onları yeniden yüklemeniz gerekir."
+
+#: src/ui/bringin.rs:172
+msgid "To {folder}, where {free} are free"
+msgstr "Hedef: {folder}, boş yer: {free}"
 
 #: src/run_mode.rs
 msgid "{title} was started without these, which aren't where they were: {names}"
@@ -1835,6 +1950,10 @@ msgstr "Kapat"
 #: src/ui/nearby.rs:920
 msgid "Do not disturb"
 msgstr "Rahatsız etmeyin"
+
+#: src/ui/bringin.rs:207
+msgid "Do this every time"
+msgstr "Her seferinde bunu yap"
 
 #: src/ui/account.rs:546
 msgid "Do you have a code for more time?"
@@ -2559,6 +2678,10 @@ msgstr "Klasörlerinizdeki yüklenebilir oyunlar"
 msgid "Games will see {name}."
 msgstr "Oyunlar {name} adını görecek."
 
+#: src/ui/bringin.rs:227
+msgid "Games you add"
+msgstr "Eklediğiniz oyunlar"
+
 #: src/ui/account.rs:581
 msgid "Games you have open get the new language at their next start."
 msgstr "Açık oyunlarınız yeni dile bir sonraki başlatılışlarında geçer."
@@ -3160,6 +3283,10 @@ msgstr "Bu bir sembolik bağlantı: yalnızca bağlantı silinir, gösterdiği y
 msgid "It is added to your account."
 msgstr "Hesabınıza eklendi."
 
+#: src/ui/bringin.rs:129
+msgid "It is in {folder}"
+msgstr "Şu klasörde: {folder}"
+
 #: src/bundle.rs:267
 msgid "It is installed on the console, and only games on a disc or in a file can be sent"
 msgstr "Konsolda yüklü; yalnızca disk veya dosya hâlindeki oyunlar gönderilebilir"
@@ -3366,6 +3493,11 @@ msgstr "Mod yapılabilen bir klasör tutmak"
 msgid "Keep another version of this game ready beside this one"
 msgstr "Bu oyunun başka bir sürümünü bunun yanında hazır tut"
 
+#: src/ui/bringin.rs:194
+#: src/ui/bringin.rs:231
+msgid "Keep it where it is"
+msgstr "Olduğu yerde bırak"
+
 #: src/ui/windows.rs:1421
 msgid "Keep its original size when enlarged"
 msgstr "Büyütüldüğünde özgün boyutunu koru"
@@ -3401,6 +3533,10 @@ msgstr "Buradakileri tut"
 #: src/ui/dialogs.rs:813
 msgid "Keep them all as they are"
 msgstr "Hepsini olduğu gibi bırak"
+
+#: src/ui/bringin.rs:194
+msgid "Keep them where they are"
+msgstr "Oldukları yerde bırak"
 
 #: src/ui/consoles.rs:755
 #: src/ui/tutorial.rs:190
@@ -3971,9 +4107,26 @@ msgstr "Fare"
 msgid "Mouse pointer"
 msgstr "Fare imleci"
 
+#: src/ui/bringin.rs:230
+msgid "Move it to Pogue's games folder"
+msgstr "Pogue'un oyun klasörüne taşı"
+
+#: src/ui/bringin.rs:187
+msgid "Move to Pogue's games folder"
+msgstr "Pogue'un oyun klasörüne taşı"
+
+#: src/ui/bringin.rs:94
+msgid "Moving games to the games folder"
+msgstr "Oyunlar oyun klasörüne taşınıyor"
+
 #: src/ui/mod.rs:1632
 msgid "Moving {name} {slot} to a version of its own"
 msgstr "{name} {slot} kendi sürümüne taşınıyor"
+
+#: src/ui/bringin.rs:92
+#: src/ui/bringin.rs:107
+msgid "Moving {title}"
+msgstr "Taşınıyor: {title}"
 
 #: src/standard.rs:190
 msgid "Music"
@@ -5119,9 +5272,9 @@ msgstr "Pogue hâlâ çalışıyor"
 msgid "Pogue isn't on the network at the moment"
 msgstr "Pogue şu anda ağda değil"
 
-#: src/ui/folders.rs:262
-msgid "Pogue looks through these folders when it starts and while it's open. Games that can be played at once are added to the library, and the others are offered for installing. The files stay where they are."
-msgstr "Pogue, başlarken ve açık olduğu sürece bu klasörlerde oyun arar. Hemen oynanabilen oyunlar kütüphaneye eklenir, diğerlerini yüklemeniz önerilir. Dosyalar olduğu yerde kalır."
+#: src/ui/folders.rs:585
+msgid "Pogue looks through these folders when it starts and while it's open. Games that can be played at once are added to the library, Windows Store games are installed by themselves, and the others are offered for installing. The files stay where they are."
+msgstr "Pogue, başlarken ve açık olduğu sürece bu klasörlerde oyun arar. Hemen oynanabilen oyunlar kütüphaneye eklenir, Windows Store oyunları kendiliğinden yüklenir, diğerleri için yükleme seçeneği sunulur. Dosyalar olduğu yerde kalır."
 
 #: src/ui/consoles.rs:480
 msgid "Pogue makes a copy of its own and leaves yours where it is. One is enough for every game."
@@ -6403,6 +6556,10 @@ msgstr "Bir kısmı alınamıyor: {name} bilgisayarında bu dosyalar saklanmamı
 msgid "Some of your time expires on {time}"
 msgstr "Sürenizin bir kısmının son kullanım zamanı: {time}"
 
+#: src/ui/bringin.rs:116
+msgid "Some of {name} couldn't be deleted where it was: {folder}"
+msgstr "{name} dosyalarının bir kısmı eski yerinden silinemedi: {folder}"
+
 #: src/ui/network.rs:288
 msgid "Some saves here are newer than those coming."
 msgstr "Buradaki bazı kayıtlar gelenlerden daha yeni."
@@ -6844,6 +7001,10 @@ msgstr "Kontrol uygulaması"
 msgid "The controller's, if it has any"
 msgstr "Varsa kumandanınkiler"
 
+#: src/transfer.rs:255
+msgid "The copy of {name} isn't the same as the original, so nothing was changed."
+msgstr "{name} kopyası aslıyla aynı değil, bu yüzden hiçbir şey değiştirilmedi."
+
 #: src/ui/arcade.rs:180
 msgid "The desk changed your name to {name}."
 msgstr "Kasadan adınız {name} olarak değiştirildi."
@@ -6891,6 +7052,10 @@ msgstr "Klasör olduğu yerde kullanılır, prefix'e yalnızca bağlanır, hiç 
 #: src/ui/folders.rs:337
 msgid "The folder it's in isn't there at the moment. Connect its disk or network share to play it."
 msgstr "Bulunduğu klasöre şu anda ulaşılamıyor. Oynamak için diskini veya ağ paylaşımını bağlayın."
+
+#: src/ui/bringin.rs:167
+msgid "The folder {folder}, {size}"
+msgstr "{folder} klasörü, {size}"
 
 #: src/standard.rs:80
 msgid "The four buttons"
@@ -6964,6 +7129,10 @@ msgstr "Yeniden oyunun kendi simgesi"
 #: src/ui/windows.rs:1368
 msgid "The game's own joystick support still sees the controller as a joystick."
 msgstr "Oyunun kendi joystick desteği kumandayı yine joystick olarak görür."
+
+#: src/ui/bringin.rs:139
+msgid "The games are in the games folder"
+msgstr "Oyunlar oyun klasöründe"
 
 #: src/ui/windows.rs:1234
 msgid "The host's name or IP address, and its port if it isn't 213 (host:port)"
@@ -7127,10 +7296,6 @@ msgstr "Kurulduğu paket klasörü artık yok ({folder}). Şimdi bulunduğu yerd
 msgid "The package folder it was set up from is gone. Set it up again from where it is now, or remove it."
 msgstr "Kurulduğu paket klasörü artık yok. Şimdi bulunduğu yerden yeniden kurun ya da kaldırın."
 
-#: src/ui/dialogs.rs:512
-msgid "The package is unpacked once into wine-pogue's packages folder; the file itself isn't changed."
-msgstr "Paket, wine-pogue'un paketler klasörüne bir kez açılır; dosyanın kendisi değiştirilmez."
-
 #: src/standard.rs:84
 msgid "The picture fills the screen, whatever its shape."
 msgstr "Görüntü, oranı ne olursa olsun ekranı doldurur."
@@ -7244,6 +7409,15 @@ msgstr "{name} bilgisayarında bu bilgisayarın kullanabileceği bir şey yok."
 msgid "There isn't enough room for it."
 msgstr "Onun için yeterli yer yok."
 
+#: src/ui/folders.rs:279
+msgid "There isn't room to install {title}: it takes about {size}, and {free} are free."
+msgstr "{title} oyununu yüklemek için yeterli yer yok: yaklaşık {size} yer kaplıyor, boş yer ise {free}."
+
+#: src/transfer.rs:310
+#: src/ui/bringin.rs:200
+msgid "There isn't room: it takes about {size}, and {free} are free."
+msgstr "Yeterli yer yok: yaklaşık {size} yer kaplıyor, boş yer ise {free}."
+
 #: src/ui/family.rs:605
 msgid "There isn't room: unpacked, it takes about {size}, and {free} are free."
 msgstr "Yeterli yer yok: paketi açılınca yaklaşık {size} yer kaplıyor, boş yer ise {free}."
@@ -7297,9 +7471,9 @@ msgstr "Bu konsollar bilgisayarı çok zorlar, hem de her oyuncu için yeniden: 
 msgid "These games, their pictures and settings, to Pogue on another computer on this network"
 msgstr "Bu oyunlar, resimleri ve ayarlarıyla, bu ağdaki başka bir bilgisayardaki Pogue'a"
 
-#: src/ui/folders.rs:208
-msgid "These have to be installed before they can be played. The files stay where they are."
-msgstr "Bunların oynanabilmesi için önce yüklenmesi gerekir. Dosyalar olduğu yerde kalır."
+#: src/ui/folders.rs:486
+msgid "These have to be installed before they can be played. Pogue installs Windows Store games by itself; the others wait for you. The files stay where they are."
+msgstr "Bunların oynanabilmesi için önce yüklenmesi gerekir. Windows Store oyunlarını Pogue kendiliğinden yükler; diğerleri sizi bekler. Dosyalar olduğu yerde kalır."
 
 #: src/standard.rs:51
 msgid "They are looked for over Bluetooth: press 1 and 2 on them once the game has started."
@@ -8149,6 +8323,10 @@ msgstr "Kumandanın sol çubuğunun oyunda ne işe yaradığı"
 msgid "What a controller's right stick is to the game"
 msgstr "Kumandanın sağ çubuğunun oyunda ne işe yaradığı"
 
+#: src/ui/bringin.rs:196
+msgid "What can't be deleted where it is can't be moved."
+msgstr "Olduğu yerden silinemeyen bir şey taşınamaz."
+
 #: src/ui/dialogs.rs:840
 msgid "What each app's manifest says it opens. The app starts with the file or link, as it does on Windows."
 msgstr "Her uygulamanın manifest'ine göre açtıkları. Uygulama, Windows'ta olduğu gibi dosya veya bağlantıyla başlar."
@@ -8184,6 +8362,10 @@ msgstr "Ne oldu? (isteğe bağlı)"
 #: src/ps3.rs:33
 msgid "What happens the first time something is drawn: it appears a moment late, or the game stops for a moment."
 msgstr "Bir şey ilk kez çizildiğinde ne olacağı: biraz geç görünür ya da oyun bir an durur."
+
+#: src/ui/bringin.rs:228
+msgid "What happens to a game you open or drop on Pogue that isn't in its games folder yet."
+msgstr "Açtığınız veya Pogue'un üzerine bıraktığınız, henüz Pogue'un oyun klasöründe olmayan bir oyuna ne yapılacağı."
 
 #: src/ui/nearby.rs:513
 msgid "What it runs on is downloaded too: {size}."
@@ -10740,6 +10922,10 @@ msgstr "{name} kurulu değil"
 msgid "{name} is not set up in {folder}"
 msgstr "{name}, {folder} içinde kurulu değil"
 
+#: src/ui/bringin.rs:109
+msgid "{name} is running. Close it first."
+msgstr "{name} çalışıyor. Önce onu kapatın."
+
 #: src/install.rs:458
 msgid "{name} is set up"
 msgstr "{name} kuruldu"
@@ -10747,6 +10933,10 @@ msgstr "{name} kuruldu"
 #: src/disc/fat.rs:347
 msgid "{name} isn't a DOS file name (8.3)"
 msgstr "{name} bir DOS dosya adı (8.3) değil"
+
+#: src/transfer.rs:238
+msgid "{name} isn't a file or a folder."
+msgstr "{name} bir dosya ya da klasör değil."
 
 #: src/downloads.rs:132
 msgid "{name} isn't at the owner's desk"
@@ -10888,6 +11078,12 @@ msgid "{n} file didn't arrive right"
 msgid_plural "{n} files didn't arrive right"
 msgstr[0] "{n} dosya hatalı geldi"
 msgstr[1] "{n} dosya hatalı geldi"
+
+#: src/ui/bringin.rs:168
+msgid "{n} file in {folder}, {size}"
+msgid_plural "{n} files in {folder}, {size}"
+msgstr[0] "{folder} klasöründe {n} dosya, {size}"
+msgstr[1] "{folder} klasöründe {n} dosya, {size}"
 
 #: src/ui/mod.rs:2427
 msgid "{n} found"
@@ -11058,6 +11254,10 @@ msgstr "{runner} {tag} yüklendi"
 #: src/ui/dialogs.rs:797
 msgid "{scheme}// links"
 msgstr "{scheme}// bağlantıları"
+
+#: src/ui/bringin.rs:178
+msgid "{size} in all"
+msgstr "Toplam {size}"
 
 #: src/export/games.rs:55
 #: src/export.rs:162
@@ -11767,6 +11967,12 @@ msgstr "Tamamlanmadı"
 msgid "Where it is downloaded from can't be reached. Is this computer connected to the internet?"
 msgstr "İndirme kaynağına ulaşılamıyor. Bu bilgisayar internete bağlı mı?"
 
+#: src/ui/bringin.rs:162
+msgid "Where should this game go?"
+msgid_plural "Where should these games go?"
+msgstr[0] "Bu oyun nereye konsun?"
+msgstr[1] "Bu oyunlar nereye konsun?"
+
 msgid "Pogue unpacks each into a folder beside it, and adds the games, updates and extra content it finds there. The files themselves stay."
 msgstr "Pogue her birini yanındaki bir klasöre açar ve orada bulduğu oyunları, güncellemeleri ve ek içeriği ekler. Dosyaların kendisi kalır."
 
@@ -11789,3 +11995,7 @@ msgstr "Pogue yamaları"
 #: src/ui/consoles.rs:323
 msgid "Xenia community patches"
 msgstr "Xenia topluluk yamaları"
+
+#: src/ui/dialogs.rs
+msgid "The package is unpacked once into your games folder, under \"Windows Store\"; the file itself isn't changed."
+msgstr "Paket, oyun klasörünüzde “Windows Store” altına bir kez açılır; dosyanın kendisi değiştirilmez."

@@ -596,15 +596,6 @@ pub fn icon_png(f: &mut (impl std::io::Read + std::io::Seek)) -> Option<Vec<u8>>
     group_icon_png(f, None)
 }
 
-/// Wine's own icon (user32's IDI_WINLOGO, the glass), from a Wine's user32.dll, as a PNG file: what a program with
-/// no icon of its own (a Windows 3.x one) shows.
-pub fn save_wine_icon(user32: &Path, dest: &Path) -> bool {
-    const IDI_WINLOGO: u32 = 32517;
-    let Ok(mut f) = std::fs::File::open(user32) else { return false };
-    let Some(png) = group_icon_png(&mut f, Some(IDI_WINLOGO)) else { return false };
-    crate::util::write_atomic(dest, &png).is_ok()
-}
-
 /// A small icon (a Windows 3.x one is 32 pixels) made bigger, its pixels kept square and sharp rather than blurred
 /// when the library shows it large.
 pub fn sharp(png: Vec<u8>) -> Vec<u8> {

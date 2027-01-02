@@ -700,7 +700,7 @@ pub fn run(c: Console, key: &str, id: &str, k: &Known, o: &Options, more: &[OsSt
         if let Some(name) = name_set(c, i + 1) {
             cmd.args(["--set", &name]);
         }
-        for (name, value) in overlay_env(&k) {
+        for (name, value) in overlay_env(c, id, &k) {
             match name {
                 "POGUE_OVERLAY_GAMERTAG" if i > 0 => cmd.env(name, t!("Player {n}", n = i + 1)),
                 "POGUE_OVERLAY_GAMERPIC" if i > 0 => &mut cmd,

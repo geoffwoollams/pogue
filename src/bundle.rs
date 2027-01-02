@@ -1988,7 +1988,7 @@ pub(crate) fn import_from(ctx: &Ctx, rt: &Runtime, m: &Manifest, src: &mut dyn S
             }
         }
         if !pictures && g.os.is_none() {
-            let _ = wingames::save_icon(rt, &g.exe, &g.icon());
+            let _ = wingames::save_icon(&g.exe, &g.icon());
         }
         g.save()?;
         if launcher {

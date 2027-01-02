@@ -233,6 +233,10 @@ msgstr "He kōwhiringa torutoru i mua i te huakanga o tō puna."
 msgid "A file"
 msgstr "He kōnae"
 
+#: src/transfer.rs:293
+msgid "A folder can't be put into itself."
+msgstr "Kāore e taea te whakatakoto i tētahi kōpaki ki roto i a ia anō."
+
 #: src/ui/network.rs:534
 msgid "A game is a program that somebody else gives you: it can do on this computer what you can."
 msgstr "He hōtaka te kēmu, he mea homai e tētahi atu ki a koe: ko ngā mea ka taea e koe i tēnei rorohiko, ka taea hoki e te kēmu."
@@ -760,6 +764,10 @@ msgstr "Kāore i taea te tīmata i te aratau ārakeiti. Ka taea e te rangatira t
 msgid "Arcade mode is on, and you opened Pogue as its owner."
 msgstr "Kei te kā te aratau ārakeiti, ā, kua huakina e koe a Pogue hei rangatira."
 
+#: src/ui/details.rs:221
+msgid "Architecture"
+msgstr "Hoahoanga pūtukatuka"
+
 #: src/ui/windows.rs:1524
 msgid "Arguments"
 msgstr "Tohenga"
@@ -854,6 +862,10 @@ msgstr "Te pātai i mua i tōna katinga"
 #: src/ui/arcade.rs:984
 msgid "Ask each visitor for a name"
 msgstr "Tonoa he ingoa i ia manuhiri"
+
+#: src/ui/bringin.rs:230
+msgid "Ask every time"
+msgstr "Pātai i ngā wā katoa"
 
 #: src/manifest.rs:206
 msgid "Ask to run as administrator"
@@ -1481,6 +1493,10 @@ msgstr "E hono ana ki a {name}"
 msgid "Connect…"
 msgstr "Hono…"
 
+#: src/ui/details.rs:164
+msgid "Console"
+msgstr "Pūrere kēmu"
+
 #: src/ui/consoles.rs:733
 msgid "Console games find other computers in your network, and in most VPNs, by themselves. If one isn't found, enter its address or name here."
 msgstr "Ka kitea aunoatia e ngā kēmu pūrere kēmu ētahi atu rorohiko i tō whatunga, i te nuinga hoki o ngā VPN. Ki te kore tētahi e kitea, tāurua tōna wāhitau, tōna ingoa rānei ki konei."
@@ -1541,6 +1557,10 @@ msgstr "Momo pūmana kēmu"
 msgid "Controller vibration"
 msgstr "Te wiri o te pūmana kēmu"
 
+#: src/ui/details.rs:406
+msgid "Copied"
+msgstr "Kua tāruatia"
+
 #: src/ui/sidebar.rs:326
 msgid "Copied {link}"
 msgstr "Kua tāruatia te hononga {link}"
@@ -1573,6 +1593,14 @@ msgstr "Tārua"
 msgid "Copy a problem report"
 msgstr "Tāruatia he pūrongo raruraru"
 
+#: src/ui/details.rs:399
+msgid "Copy all"
+msgstr "Tāruatia katoatia"
+
+#: src/ui/bringin.rs:230
+msgid "Copy it to Pogue's games folder"
+msgstr "Tāruatia ki te kōpaki kēmu o Pogue"
+
 #: src/ui/activity.rs:30
 msgid "Copy output"
 msgstr "Tāruatia te huaputa"
@@ -1585,6 +1613,10 @@ msgstr "Te tārua i te mata ki tētahi atu pūrere"
 msgid "Copy this game, its saves and settings, and Wine into a folder of their own that runs without Pogue: for moving it to another computer"
 msgstr "Tāruatia tēnei kēmu, ōna tiakinga me ōna tautuhinga, me Wine ki tō rātou ake kōpaki ka whakahaere me te kore a Pogue: hei neke ki tētahi atu rorohiko"
 
+#: src/ui/bringin.rs:187
+msgid "Copy to Pogue's games folder"
+msgstr "Tāruatia ki te kōpaki kēmu o Pogue"
+
 #: src/ui/dialogs.rs:600
 msgid "Copy {name} {version} to your folder of games and install it"
 msgstr "Tāruatia a {name} {version} ki tō kōpaki kēmu, ka tāuta ai"
@@ -1593,6 +1625,10 @@ msgstr "Tāruatia a {name} {version} ki tō kōpaki kēmu, ka tāuta ai"
 msgid "Copying Windows' setup disks into one folder"
 msgstr "E tārua ana i ngā kōpae tāuta o Windows ki te kōpaki kotahi"
 
+#: src/ui/bringin.rs:95
+msgid "Copying games to the games folder"
+msgstr "E tārua ana i ngā kēmu ki te kōpaki kēmu"
+
 #: src/export/games.rs:370
 msgid "Copying its disc"
 msgstr "E tārua ana i tōna kōpae"
@@ -1600,6 +1636,11 @@ msgstr "E tārua ana i tōna kōpae"
 #: src/ui/dialogs.rs:663
 msgid "Copying the package to {folder}"
 msgstr "E tārua ana i te mōkihi ki te kōpaki {folder}"
+
+#: src/ui/bringin.rs:93
+#: src/ui/bringin.rs:107
+msgid "Copying {title}"
+msgstr "E tārua ana i a {title}"
 
 #: src/ui/mod.rs:2182
 #: src/ui/mod.rs:2191
@@ -1751,9 +1792,83 @@ msgstr "Delete"
 msgid "Also move its updates and extra content to the Trash ({size})"
 msgstr "Nekehia hoki ōna whakahoutanga me ōna ihirangi tāpiri ki te Ipupara ({size})"
 
+#: src/ui/details.rs:162
+msgid "Description"
+msgstr "Whakaahuatanga"
+
+#: src/ui/game_menu.rs:112
+#: src/ui/game_menu.rs:324
+#: src/ui/sidebar.rs:598
+msgid "Details…"
+msgstr "Taipitopito…"
+
+#: src/ui/details.rs:171
+msgid "Discs"
+msgstr "Kōpae"
+
+#: src/ui/details.rs:244
+msgid "Extra content"
+msgstr "Ihirangi tāpiri"
+
+#: src/ui/details.rs:220
+msgid "Family name"
+msgstr "Ingoa whānau mōkihi"
+
+#: src/ui/details.rs:183
+msgid "File"
+msgstr "Kōnae"
+
+#: src/ui/details.rs:223
+msgid "Frameworks"
+msgstr "Mōkihi anga"
+
+#: src/ui/details.rs:259
+msgid "Known games list"
+msgstr "Rārangi kēmu e mōhiotia ana"
+
+#: src/ui/details.rs:213
+msgid "Log"
+msgstr "Rangitaki"
+
+#: src/ui/details.rs:222
+msgid "Made for"
+msgstr "I hangaia mō"
+
+#: src/ui/details.rs:173
+msgid "Made with"
+msgstr "I hangaia ki"
+
+#: src/ui/details.rs:153
+msgid "Original name"
+msgstr "Ingoa taketake"
+
+#: src/ui/details.rs:157
+msgid "Publisher"
+msgstr "Kaiwhakaputa"
+
+#: src/ui/details.rs:167
+msgid "Region"
+msgstr "Rohe"
+
+#: src/ui/details.rs:238
+msgid "Runs with"
+msgstr "Ka whakahaerehia e"
+
+#: src/ui/details.rs:236
+msgid "Times played"
+msgstr "Te maha o ngā wā i tākarohia"
+
+#: src/ui/details.rs:168
+msgid "Title ID"
+msgstr "ID kēmu"
+
 #: src/ui/consoles.rs
 msgid "To play with them again, you have to install them again."
 msgstr "Kia whakamahia anō ai ērā i te kēmu, me tāuta anō e koe."
+
+#: src/ui/bringin.rs:172
+msgid "To {folder}, where {free} are free"
+msgstr "Ki te kōpaki {folder}, e {free} te wāhi wātea i reira"
 
 #: src/run_mode.rs
 msgid "{title} was started without these, which aren't where they were: {names}"
@@ -1835,6 +1950,10 @@ msgstr "Waiho"
 #: src/ui/nearby.rs:920
 msgid "Do not disturb"
 msgstr "Kaua e whakararu"
+
+#: src/ui/bringin.rs:207
+msgid "Do this every time"
+msgstr "Mahia tēnei i ngā wā katoa"
 
 #: src/ui/account.rs:546
 msgid "Do you have a code for more time?"
@@ -2559,6 +2678,10 @@ msgstr "Ngā kēmu hei tāuta mai i ō kōpaki"
 msgid "Games will see {name}."
 msgstr "Ko {name} te ingoa ka kitea e ngā kēmu."
 
+#: src/ui/bringin.rs:227
+msgid "Games you add"
+msgstr "Ngā kēmu ka tāpirihia e koe"
+
 #: src/ui/account.rs:581
 msgid "Games you have open get the new language at their next start."
 msgstr "Ka whiwhi ngā kēmu e tuwhera ana i te reo hou i tō rātou tīmatanga e whai ake nei."
@@ -3160,6 +3283,10 @@ msgstr "He hononga tohu (symlink) tēnei: ko te hononga anake ka mukua, kāore e
 msgid "It is added to your account."
 msgstr "Kua tāpirihia ki tō pūkete."
 
+#: src/ui/bringin.rs:129
+msgid "It is in {folder}"
+msgstr "Kei te kōpaki {folder} te kēmu"
+
 #: src/bundle.rs:267
 msgid "It is installed on the console, and only games on a disc or in a file can be sent"
 msgstr "Kua tāutahia ki te pūrere kēmu, ā, ko ngā kēmu kei tētahi kōpae, kei tētahi kōnae rānei anake ka taea te tuku"
@@ -3366,6 +3493,11 @@ msgstr "Te pupuri i tētahi kōpaki ka taea te whakarerekē (mod)"
 msgid "Keep another version of this game ready beside this one"
 msgstr "Puritia tētahi atu putanga o tēnei kēmu kia rite, ki te taha o tēnei"
 
+#: src/ui/bringin.rs:194
+#: src/ui/bringin.rs:231
+msgid "Keep it where it is"
+msgstr "Waiho ki tōna wāhi o nāianei"
+
 #: src/ui/windows.rs:1421
 msgid "Keep its original size when enlarged"
 msgstr "Puritia tōna rahi taketake ina whakarahia"
@@ -3401,6 +3533,10 @@ msgstr "Puritia ngā mea kei konei"
 #: src/ui/dialogs.rs:813
 msgid "Keep them all as they are"
 msgstr "Waiho katoa kia pērā tonu"
+
+#: src/ui/bringin.rs:194
+msgid "Keep them where they are"
+msgstr "Waiho ki ōna wāhi o nāianei"
 
 #: src/ui/consoles.rs:755
 #: src/ui/tutorial.rs:190
@@ -3971,9 +4107,26 @@ msgstr "Kiore"
 msgid "Mouse pointer"
 msgstr "Atatohu kiore"
 
+#: src/ui/bringin.rs:230
+msgid "Move it to Pogue's games folder"
+msgstr "Nekehia ki te kōpaki kēmu o Pogue"
+
+#: src/ui/bringin.rs:187
+msgid "Move to Pogue's games folder"
+msgstr "Nekehia ki te kōpaki kēmu o Pogue"
+
+#: src/ui/bringin.rs:94
+msgid "Moving games to the games folder"
+msgstr "E neke ana i ngā kēmu ki te kōpaki kēmu"
+
 #: src/ui/mod.rs:1632
 msgid "Moving {name} {slot} to a version of its own"
 msgstr "E neke ana i a {name} {slot} ki tōna ake putanga"
+
+#: src/ui/bringin.rs:92
+#: src/ui/bringin.rs:107
+msgid "Moving {title}"
+msgstr "E neke ana i a {title}"
 
 #: src/standard.rs:190
 msgid "Music"
@@ -5119,9 +5272,9 @@ msgstr "Kei te whakahaere tonu a Pogue"
 msgid "Pogue isn't on the network at the moment"
 msgstr "Kāore a Pogue i te whatunga i tēnei wā"
 
-#: src/ui/folders.rs:262
-msgid "Pogue looks through these folders when it starts and while it's open. Games that can be played at once are added to the library, and the others are offered for installing. The files stay where they are."
-msgstr "Ka rapu kēmu a Pogue i ēnei kōpaki ina tīmata ia, i te wā hoki e tuwhera ana ia. Ka tāpirihia ki te puna ngā kēmu ka taea te tākaro i taua wā tonu, ā, ka whakaaturia ērā atu kia tāutahia e koe. Ka noho tonu ngā kōnae ki tō rātou wāhi."
+#: src/ui/folders.rs:585
+msgid "Pogue looks through these folders when it starts and while it's open. Games that can be played at once are added to the library, Windows Store games are installed by themselves, and the others are offered for installing. The files stay where they are."
+msgstr "Ka rapu kēmu a Pogue i ēnei kōpaki ina tīmata ia, i te wā hoki e tuwhera ana ia. Ka tāpirihia ki te puna ngā kēmu ka taea te tākaro i taua wā tonu, ka tāutahia aunoatia ngā kēmu Windows Store, ā, ka whakaaturia ērā atu kia tāutahia e koe. Ka noho tonu ngā kōnae ki tō rātou wāhi."
 
 #: src/ui/consoles.rs:480
 msgid "Pogue makes a copy of its own and leaves yours where it is. One is enough for every game."
@@ -6403,6 +6556,10 @@ msgstr "Kāore e taea ētahi te tuku mai: kāore aua kōnae i puritia e {name}, 
 msgid "Some of your time expires on {time}"
 msgstr "Ka mōnehu tētahi wāhi o tō wā ā te {time}"
 
+#: src/ui/bringin.rs:116
+msgid "Some of {name} couldn't be deleted where it was: {folder}"
+msgstr "Kāore i taea te muku i ētahi wāhanga o {name} i tōna wāhi tawhito: te kōpaki {folder}"
+
 #: src/ui/network.rs:288
 msgid "Some saves here are newer than those coming."
 msgstr "He hou ake ētahi tiakinga kei konei i ērā e tae mai ana."
@@ -6844,6 +7001,10 @@ msgstr "Te taupānga whakahaere"
 msgid "The controller's, if it has any"
 msgstr "Ērā o te pūmana kēmu, mēnā he paerongo ōna"
 
+#: src/transfer.rs:255
+msgid "The copy of {name} isn't the same as the original, so nothing was changed."
+msgstr "Kāore i te rite te tārua o {name} ki te mea taketake, nō reira kāore he mea i hurihia."
+
 #: src/ui/arcade.rs:180
 msgid "The desk changed your name to {name}."
 msgstr "Nā ngā kaimahi tō ingoa i whakarerekē: ko {name} ināianei."
@@ -6891,6 +7052,10 @@ msgstr "Ka whakamahia te kōpaki ki tōna wāhi, ka honoa noa ki te kuhimua, kā
 #: src/ui/folders.rs:337
 msgid "The folder it's in isn't there at the moment. Connect its disk or network share to play it."
 msgstr "Kāore te kōpaki o te kēmu i reira i tēnei wā. Honoa mai tōna kōpae mārō, tōna wāhi tiri whatunga rānei, kia taea ai te tākaro."
+
+#: src/ui/bringin.rs:167
+msgid "The folder {folder}, {size}"
+msgstr "Te kōpaki {folder}, {size}"
 
 #: src/standard.rs:80
 msgid "The four buttons"
@@ -6964,6 +7129,10 @@ msgstr "Te ata ake o te kēmu anō"
 #: src/ui/windows.rs:1368
 msgid "The game's own joystick support still sees the controller as a joystick."
 msgstr "Ka kite tonu te tautoko kakautohu ake o te kēmu i te pūmana kēmu hei kakautohu."
+
+#: src/ui/bringin.rs:139
+msgid "The games are in the games folder"
+msgstr "Kei te kōpaki kēmu ngā kēmu"
 
 #: src/ui/windows.rs:1234
 msgid "The host's name or IP address, and its port if it isn't 213 (host:port)"
@@ -7127,10 +7296,6 @@ msgstr "Kua ngaro te kōpaki mōkihi i whakaritea ai ({folder}). Whakaritea anō
 msgid "The package folder it was set up from is gone. Set it up again from where it is now, or remove it."
 msgstr "Kua ngaro te kōpaki mōkihi i whakaritea ai. Whakaritea anō mai i tōna wāhi ināianei, tangohia rānei."
 
-#: src/ui/dialogs.rs:512
-msgid "The package is unpacked once into wine-pogue's packages folder; the file itself isn't changed."
-msgstr "Ka wetekina te mōkihi kia kotahi ki te kōpaki mōkihi o wine-pogue; kāore te kōnae tonu e hurihia."
-
 #: src/standard.rs:84
 msgid "The picture fills the screen, whatever its shape."
 msgstr "Ka kapi te mata i te whakaahua, ahakoa tōna āhuahanga."
@@ -7244,6 +7409,15 @@ msgstr "Kāore he mea i a {name} ka taea e tēnei rorohiko te whakamahi."
 msgid "There isn't enough room for it."
 msgstr "Kāore i te rawaka te wāhi wātea mōna."
 
+#: src/ui/folders.rs:279
+msgid "There isn't room to install {title}: it takes about {size}, and {free} are free."
+msgstr "Kāore i te rawaka te wāhi hei tāuta i {title}: ka eke pea ki te {size}, ā, e {free} te wāhi wātea."
+
+#: src/transfer.rs:310
+#: src/ui/bringin.rs:200
+msgid "There isn't room: it takes about {size}, and {free} are free."
+msgstr "Kāore i te rawaka te wāhi: ka eke pea ki te {size}, ā, e {free} te wāhi wātea."
+
 #: src/ui/family.rs:605
 msgid "There isn't room: unpacked, it takes about {size}, and {free} are free."
 msgstr "Kāore i te rawaka te wāhi: ina wetekina, ka eke pea ki te {size}, ā, e {free} te wāhi wātea."
@@ -7297,9 +7471,9 @@ msgstr "He nui te mahi a te rorohiko mō ēnei pūrere kēmu, ā, ka tāpirihia 
 msgid "These games, their pictures and settings, to Pogue on another computer on this network"
 msgstr "Ēnei kēmu, ō rātou whakaahua me ō rātou tautuhinga, ki a Pogue i tētahi atu rorohiko i tēnei whatunga"
 
-#: src/ui/folders.rs:208
-msgid "These have to be installed before they can be played. The files stay where they are."
-msgstr "Me tāuta ēnei i mua i te tākaro. Ka noho tonu ngā kōnae ki tō rātou wāhi."
+#: src/ui/folders.rs:486
+msgid "These have to be installed before they can be played. Pogue installs Windows Store games by itself; the others wait for you. The files stay where they are."
+msgstr "Me tāuta ēnei i mua i te tākaro. Ka tāuta aunoa a Pogue i ngā kēmu Windows Store; ko ērā atu e tatari ana ki a koe. Ka noho tonu ngā kōnae ki tō rātou wāhi."
 
 #: src/standard.rs:51
 msgid "They are looked for over Bluetooth: press 1 and 2 on them once the game has started."
@@ -8149,6 +8323,10 @@ msgstr "Te mahi a te kakautohu mauī o te pūmana kēmu i te kēmu"
 msgid "What a controller's right stick is to the game"
 msgstr "Te mahi a te kakautohu matau o te pūmana kēmu i te kēmu"
 
+#: src/ui/bringin.rs:196
+msgid "What can't be deleted where it is can't be moved."
+msgstr "Ki te kore e taea te muku i tētahi mea i tōna wāhi, kāore e taea te neke."
+
 #: src/ui/dialogs.rs:840
 msgid "What each app's manifest says it opens. The app starts with the file or link, as it does on Windows."
 msgstr "Ngā mea e kīia ana e te whakaaturanga o ia taupānga ka huakina e ia. Ka tīmata te taupānga me te kōnae, te hononga rānei, pērā i a Windows."
@@ -8184,6 +8362,10 @@ msgstr "I aha? (kāore i te herea)"
 #: src/ps3.rs:33
 msgid "What happens the first time something is drawn: it appears a moment late, or the game stops for a moment."
 msgstr "Te mea ka pā i te wā tuatahi e tuhia ai tētahi mea: ka āhua tōmuri tana puta mai, ka tū rānei te kēmu mō te wā poto."
+
+#: src/ui/bringin.rs:228
+msgid "What happens to a game you open or drop on Pogue that isn't in its games folder yet."
+msgstr "Ka ahatia tētahi kēmu kāore anō kia tae ki te kōpaki kēmu o Pogue, ina huakina, ina whakatakaina rānei e koe ki runga i a Pogue."
 
 #: src/ui/nearby.rs:513
 msgid "What it runs on is downloaded too: {size}."
@@ -10740,6 +10922,10 @@ msgstr "kāore anō kia whakaritea a {name}"
 msgid "{name} is not set up in {folder}"
 msgstr "kāore anō kia whakaritea a {name} i te kōpaki {folder}"
 
+#: src/ui/bringin.rs:109
+msgid "{name} is running. Close it first."
+msgstr "Kei te haere a {name}. Katia i te tuatahi."
+
 #: src/install.rs:458
 msgid "{name} is set up"
 msgstr "kua whakaritea a {name}"
@@ -10747,6 +10933,10 @@ msgstr "kua whakaritea a {name}"
 #: src/disc/fat.rs:347
 msgid "{name} isn't a DOS file name (8.3)"
 msgstr "ehara a {name} i te ingoa kōnae DOS (8.3)"
+
+#: src/transfer.rs:238
+msgid "{name} isn't a file or a folder."
+msgstr "Ehara a {name} i te kōnae, i te kōpaki rānei."
 
 #: src/downloads.rs:132
 msgid "{name} isn't at the owner's desk"
@@ -10888,6 +11078,12 @@ msgid "{n} file didn't arrive right"
 msgid_plural "{n} files didn't arrive right"
 msgstr[0] "Kāore te kōnae ({n}) i tae tika mai"
 msgstr[1] "Kāore ngā kōnae e {n} i tae tika mai"
+
+#: src/ui/bringin.rs:168
+msgid "{n} file in {folder}, {size}"
+msgid_plural "{n} files in {folder}, {size}"
+msgstr[0] "{n} kōnae i te kōpaki {folder}, {size}"
+msgstr[1] "{n} kōnae i te kōpaki {folder}, {size}"
 
 #: src/ui/mod.rs:2427
 msgid "{n} found"
@@ -11058,6 +11254,10 @@ msgstr "kua tāutahia a {runner} {tag}"
 #: src/ui/dialogs.rs:797
 msgid "{scheme}// links"
 msgstr "ngā hononga {scheme}//"
+
+#: src/ui/bringin.rs:178
+msgid "{size} in all"
+msgstr "Te katoa: {size}"
 
 #: src/export/games.rs:55
 #: src/export.rs:162
@@ -11767,6 +11967,12 @@ msgstr "Kāore i oti katoa"
 msgid "Where it is downloaded from can't be reached. Is this computer connected to the internet?"
 msgstr "Kāore i taea te toro atu ki te puna tikiake. Kua honoa tēnei rorohiko ki te ipurangi?"
 
+#: src/ui/bringin.rs:162
+msgid "Where should this game go?"
+msgid_plural "Where should these games go?"
+msgstr[0] "Me haere tēnei kēmu ki hea?"
+msgstr[1] "Me haere ēnei kēmu ki hea?"
+
 msgid "Pogue unpacks each into a folder beside it, and adds the games, updates and extra content it finds there. The files themselves stay."
 msgstr "Ka wetekina e Pogue ia kōnae ki tētahi kōpaki i tōna taha, ka tāpirihia ngā kēmu, ngā whakahoutanga me ngā ihirangi tāpiri ka kitea i reira. Kāore ngā kōnae tonu e mukua."
 
@@ -11789,3 +11995,7 @@ msgstr "Ngā whakarerekētanga a Pogue"
 #: src/ui/consoles.rs:323
 msgid "Xenia community patches"
 msgstr "Ngā whakarerekētanga a te hapori Xenia"
+
+#: src/ui/dialogs.rs
+msgid "The package is unpacked once into your games folder, under \"Windows Store\"; the file itself isn't changed."
+msgstr "Kotahi noa te wā ka wetekina te mōkihi ki tō kōpaki kēmu, ki raro i \"Windows Store\"; kāore te kōnae tonu e whakarerekētia."

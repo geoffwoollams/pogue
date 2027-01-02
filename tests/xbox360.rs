@@ -813,7 +813,7 @@ fn dropped_archives_are_sorted() {
     let said = text(&run(&mut h.pogue(&["--test-archives", &all_in, &more])));
     assert!(said.contains("Dry is in your library") && said.contains("deleted or moved: all.zip, more.zip"), "{said}");
     let mut now = before.clone();
-    now.extend(["Dry/Dry.iso", "Updates/Dry/Dry/TU_1.00000000000G8", "DLC/Dry/Dry/dlc/0123456789ABCDEF0123456789ABCDEF0123456789",
+    now.extend(["Dry/Dry.iso", "Dry/Updates/Dry/TU_1.00000000000G8", "Dry/DLC/Dry/dlc/0123456789ABCDEF0123456789ABCDEF0123456789",
                 "DLC/Its Game/4D530001/00000002/0123456789ABCDEF0123456789ABCDEF0123456780"].map(String::from));
     now.sort();
     assert_eq!(all(), now, "{said}");

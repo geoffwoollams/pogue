@@ -518,6 +518,7 @@ pub fn outdated() -> Result<bool, String> {
     if incomplete() && offline_list().is_some() {
         return Ok(true);
     }
+    crate::net::signed::asked()?;
     let (have, list) = (Installed::load(dir()), online_list()?);
     Ok(needed_now().iter().any(|n| entry(&list, n).is_ok_and(|e| !have.has(e))))
 }
@@ -1644,7 +1645,11 @@ pub fn run(g: &Game, up: Option<&dyn Fn()>) -> play::Outcome {
     let (log, file) = play::new_log(&controllers::key(&g.id));
     let mut cmd = command();
     cmd.arg("launch").arg(g.native_id()).stdin(Stdio::null()).process_group(0);
-    cmd.envs(crate::consoles::overlay_env_of(g.icon.clone()));
+    cmd.envs(crate::consoles::overlay_env_of(crate::covericon::or_own(g.icon.as_deref(), &g.id, &g.title)));
+    // the desktop finds the game's name and picture by its window
+    if !crate::arcade::is_on() {
+        crate::others::window_id(&g.id, &g.title, g.icon.as_deref());
+    }
     if let Err(e) = Options::check(g.native_id()) {
         return session.failed(1, e, None);
     }

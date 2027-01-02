@@ -1,4 +1,4 @@
-//! The sidebar: the selected app's artwork, facts, versions, options and actions.
+//! The sidebar: the selected app's artwork, the facts a player wants, versions, options and actions. The rest is in Details.
 use super::notes::About;
 use super::{theme, Dim, Listed, Roomy};
 use super::fonts::Weight;
@@ -120,7 +120,7 @@ impl Gui {
         }
         if art.is_none() {
             // (as in the library)
-            super::library::letter(ui, ui.painter(), app, rect);
+            self.paint_cover(ui, ui.painter(), app, rect, 10.0);
         }
         if let Some(p) = art {
             // an icon, square, in the middle (painting stretches an image to its rect)
@@ -146,9 +146,7 @@ impl Gui {
         if let Some(v) = self.version_label(app) {
             ui.label(RichText::new(t!("Version {v}", v)).color(theme::dim(ui)));
         }
-        if let Some(p) = &app.publisher {
-            ui.label(RichText::new(p).color(theme::dim(ui)));
-        }
+        ui.label(RichText::new(super::details::kind_line(app)).color(theme::dim(ui)));
         ui.add_space(8.0);
 
         let off = playable::why(app).filter(|_| !self.is_running(app));
@@ -167,6 +165,7 @@ impl Gui {
                 if ui.button(t!("Remove…")).clicked() {
                     self.dialog = Some(super::dialogs::uninstall(self, app));
                 }
+                self.details_button(ui, app);
             });
             return;
         }
@@ -183,9 +182,12 @@ impl Gui {
                 ui.add(egui::Label::new(e.title()).wrap()).on_hover_text(e.path.display().to_string());
             }
             ui.add_space(10.0);
-            if ui.button(t!("Remove…")).clicked() {
-                self.dialog = Some(super::dialogs::uninstall(self, app));
-            }
+            ui.horizontal_wrapped(|ui| {
+                self.details_button(ui, app);
+                if ui.button(t!("Remove…")).clicked() {
+                    self.dialog = Some(super::dialogs::uninstall(self, app));
+                }
+            });
             return;
         }
         // play / stop
@@ -301,7 +303,6 @@ impl Gui {
         let there = playable::why(app).is_none() && !playable::is_asked_for(&app.id());
         let install = app.source.as_ref().filter(|_| there).and_then(|s| self.sizes.get(s));
         let saves = self.sizes.get(&app.data_dir);
-        let mut copied = None;
         let console = super::consoles::console_of(app);
         let console_size = console.zip(app.other.as_ref()).filter(|_| there).map(|(c, g)| self.console_size(c, g.native_id()));
         let facts = console.zip(app.other.as_ref()).map(|(c, g)| self.console_facts(c, g.native_id())).unwrap_or_default();
@@ -314,26 +315,9 @@ impl Gui {
                 ui.add(egui::Label::new(v).truncate());
                 ui.end_row();
             };
-            // its ID, for its pogue:// link (a click copies the link)
-            if let Some(id) = self.state.game_ids.get(&app.id()) {
-                let link = crate::links::run_link(id);
-                ui.label(RichText::new(t!("ID")).color(theme::dim(ui)));
-                let r = ui.add(egui::Label::new(id.as_str()).truncate().sense(egui::Sense::click()))
-                    .on_hover_text(t!("{link}: plays it from a link, a shortcut or a terminal. Click to copy the link.", link));
-                if r.clicked() {
-                    ui.ctx().copy_text(link.clone());
-                    copied = Some(link);
-                }
-                ui.end_row();
-            }
             if let Some(g) = &app.other {
-                row(ui, t!("From"), if g.is_own() { t!("Set up here ({kind})", kind = crate::i18n::tr(g.label())) } else { g.source.label().to_string() });
-                if let Some(name) = self.state.received_from.get(&app.id()) {
-                    row(ui, t!("Received from"), name.clone());
-                }
                 if g.source == crate::others::Source::Android {
                     row(ui, t!("Version"), app.version.clone().unwrap_or_else(|| "?".into()));
-                    row(ui, t!("Package"), g.native_id().to_string());
                 } else if console.is_some() {
                     row(ui, t!("Install size"), match console_size {
                         Some(None) => t!("counting…").into(),
@@ -347,33 +331,14 @@ impl Gui {
                 }
                 row(ui, t!("Last opened"), if rec.last_played > 0 { util::human_when(rec.last_played) } else { t!("never here").into() });
                 row(ui, t!("Play time"), util::human_duration(rec.seconds));
-                if let Some(d) = &app.source {
-                    row(ui, t!("Folder"), d.display().to_string());
-                }
-                if let Some(p) = &g.prefix {
-                    row(ui, t!("Prefix"), p.display().to_string());
-                }
                 return;
             }
             row(ui, t!("Version"), app.version.clone().unwrap_or_else(|| "?".into()));
-            if let Some(k) = &app.kind {
-                row(ui, t!("Type"), k.clone());
-            }
             row(ui, t!("Install size"), install.map(util::human_size).unwrap_or_else(|| t!("counting…").into()));
             row(ui, t!("Saves and settings"), if super::lately(ui.ctx(), ("data", &app.data_dir), || app.data_dir.exists()) { saves.map(util::human_size).unwrap_or_else(|| t!("counting…").into()) } else { t!("none yet").into() });
             row(ui, t!("Last opened"), if rec.last_played > 0 { util::human_when(rec.last_played) } else { t!("never").into() });
             row(ui, t!("Play time"), util::human_duration(rec.seconds));
-            row(ui, t!("Package"), app.name.clone());
-            row(ui, t!("Prefix"), if app.own_prefix { app.prefix.display().to_string() } else { t!("shared").into() });
-            if let Some(p) = app.source_prefix() {
-                if let Some(s) = self.sizes.get(&p) {
-                    row(ui, t!("Its own install prefix"), util::human_size(s));
-                }
-            }
         });
-        if let Some(link) = copied {
-            self.banner(About::Topic("clipboard"), super::Level::Info, t!("Copied {link}", link));
-        }
         if let Some(desc) = app.description.as_ref().filter(|d| Some(d.as_str()) != app.display_name.as_deref() && d.len() > 12) {
             ui.add_space(4.0);
             ui.add(egui::Label::new(RichText::new(desc).color(theme::dim(ui))).wrap());
@@ -592,6 +557,7 @@ impl Gui {
 
         ui.add_space(10.0);
         ui.horizontal_wrapped(|ui| {
+            self.details_button(ui, app);
             if ui.button(t!("Rename…")).clicked() {
                 self.dialog = Some(super::dialogs::Dialog::Rename { name: app.name.clone(), text: self.title_of(app) });
             }
@@ -626,6 +592,12 @@ impl Gui {
             }
         });
         ui.add_space(12.0);
+    }
+
+    fn details_button(&mut self, ui: &mut egui::Ui, app: &App) {
+        if ui.button(t!("Details…")).clicked() {
+            self.dialog = Some(self.details_dialog_for(app));
+        }
     }
 
     fn options_ui(&mut self, ui: &mut egui::Ui, app: &App) {

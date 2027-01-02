@@ -15,7 +15,7 @@ fn mix(a: Rgb, b: Rgb, t: f32) -> Rgb {
     [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]
 }
 
-fn cover(d: f32) -> f32 {
+pub fn cover(d: f32) -> f32 {
     (0.5 - d).clamp(0.0, 1.0)
 }
 
@@ -25,7 +25,7 @@ fn ellipse(x: f32, y: f32, cx: f32, cy: f32, rx: f32, ry: f32) -> f32 {
     (n - 1.0) * rx.min(ry)
 }
 
-fn rounded_rect(x: f32, y: f32, x0: f32, y0: f32, x1: f32, y1: f32, r: f32) -> f32 {
+pub fn rounded_rect(x: f32, y: f32, x0: f32, y0: f32, x1: f32, y1: f32, r: f32) -> f32 {
     let cx = x.clamp(x0 + r, x1 - r);
     let cy = y.clamp(y0 + r, y1 - r);
     let d = ((x - cx).powi(2) + (y - cy).powi(2)).sqrt() - r;
@@ -123,7 +123,7 @@ pub fn png() -> Vec<u8> {
     PNG.get_or_init(|| encode(rgba())).clone()
 }
 
-fn encode(rgba: Vec<u8>) -> Vec<u8> {
+pub fn encode(rgba: Vec<u8>) -> Vec<u8> {
     let img = image::RgbaImage::from_raw(SIZE, SIZE, rgba).expect("icon size");
     let mut out = std::io::Cursor::new(Vec::new());
     img.write_to(&mut out, image::ImageFormat::Png).expect("png");
@@ -138,7 +138,7 @@ const PROMPT: [[u8; 7]; 4] = [
     [0b10000, 0b01000, 0b00100, 0b00010, 0b00100, 0b01000, 0b10000],
 ];
 
-/// The DOS games' icon: a dark text-mode window, its title bar red, green, blue and yellow, showing a C:\> prompt
+/// The icon every DOS game had in older Pogues, known by it: a dark text-mode window, its title bar red, green, blue and yellow, showing a C:\> prompt
 /// and cursor in blocky pixels, outlined in grey like Pogue's own icon.
 pub fn dos_rgba() -> Vec<u8> {
     let colors = [hex(0xF25022), hex(0x7FBA00), hex(0x00A4EF), hex(0xFFB900)];
@@ -181,7 +181,7 @@ pub fn dos_rgba() -> Vec<u8> {
     out
 }
 
-/// The DOS games' icon as PNG bytes, drawn once.
+/// That icon as PNG bytes, drawn once.
 pub fn dos_png() -> &'static [u8] {
     static PNG: std::sync::OnceLock<Vec<u8>> = std::sync::OnceLock::new();
     PNG.get_or_init(|| encode(dos_rgba()))

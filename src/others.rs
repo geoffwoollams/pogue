@@ -735,7 +735,7 @@ pub fn from_wingame(g: &wingames::WinGame) -> Game {
         id: format!("win:{}", g.id),
         source: Source::Windows,
         title: g.title.clone(),
-        icon: icon.is_file().then_some(icon),
+        icon: (!crate::gameicon::is_missing(g)).then_some(icon),
         cover: cover.is_file().then_some(cover),
         wide: wide.is_file().then_some(wide),
         dir: Some(g.install_dir()),
@@ -915,6 +915,10 @@ pub fn launcher_file(id: &str) -> PathBuf {
 /// window by it, so there is none when another game's program is called the same.
 fn window_class(id: &str) -> Option<String> {
     let class = |g: &wingames::WinGame| Some(g.exe.file_name()?.to_str()?.to_lowercase()).filter(|n| n.ends_with(".exe"));
+    // (Android's windows are named by the game's package)
+    if let Some(package) = id.strip_prefix("android:") {
+        return Some(format!("waydroid.{package}")).filter(|c| !c.contains(char::is_control));
+    }
     let id = id.strip_prefix("win:")?;
     let own = class(&wingames::load(id)?)?;
     // (as written: what is looked at is the program's name, which a folder that is gone doesn't change)
@@ -926,11 +930,12 @@ pub fn write_launcher(id: &str, title: &str, icon: Option<&Path>) -> Result<(), 
     let exe = crate::selfinstall::exec_quote(&paths::launcher_exe().to_string_lossy());
     let entry = format!("[Desktop Entry]\nType=Application\nName={}\nExec={exe} --run {}\nIcon={}\nTerminal=false\nCategories=Game;\n\
                          Comment=Played with Pogue\n{}",
-                        title.replace(char::is_control, " "), crate::selfinstall::exec_quote(id), icon.map(|p| p.to_string_lossy().to_string()).unwrap_or_else(|| "applications-games".into()),
+                        title.replace(char::is_control, " "), crate::selfinstall::exec_quote(id), crate::covericon::or_own(icon, id, title).map(|p| p.to_string_lossy().to_string()).unwrap_or_else(|| "applications-games".into()),
                         window_class(id).map(|c| format!("StartupWMClass={c}\n")).unwrap_or_default());
     let file = launcher_file(id);
     util::write_atomic(&file, entry.as_bytes()).map_err(|e| e.to_string())?;
     may_start_it(&file);
+    remove_window_entry(id);
     let _ = util::reap(Command::new("update-desktop-database").arg(paths::applications()).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).spawn());
     Ok(())
 }
@@ -945,6 +950,14 @@ pub fn launcher_icon(id: &str, icon: &Path) {
     may_start_it(&file);
 }
 
+/// An entry made when a game had no picture, with the icon made for it.
+pub(crate) fn with_picture(text: &str) -> Option<String> {
+    let value = |k: &str| text.lines().find_map(|l| l.strip_prefix(k));
+    let id = value("Exec=")?.split_once(" --run ")?.1.trim().trim_matches('"').to_string();
+    let icon = (value("Icon=")? == "applications-games").then(|| crate::covericon::of_id(&id, value("Name=").unwrap_or_default()))??;
+    Some(text.replacen("Icon=applications-games", &format!("Icon={}", icon.display()), 1))
+}
+
 /// A copy of an entry that is put on the desktop starts without the desktop asking whether to trust it: Plasma goes by this.
 pub(crate) fn may_start_it(file: &Path) {
     use std::os::unix::fs::PermissionsExt;
@@ -953,6 +966,31 @@ pub(crate) fn may_start_it(file: &Path) {
 
 pub fn remove_launcher(id: &str) {
     let _ = std::fs::remove_file(launcher_file(id));
+    remove_window_entry(id);
+}
+
+pub fn remove_window_entry(id: &str) {
+    let _ = std::fs::remove_file(window_entry(id));
+}
+
+/// The entry of a game that isn't in the menu: desktops take a window's name and picture from one.
+fn window_entry(id: &str) -> PathBuf {
+    paths::applications().join(format!("pogue-window-{}.desktop", util::slug(id)))
+}
+
+/// What the desktop is to know a game's window by: its entry in the menu, or else one that no menu shows, made here.
+pub fn window_id(id: &str, title: &str, icon: Option<&Path>) -> Option<String> {
+    let mut file = launcher_file(id);
+    if !file.is_file() {
+        file = window_entry(id);
+        let exe = crate::selfinstall::exec_quote(&paths::launcher_exe().to_string_lossy());
+        let icon = crate::covericon::or_own(icon, id, title).unwrap_or_else(crate::selfinstall::icon_file);
+        let entry = format!("[Desktop Entry]\nType=Application\nName={}\nExec={exe} --run {}\nIcon={}\nTerminal=false\nNoDisplay=true\n{}",
+                            title.replace(char::is_control, " "), crate::selfinstall::exec_quote(id), icon.display(),
+                            window_class(id).map(|c| format!("StartupWMClass={c}\n")).unwrap_or_default());
+        util::write_if_changed(&file, entry.as_bytes()).ok()?;
+    }
+    Some(file.file_stem()?.to_string_lossy().to_string())
 }
 
 /// Run a launcher's command (to uninstall a game in it, or show its window), detached.
@@ -1094,6 +1132,27 @@ pub fn run(g: &Game) -> play::Outcome {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_entry_from_before_gets_the_icon_made_for_its_game() {
+        let old = "[Desktop Entry]\nName=Kites\nExec=\"/opt/pogue\" --run \"psp:no-such-game\"\nIcon=applications-games\nTerminal=false\n";
+        let new = with_picture(old).unwrap();
+        assert!(new.contains("/covers/ppsspp-5a622a.png\n") && new.ends_with("Terminal=false\n"), "{new}");
+        assert_eq!(with_picture(&new), None);
+        assert_eq!(with_picture("[Desktop Entry]\nExec=/opt/pogue\nIcon=applications-games\n"), None);
+    }
+
+    #[test]
+    fn a_games_window_is_known_by_its_entry() {
+        let (id, icon) = ("psx:window-entry-test", std::env::temp_dir());
+        let name = window_id(id, "Harbour\nLights", Some(&icon)).unwrap();
+        assert_eq!(name, "pogue-window-psx-window-entry-test");
+        let file = paths::applications().join(format!("{name}.desktop"));
+        let text = std::fs::read_to_string(&file).unwrap();
+        assert!(text.contains("\nName=Harbour Lights\n") && text.contains("\nNoDisplay=true\n") && text.contains(" --run "), "{text}");
+        remove_launcher(id);
+        assert!(!file.exists());
+    }
 
     #[test]
     fn two_editions_are_told_apart() {

@@ -4,6 +4,8 @@ mod i18n;
 mod autostart;
 mod background;
 mod trash;
+mod bringin;
+mod installdir;
 mod tray;
 mod daily;
 mod analytics;
@@ -15,6 +17,7 @@ mod archives;
 mod appx;
 mod bundle;
 mod consoles;
+mod covericon;
 mod controllers;
 mod copies;
 mod instances;
@@ -88,9 +91,11 @@ mod setup;
 mod sizes;
 mod location;
 mod tiles;
+mod transfer;
 mod vcredist;
 mod standard;
 mod steam;
+mod store_games;
 mod ui;
 mod updates;
 mod util;
@@ -762,7 +767,7 @@ fn main() {
                 let mut jobs = jobs::Jobs::new(std::sync::Arc::new(|| {}));
                 jobs.queue("test", move |ctx| { // not translated: a job run in the terminal (CLI), its title never shown
                     let found = wingames::run_installer(ctx, &rt, std::path::Path::new(&installer), std::path::Path::new(&prefix),
-                                                         runner)?;
+                                                         runner, None)?;
                     for p in found {
                         println!("found: {} ({}) {}", p.name, p.how, p.exe.display());
                     }
@@ -819,19 +824,16 @@ fn main() {
                 std::process::exit(job_in_terminal(jobs));
             }
             "--exe-icon" => {
-                // for testing: save a Windows program's icon as a PNG (the DOS games' one for a DOS program, Wine's for a Windows 3.x one without), print its kind and title
+                // for testing: save a Windows program's icon as a PNG (none for one without), print its kind and title
                 let (Some(exe), Some(out)) = (args.next(), args.next()) else { std::process::exit(2) };
                 let (exe, out) = (std::path::Path::new(&exe), std::path::Path::new(&out));
-                let rt = runtime::Runtime::current(&settings::Settings::load());
-                let saved = wingames::save_icon(&rt, exe, out);
+                let saved = wingames::save_icon(exe, out);
                 println!("{:?}\t{}\ticon={}", peicon::kind(exe), wingames::title_from_exe(exe),
                          match saved {
-                             Some(wingames::IconFrom::Own) => "own",
-                             Some(wingames::IconFrom::Wine) => "Wine's",
-                             Some(wingames::IconFrom::Dos) => "DOS",
-                             None => "none",
+                             true => "own",
+                             false => "none",
                          });
-                std::process::exit(if saved.is_some() { 0 } else { 1 });
+                std::process::exit(if saved { 0 } else { 1 });
             }
             "--test-analytics" => {
                 // for testing: print what analytics would send now (whether or not they are on)

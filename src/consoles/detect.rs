@@ -231,6 +231,13 @@ pub fn worth_opening(name: &str) -> bool {
     Path::new(name).extension().is_none_or(|e| IMAGES.iter().chain(&system::FILES).any(|i| e.eq_ignore_ascii_case(i))) || is_package_name(name)
 }
 
+/// What a disc or a cartridge that is a file says it was made for, if it says.
+pub fn system_of(file: &Path) -> Option<system::System> {
+    let mut f = file.is_file().then(|| File::open(file).ok()).flatten()?;
+    let size = f.metadata().map_or(0, |m| m.len());
+    std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| system::tell(&mut f, size))).ok().flatten()
+}
+
 /// Whether a file is called what the Xbox 360 calls its packages: updates (TU_1AB2345_0000004000000.0000000000081), and the
 /// others by a long number. Many have a dot in them that starts no extension.
 pub fn is_package_name(name: &str) -> bool {

@@ -135,6 +135,10 @@ scrub_registry() {
 }
 scrub_registry
 
+# the game's name and picture in the in-game menu
+[ -n "${WINE_OVERLAY_TITLE:-}" ] || [ -z "$TITLE" ] || export WINE_OVERLAY_TITLE="$TITLE"
+[ -n "${WINE_OVERLAY_LOGO:-}" ] || [ ! -f "$DATA/icon.png" ] || export WINE_OVERLAY_LOGO="$DATA/icon.png"
+
 if [ -z "$KIND" ]; then
 # a Store app's options from game.conf
 # full screen even when the game last asked to launch windowed (wine-pogue 12.0-rc2-pogue16 and newer)

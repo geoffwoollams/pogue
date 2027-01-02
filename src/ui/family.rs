@@ -636,10 +636,13 @@ impl Gui {
                 let s = s * (40.0 / s.x.max(s.y).max(1.0));
                 egui::Image::new(&t).corner_radius(5.0).paint_at(ui, egui::Rect::from_center_size(picture.center(), s));
             }
+            // (none there: a cover; not here yet: only the tile)
+            None if visit.has_none(&g.id) => {
+                let logo = super::cover::Logo::of_kind(&g.game.kind, g.game.console.as_deref());
+                super::cover::paint(ui, &p, picture, 5.0, &g.title, &g.title, logo);
+            }
             None => {
                 p.rect_filled(picture, 5.0, super::theme::tile(ui));
-                let first: String = g.title.chars().take(1).flat_map(char::to_uppercase).collect();
-                p.text(picture.center(), egui::Align2::CENTER_CENTER, first, egui::FontId::proportional(super::theme::TITLE), v.text_color());
             }
         }
         // what became of it, on the right

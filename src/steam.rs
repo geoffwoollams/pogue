@@ -259,10 +259,11 @@ pub fn add(app: &App) -> Result<usize, String> {
     let name = app.title().to_string();
     let id = shortcut_id(&exe, &name);
     // the icon is copied, so switching versions (whose files differ) doesn't break it
-    let icon = app.icon.as_ref().and_then(|i| {
+    let cover = || crate::covericon::file(app.title(), crate::covericon::Logo::of(app));
+    let icon = app.icon.clone().or_else(cover).and_then(|i| {
         let dest = paths::gui_data().join("icons").join(format!("{}.png", app.id()));
         std::fs::create_dir_all(dest.parent()?).ok()?;
-        std::fs::copy(i, &dest).ok()?;
+        std::fs::copy(&i, &dest).ok()?;
         Some(dest)
     });
     let entry = Value::Map(vec![

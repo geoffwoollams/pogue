@@ -94,9 +94,14 @@ pub fn find(exe: &Path) -> Option<Vec<u8>> {
 }
 
 /// Whether what stands for a game's icon isn't one of its own.
-fn is_missing(g: &WinGame) -> bool {
-    let Ok(have) = std::fs::read(g.icon()) else { return true };
-    have == crate::icon::dos_png()
+pub fn is_missing(g: &WinGame) -> bool {
+    !g.icon().is_file() || is_stock(&g.icon())
+}
+
+/// Whether it is the picture that older Pogues gave every DOS game.
+pub fn is_stock(icon: &Path) -> bool {
+    let stock = crate::icon::dos_png();
+    icon.metadata().is_ok_and(|m| m.len() == stock.len() as u64) && std::fs::read(icon).is_ok_and(|d| d == stock)
 }
 
 /// Every Windows and DOS game without an icon of its own gets its program's. Those that got one, by their ids.
@@ -108,6 +113,12 @@ pub fn fill() -> Vec<String> {
     let games = wingames::load_all();
     for g in games.iter().filter(|g| g.os.is_none() && g.icon_from != Some(knownapps::IconFrom::User)) {
         let id = format!("win:{}", g.id);
+        if is_stock(&g.icon()) && std::fs::remove_file(g.icon()).is_ok() {
+            if let Some(cover) = crate::covericon::of_id(&id, &g.title) {
+                others::launcher_icon(&id, &cover);
+            }
+            changed.push(g.id.clone());
+        }
         if !crate::folders::is_there(&id, &g.exe) {
             continue;
         }
@@ -136,7 +147,10 @@ pub fn fill() -> Vec<String> {
             let _ = g.save();
         }
         others::launcher_icon(&id, &g.icon());
-        changed.push(g.id);
+        others::remove_window_entry(&id);
+        if !changed.contains(&g.id) {
+            changed.push(g.id);
+        }
     }
     all.retain(|id, _| !id.starts_with("win:") || games.iter().any(|g| id[4..] == g.id));
     if all != before {
@@ -223,4 +237,22 @@ pub fn fill_others(all: &mut [others::Game]) {
             g.icon = other(seen, &g.id, &at, &dest).or(g.icon.take());
         }
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_icon_every_dos_game_had_is_none_of_its_own() {
+        let f = std::env::temp_dir().join(format!("pogue-stock-{}.png", std::process::id()));
+        std::fs::write(&f, crate::icon::dos_png()).unwrap();
+        assert!(is_stock(&f));
+        let mut other = crate::icon::dos_png().to_vec();
+        *other.last_mut().unwrap() ^= 1;
+        std::fs::write(&f, other).unwrap();
+        assert!(!is_stock(&f));
+        std::fs::remove_file(&f).unwrap();
+        assert!(!is_stock(&f));
+    }
 }

@@ -235,7 +235,8 @@ impl Gui {
         super::check(ui, &mut f.launcher, t!("Add a launcher to the applications menu"));
         if f.kind == WinKind::Installer {
             ui.dim(t!("The installer opens in its own window: install to the folder it suggests. What it installed is found afterwards."));
-        } else if f.kind == WinKind::Folder || f.in_prefix.is_none() {
+        } else if self.settings.bring_in == crate::bringin::How::Keep && (f.kind == WinKind::Folder || f.in_prefix.is_none()) {
+            // (else the player is asked about them next, or has said what happens to them)
             ui.dim(t!("Its files stay where they are."));
         }
         ui.add_space(8.0);
@@ -272,7 +273,7 @@ impl Gui {
                 self.jobs.queue(t!("Installing {title}", title), move |ctx| {
                     // (what it is set to run on now: the game stays on the same)
                     let (on, began_on) = runners::begins_on(runner, &installer);
-                    let programs = wingames::run_installer(ctx, &rt, &installer, &prefix, on)?;
+                    let programs = wingames::run_installer(ctx, &rt, &installer, &prefix, on, Some(&title))?;
                     let n = programs.len();
                     ctx.ui(crate::jobs::UiEvent::WinInstalled(WinInstalled { title, prefix, programs, runner, began_on, launcher, created, cd_image: String::new() }));
                     Ok(if n == 0 { t!("The installer finished, but no program was found: choose it").into() } else { t!("The installer finished").into() })
@@ -280,8 +281,16 @@ impl Gui {
             }
             WinKind::Program | WinKind::Folder => {
                 let Some(exe) = f.programs.get(f.choice).cloned() else { return };
-                let g = WinGame { id: wingames::new_id(&title), title: title.clone(), exe, prefix, created_prefix: created, runner: f.runner, ..Default::default() };
-                self.queue_win_add(g, f.launcher);
+                let (given, hint) = match f.kind {
+                    WinKind::Folder => (f.path.clone(), crate::bringin::Hint::Folder),
+                    _ => (exe.clone(), crate::bringin::Hint::Program),
+                };
+                let (runner, launcher) = (f.runner, f.launcher);
+                self.bring(vec![(given, hint)], move |gui, now| {
+                    let Some(exe) = now(&exe) else { return };
+                    let g = WinGame { id: wingames::new_id(&title), title, exe, prefix, created_prefix: created, runner, ..Default::default() };
+                    gui.queue_win_add(g, launcher);
+                });
             }
         }
     }
@@ -463,10 +472,27 @@ impl Gui {
 
     /// Add the ticked rows of the window for several, each as a game of its own: one job (one notice) for them all.
     fn add_rows(&mut self, rows: &[ManyRow], launcher: bool) {
+        let rows: Vec<ManyRow> = rows.iter().filter(|r| r.on && !r.title.trim().is_empty() && r.programs.get(r.choice).is_some()).cloned().collect();
+        let given = rows.iter().map(|r| match r.folder {
+            true => (r.path.clone(), crate::bringin::Hint::Folder),
+            false => (r.programs[r.choice].clone(), crate::bringin::Hint::Program),
+        }).collect();
+        self.bring(given, move |gui, now| {
+            let rows: Vec<ManyRow> = rows.into_iter().filter_map(|mut r| {
+                for p in &mut r.programs {
+                    *p = now(p)?;
+                }
+                Some(r)
+            }).collect();
+            gui.add_rows_now(&rows, launcher);
+        });
+    }
+
+    fn add_rows_now(&mut self, rows: &[ManyRow], launcher: bool) {
         // ids kept apart from each other too: none of these is saved yet
         let mut taken: Vec<String> = Vec::new();
         let mut games = Vec::new();
-        for r in rows.iter().filter(|r| r.on && !r.title.trim().is_empty()) {
+        for r in rows {
             let Some(exe) = r.programs.get(r.choice).cloned() else { continue };
             let title = r.title.trim().to_string();
             let mut id = wingames::new_id(&title);

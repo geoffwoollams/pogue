@@ -135,6 +135,36 @@ pub fn protocols(xml: &str) -> Vec<String> {
     v
 }
 
+/// What a manifest says the package is: its processor, the Windows it was made for, and its languages.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Declared {
+    pub architecture: Option<String>,
+    /// "Windows.Universal 10.0.10240.0", or for Windows 8.x the oldest version it runs on.
+    pub made_for: Vec<String>,
+    pub languages: Vec<String>,
+}
+
+pub fn declared(xml: &str) -> Declared {
+    let xml = strip_comments(xml);
+    let mut d = Declared::default();
+    for t in tags(&xml) {
+        match (t.local, t.end) {
+            ("Identity", false) => d.architecture = attr(t.attrs, "ProcessorArchitecture"),
+            ("TargetDeviceFamily", false) => {
+                if let Some(name) = attr(t.attrs, "Name") {
+                    d.made_for.push(match attr(t.attrs, "MinVersion") { Some(v) => format!("{name} {v}"), None => name });
+                }
+            }
+            ("OSMinVersion", false) if !t.text.is_empty() => d.made_for.push(format!("Windows {}", t.text)),
+            // (a build of several languages names "x-generate" until it is built)
+            ("Resource", false) => d.languages.extend(attr(t.attrs, "Language").filter(|l| l != "x-generate")),
+            _ => {}
+        }
+    }
+    d.languages.dedup();
+    d
+}
+
 /// Something an app's manifest says it may do: a capability or an extension, in words for people.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Permission {
@@ -363,5 +393,21 @@ mod tests {
         assert_eq!(p[1].what, "oddOne");
         assert_eq!(p[4].what, "Open .mcpack, .mcp files");
         assert_eq!(p[5].what, "Open minecraft: links");
+    }
+}
+
+#[cfg(test)]
+mod declared_tests {
+    use super::*;
+
+    #[test]
+    fn a_manifest_says_what_it_was_made_for() {
+        let xml = r#"<Package><Identity Name="A" ProcessorArchitecture="x64"/><!-- <Resource Language="fr"/> -->
+            <Dependencies><TargetDeviceFamily Name="Windows.Universal" MinVersion="10.0.10240.0"/></Dependencies>
+            <Resources><Resource Language="en-us"/><Resource uap:Scale="200"/><Resource Language="de-de"/></Resources></Package>"#;
+        assert_eq!(declared(xml), Declared { architecture: Some("x64".into()), made_for: vec!["Windows.Universal 10.0.10240.0".into()],
+                                             languages: vec!["en-us".into(), "de-de".into()] });
+        let old = "<Package><Prerequisites><OSMinVersion>6.3</OSMinVersion></Prerequisites></Package>";
+        assert_eq!(declared(old).made_for, ["Windows 6.3"]);
     }
 }

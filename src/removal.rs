@@ -24,7 +24,7 @@ use crate::settings::State;
 use crate::wingames::{self, GameKind, WinGame};
 use crate::{controllers, paths, play, saves, uwp};
 pub use noted::{add, all_in, before, note, unchanged};
-pub use own::{kind, Kind};
+pub use own::{is_list, kind, listed, Kind};
 use own::{Own, Proof};
 use std::collections::{BTreeMap, BTreeSet};
 use std::os::unix::fs::MetadataExt;
@@ -86,6 +86,38 @@ fn own_of(g: &WinGame) -> Own {
     own.files.extend(Some(g).filter(|g| !g.cd_image.trim().is_empty()).map(wingames::cd_images).unwrap_or_default().iter().map(|p| trail(p).1));
     own.not.extend(id(&trail(&g.prefix).1));
     own
+}
+
+/// The folder that is surely the game's whose program this is, and no more than that: for one that is to be moved as a whole.
+/// None: the program lies among other things, or it can't be told what belongs to it.
+pub fn games_own_folder(title: &str, program: &Path) -> Option<PathBuf> {
+    let game = WinGame { exe: program.to_path_buf(), title: title.into(), ..Default::default() };
+    let folder = own_folder(&game);
+    if folder.as_os_str().is_empty() || is_shared_folder(&folder) {
+        return None;
+    }
+    match Own::new(title, program).proof(&folder) {
+        Ok(_) => Some(folder),
+        // (not called like its program: a game all the same, if it looks like one and has nothing of the player's)
+        Err(Why::Unknown) => {
+            let all = own::walk(&folder, &Default::default())?;
+            let ext = |p: &Path| own::ext(p);
+            let game_like = all.iter().any(|(p, dir)| !dir && ["dll", "pak", "dat", "ini", "cfg", "ico", "bin", "big", "wad"].contains(&ext(p).as_str()))
+                || all.iter().any(|(p, dir)| *dir && p.parent() == Some(&folder) && own::is_part(&own::name_of(p)));
+            (game_like && !all.iter().any(|(p, dir)| !dir && own::is_personal(p))).then_some(folder)
+        }
+        Err(_) => None,
+    }
+}
+
+/// Whether there are files in a folder that somebody keeps for themselves, or it can't all be looked through.
+pub fn holds_personal(folder: &Path) -> bool {
+    own::walk(folder, &Default::default()).is_none_or(|all| all.iter().any(|(p, dir)| !dir && own::is_personal(p)))
+}
+
+/// Whether another launcher's game is in this place, or this place in one's.
+pub fn of_another_launcher(at: &Path) -> bool {
+    World::of_launchers().used(at).is_some()
 }
 
 /// The folder that can only be this Windows or DOS game's: nearer to its program than `install_dir` where that one holds more.
@@ -610,6 +642,8 @@ fn say_whats_in(o: &mut Offer) {
 
 fn console(w: &World, c: Console, id: &str, k: &Known) -> Offer {
     let mut o = Offer::default();
+    // (updates and extra content kept in its folder are no part of the game's files: they have a box of their own)
+    let kept_inside: Vec<_> = c.known_extras().iter().filter(|e| k.path.parent().is_some_and(|d| e.path.starts_with(d) && e.path != d)).filter_map(|e| world::id(&trail(&e.path).1)).collect();
     o.files = if bundle::is_inside(c, k) {
         // (what the game installed is all there is of it, and has a box of its own)
         Choice { hidden: true, ..Default::default() }
@@ -619,6 +653,7 @@ fn console(w: &World, c: Console, id: &str, k: &Known) -> Offer {
             // (its name is from its disc or its files; one with no name there has its folder's)
             own = own.and_named(&k.name);
         }
+        own.not.extend(kept_inside.iter().copied());
         match console_files(c, k) {
             Ok(all) => {
                 // (what came with it in a folder of its own goes too)
@@ -676,7 +711,7 @@ fn store(w: &World, app: &App, slot: Option<&str>) -> Offer {
     }
     // what wine-pogue unpacked goes in any case
     let own = [paths::uwp_data(), paths::versions_home()].map(|p| trail(&p).1);
-    from.retain(|p| !own.iter().any(|o| trail(p).1.starts_with(o)));
+    from.retain(|p| !uwp::made_here(p) && !own.iter().any(|o| trail(p).1.starts_with(o)));
     from.sort();
     from.dedup();
     let made = (slot.is_none() && app.home.is_none()).then(|| {
@@ -744,6 +779,16 @@ fn versions(d: &uwp::Data, name: &str) -> Vec<(String, PathBuf)> {
 
 // ------------------------------------------------------------------------------------------------------------- removing
 
+/// The folders a Store app's package files were unpacked into in the folder of games, for a version or for all of it.
+fn unpacked_for(d: &uwp::Data, name: &str, slot: Option<&str>) -> Vec<PathBuf> {
+    let mut all: Vec<PathBuf> = versions(d, name).into_iter().filter(|(s, _)| slot.is_none_or(|x| x == s)).map(|(_, p)| p).collect();
+    if slot.is_none() {
+        all.extend(d.read_source(name).map(|s| s.pkg_dir));
+    }
+    all.retain(|p| uwp::made_here(p));
+    all
+}
+
 /// What goes with a game in any case, or with the box for what it installed, and is in folders Pogue has for the games.
 fn in_any_case(app: &App, slot: Option<&str>, ticked: Ticked) -> Vec<PathBuf> {
     if let Some((c, k)) = bundle::console_game(app).filter(|_| ticked.installed) {
@@ -753,14 +798,17 @@ fn in_any_case(app: &App, slot: Option<&str>, ticked: Ticked) -> Vec<PathBuf> {
         return Vec::new();
     }
     if let Some(home) = &app.home {
-        return vec![home.clone()];
+        return std::iter::once(home.clone()).chain(unpacked_for(&uwp::Data::home(home), &app.name, None)).collect();
     }
     let d = uwp::Data::main();
     let vers = d.versions().join(&app.name);
-    match slot {
+    // (also what was unpacked for it in the folder of games)
+    let mut unpacked = unpacked_for(&d, &app.name, slot);
+    unpacked.extend(match slot {
         Some(s) => vec![vers.join(s)],
         None => vec![d.packages().join(&app.name), vers, d.app_prefix(&app.name).join("drive_c").join(uwp::APPS_DIR).join(&app.name)],
-    }
+    });
+    unpacked
 }
 
 /// Remove a game from the library, and move what was ticked of what `shown` had to the Trash. Nothing is changed if that isn't
@@ -879,6 +927,11 @@ fn remove(ctx: &Ctx, rt: &Runtime, app: &App, slot: Option<&str>, title: &str, t
         ctx.ui(UiEvent::Removed { id: id.clone(), name: app.name.clone() });
     }
 
+    // (a folder its uninstaller had emptied)
+    if let Some(d) = program.as_deref().and_then(crate::installdir::games_folder_of) {
+        crate::installdir::drop_if_bare(&d);
+    }
+
     // (a folder that is looked through doesn't bring back what stays there)
     let stays: Vec<(&str, PathBuf)> = match () {
         _ if console.is_some() || slot.is_some() => Vec::new(),
@@ -994,7 +1047,10 @@ fn store_out(ctx: &Ctx, rt: &Runtime, app: &App, slot: Option<&str>, title: &str
         // (its entry first; and what the player may have put in its prefix is no part of it)
         let prefix = home.join("prefix");
         let whole = versions_prefix(app, home).is_some();
+        // (read before the records of it go)
+        let unpacked = unpacked_for(&uwp::Data::home(home), &app.name, None);
         rm(home.join("apps"))?;
+        unpacked.iter().for_each(|p| uwp::remove_unpacked(ctx, p));
         if whole {
             left.extend(trash_always(&prefix).err());
         } else if is_there(&prefix) {
@@ -1036,6 +1092,22 @@ fn store_out(ctx: &Ctx, rt: &Runtime, app: &App, slot: Option<&str>, title: &str
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_extra_versions_unpacked_package_goes_with_it() {
+        let home = std::env::temp_dir().join(format!("pogue-extra-version-{}", std::process::id()));
+        let (pkg, own) = (home.join("games/Boats 2.0"), home.join("games/Own"));
+        let d = uwp::Data::home(&home.join("version"));
+        std::fs::create_dir_all(d.sources()).unwrap();
+        std::fs::write(d.source_file("Maker.Boats"), format!("{}\n", pkg.display())).unwrap();
+        uwp::note_unpacked(&pkg, true);
+        assert_eq!(unpacked_for(&d, "Maker.Boats", None), [pkg.clone()]);
+        // (a folder Pogue didn't unpack is the player's)
+        std::fs::write(d.source_file("Maker.Boats"), format!("{}\n", own.display())).unwrap();
+        assert!(unpacked_for(&d, "Maker.Boats", None).is_empty());
+        uwp::note_unpacked(&pkg, false);
+        std::fs::remove_dir_all(&home).unwrap();
+    }
 
     #[test]
     fn a_box_about_something_else_is_not_ticked_any_more() {

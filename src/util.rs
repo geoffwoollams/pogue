@@ -106,6 +106,26 @@ pub fn shell_quote(s: &str) -> String {
     format!("'{}'", s.replace('\'', "'\\''"))
 }
 
+/// Text that was UTF-8, read as Windows-1252 and kept like that ("â„¢" for "™"), as it was meant; any other text as it is.
+/// Some makers' own files have their names so.
+pub fn unmangled(text: &str) -> Option<String> {
+    // Windows-1252's characters from 0x80 to 0x9F (0: that byte has none, and reads as the character of its number)
+    const HIGH: [char; 32] = ['€', '\0', '‚', 'ƒ', '„', '…', '†', '‡', 'ˆ', '‰', 'Š', '‹', 'Œ', '\0', 'Ž', '\0',
+                              '\0', '‘', '’', '“', '”', '•', '–', '—', '˜', '™', 'š', '›', 'œ', '\0', 'ž', 'Ÿ'];
+    let bytes = text.chars().map(|c| match c as u32 {
+        n @ (0..=0x7f | 0xa0..=0xff) => Some(n as u8),
+        n @ 0x80..=0x9f if HIGH[n as usize - 0x80] == '\0' => Some(n as u8),
+        _ => HIGH.iter().position(|h| *h == c && c != '\0').map(|i| 0x80 + i as u8),
+    }).collect::<Option<Vec<u8>>>()?;
+    String::from_utf8(bytes).ok().filter(|meant| meant != text)
+}
+
+/// For serde: a name as a runner gives it, or as it was kept, `unmangled`.
+pub fn mended<'de, D: serde::Deserializer<'de>>(d: D) -> Result<String, D::Error> {
+    let s = <String as serde::Deserialize>::deserialize(d)?;
+    Ok(unmangled(&s).unwrap_or(s))
+}
+
 /// A folder name made from a title: "Halo Wars 2" -> "halo-wars-2", as Lutris names its game folders.
 pub fn slug(title: &str) -> String {
     let mut out = String::new();
@@ -828,5 +848,25 @@ pub fn and_list(items: &[String]) -> String {
         [] => String::new(),
         [one] => one.clone(),
         [rest @ .., last] => format!("{} and {last}", rest.join(", ")),
+    }
+}
+
+#[cfg(test)]
+mod unmangled_tests {
+    use super::unmangled;
+
+    #[test]
+    fn names_read_as_the_wrong_encoding_are_put_right() {
+        for (wrong, right) in [("Brick Kingdom\u{c2}\u{ae} Wizards\u{e2}\u{201e}\u{a2}", "Brick Kingdom® Wizards™"), ("Drift 2 UNCHAINED\u{e2}\u{201e}\u{a2}", "Drift 2 UNCHAINED™"),
+                               ("Pok\u{c3}\u{a9}mon", "Pokémon"), ("ÅŒkami", "Ōkami"), ("It\u{e2}\u{20ac}\u{2122}s", "It’s")] {
+            assert_eq!(unmangled(wrong).as_deref(), Some(right), "{wrong}");
+        }
+    }
+
+    #[test]
+    fn names_that_are_right_stay() {
+        for name in ["", "Plain Name 3", "Brick Heroes® Bat™ 3", "Pokémon", "Ōkami", "Café ©", "SÃO", "Déjà vu", "Ведьмак", "ゼルダの伝説", "英雄伝説®", "Â", "€100", "Ã la carte"] {
+            assert_eq!(unmangled(name), None, "{name}");
+        }
     }
 }

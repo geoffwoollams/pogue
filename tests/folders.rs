@@ -472,7 +472,8 @@ fn every_program_shows_its_icon() {
     assert_eq!(fill(), ["kites", "snake"]);
     assert_eq!((shows("kites"), shows("snake"), shows("none")), (Some(RED), Some(BLUE), None));
     assert_eq!(std::fs::read(h.p(".local/share/pogue/windows/mine.png")).unwrap(), b"the player's");
-    assert!(h.p(".local/share/pogue/windows/birds.png").is_file());
+    // (one without an icon of its own has a cover, and no file here)
+    assert!(!h.p(".local/share/pogue/windows/birds.png").exists());
     assert!(fill().is_empty());
 
     // deleted, patched, and back again

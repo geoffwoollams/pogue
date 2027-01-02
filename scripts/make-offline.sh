@@ -115,6 +115,11 @@ cached() {
 }
 # take SHA256 FILE: a local copy of the file with this checksum, into the cache (a hard link when it can be)
 take() { [ -f "$2" ] && [ "$(sha "$2")" = "$1" ] && { [ -f "$CACHE/sha256/$1" ] || ln -f "$2" "$CACHE/sha256/$1" 2>/dev/null || cp "$2" "$CACHE/sha256/$1"; }; }
+# data_file NAME OUT: a list from pogue-data, or from its second copy when that can't be had
+data_file() {
+    curl -fsSL "https://raw.githubusercontent.com/$DL_REPO/main/$1" -o "$2" ||
+        curl -fsSL "https://raw.githubusercontent.com/$POGUE_REPO/main/backup/$1" -o "$2"
+}
 
 # only the newest installer is kept
 rm -rf "$OUT"
@@ -179,7 +184,7 @@ chmod 755 "$STAGE/pogue-x86_64"
 
 # ---- wine-pogue's downloads: downloads.txt as published (what players' wine-pogue reads) and uwptool.py's built-in ones
 say "wine-pogue's downloads (frameworks, CoreCLR, Windows 3.x runtimes, DOSBox-X, OpenH264)"
-curl -fsSL "https://raw.githubusercontent.com/$DL_REPO/main/downloads.txt" -o "$WORK/downloads.txt" ||
+data_file downloads.txt "$WORK/downloads.txt" ||
     die "couldn't fetch downloads.txt"
 cp "$WORK/downloads.txt" "$STAGE/downloads.txt"
 # our own builds (DOSBox-X) from the checkouts' dist/ when they are the published ones
@@ -252,7 +257,7 @@ while read -r s; do ln "$CACHE/sha256/$s" "$STAGE/files/$s"; done < "$CACHE/down
 
 # ---- the known games list and its pictures
 say "The known games list and its pictures"
-curl -fsSL "https://raw.githubusercontent.com/$DL_REPO/main/knownapps.json" -o "$STAGE/knownapps.json" ||
+data_file knownapps.json "$STAGE/knownapps.json" ||
     die "couldn't fetch knownapps.json"
 python3 -I - "$STAGE/knownapps.json" > "$WORK/art" <<'EOF'
 import json, re, sys
@@ -281,7 +286,8 @@ if art_missing; then
 fi
 n=0
 while read -r s f; do
-    cached "$s" "https://raw.githubusercontent.com/$DL_REPO/main/$f" || die "couldn't download $f"
+    # (the pictures are in pogue-data only: without one its game just has none from the list)
+    cached "$s" "https://raw.githubusercontent.com/$DL_REPO/main/$f" || { echo "    left out: couldn't download $f" >&2; continue; }
     ln "$CACHE/sha256/$s" "$STAGE/files/$s" 2>/dev/null || true   # a picture shared with a download
     n=$((n + 1))
 done < "$WORK/art"
@@ -335,7 +341,7 @@ runner_downloads() { # <folder in the payload> <list> <checkout> <repository> [o
     [ "$n" -gt 0 ] || die "$2 lists nothing"
     echo "    $n files"
 }
-curl -fsSL "https://raw.githubusercontent.com/$DL_REPO/main/downloads_patches.txt" -o "$WORK/downloads_patches.txt" ||
+data_file downloads_patches.txt "$WORK/downloads_patches.txt" ||
     rm -f "$WORK/downloads_patches.txt"   # (not there yet: the lists' own versions)
 say "What Android games run on (Android, the ARM translators)"
 runner_downloads android downloads_waydroid.txt "$WAYDROID_POGUE_SRC" "$WAYDROID_REPO"

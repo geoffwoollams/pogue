@@ -8,6 +8,10 @@
 //!
 //! With the internet it counts as well: Pogue's own releases, wine-pogue's and every list of downloads are taken as the newest
 //! one says they are, fetched from GitHub. What GitHub has beside it only says where the files are.
+//!
+//! It is published in two places. The second is asked when the first can't be reached, answers with an error, or sends what
+//! isn't a signed list, and everything it sends is checked as what the first sends is. Where neither gives one, the one that is
+//! kept here counts for lists of downloads and for installing; a look for something newer then says that it couldn't look.
 use crate::arch::Arch;
 use crate::{github, paths, util};
 use serde::Deserialize;
@@ -26,12 +30,16 @@ const CONTEXT: &[u8] = b"pogue signed list 1\n";
 const FORMAT: u32 = 1;
 pub const MOST: u64 = 16 << 20;
 const URL: &str = "https://raw.githubusercontent.com/geoffwoollams/pogue-data/main/signed.txt";
+/// The second place.
+const SECOND: &str = "https://raw.githubusercontent.com/geoffwoollams/pogue/main/backup/signed.txt";
 /// What the list of the known games is called in it.
 pub const KNOWN: &str = "knownapps.json";
 /// In `arch`, for what every computer can use.
 const ANY: &str = "any";
 /// How long one that was fetched counts as what is online.
 const FRESH: Duration = Duration::from_secs(300);
+/// How long it counts that neither place gave one: each question may take until it times out.
+const AGAIN: Duration = Duration::from_secs(30);
 
 #[derive(Deserialize, Default, Clone, Debug, PartialEq)]
 #[serde(default)]
@@ -219,16 +227,37 @@ pub fn fetch() -> Result<bool, String> {
     if !is_on() {
         return Ok(false);
     }
-    let text = github::fetch_text_up_to(&url(), MOST + 1)?;
+    let text = first_good(&urls(), |url| {
+        let text = github::fetch_text_up_to(url, MOST + 1)?;
+        read(text.as_bytes(), &keys()).map_err(|e| format!("{url}: {e}"))?; // not translated: only the address and the error
+        Ok(text)
+    })?;
     take(text.as_bytes())
 }
 
-fn url() -> String {
+/// Where it is asked for, in order.
+fn urls() -> Vec<String> {
+    // (a test's have no other places than it names)
     #[cfg(debug_assertions)]
     if let Ok(u) = std::env::var("POGUE_TEST_SIGNED_LIST") {
-        return u;
+        return std::iter::once(u).chain(std::env::var("POGUE_TEST_SIGNED_SECOND").ok()).collect();
     }
-    URL.into()
+    vec![URL.into(), SECOND.into()]
+}
+
+/// What the first of these places that gives something good gives; else why the first gave nothing.
+fn first_good<T>(urls: &[String], ask: impl Fn(&str) -> Result<T, String>) -> Result<T, String> {
+    let mut why = None;
+    for url in urls {
+        match ask(url) {
+            Ok(t) => return Ok(t),
+            Err(e) => {
+                eprintln!("pogue: {e}"); // not translated: an address and the error
+                why.get_or_insert(e);
+            }
+        }
+    }
+    Err(why.unwrap_or_else(|| "nowhere to ask".into())) // not translated: there is always somewhere
 }
 
 /// Which list counts once one came from the internet.
@@ -271,35 +300,37 @@ fn online(url: &str) -> Result<Option<Vec<u8>>, String> {
 }
 
 /// The list that counts, with the internet: the newest there is, fetched when the last time is some minutes ago (`now`: whatever
-/// it is). One that is older than the one here, or isn't signed, leaves the one here as it is; that it can't be asked for is an
-/// error, as with every list of downloads.
+/// it is). One that is older than the one here leaves the one here as it is. Where neither place gives a signed list, the one
+/// here counts; without one that is an error.
 pub fn fresh(now: bool) -> Result<Arc<List>, String> {
-    // (one asks at a time: the others get what came)
-    static LAST: Mutex<Option<(Instant, Arc<List>)>> = Mutex::new(None);
-    crate::arcade::files::online()?;
-    let mut last = LAST.lock().unwrap_or_else(|e| e.into_inner());
-    if let Some((_, l)) = last.as_ref().filter(|l| !now && l.0.elapsed() < FRESH) {
-        return Ok(l.clone());
-    }
-    let url = url();
-    let l = match online(&url)? {
-        Some(text) => came(&text).map_err(|e| format!("{url}: {e}"))?, // not translated: only the address and the error
-        None => here().ok_or_else(|| format!("{url}: it is gone from here"))?, // not translated: only the address and the error
-    };
-    *last = Some((Instant::now(), l.clone()));
-    Ok(l)
+    counted(now).map(|c| c.0)
 }
 
-/// The list that counts now that this text came from the internet.
-fn came(text: &[u8]) -> Result<Arc<List>, String> {
-    let new = match read(text, &keys()) {
-        Ok(l) => l,
-        Err(e) => {
-            let here = here().ok_or_else(|| e.clone())?;
-            eprintln!("pogue: {e}: the one that is here counts"); // not translated: for the log
-            return Ok(here);
-        }
+/// The same, and why neither place gave one where it is only the one that was kept here.
+fn counted(now: bool) -> Result<(Arc<List>, Option<String>), String> {
+    // (one asks at a time: the others get what came)
+    type Last = (Instant, Arc<List>, Option<String>);
+    static LAST: Mutex<Option<Last>> = Mutex::new(None);
+    crate::arcade::files::online()?;
+    let mut last = LAST.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some((_, l, why)) = last.as_ref().filter(|l| !now && l.0.elapsed() < if l.2.is_none() { FRESH } else { AGAIN }) {
+        return Ok((l.clone(), why.clone()));
+    }
+    let got = first_good(&urls(), |url| match online(url)? {
+        Some(text) => came(&text).map_err(|e| format!("{url}: {e}")), // not translated: only the address and the error
+        None => here().ok_or_else(|| format!("{url}: it is gone from here")), // not translated: only the address and the error
+    });
+    let (l, why) = match got {
+        Ok(l) => (l, None),
+        Err(why) => (here().ok_or_else(|| why.clone())?, Some(why)),
     };
+    *last = Some((Instant::now(), l.clone(), why.clone()));
+    Ok((l, why))
+}
+
+/// The list that counts now that this text came from the internet. An error for one that isn't signed or can't be read.
+fn came(text: &[u8]) -> Result<Arc<List>, String> {
+    let new = read(text, &keys())?;
     let _one = util::alone("signed");
     let here = here();
     match counts(&new, here.as_deref(), crate::selfinstall::version()) {
@@ -322,11 +353,39 @@ pub fn list(url: &str) -> Result<Option<String>, String> {
     if !rules() {
         return github::fetch_text_if_there(url);
     }
-    let text = fresh(false)?.list(url).map(str::to_string);
+    let (l, unasked) = counted(false)?;
+    // (what was got since the kept one was made, from another computer or by the offline installer, isn't written over)
+    if let Some(text) = unasked.and_then(|_| got_since(name_of(url), l.made)) {
+        return Ok(Some(text));
+    }
+    let text = l.list(url).map(str::to_string);
     if text.is_none() {
         eprintln!("pogue: {}: the signed list has no such list", name_of(url)); // not translated: for the log
     }
     Ok(text)
+}
+
+/// Fails where neither place gave a list: a look for updates says that it couldn't look, as a kept list says nothing of what is
+/// out now. (An arcade's desk leaves the lists itself.)
+pub fn asked() -> Result<(), String> {
+    // (a test's lists are its own, unless it names where the signed one is)
+    #[cfg(debug_assertions)]
+    if std::env::var_os("POGUE_TEST_SIGNED_LIST").is_none() {
+        return Ok(());
+    }
+    if !rules() || crate::arcade::files::from() {
+        return Ok(());
+    }
+    counted(false)?.1.map_or(Ok(()), Err)
+}
+
+/// The list of this name that is in place here, if it was got after `made`.
+fn got_since(name: &str, made: u64) -> Option<String> {
+    let at = if name == KNOWN { crate::knownapps::file() } else { crate::arcade::files::list_at(name)? };
+    if is_behind(&at, made) {
+        return None;
+    }
+    std::fs::read_to_string(at).ok()
 }
 
 /// What the list says of a release's file for this computer.
@@ -356,12 +415,25 @@ impl Named {
 
 /// A repository's newest release that counts. `r`: the newest that GitHub has. With a list that is `r` once the list names its
 /// file for this computer; until then the newest one before it that the list names and GitHub has, and no pre-release for those
-/// who didn't ask for them. None: there is none.
+/// who didn't ask for them. None: there is none. Where neither place gave a list and the kept one names nothing newer than
+/// what is here, that is an error: it couldn't be looked up.
 pub fn release(repo: &str, name: &str, r: github::Release) -> Result<Option<github::Release>, String> {
     if !rules() {
         return Ok(Some(r));
     }
-    let l = fresh(false)?;
+    let (l, unasked) = counted(false)?;
+    let wanted = |o: &github::Release| match name {
+        "wine-pogue" => crate::runtime::outdated(o),
+        _ => github::newer(&o.tag_name, crate::selfinstall::version()),
+    };
+    let found = named_release(&l, repo, name, r)?;
+    match unasked {
+        Some(why) if !found.as_ref().is_some_and(wanted) => Err(why),
+        _ => Ok(found),
+    }
+}
+
+fn named_release(l: &List, repo: &str, name: &str, r: github::Release) -> Result<Option<github::Release>, String> {
     if l.file(name, version_of(name, &r.tag_name)).is_some() {
         return Ok(Some(r));
     }
@@ -515,6 +587,60 @@ pub mod tests {
         std::fs::remove_dir_all(&d).unwrap();
     }
 
+    /// A line of a list can name the second place's file too: it is taken when the first address gives none, or another one.
+    #[test]
+    fn a_second_address_is_tried() {
+        let d = std::env::temp_dir().join(format!("pogue-addresses-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        std::fs::write(d.join("changed"), "something newer").unwrap();
+        std::fs::write(d.join("copy"), "the patches").unwrap();
+        for first in ["gone", "changed"] {
+            let line = format!("patches v1 {} 0 {} {}", github::sha256_of(b"the patches"), d.join(first).display(), d.join("copy").display());
+            let e = &crate::downloads::parse(&line, "1.0.0", true)[0];
+            let got = crate::downloads::fetch_until(&|| false, &|_| {}, e, &d.join(format!("cache-{first}")), true, &mut |_| {}).unwrap();
+            assert_eq!(std::fs::read(got).unwrap(), b"the patches", "{first}");
+        }
+        std::fs::remove_dir_all(&d).unwrap();
+    }
+
+    /// scripts/backup.py fills the second place's folder with the files as they are, and says when they aren't.
+    #[test]
+    fn the_second_copy_is_the_same_and_signed() {
+        let d = std::env::temp_dir().join(format!("pogue-copy-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        let (data, to) = (d.join("data"), d.join("copy"));
+        std::fs::create_dir_all(data.join("patches")).unwrap();
+        std::fs::create_dir_all(data.join("art")).unwrap();
+        let (k, other) = (key(), key());
+        let script = concat!(env!("CARGO_MANIFEST_DIR"), "/scripts/backup.py");
+        let run = |key: &Ed25519KeyPair, check: bool| {
+            let o = std::process::Command::new(script).arg(&data).arg("--into").arg(&to).args(["--key", &hex(key.public_key().as_ref())])
+                .args(check.then_some("--check")).output().unwrap();
+            (o.status.success(), String::from_utf8_lossy(&o.stdout).into_owned() + &String::from_utf8_lossy(&o.stderr))
+        };
+        let names = ["knownapps.json", "downloads.txt", "downloads_runners.txt", "downloads_patches.txt", "downloads_waydroid.txt", "patches/xbox360.tar.gz", "art/picture.png"];
+        for n in names {
+            std::fs::write(data.join(n), n).unwrap();
+        }
+        // nothing without a list, nor with one that somebody else signed
+        assert!(!run(&k, false).0);
+        std::fs::write(data.join("signed.txt"), sign(&[&other], &body(1, "1.0.0"))).unwrap();
+        assert!(!run(&k, false).0 && !to.exists());
+        std::fs::write(data.join("signed.txt"), sign(&[&k], &body(1, "1.0.0"))).unwrap();
+        assert!(run(&k, false).0);
+        assert!(!to.join("art").exists() && std::fs::read(to.join("patches/xbox360.tar.gz")).unwrap() == b"patches/xbox360.tar.gz");
+        assert!(run(&k, true).0);
+        let (same, said) = run(&other, true);
+        assert!(!same && said.contains("not signed"), "{said}");
+        std::fs::write(to.join("downloads.txt"), "other").unwrap();
+        std::fs::write(to.join("more"), "x").unwrap();
+        std::fs::remove_file(to.join("knownapps.json")).unwrap();
+        let (same, said) = run(&k, true);
+        assert!(!same && ["downloads.txt: not the same", "knownapps.json: not in the copy", "more: doesn't belong"].iter().all(|w| said.contains(w)), "{said}");
+        std::fs::remove_dir_all(&d).unwrap();
+    }
+
     /// A list of downloads is the one of that name in it, wherever its address is; one that isn't in it is none.
     #[test]
     fn a_list_of_downloads_out_of_it() {
@@ -596,5 +722,175 @@ pub mod tests {
         assert!(too_old(&old, Some(&new), "1.0.0").is_some() && too_old(&new, Some(&old), "1.0.0").is_none() && too_old(&new, Some(&new), "1.0.0").is_none());
         // a computer that knows none yet knows at least how old it is itself: the newest Pogue in it is the ARM one, 99
         assert!(too_old(&old, None, "1.0.0").is_none() && too_old(&old, None, "99.1").is_some());
+    }
+
+    /// What `second_place_child` finds, with its own folders and a GitHub of its own. `first`, `second`: what each place answers
+    /// (None: nothing is there). `closed`: there is no server. `kept`: the list that is here.
+    struct Places<'a> {
+        first: Option<(u16, &'a [u8])>,
+        second: Option<(u16, &'a [u8])>,
+        closed: bool,
+        kept: Option<&'a [u8]>,
+    }
+
+    fn places(k: &Ed25519KeyPair, p: Places) -> (std::collections::HashMap<String, String>, Vec<String>) {
+        use std::io::{BufRead, Write};
+        static N: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+        let n = N.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        let home = std::env::temp_dir().join(format!("pogue-places-{}-{n}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&home);
+        std::fs::create_dir_all(home.join("data/pogue")).unwrap();
+        if let Some(t) = p.kept {
+            std::fs::write(home.join("data/pogue/signed.txt"), t).unwrap();
+        }
+        let answers: Vec<(&str, Option<(u16, Vec<u8>)>)> = vec![("/first", p.first.map(|a| (a.0, a.1.to_vec()))), ("/second", p.second.map(|a| (a.0, a.1.to_vec())))];
+        let server = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let at = format!("http://{}", server.local_addr().unwrap());
+        let asked = Arc::new(Mutex::new(Vec::new()));
+        let seen = asked.clone();
+        std::thread::spawn(move || {
+            for mut s in server.incoming().flatten() {
+                let mut line = String::new();
+                let mut r = std::io::BufReader::new(s.try_clone().unwrap());
+                r.read_line(&mut line).unwrap();
+                while let mut head = String::new() {
+                    if r.read_line(&mut head).unwrap() <= 2 {
+                        break;
+                    }
+                }
+                let path = line.split(' ').nth(1).unwrap_or_default().to_string();
+                seen.lock().unwrap().push(path.clone());
+                let (status, body) = answers.iter().find(|a| a.0 == path).and_then(|a| a.1.clone()).unwrap_or_else(|| {
+                    // (GitHub's releases before the newest, each by its tag)
+                    match path.rsplit_once("/releases/tags/") {
+                        Some((_, tag)) => (200, format!(r#"{{"tag_name":"{tag}","assets":[{{"name":"wine-pogue-x86_64.tar.xz","browser_download_url":"https://x/y"}}]}}"#).into_bytes()),
+                        None => (404, Vec::new()),
+                    }
+                });
+                let _ = write!(s, "HTTP/1.1 {status} X\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", body.len()).and_then(|()| s.write_all(&body));
+            }
+        });
+        let closed = "http://127.0.0.1:1";
+        let from = if p.closed { closed } else { &at };
+        let o = std::process::Command::new(std::env::current_exe().unwrap())
+            .args(["--exact", "net::signed::tests::second_place_child", "--nocapture", "--test-threads=1"])
+            .env_clear()
+            .env("PATH", std::env::var("PATH").unwrap_or_default())
+            .env("HOME", &home)
+            .env("XDG_DATA_HOME", home.join("data"))
+            .env("XDG_CONFIG_HOME", home.join("config"))
+            .env("XDG_CACHE_HOME", home.join("cache"))
+            .env("POGUE_TEST_PLACES", "1")
+            .env("POGUE_TEST_SIGN_KEY", hex(k.public_key().as_ref()))
+            .env("POGUE_TEST_SIGNED_LIST", format!("{from}/first"))
+            .env("POGUE_TEST_SIGNED_SECOND", format!("{from}/second"))
+            .env("POGUE_TEST_GITHUB", from)
+            .output()
+            .unwrap();
+        let out = String::from_utf8_lossy(&o.stdout).into_owned();
+        assert!(o.status.success(), "{out}{}", String::from_utf8_lossy(&o.stderr));
+        let found = out.lines().filter_map(|l| l.split_once("found ")?.1.split_once('=')).map(|(a, b)| (a.to_string(), b.to_string())).collect();
+        let _ = std::fs::remove_dir_all(&home);
+        let asked = asked.lock().unwrap().clone();
+        (found, asked)
+    }
+
+    /// Only does something as `places` starts it.
+    #[test]
+    fn second_place_child() {
+        if std::env::var_os("POGUE_TEST_PLACES").is_none() {
+            return;
+        }
+        let say = |what: &str, is: String| println!("found {what}={}", is.replace('\n', " "));
+        say("list", match counted(false) {
+            Ok((l, why)) => format!("{} {}", l.number, if why.is_none() { "asked" } else { "kept" }),
+            Err(_) => "none".into(),
+        });
+        say("downloads", match list("https://x/downloads.txt") {
+            Ok(t) => t.unwrap_or_default(),
+            Err(_) => "error".into(),
+        });
+        say("named", match Named::of("wine-pogue", "12.0-pogue2") {
+            Ok(Named::Is { sha256, .. }) => sha256[..1].into(),
+            Ok(_) => "no".into(),
+            Err(_) => "error".into(),
+        });
+        let r = |tag: &str| github::Release { tag_name: tag.into(), assets: vec![github::Asset { name: "wine-pogue-x86_64.tar.xz".into(), ..Default::default() }], ..Default::default() };
+        for (what, tag) in [("newer", "12.0-pogue9"), ("same", "12.0-pogue2")] {
+            say(what, match release("geoffwoollams/wine-pogue", "wine-pogue", r(tag)) {
+                Ok(o) => o.map_or("none".into(), |o| o.tag_name),
+                Err(_) => "couldn't".into(),
+            });
+        }
+        say("pogue", match release("geoffwoollams/pogue", "pogue", r("v999.0")) {
+            Ok(o) => o.map_or("none".into(), |o| o.tag_name),
+            Err(_) => "couldn't".into(),
+        });
+        let check = |r: Result<bool, String>| r.map_or("couldn't", |new| if new { "newer" } else { "nothing" }).to_string();
+        say("console", check(crate::consoles::Console::Psp.outdated()));
+        say("android", check(crate::android::outdated()));
+        say("known", match crate::knownapps::fetch() {
+            Ok(_) => std::fs::read_to_string(crate::knownapps::file()).unwrap_or_default(),
+            Err(_) => "error".into(),
+        });
+        say("fetch", match fetch() {
+            Ok(_) => "ok".into(),
+            Err(_) => "error".into(),
+        });
+        say("here", here().map_or("none".into(), |l| l.number.to_string()));
+    }
+
+    #[test]
+    fn the_second_place_is_asked_when_the_first_gives_nothing() {
+        let (k, other) = (key(), key());
+        let list = |k: &Ed25519KeyPair, number: u64| {
+            let f = |name: &str, version: &str, c: &str| serde_json::json!({"name": name, "version": version, "arch": "any", "sha256": c.repeat(64), "size": 1});
+            let body = serde_json::json!({"format": 1, "number": number, "made": 1,
+                "lists": {"downloads.txt": format!("list {number}"), KNOWN: r#"{"format":1,"apps":[]}"#,
+                    "downloads_psp.txt": format!("runtime v2 {} 0 https://x/psp\n", "c".repeat(64)),
+                    "downloads_waydroid.txt": format!("runtime v2 {} 0 https://x/android\n", "d".repeat(64))},
+                "files": [f("pogue", crate::selfinstall::version(), "a"), f("wine-pogue", "12.0-pogue2", "b")]});
+            sign(&[k], &body.to_string())
+        };
+        let (good, newer, stranger) = (list(&k, 5), list(&k, 7), list(&other, 9));
+        let run = |first, second, closed, kept| places(&k, Places { first, second, closed, kept });
+        let is = |found: &std::collections::HashMap<String, String>, want: &[(&str, &str)]| {
+            for (what, is) in want {
+                assert_eq!(found.get(*what).map(String::as_str), Some(*is), "{what}: {found:?}");
+            }
+        };
+
+        // the first answers: the second is never asked
+        let (found, asked) = run(Some((200, &good[..])), Some((200, &newer[..])), false, None);
+        is(&found, &[("list", "5 asked"), ("downloads", "list 5"), ("named", "b"), ("newer", "12.0-pogue2"), ("same", "12.0-pogue2"), ("console", "newer"), ("android", "newer"), ("fetch", "ok"), ("here", "5")]);
+        assert!(!asked.iter().any(|a| a == "/second"), "{asked:?}");
+
+        // the first is gone, sends rubbish, or something signed by somebody else
+        for first in [None, Some((404, &b"gone"[..])), Some((451, &b""[..])), Some((500, &good[..])), Some((200, &b"<html>"[..])), Some((200, &stranger[..]))] {
+            let (found, asked) = run(first, Some((200, &good[..])), false, None);
+            is(&found, &[("list", "5 asked"), ("downloads", "list 5"), ("named", "b"), ("newer", "12.0-pogue2"), ("known", r#"{"format":1,"apps":[]}"#), ("fetch", "ok"), ("here", "5")]);
+            assert!(asked.iter().any(|a| a == "/second"), "{asked:?}");
+        }
+
+        // the second has an older list than the one here: that one counts
+        let (found, _) = run(None, Some((200, &good[..])), false, Some(&newer[..]));
+        is(&found, &[("list", "7 asked"), ("downloads", "list 7"), ("here", "7")]);
+
+        // neither gives one: the kept one counts, and what it can't say is not "nothing new"
+        for (first, second) in [(None, None), (Some((200, &b"<html>"[..])), Some((200, &stranger[..])))] {
+            let (found, _) = run(first, second, false, Some(&good[..]));
+            is(&found, &[("list", "5 kept"), ("downloads", "list 5"), ("named", "b"), ("newer", "12.0-pogue2"), ("same", "12.0-pogue2"), ("pogue", "couldn't"), ("console", "couldn't"), ("android", "couldn't"), ("known", r#"{"format":1,"apps":[]}"#), ("fetch", "error"), ("here", "5")]);
+        }
+
+        // neither, and none kept
+        let (found, _) = run(None, None, false, None);
+        is(&found, &[("list", "none"), ("downloads", "error"), ("named", "error"), ("newer", "couldn't"), ("pogue", "couldn't"), ("known", "error"), ("fetch", "error"), ("here", "none")]);
+
+        // no network at all
+        let (found, asked) = run(None, None, true, Some(&good[..]));
+        is(&found, &[("list", "5 kept"), ("downloads", "list 5"), ("newer", "couldn't"), ("pogue", "couldn't"), ("fetch", "error")]);
+        assert!(asked.is_empty());
+        let (found, _) = run(None, None, true, None);
+        is(&found, &[("list", "none"), ("newer", "couldn't"), ("fetch", "error")]);
     }
 }

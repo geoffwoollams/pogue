@@ -128,7 +128,10 @@ impl Tints {
             Some(c) => c[dark as usize],
             None => a.background().filter(|&[r, g, b]| !excluded([r as f32 / 255.0, g as f32 / 255.0, b as f32 / 255.0], dark)),
         };
-        c.map(|[r, g, b]| Color32::from_rgb(r, g, b))
+        let c = c.map(|[r, g, b]| Color32::from_rgb(r, g, b));
+        // without a picture it is drawn with a cover: that colour
+        let cover = || a.icon.is_none().then(|| super::cover::colour(a.title()));
+        if a.icon.is_none() && a.square_image.is_none() { cover() } else { c.or_else(cover) }
     }
 
     /// How an image looks, once worked out.

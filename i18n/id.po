@@ -231,6 +231,10 @@ msgstr "Beberapa pilihan sebelum perpustakaan Anda dibuka."
 msgid "A file"
 msgstr "File"
 
+#: src/transfer.rs:293
+msgid "A folder can't be put into itself."
+msgstr "Folder tidak bisa dimasukkan ke dalam dirinya sendiri."
+
 #: src/ui/network.rs:534
 msgid "A game is a program that somebody else gives you: it can do on this computer what you can."
 msgstr "Game adalah program yang diberikan orang lain kepada Anda: di komputer ini, game bisa melakukan apa saja yang bisa Anda lakukan."
@@ -750,6 +754,10 @@ msgstr "Mode arcade tidak dapat dimulai. Pemiliknya bisa membuka Pogue di sini d
 msgid "Arcade mode is on, and you opened Pogue as its owner."
 msgstr "Mode arcade aktif, dan Anda membuka Pogue sebagai pemilik."
 
+#: src/ui/details.rs:221
+msgid "Architecture"
+msgstr "Arsitektur"
+
 #: src/ui/windows.rs:1524
 msgid "Arguments"
 msgstr "Argumen"
@@ -844,6 +852,10 @@ msgstr "Tanya sebelum ditutup"
 #: src/ui/arcade.rs:984
 msgid "Ask each visitor for a name"
 msgstr "Tanyakan nama setiap pengunjung"
+
+#: src/ui/bringin.rs:230
+msgid "Ask every time"
+msgstr "Selalu tanyakan"
 
 #: src/manifest.rs:206
 msgid "Ask to run as administrator"
@@ -1471,6 +1483,10 @@ msgstr "Menghubungkan dengan {name}"
 msgid "Connect…"
 msgstr "Hubungkan…"
 
+#: src/ui/details.rs:164
+msgid "Console"
+msgstr "Konsol"
+
 #: src/ui/consoles.rs:733
 msgid "Console games find other computers in your network, and in most VPNs, by themselves. If one isn't found, enter its address or name here."
 msgstr "Game konsol menemukan sendiri komputer lain di jaringan Anda dan di kebanyakan VPN. Jika ada yang tidak ditemukan, masukkan alamat atau namanya di sini."
@@ -1531,6 +1547,10 @@ msgstr "Jenis kontroler"
 msgid "Controller vibration"
 msgstr "Getaran kontroler"
 
+#: src/ui/details.rs:406
+msgid "Copied"
+msgstr "Tersalin"
+
 #: src/ui/sidebar.rs:326
 msgid "Copied {link}"
 msgstr "{link} disalin"
@@ -1563,6 +1583,14 @@ msgstr "Salin"
 msgid "Copy a problem report"
 msgstr "Salin laporan masalah"
 
+#: src/ui/details.rs:399
+msgid "Copy all"
+msgstr "Salin semua"
+
+#: src/ui/bringin.rs:230
+msgid "Copy it to Pogue's games folder"
+msgstr "Salin ke folder game Pogue"
+
 #: src/ui/activity.rs:30
 msgid "Copy output"
 msgstr "Salin output"
@@ -1575,6 +1603,10 @@ msgstr "Menyalin layar ke perangkat lain"
 msgid "Copy this game, its saves and settings, and Wine into a folder of their own that runs without Pogue: for moving it to another computer"
 msgstr "Menyalin game ini, data simpanan dan pengaturannya, serta Wine ke folder tersendiri yang berjalan tanpa Pogue: untuk memindahkannya ke komputer lain"
 
+#: src/ui/bringin.rs:187
+msgid "Copy to Pogue's games folder"
+msgstr "Salin ke folder game Pogue"
+
 #: src/ui/dialogs.rs:600
 msgid "Copy {name} {version} to your folder of games and install it"
 msgstr "Salin {name} {version} ke folder game Anda lalu instal"
@@ -1583,6 +1615,10 @@ msgstr "Salin {name} {version} ke folder game Anda lalu instal"
 msgid "Copying Windows' setup disks into one folder"
 msgstr "Menyalin disket penyiapan Windows ke satu folder"
 
+#: src/ui/bringin.rs:95
+msgid "Copying games to the games folder"
+msgstr "Menyalin game ke folder game"
+
 #: src/export/games.rs:370
 msgid "Copying its disc"
 msgstr "Menyalin cakramnya"
@@ -1590,6 +1626,11 @@ msgstr "Menyalin cakramnya"
 #: src/ui/dialogs.rs:663
 msgid "Copying the package to {folder}"
 msgstr "Menyalin paket ke {folder}"
+
+#: src/ui/bringin.rs:93
+#: src/ui/bringin.rs:107
+msgid "Copying {title}"
+msgstr "Menyalin {title}"
 
 #: src/ui/mod.rs:2182
 #: src/ui/mod.rs:2191
@@ -1741,9 +1782,83 @@ msgstr "Delete"
 msgid "Also move its updates and extra content to the Trash ({size})"
 msgstr "Pindahkan juga pembaruan dan konten tambahannya ke Tong Sampah ({size})"
 
+#: src/ui/details.rs:162
+msgid "Description"
+msgstr "Deskripsi"
+
+#: src/ui/game_menu.rs:112
+#: src/ui/game_menu.rs:324
+#: src/ui/sidebar.rs:598
+msgid "Details…"
+msgstr "Detail…"
+
+#: src/ui/details.rs:171
+msgid "Discs"
+msgstr "Cakram"
+
+#: src/ui/details.rs:244
+msgid "Extra content"
+msgstr "Konten tambahan"
+
+#: src/ui/details.rs:220
+msgid "Family name"
+msgstr "Nama keluarga paket"
+
+#: src/ui/details.rs:183
+msgid "File"
+msgstr "File"
+
+#: src/ui/details.rs:223
+msgid "Frameworks"
+msgstr "Framework"
+
+#: src/ui/details.rs:259
+msgid "Known games list"
+msgstr "Daftar game yang dikenal"
+
+#: src/ui/details.rs:213
+msgid "Log"
+msgstr "Log"
+
+#: src/ui/details.rs:222
+msgid "Made for"
+msgstr "Dibuat untuk"
+
+#: src/ui/details.rs:173
+msgid "Made with"
+msgstr "Dibuat dengan"
+
+#: src/ui/details.rs:153
+msgid "Original name"
+msgstr "Nama asli"
+
+#: src/ui/details.rs:157
+msgid "Publisher"
+msgstr "Penerbit"
+
+#: src/ui/details.rs:167
+msgid "Region"
+msgstr "Wilayah"
+
+#: src/ui/details.rs:238
+msgid "Runs with"
+msgstr "Dijalankan dengan"
+
+#: src/ui/details.rs:236
+msgid "Times played"
+msgstr "Berapa kali dimainkan"
+
+#: src/ui/details.rs:168
+msgid "Title ID"
+msgstr "ID judul"
+
 #: src/ui/consoles.rs
 msgid "To play with them again, you have to install them again."
 msgstr "Untuk bermain dengan pembaruan dan konten itu lagi, Anda harus menginstalnya lagi."
+
+#: src/ui/bringin.rs:172
+msgid "To {folder}, where {free} are free"
+msgstr "Ke {folder}, dengan ruang kosong {free}"
 
 #: src/run_mode.rs
 msgid "{title} was started without these, which aren't where they were: {names}"
@@ -1825,6 +1940,10 @@ msgstr "Tutup"
 #: src/ui/nearby.rs:920
 msgid "Do not disturb"
 msgstr "Jangan ganggu"
+
+#: src/ui/bringin.rs:207
+msgid "Do this every time"
+msgstr "Selalu lakukan ini"
 
 #: src/ui/account.rs:546
 msgid "Do you have a code for more time?"
@@ -2549,6 +2668,10 @@ msgstr "Game untuk diinstal dari folder Anda"
 msgid "Games will see {name}."
 msgstr "Game akan melihat {name}."
 
+#: src/ui/bringin.rs:227
+msgid "Games you add"
+msgstr "Game yang Anda tambahkan"
+
 #: src/ui/account.rs:581
 msgid "Games you have open get the new language at their next start."
 msgstr "Game yang sedang terbuka baru memakai bahasa baru saat dijalankan lagi."
@@ -3147,6 +3270,10 @@ msgstr "Ini tautan simbolis: hanya tautannya yang dihapus, bukan yang ditujunya.
 msgid "It is added to your account."
 msgstr "Sudah ditambahkan ke akun Anda."
 
+#: src/ui/bringin.rs:129
+msgid "It is in {folder}"
+msgstr "Ada di {folder}"
+
 #: src/bundle.rs:267
 msgid "It is installed on the console, and only games on a disc or in a file can be sent"
 msgstr "Game ini terinstal di konsol, dan hanya game di cakram atau berupa file yang bisa dikirim"
@@ -3352,6 +3479,11 @@ msgstr "Menyimpan folder yang bisa diberi mod"
 msgid "Keep another version of this game ready beside this one"
 msgstr "Simpan versi lain dari game ini agar siap di samping versi ini"
 
+#: src/ui/bringin.rs:194
+#: src/ui/bringin.rs:231
+msgid "Keep it where it is"
+msgstr "Biarkan di tempatnya"
+
 #: src/ui/windows.rs:1421
 msgid "Keep its original size when enlarged"
 msgstr "Pertahankan ukuran asli saat diperbesar"
@@ -3387,6 +3519,10 @@ msgstr "Simpan yang ada di sini"
 #: src/ui/dialogs.rs:813
 msgid "Keep them all as they are"
 msgstr "Biarkan semuanya apa adanya"
+
+#: src/ui/bringin.rs:194
+msgid "Keep them where they are"
+msgstr "Biarkan di tempatnya"
 
 #: src/ui/consoles.rs:755
 #: src/ui/tutorial.rs:190
@@ -3956,9 +4092,26 @@ msgstr "Mouse"
 msgid "Mouse pointer"
 msgstr "Penunjuk mouse"
 
+#: src/ui/bringin.rs:230
+msgid "Move it to Pogue's games folder"
+msgstr "Pindahkan ke folder game Pogue"
+
+#: src/ui/bringin.rs:187
+msgid "Move to Pogue's games folder"
+msgstr "Pindahkan ke folder game Pogue"
+
+#: src/ui/bringin.rs:94
+msgid "Moving games to the games folder"
+msgstr "Memindahkan game ke folder game"
+
 #: src/ui/mod.rs:1632
 msgid "Moving {name} {slot} to a version of its own"
 msgstr "Memindahkan {name} {slot} ke versi tersendiri"
+
+#: src/ui/bringin.rs:92
+#: src/ui/bringin.rs:107
+msgid "Moving {title}"
+msgstr "Memindahkan {title}"
 
 #: src/standard.rs:190
 msgid "Music"
@@ -5102,9 +5255,9 @@ msgstr "Pogue masih berjalan"
 msgid "Pogue isn't on the network at the moment"
 msgstr "Pogue sedang tidak ada di jaringan"
 
-#: src/ui/folders.rs:262
-msgid "Pogue looks through these folders when it starts and while it's open. Games that can be played at once are added to the library, and the others are offered for installing. The files stay where they are."
-msgstr "Pogue memeriksa folder-folder ini saat dimulai dan selama terbuka. Game yang bisa langsung dimainkan ditambahkan ke perpustakaan, dan yang lain ditawarkan untuk diinstal. File-nya tetap di tempatnya."
+#: src/ui/folders.rs:585
+msgid "Pogue looks through these folders when it starts and while it's open. Games that can be played at once are added to the library, Windows Store games are installed by themselves, and the others are offered for installing. The files stay where they are."
+msgstr "Pogue memeriksa folder-folder ini saat dimulai dan selama terbuka. Game yang bisa langsung dimainkan ditambahkan ke perpustakaan, game Windows Store diinstal dengan sendirinya, dan yang lain ditawarkan untuk diinstal. File-nya tetap di tempatnya."
 
 #: src/ui/consoles.rs:480
 msgid "Pogue makes a copy of its own and leaves yours where it is. One is enough for every game."
@@ -6381,6 +6534,10 @@ msgstr "Sebagian tidak bisa diambil: {name} tidak menyimpan file tersebut, dan t
 msgid "Some of your time expires on {time}"
 msgstr "Sebagian waktu Anda hangus pada {time}"
 
+#: src/ui/bringin.rs:116
+msgid "Some of {name} couldn't be deleted where it was: {folder}"
+msgstr "Sebagian {name} tidak bisa dihapus dari tempat asalnya: {folder}"
+
 #: src/ui/network.rs:288
 msgid "Some saves here are newer than those coming."
 msgstr "Sebagian data simpanan di sini lebih baru daripada yang akan masuk."
@@ -6820,6 +6977,10 @@ msgstr "Aplikasi pengendali"
 msgid "The controller's, if it has any"
 msgstr "Milik kontroler, jika ada"
 
+#: src/transfer.rs:255
+msgid "The copy of {name} isn't the same as the original, so nothing was changed."
+msgstr "Salinan {name} tidak sama dengan aslinya, jadi tidak ada yang diubah."
+
 #: src/ui/arcade.rs:180
 msgid "The desk changed your name to {name}."
 msgstr "Operator mengganti nama Anda menjadi {name}."
@@ -6867,6 +7028,10 @@ msgstr "Folder dipakai di tempatnya, hanya ditautkan ke prefix, dan tidak pernah
 #: src/ui/folders.rs:337
 msgid "The folder it's in isn't there at the moment. Connect its disk or network share to play it."
 msgstr "Folder tempatnya berada sedang tidak ada. Sambungkan disk atau folder jaringannya untuk memainkannya."
+
+#: src/ui/bringin.rs:167
+msgid "The folder {folder}, {size}"
+msgstr "Folder {folder}, {size}"
 
 #: src/standard.rs:80
 msgid "The four buttons"
@@ -6940,6 +7105,10 @@ msgstr "Kembali ke ikon asli game"
 #: src/ui/windows.rs:1368
 msgid "The game's own joystick support still sees the controller as a joystick."
 msgstr "Dukungan joystick milik game tetap melihat kontroler sebagai joystick."
+
+#: src/ui/bringin.rs:139
+msgid "The games are in the games folder"
+msgstr "Game sudah ada di folder game"
 
 #: src/ui/windows.rs:1234
 msgid "The host's name or IP address, and its port if it isn't 213 (host:port)"
@@ -7102,10 +7271,6 @@ msgstr "Folder paket asal penyiapannya sudah tidak ada ({folder}). Siapkan lagi 
 msgid "The package folder it was set up from is gone. Set it up again from where it is now, or remove it."
 msgstr "Folder paket asal penyiapannya sudah tidak ada. Siapkan lagi dari tempatnya yang sekarang, atau hapus dari perpustakaan."
 
-#: src/ui/dialogs.rs:512
-msgid "The package is unpacked once into wine-pogue's packages folder; the file itself isn't changed."
-msgstr "Paket diekstrak sekali ke folder paket wine-pogue; file itu sendiri tidak diubah."
-
 #: src/standard.rs:84
 msgid "The picture fills the screen, whatever its shape."
 msgstr "Gambar memenuhi layar, apa pun bentuknya."
@@ -7218,6 +7383,15 @@ msgstr "Tidak ada apa pun di {name} yang bisa dipakai komputer ini."
 msgid "There isn't enough room for it."
 msgstr "Ruangnya tidak cukup."
 
+#: src/ui/folders.rs:279
+msgid "There isn't room to install {title}: it takes about {size}, and {free} are free."
+msgstr "Ruang tidak cukup untuk menginstal {title}: dibutuhkan sekitar {size}, dan {free} tersedia."
+
+#: src/transfer.rs:310
+#: src/ui/bringin.rs:200
+msgid "There isn't room: it takes about {size}, and {free} are free."
+msgstr "Ruang tidak cukup: dibutuhkan sekitar {size}, dan {free} tersedia."
+
 #: src/ui/family.rs:605
 msgid "There isn't room: unpacked, it takes about {size}, and {free} are free."
 msgstr "Ruang tidak cukup: setelah diekstrak, dibutuhkan sekitar {size}, dan {free} tersedia."
@@ -7271,9 +7445,9 @@ msgstr "Konsol ini sangat membebani komputer, dan bertambah untuk setiap pemain:
 msgid "These games, their pictures and settings, to Pogue on another computer on this network"
 msgstr "Game ini, gambar, dan pengaturannya, ke Pogue di komputer lain di jaringan ini"
 
-#: src/ui/folders.rs:208
-msgid "These have to be installed before they can be played. The files stay where they are."
-msgstr "Ini harus diinstal sebelum bisa dimainkan. File-nya tetap di tempatnya."
+#: src/ui/folders.rs:486
+msgid "These have to be installed before they can be played. Pogue installs Windows Store games by itself; the others wait for you. The files stay where they are."
+msgstr "Game ini harus diinstal sebelum bisa dimainkan. Pogue menginstal game Windows Store dengan sendirinya; yang lain menunggu Anda. File-nya tetap di tempatnya."
 
 #: src/standard.rs:51
 msgid "They are looked for over Bluetooth: press 1 and 2 on them once the game has started."
@@ -8120,6 +8294,10 @@ msgstr "Fungsi stik kiri kontroler di dalam game"
 msgid "What a controller's right stick is to the game"
 msgstr "Fungsi stik kanan kontroler di dalam game"
 
+#: src/ui/bringin.rs:196
+msgid "What can't be deleted where it is can't be moved."
+msgstr "Yang tidak bisa dihapus dari tempatnya sekarang tidak bisa dipindahkan."
+
 #: src/ui/dialogs.rs:840
 msgid "What each app's manifest says it opens. The app starts with the file or link, as it does on Windows."
 msgstr "Yang dibuka setiap aplikasi menurut manifesnya. Aplikasi dimulai dengan file atau tautan itu, seperti di Windows."
@@ -8155,6 +8333,10 @@ msgstr "Apa yang terjadi? (opsional)"
 #: src/ps3.rs:33
 msgid "What happens the first time something is drawn: it appears a moment late, or the game stops for a moment."
 msgstr "Yang terjadi saat sesuatu pertama kali digambar: muncul sesaat terlambat, atau game berhenti sejenak."
+
+#: src/ui/bringin.rs:228
+msgid "What happens to a game you open or drop on Pogue that isn't in its games folder yet."
+msgstr "Apa yang dilakukan pada game yang Anda buka atau seret ke Pogue dan belum ada di folder game Pogue."
 
 #: src/ui/nearby.rs:513
 msgid "What it runs on is downloaded too: {size}."
@@ -10707,6 +10889,10 @@ msgstr "{name} belum disiapkan"
 msgid "{name} is not set up in {folder}"
 msgstr "{name} belum disiapkan di {folder}"
 
+#: src/ui/bringin.rs:109
+msgid "{name} is running. Close it first."
+msgstr "{name} sedang berjalan. Tutup dulu."
+
 #: src/install.rs:458
 msgid "{name} is set up"
 msgstr "{name} telah disiapkan"
@@ -10714,6 +10900,10 @@ msgstr "{name} telah disiapkan"
 #: src/disc/fat.rs:347
 msgid "{name} isn't a DOS file name (8.3)"
 msgstr "{name} bukan nama file DOS (8.3)"
+
+#: src/transfer.rs:238
+msgid "{name} isn't a file or a folder."
+msgstr "{name} bukan file atau folder."
 
 #: src/downloads.rs:132
 msgid "{name} isn't at the owner's desk"
@@ -10850,6 +11040,11 @@ msgstr[0] "{n} file tidak dapat ditambahkan"
 msgid "{n} file didn't arrive right"
 msgid_plural "{n} files didn't arrive right"
 msgstr[0] "{n} file tidak tiba dengan benar"
+
+#: src/ui/bringin.rs:168
+msgid "{n} file in {folder}, {size}"
+msgid_plural "{n} files in {folder}, {size}"
+msgstr[0] "{n} file di {folder}, {size}"
 
 #: src/ui/mod.rs:2427
 msgid "{n} found"
@@ -11003,6 +11198,10 @@ msgstr "{runner} {tag} telah diinstal"
 #: src/ui/dialogs.rs:797
 msgid "{scheme}// links"
 msgstr "Tautan {scheme}//"
+
+#: src/ui/bringin.rs:178
+msgid "{size} in all"
+msgstr "Total {size}"
 
 #: src/export/games.rs:55
 #: src/export.rs:162
@@ -11701,6 +11900,11 @@ msgstr "Belum lengkap"
 msgid "Where it is downloaded from can't be reached. Is this computer connected to the internet?"
 msgstr "Sumber unduhan tidak bisa dijangkau. Apakah komputer ini terhubung ke internet?"
 
+#: src/ui/bringin.rs:162
+msgid "Where should this game go?"
+msgid_plural "Where should these games go?"
+msgstr[0] "Game ini mau ditaruh di mana?"
+
 msgid "Pogue unpacks each into a folder beside it, and adds the games, updates and extra content it finds there. The files themselves stay."
 msgstr "Pogue mengekstrak masing-masing ke folder di sebelahnya, lalu menambahkan game, pembaruan, dan konten tambahan yang ditemukan di sana. File-file itu sendiri tetap ada."
 
@@ -11723,3 +11927,7 @@ msgstr "Patch dari Pogue"
 #: src/ui/consoles.rs:323
 msgid "Xenia community patches"
 msgstr "Patch komunitas Xenia"
+
+#: src/ui/dialogs.rs
+msgid "The package is unpacked once into your games folder, under \"Windows Store\"; the file itself isn't changed."
+msgstr "Paket diekstrak sekali ke folder game Anda, di dalam \"Windows Store\"; file itu sendiri tidak diubah."

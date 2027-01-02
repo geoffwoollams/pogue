@@ -235,6 +235,10 @@ msgstr "Несколько вопросов, прежде чем откроет�
 msgid "A file"
 msgstr "Файл"
 
+#: src/transfer.rs:293
+msgid "A folder can't be put into itself."
+msgstr "Папку нельзя поместить в саму себя."
+
 #: src/ui/network.rs:534
 msgid "A game is a program that somebody else gives you: it can do on this computer what you can."
 msgstr "Игра — это программа, которую вам даёт кто-то другой: на этом компьютере она может всё то же, что и вы."
@@ -770,6 +774,10 @@ msgstr "Режим клуба не запустился. Владелец мож
 msgid "Arcade mode is on, and you opened Pogue as its owner."
 msgstr "Включён режим клуба, вы открыли Pogue как владелец."
 
+#: src/ui/details.rs:221
+msgid "Architecture"
+msgstr "Архитектура"
+
 #: src/ui/windows.rs:1524
 msgid "Arguments"
 msgstr "Аргументы"
@@ -864,6 +872,10 @@ msgstr "Спрашивать перед закрытием"
 #: src/ui/arcade.rs:984
 msgid "Ask each visitor for a name"
 msgstr "Спрашивать имя у каждого посетителя"
+
+#: src/ui/bringin.rs:230
+msgid "Ask every time"
+msgstr "Всегда спрашивать"
 
 #: src/manifest.rs:206
 msgid "Ask to run as administrator"
@@ -1491,6 +1503,10 @@ msgstr "Подключение компьютера {name}"
 msgid "Connect…"
 msgstr "Подключить…"
 
+#: src/ui/details.rs:164
+msgid "Console"
+msgstr "Консоль"
+
 #: src/ui/consoles.rs:733
 msgid "Console games find other computers in your network, and in most VPNs, by themselves. If one isn't found, enter its address or name here."
 msgstr "Консольные игры сами находят другие компьютеры в вашей сети и в большинстве VPN. Если какой-то не находится, введите здесь его адрес или имя."
@@ -1551,6 +1567,10 @@ msgstr "Тип контроллера"
 msgid "Controller vibration"
 msgstr "Вибрация контроллера"
 
+#: src/ui/details.rs:406
+msgid "Copied"
+msgstr "Скопировано"
+
 #: src/ui/sidebar.rs:326
 msgid "Copied {link}"
 msgstr "Скопировано: {link}"
@@ -1583,6 +1603,14 @@ msgstr "Копировать"
 msgid "Copy a problem report"
 msgstr "Скопировать отчёт о проблеме"
 
+#: src/ui/details.rs:399
+msgid "Copy all"
+msgstr "Скопировать всё"
+
+#: src/ui/bringin.rs:230
+msgid "Copy it to Pogue's games folder"
+msgstr "Копировать в папку игр Pogue"
+
 #: src/ui/activity.rs:30
 msgid "Copy output"
 msgstr "Скопировать вывод"
@@ -1595,6 +1623,10 @@ msgstr "Передавать изображение экрана на друго
 msgid "Copy this game, its saves and settings, and Wine into a folder of their own that runs without Pogue: for moving it to another computer"
 msgstr "Скопировать эту игру, её сохранения и настройки и Wine в отдельную папку, которая работает без Pogue: для переноса на другой компьютер"
 
+#: src/ui/bringin.rs:187
+msgid "Copy to Pogue's games folder"
+msgstr "Скопировать в папку игр Pogue"
+
 #: src/ui/dialogs.rs:600
 msgid "Copy {name} {version} to your folder of games and install it"
 msgstr "Скопировать {name} {version} в вашу папку с играми и установить"
@@ -1603,6 +1635,10 @@ msgstr "Скопировать {name} {version} в вашу папку с игр
 msgid "Copying Windows' setup disks into one folder"
 msgstr "Копирование установочных дискет Windows в одну папку"
 
+#: src/ui/bringin.rs:95
+msgid "Copying games to the games folder"
+msgstr "Копирование игр в папку игр"
+
 #: src/export/games.rs:370
 msgid "Copying its disc"
 msgstr "Копирование диска"
@@ -1610,6 +1646,11 @@ msgstr "Копирование диска"
 #: src/ui/dialogs.rs:663
 msgid "Copying the package to {folder}"
 msgstr "Копирование пакета в {folder}"
+
+#: src/ui/bringin.rs:93
+#: src/ui/bringin.rs:107
+msgid "Copying {title}"
+msgstr "Копирование {title}"
 
 #: src/ui/mod.rs:2182
 #: src/ui/mod.rs:2191
@@ -1761,9 +1802,83 @@ msgstr "Удалить"
 msgid "Also move its updates and extra content to the Trash ({size})"
 msgstr "Переместить в корзину и её обновления и дополнения ({size})"
 
+#: src/ui/details.rs:162
+msgid "Description"
+msgstr "Описание"
+
+#: src/ui/game_menu.rs:112
+#: src/ui/game_menu.rs:324
+#: src/ui/sidebar.rs:598
+msgid "Details…"
+msgstr "Подробности…"
+
+#: src/ui/details.rs:171
+msgid "Discs"
+msgstr "Диски"
+
+#: src/ui/details.rs:244
+msgid "Extra content"
+msgstr "Дополнения"
+
+#: src/ui/details.rs:220
+msgid "Family name"
+msgstr "Имя семейства"
+
+#: src/ui/details.rs:183
+msgid "File"
+msgstr "Файл"
+
+#: src/ui/details.rs:223
+msgid "Frameworks"
+msgstr "Фреймворки"
+
+#: src/ui/details.rs:259
+msgid "Known games list"
+msgstr "Список известных игр"
+
+#: src/ui/details.rs:213
+msgid "Log"
+msgstr "Журнал"
+
+#: src/ui/details.rs:222
+msgid "Made for"
+msgstr "Создано для"
+
+#: src/ui/details.rs:173
+msgid "Made with"
+msgstr "Сделано на"
+
+#: src/ui/details.rs:153
+msgid "Original name"
+msgstr "Исходное название"
+
+#: src/ui/details.rs:157
+msgid "Publisher"
+msgstr "Издатель"
+
+#: src/ui/details.rs:167
+msgid "Region"
+msgstr "Регион"
+
+#: src/ui/details.rs:238
+msgid "Runs with"
+msgstr "Запускается через"
+
+#: src/ui/details.rs:236
+msgid "Times played"
+msgstr "Сколько раз запускали"
+
+#: src/ui/details.rs:168
+msgid "Title ID"
+msgstr "ID игры"
+
 #: src/ui/consoles.rs
 msgid "To play with them again, you have to install them again."
 msgstr "Чтобы снова играть с ними, их придётся установить заново."
+
+#: src/ui/bringin.rs:172
+msgid "To {folder}, where {free} are free"
+msgstr "В {folder}, где свободно {free}"
 
 #: src/run_mode.rs
 msgid "{title} was started without these, which aren't where they were: {names}"
@@ -1845,6 +1960,10 @@ msgstr "Скрыть"
 #: src/ui/nearby.rs:920
 msgid "Do not disturb"
 msgstr "Не беспокоить"
+
+#: src/ui/bringin.rs:207
+msgid "Do this every time"
+msgstr "Всегда поступать так"
 
 #: src/ui/account.rs:546
 msgid "Do you have a code for more time?"
@@ -2569,6 +2688,10 @@ msgstr "Игры из ваших папок, которые можно уста�
 msgid "Games will see {name}."
 msgstr "Игры увидят имя {name}."
 
+#: src/ui/bringin.rs:227
+msgid "Games you add"
+msgstr "Добавляемые игры"
+
 #: src/ui/account.rs:581
 msgid "Games you have open get the new language at their next start."
 msgstr "В уже открытых играх новый язык появится при их следующем запуске."
@@ -3173,6 +3296,10 @@ msgstr "Это символическая ссылка: будет удален�
 msgid "It is added to your account."
 msgstr "Добавлено на вашу учётную запись."
 
+#: src/ui/bringin.rs:129
+msgid "It is in {folder}"
+msgstr "Она находится в {folder}"
+
 #: src/bundle.rs:267
 msgid "It is installed on the console, and only games on a disc or in a file can be sent"
 msgstr "Она установлена на консоль, а отправлять можно только игры на диске или в файле"
@@ -3380,6 +3507,11 @@ msgstr "Хранить папку, которую можно модифицир�
 msgid "Keep another version of this game ready beside this one"
 msgstr "Держать другую версию этой игры наготове рядом с этой"
 
+#: src/ui/bringin.rs:194
+#: src/ui/bringin.rs:231
+msgid "Keep it where it is"
+msgstr "Оставить на месте"
+
 #: src/ui/windows.rs:1421
 msgid "Keep its original size when enlarged"
 msgstr "Сохранять исходный размер при увеличении"
@@ -3415,6 +3547,10 @@ msgstr "Оставить те, что есть здесь"
 #: src/ui/dialogs.rs:813
 msgid "Keep them all as they are"
 msgstr "Оставить все как есть"
+
+#: src/ui/bringin.rs:194
+msgid "Keep them where they are"
+msgstr "Оставить на месте"
 
 #: src/ui/consoles.rs:755
 #: src/ui/tutorial.rs:190
@@ -3986,9 +4122,26 @@ msgstr "Мышь"
 msgid "Mouse pointer"
 msgstr "Указатель мыши"
 
+#: src/ui/bringin.rs:230
+msgid "Move it to Pogue's games folder"
+msgstr "Перемещать в папку игр Pogue"
+
+#: src/ui/bringin.rs:187
+msgid "Move to Pogue's games folder"
+msgstr "Переместить в папку игр Pogue"
+
+#: src/ui/bringin.rs:94
+msgid "Moving games to the games folder"
+msgstr "Перемещение игр в папку игр"
+
 #: src/ui/mod.rs:1632
 msgid "Moving {name} {slot} to a version of its own"
 msgstr "Перенос {name} {slot} в отдельную версию"
+
+#: src/ui/bringin.rs:92
+#: src/ui/bringin.rs:107
+msgid "Moving {title}"
+msgstr "Перемещение {title}"
 
 #: src/standard.rs:190
 msgid "Music"
@@ -5136,9 +5289,9 @@ msgstr "Pogue продолжает работать"
 msgid "Pogue isn't on the network at the moment"
 msgstr "Pogue сейчас не в сети"
 
-#: src/ui/folders.rs:262
-msgid "Pogue looks through these folders when it starts and while it's open. Games that can be played at once are added to the library, and the others are offered for installing. The files stay where they are."
-msgstr "Pogue ищет игры в этих папках при запуске и пока открыт. Те, в которые можно играть сразу, добавляются в библиотеку, а остальные предлагается установить. Файлы остаются на месте."
+#: src/ui/folders.rs:585
+msgid "Pogue looks through these folders when it starts and while it's open. Games that can be played at once are added to the library, Windows Store games are installed by themselves, and the others are offered for installing. The files stay where they are."
+msgstr "Pogue ищет игры в этих папках при запуске и пока открыт. Те, в которые можно играть сразу, добавляются в библиотеку, игры из Windows Store устанавливаются сами, а остальные предлагается установить. Файлы остаются на месте."
 
 #: src/ui/consoles.rs:480
 msgid "Pogue makes a copy of its own and leaves yours where it is. One is enough for every game."
@@ -6425,6 +6578,10 @@ msgstr "Часть этого получить нельзя: на компьют
 msgid "Some of your time expires on {time}"
 msgstr "Часть вашего времени сгорит {time}"
 
+#: src/ui/bringin.rs:116
+msgid "Some of {name} couldn't be deleted where it was: {folder}"
+msgstr "Часть файлов игры {name} не удалось удалить с прежнего места: {folder}"
+
 #: src/ui/network.rs:288
 msgid "Some saves here are newer than those coming."
 msgstr "Некоторые из имеющихся здесь сохранений новее присылаемых."
@@ -6868,6 +7025,10 @@ msgstr "Приложение управления"
 msgid "The controller's, if it has any"
 msgstr "Датчики контроллера, если они в нём есть"
 
+#: src/transfer.rs:255
+msgid "The copy of {name} isn't the same as the original, so nothing was changed."
+msgstr "Копия {name} не совпадает с оригиналом, поэтому ничего не изменено."
+
 #: src/ui/arcade.rs:180
 msgid "The desk changed your name to {name}."
 msgstr "Администратор изменил ваше имя на {name}."
@@ -6915,6 +7076,10 @@ msgstr "Папка используется там, где она есть, то
 #: src/ui/folders.rs:337
 msgid "The folder it's in isn't there at the moment. Connect its disk or network share to play it."
 msgstr "Папка с этой игрой сейчас недоступна. Подключите её диск или сетевую папку, чтобы играть."
+
+#: src/ui/bringin.rs:167
+msgid "The folder {folder}, {size}"
+msgstr "Папка {folder}, {size}"
 
 #: src/standard.rs:80
 msgid "The four buttons"
@@ -6988,6 +7153,10 @@ msgstr "Вернуть собственный значок игры"
 #: src/ui/windows.rs:1368
 msgid "The game's own joystick support still sees the controller as a joystick."
 msgstr "Собственная поддержка джойстика в игре по-прежнему видит контроллер как джойстик."
+
+#: src/ui/bringin.rs:139
+msgid "The games are in the games folder"
+msgstr "Игры находятся в папке игр"
 
 #: src/ui/windows.rs:1234
 msgid "The host's name or IP address, and its port if it isn't 213 (host:port)"
@@ -7152,10 +7321,6 @@ msgstr "Папки пакета, из которой она была настр�
 msgid "The package folder it was set up from is gone. Set it up again from where it is now, or remove it."
 msgstr "Папки пакета, из которой она была настроена, больше нет. Настройте её заново из нового места или удалите."
 
-#: src/ui/dialogs.rs:512
-msgid "The package is unpacked once into wine-pogue's packages folder; the file itself isn't changed."
-msgstr "Пакет распаковывается один раз в папку пакетов wine-pogue; сам файл не меняется."
-
 #: src/standard.rs:84
 msgid "The picture fills the screen, whatever its shape."
 msgstr "Изображение заполняет экран при любых его пропорциях."
@@ -7270,6 +7435,15 @@ msgstr "На компьютере {name} нет ничего, что приго�
 msgid "There isn't enough room for it."
 msgstr "Для неё недостаточно места."
 
+#: src/ui/folders.rs:279
+msgid "There isn't room to install {title}: it takes about {size}, and {free} are free."
+msgstr "Не хватает места, чтобы установить {title}: нужно около {size}, а свободно {free}."
+
+#: src/transfer.rs:310
+#: src/ui/bringin.rs:200
+msgid "There isn't room: it takes about {size}, and {free} are free."
+msgstr "Не хватает места: нужно около {size}, а свободно {free}."
+
 #: src/ui/family.rs:605
 msgid "There isn't room: unpacked, it takes about {size}, and {free} are free."
 msgstr "Не хватает места: в распакованном виде это займёт около {size}, а свободно {free}."
@@ -7323,9 +7497,9 @@ msgstr "Эти консоли сильно нагружают компьютер
 msgid "These games, their pictures and settings, to Pogue on another computer on this network"
 msgstr "Эти игры с их картинками и настройками — в Pogue на другом компьютере в этой сети"
 
-#: src/ui/folders.rs:208
-msgid "These have to be installed before they can be played. The files stay where they are."
-msgstr "Эти игры нужно установить, прежде чем в них играть. Файлы остаются на месте."
+#: src/ui/folders.rs:486
+msgid "These have to be installed before they can be played. Pogue installs Windows Store games by itself; the others wait for you. The files stay where they are."
+msgstr "Эти игры нужно установить, прежде чем в них играть. Игры из Windows Store Pogue устанавливает сам, а остальные ждут вас. Файлы остаются на месте."
 
 #: src/standard.rs:51
 msgid "They are looked for over Bluetooth: press 1 and 2 on them once the game has started."
@@ -8178,6 +8352,10 @@ msgstr "Чем для игры служит левый стик контролл
 msgid "What a controller's right stick is to the game"
 msgstr "Чем для игры служит правый стик контроллера"
 
+#: src/ui/bringin.rs:196
+msgid "What can't be deleted where it is can't be moved."
+msgstr "То, что нельзя удалить с прежнего места, нельзя и переместить."
+
 #: src/ui/dialogs.rs:840
 msgid "What each app's manifest says it opens. The app starts with the file or link, as it does on Windows."
 msgstr "Что открывает каждое приложение согласно его манифесту. Приложение запускается с файлом или ссылкой, как в Windows."
@@ -8213,6 +8391,10 @@ msgstr "Что произошло? (необязательно)"
 #: src/ps3.rs:33
 msgid "What happens the first time something is drawn: it appears a moment late, or the game stops for a moment."
 msgstr "Что происходит, когда что-то рисуется впервые: оно появляется с небольшой задержкой или игра на мгновение замирает."
+
+#: src/ui/bringin.rs:228
+msgid "What happens to a game you open or drop on Pogue that isn't in its games folder yet."
+msgstr "Что делать с игрой, которую вы открываете или перетаскиваете в Pogue, если её ещё нет в папке игр Pogue."
 
 #: src/ui/nearby.rs:513
 msgid "What it runs on is downloaded too: {size}."
@@ -10773,6 +10955,10 @@ msgstr "{name} не настроено"
 msgid "{name} is not set up in {folder}"
 msgstr "{name} не настроено в {folder}"
 
+#: src/ui/bringin.rs:109
+msgid "{name} is running. Close it first."
+msgstr "{name} сейчас работает. Сначала закройте эту программу."
+
 #: src/install.rs:458
 msgid "{name} is set up"
 msgstr "{name} настроено"
@@ -10780,6 +10966,10 @@ msgstr "{name} настроено"
 #: src/disc/fat.rs:347
 msgid "{name} isn't a DOS file name (8.3)"
 msgstr "{name} — не имя файла DOS (8.3)"
+
+#: src/transfer.rs:238
+msgid "{name} isn't a file or a folder."
+msgstr "{name} — это не файл и не папка."
 
 #: src/downloads.rs:132
 msgid "{name} isn't at the owner's desk"
@@ -10926,6 +11116,13 @@ msgid_plural "{n} files didn't arrive right"
 msgstr[0] "{n} файл пришёл повреждённым"
 msgstr[1] "{n} файла пришли повреждёнными"
 msgstr[2] "{n} файлов пришли повреждёнными"
+
+#: src/ui/bringin.rs:168
+msgid "{n} file in {folder}, {size}"
+msgid_plural "{n} files in {folder}, {size}"
+msgstr[0] "{n} файл в {folder}, {size}"
+msgstr[1] "{n} файла в {folder}, {size}"
+msgstr[2] "{n} файлов в {folder}, {size}"
 
 #: src/ui/mod.rs:2427
 msgid "{n} found"
@@ -11113,6 +11310,10 @@ msgstr "{runner} {tag} установлен"
 #: src/ui/dialogs.rs:797
 msgid "{scheme}// links"
 msgstr "Ссылки {scheme}//"
+
+#: src/ui/bringin.rs:178
+msgid "{size} in all"
+msgstr "Всего {size}"
 
 #: src/export/games.rs:55
 #: src/export.rs:162
@@ -11833,6 +12034,13 @@ msgstr "Не полностью"
 msgid "Where it is downloaded from can't be reached. Is this computer connected to the internet?"
 msgstr "Источник загрузки недоступен. Подключён ли этот компьютер к интернету?"
 
+#: src/ui/bringin.rs:162
+msgid "Where should this game go?"
+msgid_plural "Where should these games go?"
+msgstr[0] "Куда это поместить?"
+msgstr[1] "Куда поместить эти игры?"
+msgstr[2] "Куда поместить эти игры?"
+
 msgid "Pogue unpacks each into a folder beside it, and adds the games, updates and extra content it finds there. The files themselves stay."
 msgstr "Pogue распакует каждый в папку рядом с ним и добавит найденные там игры, обновления и дополнения. Сами файлы останутся."
 
@@ -11855,3 +12063,7 @@ msgstr "Патчи Pogue"
 #: src/ui/consoles.rs:323
 msgid "Xenia community patches"
 msgstr "Патчи сообщества Xenia"
+
+#: src/ui/dialogs.rs
+msgid "The package is unpacked once into your games folder, under \"Windows Store\"; the file itself isn't changed."
+msgstr "Пакет распаковывается один раз в вашу папку игр, в «Windows Store»; сам файл не меняется."

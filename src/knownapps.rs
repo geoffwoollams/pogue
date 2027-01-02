@@ -589,7 +589,7 @@ fn apply_art(g: &mut WinGame, entry: Option<&Entry>) -> bool {
         let had = g.known.as_ref().and_then(|k| k.art.get(what).cloned());
         // put in before, but gone since, or the icon written over with the DOS games' one (older Pogues did, when
         // a scan of the games read one just before its icon was put in): put in again
-        let lost = !dest.is_file() || (what == "icon" && std::fs::read(&dest).is_ok_and(|d| d == crate::icon::dos_png()));
+        let lost = !dest.is_file() || (what == "icon" && crate::gameicon::is_stock(&dest));
         match art {
             Some(art) if had.as_deref() != Some(&art.key()) || lost => {
                 if put_art(what, art, &dest) {

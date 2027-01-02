@@ -508,7 +508,7 @@ fn ask_menu(key: &str, what: &str) -> bool {
     }
 }
 
-/// wine-pogue's in-game menu (View and B, or Shift+Esc) for a game Pogue starts: the game's own picture above the
+/// wine-pogue's in-game menu (View and B, or Shift+Esc) for a game Pogue starts: the game's picture above the
 /// menu, and its name under it. Its texts, and wine-pogue's own messages, are in Pogue's language. A variable already set (by the player, or the game's settings file, sourced after
 /// these) wins.
 pub fn overlay_env(title: &str, logo: Option<&std::path::Path>) -> Vec<(&'static str, String)> {

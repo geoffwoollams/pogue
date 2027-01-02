@@ -987,6 +987,11 @@ impl Visit {
         s.things_wanted |= s.things.is_some();
     }
 
+    /// Whether the other computer has said that it has no picture of a game.
+    pub fn has_none(&self, id: &str) -> bool {
+        self.lock().pictures.iter().any(|(i, p)| i == id && p.is_none())
+    }
+
     /// A game's picture, asked for when it isn't here yet.
     pub fn picture(&self, id: &str) -> Option<Picture> {
         let mut s = self.lock();

@@ -158,6 +158,11 @@ pub fn is_kept_by_people(p: &Path) -> bool {
     matches!(kind(p), Kind::Document | Kind::Picture | Kind::Disc | Kind::Kept)
 }
 
+/// What people keep for themselves and no game brings: office documents, camera photos.
+pub fn is_personal(p: &Path) -> bool {
+    ["doc", "docx", "odt", "xls", "xlsx", "ods", "ppt", "pptx", "eml", "msg", "kdbx", "kdb", "vcf", "ics", "mbox", "pst"].contains(&ext(p).as_str()) || is_photo(&name_of(p))
+}
+
 /// A folder that is somebody's own by its name: a project's history, a launcher's games, a prefix, a Trash.
 pub fn is_no_part(name: &str) -> bool {
     [".git", ".hg", ".svn", "steamapps", "drive_c"].contains(&name.to_lowercase().as_str()) || crate::trash::is_named_so(name)

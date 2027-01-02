@@ -295,7 +295,8 @@ impl Plan {
         }, conf.as_deref().unwrap_or(""), &conf_vars, &opts);
         let gamerpic = settings.gamerpic_file();
         let skin = settings.skin_file();
-        let icon = [&app.square_image, &app.icon].into_iter().flatten().find(|p| p.is_file()).cloned();
+        let icon = [&app.square_image, &app.icon].into_iter().flatten().find(|p| p.is_file()).cloned()
+            .or_else(|| crate::covericon::file(app.title(), crate::covericon::Logo::of(app)));
         let needs_32bit = has_32bit_programs(&app.app_dir);
         let mut rules = save_rules(app, &req.title);
         rules.family = family;

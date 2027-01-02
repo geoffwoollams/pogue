@@ -302,6 +302,124 @@ pub enum SetUp {
 }
 
 /// Set an app up (in a shared or its own prefix). Returns the package name.
+/// The folders Pogue unpacked package files into, in the folder of games: they are its own, and go when their app goes.
+fn unpacked_list() -> PathBuf {
+    paths::uwp_data().join("unpacked")
+}
+
+fn unpacked() -> Vec<PathBuf> {
+    std::fs::read_to_string(unpacked_list()).unwrap_or_default().lines().map(PathBuf::from).collect()
+}
+
+/// Whether Pogue unpacked a package into this folder of the folder of games.
+pub fn made_here(p: &Path) -> bool {
+    unpacked().iter().any(|u| u == p)
+}
+
+pub(crate) fn note_unpacked(dir: &Path, there: bool) {
+    let _one = util::alone("unpacked");
+    let mut all = unpacked();
+    all.retain(|u| u != dir);
+    if there {
+        all.push(dir.to_path_buf());
+    }
+    let text: String = all.iter().map(|p| format!("{}\n", p.display())).collect();
+    let _ = std::fs::create_dir_all(paths::uwp_data());
+    let _ = util::write_atomic(&unpacked_list(), text.as_bytes());
+}
+
+/// A folder that was just unpacked, and goes again if the app isn't set up from it after all.
+struct Fresh(Option<PathBuf>);
+
+impl Drop for Fresh {
+    fn drop(&mut self) {
+        if let Some(d) = self.0.take() {
+            if std::fs::remove_dir_all(&d).is_ok() {
+                note_unpacked(&d, false);
+            }
+        }
+    }
+}
+
+struct Unpack<'a> {
+    file: &'a Path,
+    name: &'a str,
+    version: &'a str,
+    slot: Option<&'a str>,
+    beside: bool,
+}
+
+/// Where the version that is being set up was unpacked or copied before, if it was.
+fn recorded(d: &Data, name: &str, slot: Option<&str>) -> Option<PathBuf> {
+    let current = d.read_source(name).filter(|s| slot.is_none() || s.slot.as_deref() == slot).map(|s| s.pkg_dir);
+    current.or_else(|| {
+        let text = std::fs::read_to_string(d.versions().join(name).join(slot?).join("source")).ok()?;
+        Some(PathBuf::from(text.lines().next()?.trim()))
+    }).filter(|p| !p.as_os_str().is_empty())
+}
+
+fn extract(rt: &Runtime, file: &Path, root: &Path) -> Result<PathBuf, String> {
+    let out = tool(rt, os!("extract-package", file, root)).map_err(|e| t!("could not unpack the package: {e}", e))?;
+    out.lines().rev().find(|l| !l.trim().is_empty()).map(|l| PathBuf::from(l.trim())).ok_or_else(|| t!("could not unpack the package").to_string())
+}
+
+/// Unpack a package file: into `Windows Store/<title>` of the folder of games, or for a version beside another
+/// `<title> <version>`. One that was unpacked elsewhere before is updated where it is.
+fn unpack(extract: &dyn Fn(&Path, &Path) -> Result<PathBuf, String>, games: &Path, d: &Data, u: &Unpack, fresh: &mut Fresh) -> Result<PathBuf, String> {
+    let old = recorded(d, u.name, u.slot);
+    let before = match u.slot {
+        Some(s) => d.versions().join(u.name).join(s),
+        None => d.packages(),
+    };
+    // (unpacked by an earlier Pogue, or the folder of games can't be had just now)
+    let in_place = old.as_ref().is_some_and(|o| o.starts_with(d.packages()) || o.starts_with(d.versions()));
+    if in_place || crate::gamesdir::ready(games).is_err() {
+        return extract(u.file, &before);
+    }
+    let old = old.filter(|o| made_here(o) && o.is_dir());
+    if let Some(o) = &old {
+        let same = crate::store_games::look(o).is_some_and(|g| g.info.version == u.version);
+        if same && !u.version.is_empty() {
+            return Ok(o.clone());
+        }
+    }
+    let root = crate::gamesdir::place(games, Some(crate::gamesdir::STORE));
+    // (a new one over an old one is made beside it, on its disk)
+    let staging = old.as_ref().and_then(|o| o.parent()).unwrap_or(&root).join(format!(".unpacking-{}", std::process::id()));
+    std::fs::create_dir_all(&staging).map_err(|e| crate::archives::plain(&e, &staging))?;
+    let r = extract(u.file, &staging).and_then(|made| {
+        if let Some(o) = &old {
+            let aside = staging.join(".old");
+            std::fs::rename(o, &aside).map_err(|e| crate::archives::plain(&e, o))?;
+            if let Err(e) = std::fs::rename(&made, o) {
+                let _ = std::fs::rename(&aside, o);
+                return Err(crate::archives::plain(&e, o));
+            }
+            return Ok(o.clone());
+        }
+        let title = crate::store_games::look(&made).map_or_else(|| u.name.to_string(), |g| g.info.display_name);
+        let title = if u.beside && !u.version.is_empty() { format!("{title} {}", u.version) } else { title };
+        let to = crate::transfer::free_name(&root, &crate::transfer::name_for(&title));
+        std::fs::rename(&made, &to).map_err(|e| crate::archives::plain(&e, &to))?;
+        note_unpacked(&to, true);
+        crate::removal::note(&to, &crate::removal::all_in(&to).unwrap_or_default(), true);
+        fresh.0 = Some(to.clone());
+        Ok(to)
+    });
+    let _ = std::fs::remove_dir_all(&staging);
+    r
+}
+
+/// Delete a folder Pogue unpacked in the folder of games, when its app or version goes.
+pub(crate) fn remove_unpacked(ctx: &Ctx, dir: &Path) {
+    if made_here(dir) {
+        remove_tree(ctx, dir);
+        if dir.symlink_metadata().is_err() {
+            note_unpacked(dir, false);
+        }
+    }
+}
+
 /// The package's program under the name the package's zip gives it ("Crossy%20Road.exe" for "Crossy Road.exe"), as a
 /// folder unpacked by a plain unzip has it.
 fn program_encoded(pkg_dir: &Path, exe: &str) -> bool {
@@ -333,6 +451,9 @@ pub fn setup(ctx: &Ctx, rt: &Runtime, d: &Data, req: &Setup) -> Result<SetUp, St
     }
     let mut slot = req.slot.clone();
     let mut pkg_dir = path.clone();
+    // (what is put into the folder of games isn't looked at there until it is set up)
+    let mut _putting = None;
+    let mut fresh = Fresh(None);
     if path.is_file() || crate::install::is_bundle_folder(&path) {
         // unpacked once into packages/ (again when it is a different version); with a version slot, into the slot's
         // own folder, so it doesn't replace another version's files
@@ -341,16 +462,17 @@ pub fn setup(ctx: &Ctx, rt: &Runtime, d: &Data, req: &Setup) -> Result<SetUp, St
         if !safe_name(&file_name) {
             return Err(t!("{file} names no package", file = path.display()));
         }
+        let version = ident.split('\t').nth(1).unwrap_or("").trim().to_string();
+        // another version beside one that is set up already
+        let beside = slot.is_some() && (d.read_source(&file_name).is_some() || Data::main().read_source(&file_name).is_some());
         if slot.is_none() {
             slot = d.app_slot(&file_name);
         }
-        let root = match &slot {
-            Some(s) => d.versions().join(&file_name).join(s),
-            None => d.packages(),
-        };
         ctx.step(t!("Unpacking {file}", file = path.file_name().unwrap_or_default().to_string_lossy()));
-        let out = tool(rt, os!("extract-package", &path, &root)).map_err(|e| t!("could not unpack the package: {e}", e))?;
-        pkg_dir = out.lines().rev().find(|l| !l.trim().is_empty()).map(|l| PathBuf::from(l.trim())).ok_or_else(|| t!("could not unpack the package").to_string())?;
+        _putting = crate::gamesdir::putting();
+        let games = crate::settings::Settings::load().games_dir();
+        let how = |file: &Path, root: &Path| extract(rt, file, root);
+        pkg_dir = unpack(&how, &games, d, &Unpack { file: &path, name: &file_name, version: &version, slot: slot.as_deref(), beside }, &mut fresh)?;
     }
     let (name, exe) = package_info(rt, &pkg_dir)?;
     if !safe_name(&name) {
@@ -463,6 +585,8 @@ pub fn setup(ctx: &Ctx, rt: &Runtime, d: &Data, req: &Setup) -> Result<SetUp, St
         }
     }
     d.write_source(&name, &Source { pkg_dir: pkg_dir.clone(), vclibs: String::new(), prefix: own_prefix, slot })?;
+    // (it is set up from what was unpacked: that stays)
+    fresh.0 = None;
     if req.shortcut {
         match write_launcher(rt, d, &name, &pkg_dir, &exe) {
             Ok(f) => ctx.line(format!("Added a launcher: {}", f.display())),
@@ -625,6 +749,12 @@ pub fn write_launcher(rt: &Runtime, d: &Data, name: &str, pkg_dir: &Path, exe: &
             icon_line = format!("Icon={}\n", dest.display());
         }
     }
+    // (an app without a picture of its own: one like its cover)
+    if icon_line.is_empty() {
+        if let Some(cover) = crate::covericon::file(title, crate::covericon::Logo::Wine) {
+            icon_line = format!("Icon={}\n", cover.display());
+        }
+    }
     let exe_name = exe.replace('\\', "/").rsplit('/').next().unwrap_or(exe).to_lowercase();
     let launcher = crate::selfinstall::exec_quote(&paths::launcher_exe().to_string_lossy());
     let text = format!("[Desktop Entry]\nType=Application\nName={title}\nComment={title} (run with wine-pogue)\nExec={launcher} --run {}\n{icon_line}Terminal=false\nCategories=Game;\nStartupWMClass={exe_name}\n",
@@ -778,6 +908,10 @@ pub fn remove(ctx: &Ctx, rt: &Runtime, d: &Data, name: &str, data: Option<Take>,
     let vers = d.versions().join(name);
     let slots: Vec<PathBuf> = std::fs::read_dir(&vers).into_iter().flatten().flatten().map(|e| e.path()).filter(|p| p.is_dir()).collect();
     if !keep_package {
+        let recorded = slots.iter().filter_map(|s| std::fs::read_to_string(s.join("source")).ok()).filter_map(|t| t.lines().next().map(|l| PathBuf::from(l.trim())));
+        for dir in recorded.chain(src.clone()).collect::<Vec<_>>() {
+            remove_unpacked(ctx, &dir);
+        }
         remove_tree(ctx, &d.packages().join(name));
         for s in &slots {
             remove_tree(ctx, &s.join(name));
@@ -808,7 +942,7 @@ pub fn remove(ctx: &Ctx, rt: &Runtime, d: &Data, name: &str, data: Option<Take>,
         }
     }
     if let Some(s) = &src {
-        if s.is_dir() && *s != d.packages().join(name) && !s.starts_with(&vers) {
+        if s.is_dir() && *s != d.packages().join(name) && !s.starts_with(&vers) && !made_here(s) {
             ctx.line(format!("Left alone: the package folder it was set up from, {}", s.display()));
         }
     }
@@ -837,6 +971,9 @@ pub fn remove_slot(ctx: &Ctx, d: &Data, name: &str, slot: &str, data: Option<Tak
     }
     let src = std::fs::read_to_string(dir.join("source")).ok().map(|s| PathBuf::from(s.lines().next().unwrap_or("").trim()));
     remove_tree(ctx, &dir.join(name));
+    if let Some(s) = &src {
+        remove_unpacked(ctx, s);
+    }
     let _ = std::fs::remove_file(dir.join("source"));
     if let Some(take) = data.filter(|_| dir.join("data").symlink_metadata().is_ok()) {
         left.extend(take(&dir.join("data")).err());
@@ -844,7 +981,7 @@ pub fn remove_slot(ctx: &Ctx, d: &Data, name: &str, slot: &str, data: Option<Tak
     let _ = std::fs::remove_file(d.sources().join(format!("{name}@{slot}.env")));
     let _ = std::fs::remove_dir(&dir);
     let _ = std::fs::remove_dir(d.versions().join(name));
-    if let Some(s) = src.filter(|s| s.is_dir() && *s != dir.join(name)) {
+    if let Some(s) = src.filter(|s| s.is_dir() && *s != dir.join(name) && !made_here(s)) {
         ctx.line(format!("Left alone: the package folder {}", s.display()));
     }
     if dir.is_dir() {
@@ -903,5 +1040,78 @@ mod tests {
     fn names() {
         assert!(safe_name("Microsoft.MinecraftUWP") && safe_name("1.21.114.1"));
         assert!(!safe_name("../x") && !safe_name(".x") && !safe_name("a/b") && !safe_name(""));
+    }
+}
+
+#[cfg(test)]
+mod unpacking {
+    use super::*;
+
+    /// What unpacking a package file does, without the file: a folder of its name with a manifest.
+    fn fake(version: &'static str) -> impl Fn(&Path, &Path) -> Result<PathBuf, String> {
+        move |_, root| {
+            let dir = root.join("Maker.Boats");
+            std::fs::create_dir_all(&dir).unwrap();
+            let manifest = format!("<Package><Identity Name=\"Maker.Boats\" Publisher=\"CN=m\" Version=\"{version}\"/><Properties>\
+                <DisplayName>Boats</DisplayName></Properties><Applications><Application Id=\"a\" Executable=\"b.exe\"/></Applications></Package>");
+            std::fs::write(dir.join("AppxManifest.xml"), manifest).unwrap();
+            Ok(dir)
+        }
+    }
+
+    fn ask<'a>(version: &'a str, slot: Option<&'a str>, beside: bool) -> Unpack<'a> {
+        Unpack { file: Path::new("Boats.appx"), name: "Maker.Boats", version, slot, beside }
+    }
+
+    #[test]
+    fn into_the_folder_of_games_under_the_title() {
+        let base = std::env::temp_dir().join(format!("pogue-unpack-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+        let games = base.join("Games");
+        let d = Data { prefix: base.join("prefix"), dir: base.join("data") };
+        let mut fresh = Fresh(None);
+        std::fs::create_dir_all(&games).unwrap();
+        let at = crate::gamesdir::place(&games, Some(crate::gamesdir::STORE));
+
+        let first = unpack(&fake("1.0"), &games, &d, &ask("1.0", None, false), &mut fresh).unwrap();
+        assert_eq!(first, at.join("Boats"));
+        assert!(made_here(&first) && first.join("AppxManifest.xml").is_file());
+        fresh.0 = None;
+
+        let beside = unpack(&fake("2.0"), &games, &d, &ask("2.0", Some("2.0"), true), &mut fresh).unwrap();
+        assert_eq!(beside, at.join("Boats 2.0"));
+        fresh.0 = None;
+
+        // an update is put where the old version was
+        d.write_source("Maker.Boats", &Source { pkg_dir: first.clone(), vclibs: String::new(), prefix: None, slot: None }).unwrap();
+        let updated = unpack(&fake("3.0"), &games, &d, &ask("3.0", None, false), &mut fresh).unwrap();
+        assert_eq!(updated, first);
+        assert!(std::fs::read_to_string(first.join("AppxManifest.xml")).unwrap().contains("3.0"));
+        assert!(!at.read_dir().unwrap().flatten().any(|e| e.file_name().to_string_lossy().starts_with('.')));
+
+        // one that isn't set up in the end goes again
+        std::fs::remove_file(d.source_file("Maker.Boats")).unwrap();
+        let mut gone = Fresh(None);
+        let failed = unpack(&fake("4.0"), &games, &d, &ask("4.0", None, false), &mut gone).unwrap();
+        assert_eq!(failed, at.join("Boats (2)"));
+        drop(gone);
+        assert!(!failed.exists() && !made_here(&failed));
+        note_unpacked(&first, false);
+        note_unpacked(&beside, false);
+        let _ = std::fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn what_an_earlier_version_unpacked_stays_where_it_is() {
+        let base = std::env::temp_dir().join(format!("pogue-unpack-old-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+        let games = base.join("Games");
+        std::fs::create_dir_all(&games).unwrap();
+        let d = Data { prefix: base.join("prefix"), dir: base.join("data") };
+        let old = d.packages().join("Maker.Boats");
+        d.write_source("Maker.Boats", &Source { pkg_dir: old.clone(), vclibs: String::new(), prefix: None, slot: None }).unwrap();
+        let to = unpack(&fake("2.0"), &games, &d, &ask("2.0", None, false), &mut Fresh(None)).unwrap();
+        assert_eq!(to, old);
+        let _ = std::fs::remove_dir_all(&base);
     }
 }

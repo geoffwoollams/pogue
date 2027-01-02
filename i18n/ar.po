@@ -241,6 +241,10 @@ msgstr "بضعة خيارات قبل فتح مكتبتك."
 msgid "A file"
 msgstr "ملف"
 
+#: src/transfer.rs:293
+msgid "A folder can't be put into itself."
+msgstr "لا يمكن وضع مجلد داخل نفسه."
+
 #: src/ui/network.rs:534
 msgid "A game is a program that somebody else gives you: it can do on this computer what you can."
 msgstr "اللعبة برنامج يصلك من شخص آخر: يمكنها أن تفعل على هذا الكمبيوتر كل ما يمكنك فعله."
@@ -800,6 +804,10 @@ msgstr "تعذّر بدء وضع الصالة. يمكن لمالكه فتح Pogu
 msgid "Arcade mode is on, and you opened Pogue as its owner."
 msgstr "وضع الصالة مفعّل، وقد فتحت Pogue بصفتك المالك."
 
+#: src/ui/details.rs:221
+msgid "Architecture"
+msgstr "البنية"
+
 #: src/ui/windows.rs:1524
 msgid "Arguments"
 msgstr "الوسيطات"
@@ -894,6 +902,10 @@ msgstr "السؤال قبل إغلاقه"
 #: src/ui/arcade.rs:984
 msgid "Ask each visitor for a name"
 msgstr "طلب اسم من كل زائر"
+
+#: src/ui/bringin.rs:230
+msgid "Ask every time"
+msgstr "السؤال في كل مرة"
 
 #: src/manifest.rs:206
 msgid "Ask to run as administrator"
@@ -1521,6 +1533,10 @@ msgstr "جارٍ الربط مع {name}"
 msgid "Connect…"
 msgstr "ربط…"
 
+#: src/ui/details.rs:164
+msgid "Console"
+msgstr "جهاز الألعاب"
+
 #: src/ui/consoles.rs:733
 msgid "Console games find other computers in your network, and in most VPNs, by themselves. If one isn't found, enter its address or name here."
 msgstr "تعثر ألعاب الأجهزة تلقائياً على أجهزة الكمبيوتر الأخرى في شبكتك وفي معظم شبكات VPN. وإذا لم يُعثر على أحدها، يمكن إدخال عنوانه أو اسمه هنا."
@@ -1581,6 +1597,10 @@ msgstr "نوع وحدة التحكم"
 msgid "Controller vibration"
 msgstr "اهتزاز وحدة التحكم"
 
+#: src/ui/details.rs:406
+msgid "Copied"
+msgstr "تم النسخ"
+
 #: src/ui/sidebar.rs:326
 msgid "Copied {link}"
 msgstr "نُسخ الرابط {link}"
@@ -1613,6 +1633,14 @@ msgstr "نسخ"
 msgid "Copy a problem report"
 msgstr "نسخ تقرير عن مشكلة"
 
+#: src/ui/details.rs:399
+msgid "Copy all"
+msgstr "نسخ الكل"
+
+#: src/ui/bringin.rs:230
+msgid "Copy it to Pogue's games folder"
+msgstr "نسخها إلى مجلد ألعاب Pogue"
+
 #: src/ui/activity.rs:30
 msgid "Copy output"
 msgstr "نسخ المخرجات"
@@ -1625,6 +1653,10 @@ msgstr "نسخ الشاشة إلى جهاز آخر"
 msgid "Copy this game, its saves and settings, and Wine into a folder of their own that runs without Pogue: for moving it to another computer"
 msgstr "نسخ هذه اللعبة وملفات حفظها وإعداداتها وWine إلى مجلد مستقل يعمل من دون Pogue: لنقلها إلى كمبيوتر آخر"
 
+#: src/ui/bringin.rs:187
+msgid "Copy to Pogue's games folder"
+msgstr "النسخ إلى مجلد ألعاب Pogue"
+
 #: src/ui/dialogs.rs:600
 msgid "Copy {name} {version} to your folder of games and install it"
 msgstr "نسخ {name} {version} إلى مجلد ألعابك وتثبيته"
@@ -1633,6 +1665,10 @@ msgstr "نسخ {name} {version} إلى مجلد ألعابك وتثبيته"
 msgid "Copying Windows' setup disks into one folder"
 msgstr "جارٍ نسخ أقراص إعداد Windows إلى مجلد واحد"
 
+#: src/ui/bringin.rs:95
+msgid "Copying games to the games folder"
+msgstr "جارٍ نسخ الألعاب إلى مجلد الألعاب"
+
 #: src/export/games.rs:370
 msgid "Copying its disc"
 msgstr "جارٍ نسخ قرصها"
@@ -1640,6 +1676,11 @@ msgstr "جارٍ نسخ قرصها"
 #: src/ui/dialogs.rs:663
 msgid "Copying the package to {folder}"
 msgstr "جارٍ نسخ الحزمة إلى {folder}"
+
+#: src/ui/bringin.rs:93
+#: src/ui/bringin.rs:107
+msgid "Copying {title}"
+msgstr "جارٍ نسخ {title}"
 
 #: src/ui/mod.rs:2182
 #: src/ui/mod.rs:2191
@@ -1791,6 +1832,76 @@ msgstr "Delete"
 msgid "Also move its updates and extra content to the Trash ({size})"
 msgstr "نقل تحديثاتها ومحتواها الإضافي أيضاً إلى سلة المهملات ({size})"
 
+#: src/ui/details.rs:162
+msgid "Description"
+msgstr "الوصف"
+
+#: src/ui/game_menu.rs:112
+#: src/ui/game_menu.rs:324
+#: src/ui/sidebar.rs:598
+msgid "Details…"
+msgstr "التفاصيل…"
+
+#: src/ui/details.rs:171
+msgid "Discs"
+msgstr "الأقراص"
+
+#: src/ui/details.rs:244
+msgid "Extra content"
+msgstr "المحتوى الإضافي"
+
+#: src/ui/details.rs:220
+msgid "Family name"
+msgstr "اسم عائلة الحزمة"
+
+#: src/ui/details.rs:183
+msgid "File"
+msgstr "الملف"
+
+#: src/ui/details.rs:223
+msgid "Frameworks"
+msgstr "أطر العمل"
+
+#: src/ui/details.rs:259
+msgid "Known games list"
+msgstr "قائمة الألعاب المعروفة"
+
+#: src/ui/details.rs:213
+msgid "Log"
+msgstr "السجل"
+
+#: src/ui/details.rs:222
+msgid "Made for"
+msgstr "مصممة لـ"
+
+#: src/ui/details.rs:173
+msgid "Made with"
+msgstr "صُنعت باستخدام"
+
+#: src/ui/details.rs:153
+msgid "Original name"
+msgstr "الاسم الأصلي"
+
+#: src/ui/details.rs:157
+msgid "Publisher"
+msgstr "الناشر"
+
+#: src/ui/details.rs:167
+msgid "Region"
+msgstr "المنطقة"
+
+#: src/ui/details.rs:238
+msgid "Runs with"
+msgstr "تعمل بواسطة"
+
+#: src/ui/details.rs:236
+msgid "Times played"
+msgstr "مرات اللعب"
+
+#: src/ui/details.rs:168
+msgid "Title ID"
+msgstr "معرّف العنوان"
+
 #: src/ui/consoles.rs
 msgid "To play with them again, you have to install them again."
 msgstr "لاستخدام التحديثات والمحتوى الإضافي مرة أخرى، يجب تثبيتها من جديد."
@@ -1831,6 +1942,18 @@ msgstr "جارٍ الجلب من كمبيوتر آخر: {what}"
 
 msgid "Getting more from other computers here"
 msgstr "جارٍ جلب المزيد من الملفات من أجهزة الكمبيوتر الأخرى هنا"
+
+#: src/ui/bringin.rs:230
+msgid "Move it to Pogue's games folder"
+msgstr "نقلها إلى مجلد ألعاب Pogue"
+
+#: src/ui/bringin.rs:187
+msgid "Move to Pogue's games folder"
+msgstr "النقل إلى مجلد ألعاب Pogue"
+
+#: src/ui/bringin.rs:94
+msgid "Moving games to the games folder"
+msgstr "جارٍ نقل الألعاب إلى مجلد الألعاب"
 
 #: src/removal.rs:652
 msgid "Moving {folder} to the Trash"
@@ -1875,6 +1998,10 @@ msgstr "تجاهل"
 #: src/ui/nearby.rs:920
 msgid "Do not disturb"
 msgstr "عدم الإزعاج"
+
+#: src/ui/bringin.rs:207
+msgid "Do this every time"
+msgstr "تنفيذ ذلك في كل مرة"
 
 #: src/ui/account.rs:546
 msgid "Do you have a code for more time?"
@@ -2599,6 +2726,10 @@ msgstr "ألعاب من مجلداتك جاهزة للتثبيت"
 msgid "Games will see {name}."
 msgstr "سترى الألعاب الاسم {name}."
 
+#: src/ui/bringin.rs:227
+msgid "Games you add"
+msgstr "الألعاب التي تضيفها"
+
 #: src/ui/account.rs:581
 msgid "Games you have open get the new language at their next start."
 msgstr "تظهر اللغة الجديدة في الألعاب المفتوحة عند تشغيلها في المرة التالية."
@@ -3212,6 +3343,10 @@ msgstr "هذا رابط رمزي: يُحذف الرابط وحده، لا ما �
 msgid "It is added to your account."
 msgstr "تمت إضافته إلى حسابك."
 
+#: src/ui/bringin.rs:129
+msgid "It is in {folder}"
+msgstr "الموقع الآن: {folder}"
+
 #: src/bundle.rs:267
 msgid "It is installed on the console, and only games on a disc or in a file can be sent"
 msgstr "مثبتة على جهاز الألعاب، ولا يمكن إرسال إلا الألعاب الموجودة على قرص أو في ملف"
@@ -3422,6 +3557,11 @@ msgstr "الاحتفاظ بمجلد يمكن إضافة تعديلات (mods) إ
 msgid "Keep another version of this game ready beside this one"
 msgstr "الاحتفاظ بإصدار آخر من هذه اللعبة جاهزاً إلى جانب هذا الإصدار"
 
+#: src/ui/bringin.rs:194
+#: src/ui/bringin.rs:231
+msgid "Keep it where it is"
+msgstr "إبقاؤها في مكانها"
+
 #: src/ui/windows.rs:1421
 msgid "Keep its original size when enlarged"
 msgstr "الاحتفاظ بالحجم الأصلي عند التكبير"
@@ -3457,6 +3597,10 @@ msgstr "الاحتفاظ بالملفات الموجودة هنا"
 #: src/ui/dialogs.rs:813
 msgid "Keep them all as they are"
 msgstr "إبقاؤها كلها كما هي"
+
+#: src/ui/bringin.rs:194
+msgid "Keep them where they are"
+msgstr "إبقاء الألعاب في مكانها"
 
 #: src/ui/consoles.rs:755
 #: src/ui/tutorial.rs:190
@@ -4034,6 +4178,11 @@ msgstr "مؤشر الماوس"
 #: src/ui/mod.rs:1632
 msgid "Moving {name} {slot} to a version of its own"
 msgstr "جارٍ نقل {name} {slot} إلى إصدار مستقل"
+
+#: src/ui/bringin.rs:92
+#: src/ui/bringin.rs:107
+msgid "Moving {title}"
+msgstr "جارٍ نقل {title}"
 
 #: src/standard.rs:190
 msgid "Music"
@@ -5187,9 +5336,9 @@ msgstr "ما زال Pogue يعمل"
 msgid "Pogue isn't on the network at the moment"
 msgstr "Pogue غير متصل بالشبكة حالياً"
 
-#: src/ui/folders.rs:262
-msgid "Pogue looks through these folders when it starts and while it's open. Games that can be played at once are added to the library, and the others are offered for installing. The files stay where they are."
-msgstr "يبحث Pogue في هذه المجلدات عند بدئه وأثناء فتحه. تُضاف الألعاب التي يمكن لعبها فوراً إلى المكتبة، ويُعرض تثبيت الباقي. وتبقى الملفات في مكانها."
+#: src/ui/folders.rs:585
+msgid "Pogue looks through these folders when it starts and while it's open. Games that can be played at once are added to the library, Windows Store games are installed by themselves, and the others are offered for installing. The files stay where they are."
+msgstr "يبحث Pogue في هذه المجلدات عند بدئه وأثناء فتحه. تُضاف الألعاب التي يمكن لعبها فوراً إلى المكتبة، وتُثبَّت ألعاب Windows Store تلقائياً، ويُعرض تثبيت الباقي. وتبقى الملفات في مكانها."
 
 #: src/ui/consoles.rs:480
 msgid "Pogue makes a copy of its own and leaves yours where it is. One is enough for every game."
@@ -6491,6 +6640,10 @@ msgstr "لا يمكن جلب بعضه: لم يحتفظ الكمبيوتر {name}
 msgid "Some of your time expires on {time}"
 msgstr "تنتهي صلاحية جزء من وقتك في {time}"
 
+#: src/ui/bringin.rs:116
+msgid "Some of {name} couldn't be deleted where it was: {folder}"
+msgstr "تعذّر حذف جزء من {name} من موقعه السابق: {folder}"
+
 #: src/ui/network.rs:288
 msgid "Some saves here are newer than those coming."
 msgstr "بعض ملفات الحفظ هنا أحدث من الملفات القادمة."
@@ -6940,6 +7093,10 @@ msgstr "تطبيق التحكم"
 msgid "The controller's, if it has any"
 msgstr "مستشعرات وحدة التحكم، إن وُجدت"
 
+#: src/transfer.rs:255
+msgid "The copy of {name} isn't the same as the original, so nothing was changed."
+msgstr "نسخة {name} لا تطابق الأصل، لذلك لم يتغير شيء."
+
 #: src/ui/arcade.rs:180
 msgid "The desk changed your name to {name}."
 msgstr "غيّر مكتب الاستقبال اسمك إلى {name}."
@@ -6987,6 +7144,10 @@ msgstr "يُستخدم المجلد في مكانه، ويُربط بالباد�
 #: src/ui/folders.rs:337
 msgid "The folder it's in isn't there at the moment. Connect its disk or network share to play it."
 msgstr "المجلد الذي هي فيه غير موجود حالياً. للّعب، يجب توصيل قرصه أو مشاركة الشبكة التي هو عليها."
+
+#: src/ui/bringin.rs:167
+msgid "The folder {folder}, {size}"
+msgstr "المجلد {folder}، {size}"
 
 #: src/standard.rs:80
 msgid "The four buttons"
@@ -7060,6 +7221,10 @@ msgstr "أيقونة اللعبة نفسها من جديد"
 #: src/ui/windows.rs:1368
 msgid "The game's own joystick support still sees the controller as a joystick."
 msgstr "ما زال دعم اللعبة نفسها لعصا التحكم يرى وحدة التحكم كعصا تحكم."
+
+#: src/ui/bringin.rs:139
+msgid "The games are in the games folder"
+msgstr "الألعاب الآن في مجلد الألعاب"
 
 #: src/ui/windows.rs:1234
 msgid "The host's name or IP address, and its port if it isn't 213 (host:port)"
@@ -7227,10 +7392,6 @@ msgstr "لم يعد مجلد الحزمة الذي أُعدت منه موجود�
 msgid "The package folder it was set up from is gone. Set it up again from where it is now, or remove it."
 msgstr "لم يعد مجلد الحزمة الذي أُعدت منه موجوداً. يجب إعدادها من جديد من مكانه الحالي، أو إزالتها."
 
-#: src/ui/dialogs.rs:512
-msgid "The package is unpacked once into wine-pogue's packages folder; the file itself isn't changed."
-msgstr "تُفك الحزمة مرة واحدة في مجلد الحزم الخاص بـ wine-pogue؛ ولا يتغير الملف نفسه."
-
 #: src/standard.rs:84
 msgid "The picture fills the screen, whatever its shape."
 msgstr "تملأ الصورة الشاشة أياً كان شكلها."
@@ -7348,6 +7509,15 @@ msgstr "لا يوجد على {name} ما يمكن لهذا الكمبيوتر ا
 msgid "There isn't enough room for it."
 msgstr "لا توجد مساحة كافية لها."
 
+#: src/ui/folders.rs:279
+msgid "There isn't room to install {title}: it takes about {size}, and {free} are free."
+msgstr "لا توجد مساحة كافية لتثبيت {title}: يحتاج إلى نحو {size}، والمتوفر {free}."
+
+#: src/transfer.rs:310
+#: src/ui/bringin.rs:200
+msgid "There isn't room: it takes about {size}, and {free} are free."
+msgstr "لا توجد مساحة كافية: يلزم نحو {size}، والمتوفر {free}."
+
 #: src/ui/family.rs:605
 msgid "There isn't room: unpacked, it takes about {size}, and {free} are free."
 msgstr "لا توجد مساحة كافية: تشغل بعد فكها نحو {size}، والمتوفر {free}."
@@ -7401,9 +7571,9 @@ msgstr "تتطلب أجهزة الألعاب هذه الكثير من الكمب
 msgid "These games, their pictures and settings, to Pogue on another computer on this network"
 msgstr "إرسال هذه الألعاب وصورها وإعداداتها إلى Pogue على كمبيوتر آخر في هذه الشبكة"
 
-#: src/ui/folders.rs:208
-msgid "These have to be installed before they can be played. The files stay where they are."
-msgstr "يجب تثبيت هذه الألعاب قبل لعبها. وتبقى الملفات في مكانها."
+#: src/ui/folders.rs:486
+msgid "These have to be installed before they can be played. Pogue installs Windows Store games by itself; the others wait for you. The files stay where they are."
+msgstr "يجب تثبيت هذه الألعاب قبل لعبها. يثبّت Pogue ألعاب Windows Store من تلقاء نفسه، أما البقية فتنتظرك. وتبقى الملفات في مكانها."
 
 #: src/standard.rs:51
 msgid "They are looked for over Bluetooth: press 1 and 2 on them once the game has started."
@@ -7604,6 +7774,10 @@ msgstr "لدعوة أحد، يجب إغلاق هذا والضغط على رمز 
 #: src/ui/nearby.rs:814
 msgid "To invite somebody, open a game's menu and choose \"Play with others nearby…\"."
 msgstr "لدعوة أحد، يجب فتح قائمة اللعبة واختيار \"اللعب مع لاعبين قريبين…\"."
+
+#: src/ui/bringin.rs:172
+msgid "To {folder}, where {free} are free"
+msgstr "إلى {folder}، حيث المساحة المتوفرة {free}"
 
 #: src/net/family.rs:224
 msgid "Too many computers are connected already: disconnect one first."
@@ -8265,6 +8439,10 @@ msgstr "ما تمثله العصا اليسرى لوحدة التحكم في ا�
 msgid "What a controller's right stick is to the game"
 msgstr "ما تمثله العصا اليمنى لوحدة التحكم في اللعبة"
 
+#: src/ui/bringin.rs:196
+msgid "What can't be deleted where it is can't be moved."
+msgstr "ما لا يمكن حذفه من موقعه لا يمكن نقله."
+
 #: src/ui/dialogs.rs:840
 msgid "What each app's manifest says it opens. The app starts with the file or link, as it does on Windows."
 msgstr "ما يعلن ملف البيان لكل تطبيق أنه يفتحه. يبدأ التطبيق بالملف أو الرابط، كما في Windows."
@@ -8300,6 +8478,10 @@ msgstr "ماذا حدث؟ (اختياري)"
 #: src/ps3.rs:33
 msgid "What happens the first time something is drawn: it appears a moment late, or the game stops for a moment."
 msgstr "ما يحدث عند رسم شيء لأول مرة: يظهر متأخراً لحظة، أو تتوقف اللعبة لحظة."
+
+#: src/ui/bringin.rs:228
+msgid "What happens to a game you open or drop on Pogue that isn't in its games folder yet."
+msgstr "ما يحدث للعبة تُفتح في Pogue أو تُفلت عليه وهي ليست بعد في مجلد ألعابه."
 
 #: src/ui/nearby.rs:513
 msgid "What it runs on is downloaded too: {size}."
@@ -8397,6 +8579,16 @@ msgstr "عندما تكون بطاقة الرسومات أبطأ من أن تر�
 #: src/ui/arcade.rs:1050
 msgid "When the time is over"
 msgstr "عند انتهاء الوقت"
+
+#: src/ui/bringin.rs:162
+msgid "Where should this game go?"
+msgid_plural "Where should these games go?"
+msgstr[0] "أين ينبغي وضع هذه الألعاب؟"
+msgstr[1] "أين ينبغي وضع هذه اللعبة؟"
+msgstr[2] "أين ينبغي وضع هاتين اللعبتين؟"
+msgstr[3] "أين ينبغي وضع هذه الألعاب؟"
+msgstr[4] "أين ينبغي وضع هذه الألعاب؟"
+msgstr[5] "أين ينبغي وضع هذه الألعاب؟"
 
 #: src/ui/windows.rs:988
 msgid "Which of these is the game?"
@@ -10872,6 +11064,10 @@ msgstr "لم يتم إعداد {name}"
 msgid "{name} is not set up in {folder}"
 msgstr "لم يتم إعداد {name} في {folder}"
 
+#: src/ui/bringin.rs:109
+msgid "{name} is running. Close it first."
+msgstr "اللعبة {name} قيد التشغيل: يجب إغلاقها أولاً."
+
 #: src/install.rs:458
 msgid "{name} is set up"
 msgstr "تم إعداد {name}"
@@ -10879,6 +11075,10 @@ msgstr "تم إعداد {name}"
 #: src/disc/fat.rs:347
 msgid "{name} isn't a DOS file name (8.3)"
 msgstr "الاسم {name} ليس اسم ملف DOS (8.3)"
+
+#: src/transfer.rs:238
+msgid "{name} isn't a file or a folder."
+msgstr "{name} ليس ملفاً ولا مجلداً."
 
 #: src/downloads.rs:132
 msgid "{name} isn't at the owner's desk"
@@ -11040,6 +11240,16 @@ msgstr[2] "وصل ملفان بشكل غير سليم"
 msgstr[3] "وصلت {n} ملفات بشكل غير سليم"
 msgstr[4] "وصل {n} ملفاً بشكل غير سليم"
 msgstr[5] "وصل {n} ملف بشكل غير سليم"
+
+#: src/ui/bringin.rs:168
+msgid "{n} file in {folder}, {size}"
+msgid_plural "{n} files in {folder}, {size}"
+msgstr[0] "لا ملفات في {folder}، {size}"
+msgstr[1] "ملف واحد في {folder}، {size}"
+msgstr[2] "ملفان في {folder}، {size}"
+msgstr[3] "{n} ملفات في {folder}، {size}"
+msgstr[4] "{n} ملفاً في {folder}، {size}"
+msgstr[5] "{n} ملف في {folder}، {size}"
 
 #: src/ui/mod.rs:2427
 msgid "{n} found"
@@ -11278,6 +11488,10 @@ msgstr "تم تثبيت {runner} {tag}"
 #: src/ui/dialogs.rs:797
 msgid "{scheme}// links"
 msgstr "روابط {scheme}//"
+
+#: src/ui/bringin.rs:178
+msgid "{size} in all"
+msgstr "{size} في المجموع"
 
 #: src/export/games.rs:55
 #: src/export.rs:162
@@ -12053,3 +12267,7 @@ msgstr "تعديلات Pogue"
 #: src/ui/consoles.rs:323
 msgid "Xenia community patches"
 msgstr "تعديلات مجتمع Xenia"
+
+#: src/ui/dialogs.rs
+msgid "The package is unpacked once into your games folder, under \"Windows Store\"; the file itself isn't changed."
+msgstr "تُفك الحزمة مرة واحدة في مجلد ألعابك، داخل \"Windows Store\"؛ ولا يتغير الملف نفسه."

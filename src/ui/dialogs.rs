@@ -30,6 +30,8 @@ pub enum Dialog {
     /// Everything that can be done with a game, for the keyboard and controllers (see game_menu.rs).
     GameMenu { app: App },
     AddVersionChoice,
+    /// All that is known about a game (details.rs).
+    Details(Box<super::details::Details>),
     Rename { name: String, text: String },
     /// `section`: the one shown (SECTIONS).
     Settings { section: usize },
@@ -71,6 +73,8 @@ pub enum Dialog {
     WinPick { found: crate::wingames::Installed, choice: usize },
     /// Several Windows games' programs and folders dropped at once: each added as its own game (windows.rs).
     AddMany { rows: Vec<super::windows::ManyRow>, launcher: bool },
+    /// Games that were given and aren't in the folder of games: move, copy or keep (bringin.rs).
+    BringIn { id: u64, items: Vec<crate::bringin::Item>, how: crate::bringin::How, always: bool },
     /// A .pogue bundle's games, to add: each ticked or not, with the name it gets.
     ImportBundle { path: PathBuf, manifest: crate::bundle::Manifest, rows: Vec<(bool, String)>, launcher: bool },
     /// Removing a game that isn't a UWP app: a Windows game set up here, or a launcher's game.
@@ -203,6 +207,14 @@ impl Gui {
             Dialog::Found { items, launcher } => modal(ctx, "found", 620.0, |ui| self.found_dialog(ui, items, launcher)),
             Dialog::EarlierSaves(e) => modal(ctx, "earliersaves", 620.0, |ui| self.earlier_saves_dialog(ui, e)),
             Dialog::FromFolders { hidden } => modal(ctx, "fromfolders", 680.0, |ui| self.from_folders_dialog(ui, hidden)),
+            Dialog::BringIn { id, items, how, always } => {
+                let (id, items) = (*id, items.clone());
+                let close = modal(ctx, "bringin", 580.0, |ui| self.bring_dialog(ui, id, &items, how, always));
+                if close && self.bringing_still(id) {
+                    self.bring_cancel(id);
+                }
+                close
+            }
             Dialog::AddMany { rows, launcher } => modal(ctx, "addmany", 680.0, |ui| self.add_many_dialog(ui, rows, launcher)),
             Dialog::NetSend { ids, saves, saves_only, peer } => {
                 let (ids, saves_only) = (ids.clone(), *saves_only);
@@ -356,6 +368,7 @@ impl Gui {
                     })
                 })
             }
+            Dialog::Details(d) => modal(ctx, "details", 680.0, |ui| if self.details_dialog(ui, d) { Outcome::Close } else { Outcome::Keep }),
             Dialog::FileTypes { conflicts } => modal(ctx, "filetypes", 560.0, |ui| self.file_types_dialog(ui, conflicts)),
             Dialog::AddWindows(form) => modal(ctx, "addwindows", 580.0, |ui| self.add_windows_dialog(ui, form)),
             Dialog::AddOs { found, title, launcher } => {
@@ -540,8 +553,9 @@ impl Gui {
         ui.label(format!("{} {}", info.name, info.version));
         ui.add(egui::Label::new(RichText::new(path.display().to_string()).color(theme::dim(ui))).truncate());
         if is_file {
-            ui.dim(t!("The package is unpacked once into wine-pogue's packages folder; the file itself isn't changed."));
-        } else {
+            ui.dim(t!("The package is unpacked once into your games folder, under \"Windows Store\"; the file itself isn't changed."));
+        } else if self.settings.bring_in == crate::bringin::How::Keep {
+            // (else the player is asked about the folder next, or has said what happens to it)
             ui.dim(t!("The folder is used where it is, only linked into the prefix, never changed: keep it there."));
         }
         let slot = install::slot_for(&info.version);
@@ -565,11 +579,17 @@ impl Gui {
         }
         theme::buttons(ui, |ui| {
             if ui.button(RichText::new(t!("Install")).bold()).clicked() {
-                let (slot, home) = self.plan_setup(existing, &info.name, &info.version, Some(*same));
                 self.settings.install_launcher = *launcher;
                 self.settings.save();
-                let id = self.queue_setup(path.clone(), info.name.clone(), slot, home, *launcher, None);
-                self.install_banner(id, &info.display_name, &info.version);
+                let (path, info, existing, same, launcher) = (path.clone(), info.clone(), existing.to_vec(), *same, *launcher);
+                // (an unpacked package's folder may go to the folder of games first)
+                let given = if is_file { Vec::new() } else { vec![(path.clone(), crate::bringin::Hint::Store)] };
+                self.bring(given, move |gui, now| {
+                    let Some(path) = now(&path) else { return };
+                    let (slot, home) = gui.plan_setup(&existing, &info.name, &info.version, Some(same));
+                    let id = gui.queue_setup(path, info.name.clone(), slot, home, launcher, None);
+                    gui.install_banner(id, &info.display_name, &info.version);
+                });
                 return Outcome::Close;
             }
             if ui.button(t!("Cancel")).clicked() { Outcome::Close } else { Outcome::Keep }

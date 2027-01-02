@@ -111,12 +111,26 @@ impl Gui {
             }
             false
         });
-        for c in Console::ALL {
-            let places: Vec<PathBuf> = found.iter().filter(|f| f.1.contains(&c)).map(|f| f.0.clone()).collect();
-            if !places.is_empty() {
-                self.add_console(c, places);
-            }
+        let all: Vec<(Console, PathBuf)> = Console::ALL.iter().flat_map(|c| found.iter().filter(|f| f.1.contains(c)).map(|f| (*c, f.0.clone()))).collect();
+        self.bring_consoles(all);
+    }
+
+    /// Add these places for their consoles, once the player has said where they go.
+    fn bring_consoles(&mut self, places: Vec<(Console, PathBuf)>) {
+        if places.is_empty() {
+            return;
         }
+        // (a folder with games of several consoles isn't one game's, and stays)
+        let one = |c: &Console, p: &PathBuf| !places.iter().any(|(other, q)| other != c && q == p);
+        let given = places.iter().filter(|(c, p)| one(c, p)).map(|(c, p)| (p.clone(), crate::bringin::Hint::Console(*c))).collect();
+        self.bring(given, move |gui, now| {
+            for c in Console::ALL {
+                let places: Vec<PathBuf> = places.iter().filter(|(of, _)| *of == c).filter_map(|(_, p)| now(p)).collect();
+                if !places.is_empty() {
+                    gui.add_console(c, places);
+                }
+            }
+        });
     }
 
     /// Look for what else such a folder has, for Windows, Android and others.
@@ -131,12 +145,7 @@ impl Gui {
     }
 
     pub(super) fn beside_consoles(&mut self, more: Vec<PathBuf>, asked: Vec<(Console, PathBuf)>) {
-        for c in Console::ALL {
-            let places: Vec<PathBuf> = asked.iter().filter(|a| a.0 == c).map(|a| a.1.clone()).collect();
-            if !places.is_empty() {
-                self.add_console(c, places);
-            }
-        }
+        self.bring_consoles(asked);
         self.open_paths(more);
     }
 
@@ -204,7 +213,7 @@ impl Gui {
         let asked = std::mem::take(&mut *self.asked.lock().unwrap());
         for (p, console) in asked {
             match console {
-                Some(c) => self.add_console(c, vec![p]),
+                Some(c) => self.bring_consoles(vec![(c, p)]),
                 None => self.open_one(p, true),
             }
         }
@@ -485,6 +494,7 @@ impl Gui {
                 self.ask(Dialog::Export { app, saves: true, net, appimage: false });
             }
             ("play", Some(app)) => self.play(&app),
+            ("details", Some(app)) => self.dialog = Some(self.details_dialog_for(&app)),
             ("remove", Some(app)) => self.ask(match app.is_uwp() {
                 true => Dialog::Uninstall { boxes: self.boxes_for_test(&app), app },
                 false => Dialog::RemoveOther { boxes: self.boxes_for_test(&app), app },

@@ -390,6 +390,13 @@ impl World {
         w
     }
 
+    /// What the other launchers have, and nothing else.
+    pub fn of_launchers() -> World {
+        let mut w = World::default();
+        w.launchers(&[], &|_, title| title.to_string());
+        w
+    }
+
     /// Those that aren't said in the settings and are no drives.
     fn places_at_home() -> World {
         let mut w = World::default();

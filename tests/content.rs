@@ -319,16 +319,17 @@ fn archives_with_content() {
                                    ("Kites/TDATA/54530010/$c/5453001000000001/a.dat", b"1"), ("Kites/TDATA/54530010/$u/default.xbe", &xbe)];
     let said = take(&[("Kites.zip", xbox)]);
     assert!(said.contains("Streets is added to Kites") && said.contains("isn't needed any more"), "{said}");
-    let of_xbox = ["Xbox/DLC/Kites/Kites/TDATA/54530010/$c/5453001000000001/ContentMeta.xbx", "Xbox/DLC/Kites/Kites/TDATA/54530010/$c/5453001000000001/a.dat", "Xbox/Kites/kites.iso",
-                   "Xbox/Updates/Kites/Kites/TDATA/54530010/$u/default.xbe"];
+    // (into the game's own folder, as it has one)
+    let of_xbox = ["Xbox/Kites/DLC/Kites/TDATA/54530010/$c/5453001000000001/ContentMeta.xbx", "Xbox/Kites/DLC/Kites/TDATA/54530010/$c/5453001000000001/a.dat",
+                   "Xbox/Kites/Updates/Kites/TDATA/54530010/$u/default.xbe", "Xbox/Kites/kites.iso"];
     assert_eq!(there(), of_xbox);
-    assert_eq!(h.given("xbox", "54530010"), [games.join("Xbox/DLC/Kites/Kites/TDATA/54530010/$c/5453001000000001"), games.join("Xbox/Updates/Kites/Kites/TDATA/54530010/$u")]);
+    assert_eq!(h.given("xbox", "54530010"), [games.join("Xbox/Kites/DLC/Kites/TDATA/54530010/$c/5453001000000001"), games.join("Xbox/Kites/Updates/Kites/TDATA/54530010/$u")]);
     take(&[("Kites.zip", xbox)]);
     assert_eq!(there(), of_xbox);
     // two that have no folder of their own don't end up in one another
     let loose = |says: &str| xbox_content(&format!("CONTENT|54530010|{says}"));
     take(&[("One.zip", &[("ContentMeta.xbx", &loose("One")), ("b.dat", b"1")]), ("Two.zip", &[("ContentMeta.xbx", &loose("Two")), ("b.dat", b"2")])]);
-    let own = |n: &str| games.join(format!("Xbox/DLC/Kites/{n}"));
+    let own = |n: &str| games.join(format!("Xbox/Kites/DLC/{n}"));
     assert!(own("One/ContentMeta.xbx").is_file() && own("Two/b.dat").is_file() && h.given("xbox", "54530010").len() == 4, "{:?}", there());
     // content whose game isn't here: several games of one console, one of which it may be
     let (words, both, songs) = (psp_package("CONTENT|TEST00001|Words"), [("TEST00001/PBOOT.PBP", of(b"\0PBP", "UPDATE|TEST00001|1.03")), ("TEST00001/more.edat", of(b"\0PSPEDAT", "CONTENT|TEST00001|More"))], wii_content("CONTENT|sZAE|Songs"));

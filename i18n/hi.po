@@ -233,6 +233,10 @@ msgstr "आपकी लाइब्रेरी खुलने से पह�
 msgid "A file"
 msgstr "फ़ाइल"
 
+#: src/transfer.rs:293
+msgid "A folder can't be put into itself."
+msgstr "किसी फ़ोल्डर को उसी के अंदर नहीं रखा जा सकता."
+
 #: src/ui/network.rs:534
 msgid "A game is a program that somebody else gives you: it can do on this computer what you can."
 msgstr "गेम किसी और का दिया हुआ प्रोग्राम होता है: इस कंप्यूटर पर जो आप कर सकते हैं, वह भी कर सकता है."
@@ -760,6 +764,10 @@ msgstr "आर्केड मोड शुरू नहीं हो सका.
 msgid "Arcade mode is on, and you opened Pogue as its owner."
 msgstr "आर्केड मोड चालू है और आपने Pogue को मालिक के रूप में खोला है."
 
+#: src/ui/details.rs:221
+msgid "Architecture"
+msgstr "आर्किटेक्चर"
+
 #: src/ui/windows.rs:1524
 msgid "Arguments"
 msgstr "आर्ग्युमेंट"
@@ -854,6 +862,10 @@ msgstr "बंद होने से पहले पूछना"
 #: src/ui/arcade.rs:984
 msgid "Ask each visitor for a name"
 msgstr "हर मेहमान से नाम पूछें"
+
+#: src/ui/bringin.rs:230
+msgid "Ask every time"
+msgstr "हर बार पूछें"
 
 #: src/manifest.rs:206
 msgid "Ask to run as administrator"
@@ -1481,6 +1493,10 @@ msgstr "{name} से कनेक्ट किया जा रहा है"
 msgid "Connect…"
 msgstr "कनेक्ट करें…"
 
+#: src/ui/details.rs:164
+msgid "Console"
+msgstr "कंसोल"
+
 #: src/ui/consoles.rs:733
 msgid "Console games find other computers in your network, and in most VPNs, by themselves. If one isn't found, enter its address or name here."
 msgstr "कंसोल गेम आपके नेटवर्क और ज़्यादातर VPN में दूसरे कंप्यूटर खुद ढूँढ लेते हैं. अगर कोई न मिले, तो उसका पता या नाम यहाँ डालें."
@@ -1541,6 +1557,10 @@ msgstr "कंट्रोलर का प्रकार"
 msgid "Controller vibration"
 msgstr "कंट्रोलर वाइब्रेशन"
 
+#: src/ui/details.rs:406
+msgid "Copied"
+msgstr "कॉपी हो गया"
+
 #: src/ui/sidebar.rs:326
 msgid "Copied {link}"
 msgstr "{link} कॉपी हो गया"
@@ -1573,6 +1593,14 @@ msgstr "कॉपी करें"
 msgid "Copy a problem report"
 msgstr "समस्या की रिपोर्ट कॉपी करें"
 
+#: src/ui/details.rs:399
+msgid "Copy all"
+msgstr "सब कॉपी करें"
+
+#: src/ui/bringin.rs:230
+msgid "Copy it to Pogue's games folder"
+msgstr "इसे Pogue के गेम फ़ोल्डर में कॉपी करें"
+
 #: src/ui/activity.rs:30
 msgid "Copy output"
 msgstr "आउटपुट कॉपी करें"
@@ -1585,6 +1613,10 @@ msgstr "स्क्रीन को दूसरे डिवाइस पर �
 msgid "Copy this game, its saves and settings, and Wine into a folder of their own that runs without Pogue: for moving it to another computer"
 msgstr "इस गेम, इसकी सेव फ़ाइलों, सेटिंग और Wine को एक अलग फ़ोल्डर में कॉपी करें, जो Pogue के बिना चलता है: इसे दूसरे कंप्यूटर पर ले जाने के लिए"
 
+#: src/ui/bringin.rs:187
+msgid "Copy to Pogue's games folder"
+msgstr "Pogue के गेम फ़ोल्डर में कॉपी करें"
+
 #: src/ui/dialogs.rs:600
 msgid "Copy {name} {version} to your folder of games and install it"
 msgstr "{name} {version} को अपने गेमों के फ़ोल्डर में कॉपी करके इंस्टॉल करें"
@@ -1593,6 +1625,10 @@ msgstr "{name} {version} को अपने गेमों के फ़ोल
 msgid "Copying Windows' setup disks into one folder"
 msgstr "Windows की सेटअप डिस्क एक फ़ोल्डर में कॉपी हो रही हैं"
 
+#: src/ui/bringin.rs:95
+msgid "Copying games to the games folder"
+msgstr "गेम, गेम फ़ोल्डर में कॉपी किए जा रहे हैं"
+
 #: src/export/games.rs:370
 msgid "Copying its disc"
 msgstr "इसकी डिस्क कॉपी हो रही है"
@@ -1600,6 +1636,11 @@ msgstr "इसकी डिस्क कॉपी हो रही है"
 #: src/ui/dialogs.rs:663
 msgid "Copying the package to {folder}"
 msgstr "पैकेज {folder} में कॉपी हो रहा है"
+
+#: src/ui/bringin.rs:93
+#: src/ui/bringin.rs:107
+msgid "Copying {title}"
+msgstr "{title} को कॉपी किया जा रहा है"
 
 #: src/ui/mod.rs:2182
 #: src/ui/mod.rs:2191
@@ -1751,6 +1792,76 @@ msgstr "Delete"
 msgid "Also move its updates and extra content to the Trash ({size})"
 msgstr "इसके अपडेट और अतिरिक्त कॉन्टेंट भी ट्रैश में डालें ({size})"
 
+#: src/ui/details.rs:162
+msgid "Description"
+msgstr "ब्योरा"
+
+#: src/ui/game_menu.rs:112
+#: src/ui/game_menu.rs:324
+#: src/ui/sidebar.rs:598
+msgid "Details…"
+msgstr "विवरण…"
+
+#: src/ui/details.rs:171
+msgid "Discs"
+msgstr "डिस्क"
+
+#: src/ui/details.rs:244
+msgid "Extra content"
+msgstr "अतिरिक्त कॉन्टेंट"
+
+#: src/ui/details.rs:220
+msgid "Family name"
+msgstr "पैकेज फ़ैमिली का नाम"
+
+#: src/ui/details.rs:183
+msgid "File"
+msgstr "फ़ाइल"
+
+#: src/ui/details.rs:223
+msgid "Frameworks"
+msgstr "फ़्रेमवर्क"
+
+#: src/ui/details.rs:259
+msgid "Known games list"
+msgstr "जाने-पहचाने गेम की सूची"
+
+#: src/ui/details.rs:213
+msgid "Log"
+msgstr "लॉग"
+
+#: src/ui/details.rs:222
+msgid "Made for"
+msgstr "लक्षित वर्शन"
+
+#: src/ui/details.rs:173
+msgid "Made with"
+msgstr "बनाने में इस्तेमाल"
+
+#: src/ui/details.rs:153
+msgid "Original name"
+msgstr "मूल नाम"
+
+#: src/ui/details.rs:157
+msgid "Publisher"
+msgstr "प्रकाशक"
+
+#: src/ui/details.rs:167
+msgid "Region"
+msgstr "क्षेत्र"
+
+#: src/ui/details.rs:238
+msgid "Runs with"
+msgstr "चलाने वाला प्रोग्राम"
+
+#: src/ui/details.rs:236
+msgid "Times played"
+msgstr "कितनी बार खेला"
+
+#: src/ui/details.rs:168
+msgid "Title ID"
+msgstr "टाइटल ID"
+
 #: src/ui/consoles.rs
 msgid "To play with them again, you have to install them again."
 msgstr "इनके साथ फिर से खेलने के लिए इन्हें दोबारा इंस्टॉल करना होगा."
@@ -1791,6 +1902,18 @@ msgstr "दूसरे कंप्यूटर से लिया जा र�
 
 msgid "Getting more from other computers here"
 msgstr "यहाँ के दूसरे कंप्यूटरों से और चीज़ें ली जा रही हैं"
+
+#: src/ui/bringin.rs:230
+msgid "Move it to Pogue's games folder"
+msgstr "इसे Pogue के गेम फ़ोल्डर में ले जाएँ"
+
+#: src/ui/bringin.rs:187
+msgid "Move to Pogue's games folder"
+msgstr "Pogue के गेम फ़ोल्डर में ले जाएँ"
+
+#: src/ui/bringin.rs:94
+msgid "Moving games to the games folder"
+msgstr "गेम, गेम फ़ोल्डर में ले जाए जा रहे हैं"
 
 #: src/removal.rs:652
 msgid "Moving {folder} to the Trash"
@@ -1835,6 +1958,10 @@ msgstr "बंद करें"
 #: src/ui/nearby.rs:920
 msgid "Do not disturb"
 msgstr "परेशान न करें"
+
+#: src/ui/bringin.rs:207
+msgid "Do this every time"
+msgstr "हर बार ऐसा ही करें"
 
 #: src/ui/account.rs:546
 msgid "Do you have a code for more time?"
@@ -2559,6 +2686,10 @@ msgstr "आपके फ़ोल्डर के वे गेम जो इं
 msgid "Games will see {name}."
 msgstr "गेमों को {name} दिखेगा."
 
+#: src/ui/bringin.rs:227
+msgid "Games you add"
+msgstr "आपके जोड़े गए गेम"
+
 #: src/ui/account.rs:581
 msgid "Games you have open get the new language at their next start."
 msgstr "जो गेम खुले हैं, उनमें नई भाषा उनके अगली बार शुरू होने पर आएगी."
@@ -3160,6 +3291,10 @@ msgstr "यह एक सिंबॉलिक लिंक है: सिर्
 msgid "It is added to your account."
 msgstr "इसे आपके खाते में जोड़ दिया गया है."
 
+#: src/ui/bringin.rs:129
+msgid "It is in {folder}"
+msgstr "यह {folder} में है"
+
 #: src/bundle.rs:267
 msgid "It is installed on the console, and only games on a disc or in a file can be sent"
 msgstr "यह कंसोल पर इंस्टॉल है और सिर्फ़ वही गेम भेजे जा सकते हैं जो डिस्क पर या फ़ाइल में हों"
@@ -3366,6 +3501,11 @@ msgstr "मॉड किया जा सकने वाला फ़ोल्�
 msgid "Keep another version of this game ready beside this one"
 msgstr "इस गेम का दूसरा वर्शन भी इसके साथ तैयार रखें"
 
+#: src/ui/bringin.rs:194
+#: src/ui/bringin.rs:231
+msgid "Keep it where it is"
+msgstr "जहाँ है, वहीं रहने दें"
+
 #: src/ui/windows.rs:1421
 msgid "Keep its original size when enlarged"
 msgstr "बड़ा करने पर भी असली साइज़ में बनाएँ"
@@ -3401,6 +3541,10 @@ msgstr "यहाँ वाली रखें"
 #: src/ui/dialogs.rs:813
 msgid "Keep them all as they are"
 msgstr "सब जैसा है, वैसा ही रखें"
+
+#: src/ui/bringin.rs:194
+msgid "Keep them where they are"
+msgstr "जहाँ हैं, वहीं रहने दें"
 
 #: src/ui/consoles.rs:755
 #: src/ui/tutorial.rs:190
@@ -3974,6 +4118,11 @@ msgstr "माउस पॉइंटर"
 #: src/ui/mod.rs:1632
 msgid "Moving {name} {slot} to a version of its own"
 msgstr "{name} {slot} को उसके अपने अलग वर्शन में ले जाया जा रहा है"
+
+#: src/ui/bringin.rs:92
+#: src/ui/bringin.rs:107
+msgid "Moving {title}"
+msgstr "{title} को ले जाया जा रहा है"
 
 #: src/standard.rs:190
 msgid "Music"
@@ -5119,9 +5268,9 @@ msgstr "Pogue अब भी चल रहा है"
 msgid "Pogue isn't on the network at the moment"
 msgstr "Pogue अभी नेटवर्क पर नहीं है"
 
-#: src/ui/folders.rs:262
-msgid "Pogue looks through these folders when it starts and while it's open. Games that can be played at once are added to the library, and the others are offered for installing. The files stay where they are."
-msgstr "Pogue शुरू होने पर और खुला रहते हुए इन फ़ोल्डरों में खोजता है. जो गेम तुरंत खेले जा सकते हैं, वे लाइब्रेरी में जुड़ जाते हैं और बाकी को इंस्टॉल करने का विकल्प मिलता है. फ़ाइलें जहाँ हैं, वहीं रहती हैं."
+#: src/ui/folders.rs:585
+msgid "Pogue looks through these folders when it starts and while it's open. Games that can be played at once are added to the library, Windows Store games are installed by themselves, and the others are offered for installing. The files stay where they are."
+msgstr "Pogue शुरू होने पर और खुला रहते हुए इन फ़ोल्डरों में खोजता है. जो गेम तुरंत खेले जा सकते हैं, वे लाइब्रेरी में जुड़ जाते हैं, Windows Store के गेम अपने आप इंस्टॉल हो जाते हैं और बाकी को इंस्टॉल करने का विकल्प मिलता है. फ़ाइलें जहाँ हैं, वहीं रहती हैं."
 
 #: src/ui/consoles.rs:480
 msgid "Pogue makes a copy of its own and leaves yours where it is. One is enough for every game."
@@ -6403,6 +6552,10 @@ msgstr "इसका कुछ हिस्सा नहीं आ सकता:
 msgid "Some of your time expires on {time}"
 msgstr "आपके समय का कुछ हिस्सा {time} को खत्म हो जाएगा"
 
+#: src/ui/bringin.rs:116
+msgid "Some of {name} couldn't be deleted where it was: {folder}"
+msgstr "{name} का कुछ हिस्सा पुरानी जगह से मिटाया नहीं जा सका: {folder}"
+
 #: src/ui/network.rs:288
 msgid "Some saves here are newer than those coming."
 msgstr "यहाँ की कुछ सेव फ़ाइलें आने वाली फ़ाइलों से नई हैं."
@@ -6844,6 +6997,10 @@ msgstr "कंट्रोल ऐप"
 msgid "The controller's, if it has any"
 msgstr "कंट्रोलर के, अगर उसमें हों"
 
+#: src/transfer.rs:255
+msgid "The copy of {name} isn't the same as the original, so nothing was changed."
+msgstr "{name} की कॉपी मूल जैसी नहीं है, इसलिए कुछ नहीं बदला गया."
+
 #: src/ui/arcade.rs:180
 msgid "The desk changed your name to {name}."
 msgstr "काउंटर से आपका नाम बदलकर {name} किया गया."
@@ -6891,6 +7048,10 @@ msgstr "फ़ोल्डर जहाँ है, वहीं इस्ते�
 #: src/ui/folders.rs:337
 msgid "The folder it's in isn't there at the moment. Connect its disk or network share to play it."
 msgstr "यह जिस फ़ोल्डर में है, वह अभी मौजूद नहीं है. खेलने के लिए उसकी डिस्क या नेटवर्क शेयर कनेक्ट करें."
+
+#: src/ui/bringin.rs:167
+msgid "The folder {folder}, {size}"
+msgstr "फ़ोल्डर {folder}, {size}"
 
 #: src/standard.rs:80
 msgid "The four buttons"
@@ -6964,6 +7125,10 @@ msgstr "वापस गेम का अपना आइकन"
 #: src/ui/windows.rs:1368
 msgid "The game's own joystick support still sees the controller as a joystick."
 msgstr "गेम के अपने जॉयस्टिक सपोर्ट को कंट्रोलर अब भी जॉयस्टिक के रूप में दिखता है."
+
+#: src/ui/bringin.rs:139
+msgid "The games are in the games folder"
+msgstr "गेम अब गेम फ़ोल्डर में हैं"
 
 #: src/ui/windows.rs:1234
 msgid "The host's name or IP address, and its port if it isn't 213 (host:port)"
@@ -7127,10 +7292,6 @@ msgstr "जिस पैकेज फ़ोल्डर से इसे से�
 msgid "The package folder it was set up from is gone. Set it up again from where it is now, or remove it."
 msgstr "जिस पैकेज फ़ोल्डर से इसे सेट अप किया गया था, वह नहीं रहा. वह अब जहाँ है, वहाँ से इसे फिर सेट अप करें या हटा दें."
 
-#: src/ui/dialogs.rs:512
-msgid "The package is unpacked once into wine-pogue's packages folder; the file itself isn't changed."
-msgstr "पैकेज को एक बार wine-pogue के पैकेज फ़ोल्डर में अनपैक किया जाता है; फ़ाइल खुद नहीं बदलती."
-
 #: src/standard.rs:84
 msgid "The picture fills the screen, whatever its shape."
 msgstr "पिक्चर स्क्रीन को पूरा भरती है, उसका आकार कुछ भी हो."
@@ -7244,6 +7405,15 @@ msgstr "{name} पर ऐसा कुछ नहीं है जो यह क�
 msgid "There isn't enough room for it."
 msgstr "इसके लिए पर्याप्त जगह नहीं है."
 
+#: src/ui/folders.rs:279
+msgid "There isn't room to install {title}: it takes about {size}, and {free} are free."
+msgstr "{title} इंस्टॉल करने के लिए जगह कम है: इसे लगभग {size} चाहिए, और {free} खाली है."
+
+#: src/transfer.rs:310
+#: src/ui/bringin.rs:200
+msgid "There isn't room: it takes about {size}, and {free} are free."
+msgstr "जगह कम है: इसे लगभग {size} चाहिए, और {free} खाली है."
+
 #: src/ui/family.rs:605
 msgid "There isn't room: unpacked, it takes about {size}, and {free} are free."
 msgstr "जगह कम है: अनपैक होने पर इसे लगभग {size} चाहिए, और {free} खाली है."
@@ -7297,9 +7467,9 @@ msgstr "ये कंसोल कंप्यूटर पर बहुत ब�
 msgid "These games, their pictures and settings, to Pogue on another computer on this network"
 msgstr "ये गेम, इनकी तस्वीरें और सेटिंग, इस नेटवर्क के दूसरे कंप्यूटर के Pogue को"
 
-#: src/ui/folders.rs:208
-msgid "These have to be installed before they can be played. The files stay where they are."
-msgstr "खेलने से पहले इन्हें इंस्टॉल करना होगा. फ़ाइलें जहाँ हैं, वहीं रहती हैं."
+#: src/ui/folders.rs:486
+msgid "These have to be installed before they can be played. Pogue installs Windows Store games by itself; the others wait for you. The files stay where they are."
+msgstr "खेलने से पहले इन्हें इंस्टॉल करना होगा. Windows Store के गेम Pogue अपने आप इंस्टॉल करता है; बाकी आपका इंतज़ार करते हैं. फ़ाइलें जहाँ हैं, वहीं रहती हैं."
 
 #: src/standard.rs:51
 msgid "They are looked for over Bluetooth: press 1 and 2 on them once the game has started."
@@ -7500,6 +7670,10 @@ msgstr "किसी को न्योता भेजने के लिए 
 #: src/ui/nearby.rs:814
 msgid "To invite somebody, open a game's menu and choose \"Play with others nearby…\"."
 msgstr "किसी को न्योता भेजने के लिए गेम का मेन्यू खोलें और \"आस-पास के लोगों के साथ खेलें…\" चुनें."
+
+#: src/ui/bringin.rs:172
+msgid "To {folder}, where {free} are free"
+msgstr "{folder} में, जहाँ {free} खाली है"
 
 #: src/net/family.rs:224
 msgid "Too many computers are connected already: disconnect one first."
@@ -8149,6 +8323,10 @@ msgstr "कंट्रोलर की बाईं स्टिक गेम �
 msgid "What a controller's right stick is to the game"
 msgstr "कंट्रोलर की दाईं स्टिक गेम के लिए क्या है"
 
+#: src/ui/bringin.rs:196
+msgid "What can't be deleted where it is can't be moved."
+msgstr "जिसे उसकी जगह से मिटाया नहीं जा सकता, उसे ले जाया भी नहीं जा सकता."
+
 #: src/ui/dialogs.rs:840
 msgid "What each app's manifest says it opens. The app starts with the file or link, as it does on Windows."
 msgstr "हर ऐप के मैनिफ़ेस्ट के हिसाब से वह क्या-क्या खोलता है. ऐप उस फ़ाइल या लिंक के साथ शुरू होता है, जैसे Windows पर होता है."
@@ -8184,6 +8362,10 @@ msgstr "क्या हुआ? (ज़रूरी नहीं)"
 #: src/ps3.rs:33
 msgid "What happens the first time something is drawn: it appears a moment late, or the game stops for a moment."
 msgstr "जब कोई चीज़ पहली बार बनाई जाती है तब क्या हो: वह ज़रा देर से दिखे या गेम पल भर के लिए रुके."
+
+#: src/ui/bringin.rs:228
+msgid "What happens to a game you open or drop on Pogue that isn't in its games folder yet."
+msgstr "ऐसे गेम के साथ क्या हो, जिसे आप Pogue में खोलते हैं या उस पर छोड़ते हैं और जो अभी उसके गेम फ़ोल्डर में नहीं है."
 
 #: src/ui/nearby.rs:513
 msgid "What it runs on is downloaded too: {size}."
@@ -8281,6 +8463,12 @@ msgstr "जब ग्राफ़िक्स कार्ड इतना ध�
 #: src/ui/arcade.rs:1050
 msgid "When the time is over"
 msgstr "जब समय खत्म हो जाए"
+
+#: src/ui/bringin.rs:162
+msgid "Where should this game go?"
+msgid_plural "Where should these games go?"
+msgstr[0] "यह गेम कहाँ रखा जाए?"
+msgstr[1] "ये गेम कहाँ रखे जाएँ?"
 
 #: src/ui/windows.rs:988
 msgid "Which of these is the game?"
@@ -10740,6 +10928,10 @@ msgstr "{name} सेट अप नहीं है"
 msgid "{name} is not set up in {folder}"
 msgstr "{name} {folder} में सेट अप नहीं है"
 
+#: src/ui/bringin.rs:109
+msgid "{name} is running. Close it first."
+msgstr "{name} चल रहा है. पहले उसे बंद करें."
+
 #: src/install.rs:458
 msgid "{name} is set up"
 msgstr "{name} सेट अप हो गया"
@@ -10747,6 +10939,10 @@ msgstr "{name} सेट अप हो गया"
 #: src/disc/fat.rs:347
 msgid "{name} isn't a DOS file name (8.3)"
 msgstr "{name} DOS फ़ाइल का नाम नहीं है (8.3)"
+
+#: src/transfer.rs:238
+msgid "{name} isn't a file or a folder."
+msgstr "{name} न तो फ़ाइल है, न फ़ोल्डर."
 
 #: src/downloads.rs:132
 msgid "{name} isn't at the owner's desk"
@@ -10888,6 +11084,12 @@ msgid "{n} file didn't arrive right"
 msgid_plural "{n} files didn't arrive right"
 msgstr[0] "{n} फ़ाइल ठीक से नहीं पहुँची"
 msgstr[1] "{n} फ़ाइलें ठीक से नहीं पहुँचीं"
+
+#: src/ui/bringin.rs:168
+msgid "{n} file in {folder}, {size}"
+msgid_plural "{n} files in {folder}, {size}"
+msgstr[0] "{folder} में {n} फ़ाइल, {size}"
+msgstr[1] "{folder} में {n} फ़ाइलें, {size}"
 
 #: src/ui/mod.rs:2427
 msgid "{n} found"
@@ -11058,6 +11260,10 @@ msgstr "{runner} {tag} इंस्टॉल हो गया"
 #: src/ui/dialogs.rs:797
 msgid "{scheme}// links"
 msgstr "{scheme}// लिंक"
+
+#: src/ui/bringin.rs:178
+msgid "{size} in all"
+msgstr "कुल {size}"
 
 #: src/export/games.rs:55
 #: src/export.rs:162
@@ -11789,3 +11995,7 @@ msgstr "Pogue के पैच"
 #: src/ui/consoles.rs:323
 msgid "Xenia community patches"
 msgstr "Xenia समुदाय के पैच"
+
+#: src/ui/dialogs.rs
+msgid "The package is unpacked once into your games folder, under \"Windows Store\"; the file itself isn't changed."
+msgstr "पैकेज को एक बार आपके गेम फ़ोल्डर के अंदर \"Windows Store\" में अनपैक किया जाता है; फ़ाइल खुद नहीं बदलती."

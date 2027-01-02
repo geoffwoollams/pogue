@@ -39,6 +39,10 @@ pub enum UiEvent {
     NeedsBios,
     /// What was opened, and what was seen in the folders of it.
     Looked { paths: Vec<std::path::PathBuf>, seen: Vec<(std::path::PathBuf, crate::consoles::detect::Seen)> },
+    /// What was given, and what of it isn't in the folder of games.
+    BringPlanned { id: u64, items: Vec<crate::bringin::Item> },
+    /// It was moved or copied there, as far as it could be.
+    Brought { id: u64, brought: Box<crate::ui::bringin::Brought> },
     /// What a folder with consoles' games had besides them.
     Beside { more: Vec<std::path::PathBuf>, asked: Vec<(crate::consoles::Console, std::path::PathBuf)> },
     /// An archive that was opened: how much room it takes unpacked, if there is a game in it, or why it couldn't be. And how

@@ -301,7 +301,11 @@ fn set_up_play_and_uninstall() {
     h.wait("the game to start", || running.exists());
     assert!(h.calls().contains("launch com.test.Kye --no-network --windowed"));
     let menu = std::fs::read_to_string(h.data("waydroid-pogue/menu")).unwrap();
-    assert_eq!(menu, format!("POGUE_OVERLAY_GAMERPIC={}\nPOGUE_OVERLAY_GAMERTAG=Ana\nPOGUE_OVERLAY_LANGUAGE=de\n", me.display()));
+    // (the game has no icon: its cover is the picture)
+    let (before, after) = menu.split_once("POGUE_OVERLAY_ICON=").unwrap();
+    let (cover, after) = after.split_once('\n').unwrap();
+    assert_eq!((before, after), (format!("POGUE_OVERLAY_GAMERPIC={}\nPOGUE_OVERLAY_GAMERTAG=Ana\n", me.display()).as_str(), "POGUE_OVERLAY_LANGUAGE=de\n"));
+    assert!(cover.contains("/covers/waydroid-") && std::path::Path::new(cover).is_file(), "{cover}");
     std::fs::remove_file(h.0.join(ours(".config/pogue/settings.json"))).unwrap();
     // another one can't start beside it, and says why
     let two = h.game_file("Two.apk");

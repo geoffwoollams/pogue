@@ -198,7 +198,7 @@ pub struct WinGame {
     /// What knownapps.json put in for it, so a newer list changes only what the player hasn't.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub known: Option<crate::knownapps::Known>,
-    /// Its icon is knownapps.json's, or one the player chose; None: its program's (or the DOS games' icon).
+    /// Its icon is knownapps.json's, or one the player chose; None: its program's.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub icon_from: Option<crate::knownapps::IconFrom>,
 }
@@ -452,9 +452,7 @@ fn there(g: &WinGame) -> Option<bool> {
     if AS_WRITTEN.get() { Some(g.exe.exists()) } else { crate::playable::is_there(&format!("win:{}", g.id), &g.exe) }
 }
 
-/// A game saved before games had a kind gets it from its program, saved so it's only looked for once. A DOS game
-/// without an icon gets the DOS games' icon: only when it has none, as this copy of the game may be older than the
-/// one on disk (the known games' list may have just put in its icon, which this would write over).
+/// A game saved before games had a kind gets it from its program, saved so it's only looked for once.
 fn with_kind(mut g: WinGame) -> WinGame {
     let there = if g.os.is_none() && !(AS_WRITTEN.get() && g.kind.is_some()) { there(&g) } else { None };
     if there == Some(false) && !AS_WRITTEN.get() {
@@ -479,9 +477,6 @@ fn with_kind(mut g: WinGame) -> WinGame {
     if g.kind.is_none() && g.os.is_none() && there.is_some() && g.exe.is_file() {
         g.kind = Some(g.kind());
         let _ = g.save();
-    }
-    if g.kind() == GameKind::Dos && g.icon_from.is_none() && !g.icon().is_file() {
-        let _ = util::write_if_changed(&g.icon(), crate::icon::dos_png());
     }
     g
 }
@@ -571,7 +566,7 @@ pub fn reset_icon(g: &mut WinGame) -> Result<(), String> {
     g.save()
 }
 
-/// The game's icon from its program again (the DOS games' icon for a DOS one), after knownapps.json's or the player's.
+/// The game's icon from its program again, after knownapps.json's or the player's.
 pub fn program_icon(g: &WinGame) {
     if let Some((version, os)) = g.guest_os() {
         let found = crate::guestos::Found { version, disk: os.disk.clone(), windir: if os.windir.is_empty() { "WINDOWS".into() } else { os.windir.clone() } };
@@ -580,8 +575,6 @@ pub fn program_icon(g: &WinGame) {
         }
     } else if let Some(png) = crate::gameicon::find(&g.exe) {
         let _ = util::write_atomic(&g.icon(), &png);
-    } else if g.kind() == GameKind::Dos {
-        let _ = util::write_atomic(&g.icon(), crate::icon::dos_png());
     } else {
         let _ = std::fs::remove_file(g.icon());
     }
@@ -1069,6 +1062,18 @@ pub fn detect(prefix: &Path, before: &Snapshot) -> Vec<Program> {
     out
 }
 
+/// The programs of a folder that an installer was asked into: after those its shortcuts name in it, before what it put elsewhere.
+fn installed_in(folder: &Path, found: &mut Vec<Program>) {
+    let real = std::fs::canonicalize(folder).unwrap_or_else(|_| folder.to_path_buf());
+    for exe in programs_in(folder).into_iter().filter(|e| !is_helper(e)).take(4).map(|e| std::fs::canonicalize(&e).unwrap_or(e)) {
+        if !found.iter().any(|p| p.exe == exe) {
+            let name = folder.file_name().unwrap_or_default().to_string_lossy().to_string();
+            found.push(Program { name: title_from_exe(&exe), exe, args: String::new(), workdir: None, how: t!("the new folder {folder}", folder = name) });
+        }
+    }
+    found.sort_by_key(|p| !p.exe.starts_with(&real));
+}
+
 /// A folder's name as a game's name, without the notes archives add in brackets: "Doom (1993)(Id Software)(Rev)" and
 /// "Tyrian [v2.1]" are "Doom" and "Tyrian".
 pub fn title_from_folder(dir: &Path) -> String {
@@ -1114,7 +1119,8 @@ pub fn title_from_exe(exe: &Path) -> String {
 }
 
 /// Run an installer (an .exe or .msi) in the prefix, making it first, and find what it installed.
-pub fn run_installer(ctx: &Ctx, rt: &Runtime, installer: &Path, prefix: &Path, runner: Runner) -> Result<Vec<Program>, String> {
+/// `title`: the game it is for, to ask it into the folder of games (installdir.rs); None: it installs where it chooses.
+pub fn run_installer(ctx: &Ctx, rt: &Runtime, installer: &Path, prefix: &Path, runner: Runner, title: Option<&str>) -> Result<Vec<Program>, String> {
     check_32bit(rt, installer, runner)?;
     ensure_prefix(ctx, rt, prefix, runner)?;
     let other = match runner {
@@ -1129,6 +1135,17 @@ pub fn run_installer(ctx: &Ctx, rt: &Runtime, installer: &Path, prefix: &Path, r
     let runner = if other.is_none() && runner != Runner::Umu { Runner::WinePogue } else { runner };
     let before = snapshot(prefix);
     let noted = crate::removal::before(prefix);
+    // a Windows 3.x setup runs from a drive of its own: given its long Z:\home\... folder, the Entertainment Packs'
+    // decompressor installs nothing and their setup still says it is complete
+    let drive = (runner == Runner::WinePogue && crate::peicon::kind(installer) == crate::peicon::ExeKind::Win16)
+        .then(|| setup_drive(prefix, installer))
+        .flatten();
+    // (Windows games into the folder of games, by the drive Z: of the prefix it installs into)
+    let installs_into = other.as_ref().map_or_else(|| prefix.to_path_buf(), |(_, home)| home.prefix());
+    let known: Vec<String> = load_all().into_iter().map(|g| g.title).collect();
+    let into = title.filter(|_| drive.is_none() && GameKind::of(installer) == GameKind::Windows && installs_into.join("dosdevices/z:").exists())
+        .filter(|t| !crate::installdir::adds_to_one(installer, t, &installs_into, &known))
+        .and_then(|t| crate::installdir::target(installer, t));
     let msi = installer.extension().map(|e| e.eq_ignore_ascii_case("msi")).unwrap_or(false);
     ctx.step(t!("Installer running: finish it in its own window ({file})", file = installer.file_name().unwrap_or_default().to_string_lossy()));
     let mut c = match runner {
@@ -1144,21 +1161,23 @@ pub fn run_installer(ctx: &Ctx, rt: &Runtime, installer: &Path, prefix: &Path, r
         }
         Runner::Other(_) => {
             let (f, home) = other.as_ref().expect("set above");
-            runners::command(*f, home, &[], &installer.parent().map(Path::to_path_buf).into_iter().collect::<Vec<_>>())?
+            // (its own folder first, and the one the game is to go into: it may be on a disk the container doesn't show)
+            let into = into.as_ref().and_then(|(folder, _)| folder.parent());
+            let open: Vec<PathBuf> = installer.parent().into_iter().chain(into).map(Path::to_path_buf).collect();
+            runners::command(*f, home, &[], &open)?
         }
     };
     if msi {
         c.args(["msiexec", "/i"]);
     }
-    // a Windows 3.x setup runs from a drive of its own: given its long Z:\home\... folder, the Entertainment Packs'
-    // decompressor installs nothing and their setup still says it is complete
-    let drive = (runner == Runner::WinePogue && crate::peicon::kind(installer) == crate::peicon::ExeKind::Win16)
-        .then(|| setup_drive(prefix, installer))
-        .flatten();
     match &drive {
         Some((_, path)) => c.arg(path),
         None => c.arg(installer),
     };
+    let _putting = into.as_ref().and_then(|_| crate::gamesdir::putting());
+    if let Some((_, args)) = &into {
+        c.args(args);
+    }
     c.current_dir(installer.parent().unwrap_or(Path::new("/")));
     let rc = ctx.run(&mut c);
     if rc.is_err() {
@@ -1179,9 +1198,18 @@ pub fn run_installer(ctx: &Ctx, rt: &Runtime, installer: &Path, prefix: &Path, r
         d.remove();
     }
     ctx.step(t!("Looking for what it installed"));
-    let found = detect(prefix, &before);
+    let mut found = detect(prefix, &before);
+    let into = into.map(|(folder, _)| folder).filter(|f| {
+        crate::installdir::drop_if_bare(f);
+        f.is_dir()
+    });
+    if let Some(folder) = &into {
+        installed_in(folder, &mut found);
+    }
     if let Some(n) = noted {
-        n.after(snapshot(prefix).new_folders(&before));
+        let mut new = snapshot(prefix).new_folders(&before);
+        new.extend(into);
+        n.after(new);
     }
     if rc != 0 && found.is_empty() {
         return Err(t!("the installer didn't run to the end (exit status {rc}); its notice's Output button shows what it said", rc));
@@ -1287,29 +1315,32 @@ fn wait_prefix(rt: &Runtime, prefix: &Path, runner: Runner, mut stop: Option<&mu
     }
 }
 
-/// Which icon a game was given.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum IconFrom {
-    /// Its program's own.
-    Own,
-    /// Wine's, for a Windows 3.x program without one.
-    Wine,
-    /// The DOS games' icon (crate::icon::dos_png), as DOS programs have none.
-    Dos,
+/// Save a program's own icon as a PNG, if it has one.
+pub fn save_icon(exe: &Path, dest: &Path) -> bool {
+    crate::gameicon::find(exe).is_some_and(|png| util::write_atomic(dest, &png).is_ok())
 }
 
-/// Save a program's icon as a PNG: its own, or for a DOS one the DOS games' icon, or for a Windows 3.x one without
-/// one, Wine's. None when there's none.
-pub fn save_icon(rt: &Runtime, exe: &Path, dest: &Path) -> Option<IconFrom> {
-    if crate::gameicon::find(exe).is_some_and(|png| util::write_atomic(dest, &png).is_ok()) {
-        return Some(IconFrom::Own);
+/// What the desktop knows a game's window by, as the program that runs it is told. A game whose window has a picture of its
+/// own needs nothing.
+fn window_env(g: &WinGame) -> Vec<(&'static str, String)> {
+    let id = format!("win:{}", g.id);
+    if crate::arcade::is_on() {
+        return Vec::new();
     }
-    match crate::peicon::kind(exe) {
-        crate::peicon::ExeKind::Dos => util::write_atomic(dest, crate::icon::dos_png()).is_ok().then_some(IconFrom::Dos),
-        crate::peicon::ExeKind::Win16 => [&crate::arch::Arch::HERE.windows_dir(), "i386-windows"].iter()
-            .any(|d| crate::peicon::save_wine_icon(&rt.lib_wine(d).join("user32.dll"), dest)).then_some(IconFrom::Wine),
-        _ => None,
+    let title = crate::settings::State::load().renamed.remove(&id).unwrap_or_else(|| g.title.clone());
+    let icon = g.icon();
+    if matches!(g.kind(), GameKind::Dos | GameKind::Os(_)) {
+        // (DOSBox-X's window, whichever game is in it)
+        let Some(name) = crate::others::window_id(&id, &title, Some(&icon)) else { return Vec::new() };
+        let vars = ["SDL_VIDEO_X11_WMCLASS", "SDL_VIDEO_WAYLAND_WMCLASS"].into_iter().filter(|k| std::env::var_os(k).is_none());
+        return vars.map(|k| (k, name.clone())).collect();
     }
+    if icon.is_file() {
+        crate::others::remove_window_entry(&id);
+    } else {
+        crate::others::window_id(&id, &title, None);
+    }
+    Vec::new()
 }
 
 /// A new game's prefix, chosen for it: one of its own when Settings ask for that; else the shared retro one for a
@@ -1359,11 +1390,8 @@ pub fn add(ctx: &Ctx, rt: &Runtime, g: &WinGame, launcher: bool) -> Result<Strin
     check_32bit(rt, &g.exe, runners::effective(g))?;
     ensure_prefix(ctx, rt, &g.prefix, g.runner)?;
     ctx.step(t!("Taking its icon from its program"));
-    match save_icon(rt, &g.exe, &g.icon()) {
-        Some(IconFrom::Wine) => ctx.line(t!("(the program has no icon of its own: it has Wine's)")),
-        Some(IconFrom::Dos) => ctx.line(t!("(DOS programs have no icon: it has Pogue's DOS game icon)")),
-        None => ctx.line(t!("(the program has no icon of its own)")),
-        Some(IconFrom::Own) => {}
+    if !save_icon(&g.exe, &g.icon()) {
+        ctx.line(t!("(the program has no icon of its own)"));
     }
     if crate::peicon::kind(&g.exe) == crate::peicon::ExeKind::Dos && g.runner.on_ours() && Runtime::dosbox().is_none() {
         ctx.warning(t!("Wine runs DOS programs in DOSBox, which isn't installed: install DOSBox-X, DOSBox Staging or DOSBox to play it"));
@@ -1646,7 +1674,9 @@ fn run_os(rt: &Runtime, g: &WinGame, key: &str, session: play::Session) -> play:
         return session.finish(-1, true, Some(log), None, None);
     }
     let mut cmd = wine_command(rt, &g.prefix);
-    cmd.envs(crate::play::overlay_env(&g.title, Some(&g.icon())));
+    let logo = crate::covericon::or_own(Some(&g.icon()), &format!("win:{}", g.id), &g.title);
+    cmd.envs(crate::play::overlay_env(&g.title, logo.as_deref()));
+    cmd.envs(window_env(&g));
     let fullscreen = std::env::var(crate::play::FULLSCREEN_VAR).as_deref() == Ok("1");
     cmd.envs(boot_env(g, version, os, fullscreen));
     if let Some(image) = &dos386 {
@@ -1834,7 +1864,9 @@ pub fn run(rt: &Runtime, g: &WinGame, key: &str) -> play::Outcome {
         // a .NET program: Wine Mono is in its prefix now, or it has a .NET of its own
         cmd.env("WINEDLLOVERRIDES", if rt.has_web() { "winemenubuilder.exe=d" } else { "winemenubuilder.exe=d;mshtml=d" });
     }
-    cmd.envs(crate::play::overlay_env(&g.title, Some(&g.icon())));
+    let logo = crate::covericon::or_own(Some(&g.icon()), &format!("win:{}", g.id), &g.title);
+    cmd.envs(crate::play::overlay_env(&g.title, logo.as_deref()));
+    cmd.envs(window_env(&g));
     let fullscreen = std::env::var(crate::play::FULLSCREEN_VAR).as_deref() == Ok("1");
     let images: Vec<String> = cd_images(&g).iter().map(|p| p.to_string_lossy().to_string()).filter(|p| !p.contains(';')).collect();
     cmd.envs(play_env(g, fullscreen, &images));

@@ -300,7 +300,7 @@ impl Plan {
             conf += "SHUTDOWN_FILE=1\n";
         }
 
-        Ok(Plan { prefix, src_user, home, skip_dirs, wine: rt.root.clone(), needs_32bit, rules, extras, disc, icon: g.icon(), conf })
+        Ok(Plan { prefix, src_user, home, skip_dirs, wine: rt.root.clone(), needs_32bit, rules, extras, disc, icon: crate::covericon::or_own(Some(&g.icon()), &format!("win:{}", g.id), &g.title).unwrap_or_else(|| g.icon()), conf })
     }
 
     fn copy_all(&self, c: &mut Copier, out: &Path) -> std::io::Result<()> {

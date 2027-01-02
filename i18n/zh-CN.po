@@ -231,6 +231,10 @@ msgstr "在打开游戏库之前，先做几个选择。"
 msgid "A file"
 msgstr "文件"
 
+#: src/transfer.rs:293
+msgid "A folder can't be put into itself."
+msgstr "无法将文件夹放进它自身。"
+
 #: src/ui/network.rs:534
 msgid "A game is a program that somebody else gives you: it can do on this computer what you can."
 msgstr "游戏是别人给你的程序：你在这台电脑上能做的事，它都能做。"
@@ -750,6 +754,10 @@ msgstr "街机模式无法启动。店主可以在这里打开 Pogue，在“设
 msgid "Arcade mode is on, and you opened Pogue as its owner."
 msgstr "街机模式已开启，你正以店主身份使用 Pogue。"
 
+#: src/ui/details.rs:221
+msgid "Architecture"
+msgstr "体系结构"
+
 #: src/ui/windows.rs:1524
 msgid "Arguments"
 msgstr "参数"
@@ -844,6 +852,10 @@ msgstr "关闭前询问"
 #: src/ui/arcade.rs:984
 msgid "Ask each visitor for a name"
 msgstr "询问每位访客的名字"
+
+#: src/ui/bringin.rs:230
+msgid "Ask every time"
+msgstr "每次询问"
 
 #: src/manifest.rs:206
 msgid "Ask to run as administrator"
@@ -1471,6 +1483,10 @@ msgstr "正在与 {name} 连接"
 msgid "Connect…"
 msgstr "连接…"
 
+#: src/ui/details.rs:164
+msgid "Console"
+msgstr "游戏机"
+
 #: src/ui/consoles.rs:733
 msgid "Console games find other computers in your network, and in most VPNs, by themselves. If one isn't found, enter its address or name here."
 msgstr "主机游戏会自动找到你的网络和大多数 VPN 中的其他电脑。如果有电脑找不到，请在此输入它的地址或名称。"
@@ -1531,6 +1547,10 @@ msgstr "手柄类型"
 msgid "Controller vibration"
 msgstr "手柄振动"
 
+#: src/ui/details.rs:406
+msgid "Copied"
+msgstr "已复制"
+
 #: src/ui/sidebar.rs:326
 msgid "Copied {link}"
 msgstr "已复制 {link}"
@@ -1563,6 +1583,14 @@ msgstr "复制"
 msgid "Copy a problem report"
 msgstr "复制问题报告"
 
+#: src/ui/details.rs:399
+msgid "Copy all"
+msgstr "全部复制"
+
+#: src/ui/bringin.rs:230
+msgid "Copy it to Pogue's games folder"
+msgstr "复制到 Pogue 的游戏文件夹"
+
 #: src/ui/activity.rs:30
 msgid "Copy output"
 msgstr "复制输出"
@@ -1575,6 +1603,10 @@ msgstr "将屏幕投放到其他设备"
 msgid "Copy this game, its saves and settings, and Wine into a folder of their own that runs without Pogue: for moving it to another computer"
 msgstr "将此游戏及其存档、设置和 Wine 复制到单独的文件夹中，无需 Pogue 即可运行：用于移到另一台电脑"
 
+#: src/ui/bringin.rs:187
+msgid "Copy to Pogue's games folder"
+msgstr "复制到 Pogue 的游戏文件夹"
+
 #: src/ui/dialogs.rs:600
 msgid "Copy {name} {version} to your folder of games and install it"
 msgstr "将 {name} {version} 复制到你的游戏文件夹并安装"
@@ -1583,6 +1615,10 @@ msgstr "将 {name} {version} 复制到你的游戏文件夹并安装"
 msgid "Copying Windows' setup disks into one folder"
 msgstr "正在将 Windows 的安装盘复制到同一个文件夹"
 
+#: src/ui/bringin.rs:95
+msgid "Copying games to the games folder"
+msgstr "正在将游戏复制到游戏文件夹"
+
 #: src/export/games.rs:370
 msgid "Copying its disc"
 msgstr "正在复制光盘"
@@ -1590,6 +1626,11 @@ msgstr "正在复制光盘"
 #: src/ui/dialogs.rs:663
 msgid "Copying the package to {folder}"
 msgstr "正在将应用包复制到 {folder}"
+
+#: src/ui/bringin.rs:93
+#: src/ui/bringin.rs:107
+msgid "Copying {title}"
+msgstr "正在复制 {title}"
 
 #: src/ui/mod.rs:2182
 #: src/ui/mod.rs:2191
@@ -1741,9 +1782,83 @@ msgstr "Delete"
 msgid "Also move its updates and extra content to the Trash ({size})"
 msgstr "同时将其更新和附加内容移到回收站（{size}）"
 
+#: src/ui/details.rs:162
+msgid "Description"
+msgstr "简介"
+
+#: src/ui/game_menu.rs:112
+#: src/ui/game_menu.rs:324
+#: src/ui/sidebar.rs:598
+msgid "Details…"
+msgstr "详细信息…"
+
+#: src/ui/details.rs:171
+msgid "Discs"
+msgstr "光盘数"
+
+#: src/ui/details.rs:244
+msgid "Extra content"
+msgstr "附加内容"
+
+#: src/ui/details.rs:220
+msgid "Family name"
+msgstr "系列名称"
+
+#: src/ui/details.rs:183
+msgid "File"
+msgstr "文件"
+
+#: src/ui/details.rs:223
+msgid "Frameworks"
+msgstr "框架"
+
+#: src/ui/details.rs:259
+msgid "Known games list"
+msgstr "已知游戏列表"
+
+#: src/ui/details.rs:213
+msgid "Log"
+msgstr "日志"
+
+#: src/ui/details.rs:222
+msgid "Made for"
+msgstr "适用于"
+
+#: src/ui/details.rs:173
+msgid "Made with"
+msgstr "制作工具"
+
+#: src/ui/details.rs:153
+msgid "Original name"
+msgstr "原名称"
+
+#: src/ui/details.rs:157
+msgid "Publisher"
+msgstr "发行商"
+
+#: src/ui/details.rs:167
+msgid "Region"
+msgstr "地区"
+
+#: src/ui/details.rs:238
+msgid "Runs with"
+msgstr "运行环境"
+
+#: src/ui/details.rs:236
+msgid "Times played"
+msgstr "游戏次数"
+
+#: src/ui/details.rs:168
+msgid "Title ID"
+msgstr "标题 ID"
+
 #: src/ui/consoles.rs
 msgid "To play with them again, you have to install them again."
 msgstr "想再次使用它们游玩，需要重新安装。"
+
+#: src/ui/bringin.rs:172
+msgid "To {folder}, where {free} are free"
+msgstr "目标位置 {folder}，可用空间 {free}"
 
 #: src/run_mode.rs
 msgid "{title} was started without these, which aren't where they were: {names}"
@@ -1825,6 +1940,10 @@ msgstr "知道了"
 #: src/ui/nearby.rs:920
 msgid "Do not disturb"
 msgstr "勿扰模式"
+
+#: src/ui/bringin.rs:207
+msgid "Do this every time"
+msgstr "每次都这样做"
 
 #: src/ui/account.rs:546
 msgid "Do you have a code for more time?"
@@ -2549,6 +2668,10 @@ msgstr "文件夹中可安装的游戏"
 msgid "Games will see {name}."
 msgstr "游戏中将显示 {name}。"
 
+#: src/ui/bringin.rs:227
+msgid "Games you add"
+msgstr "你添加的游戏"
+
 #: src/ui/account.rs:581
 msgid "Games you have open get the new language at their next start."
 msgstr "已打开的游戏会在下次启动时使用新语言。"
@@ -3147,6 +3270,10 @@ msgstr "这是一个符号链接：只删除链接本身，不删除它指向的
 msgid "It is added to your account."
 msgstr "已计入你的账户。"
 
+#: src/ui/bringin.rs:129
+msgid "It is in {folder}"
+msgstr "它在 {folder} 中"
+
 #: src/bundle.rs:267
 msgid "It is installed on the console, and only games on a disc or in a file can be sent"
 msgstr "它安装在主机上，只有光盘或文件形式的游戏才能发送"
@@ -3352,6 +3479,11 @@ msgstr "保留一个可修改（mod）的文件夹"
 msgid "Keep another version of this game ready beside this one"
 msgstr "在此版本旁保留此游戏的另一个可用版本"
 
+#: src/ui/bringin.rs:194
+#: src/ui/bringin.rs:231
+msgid "Keep it where it is"
+msgstr "保留在原处"
+
 #: src/ui/windows.rs:1421
 msgid "Keep its original size when enlarged"
 msgstr "放大时保持原始大小"
@@ -3387,6 +3519,10 @@ msgstr "保留这里的存档"
 #: src/ui/dialogs.rs:813
 msgid "Keep them all as they are"
 msgstr "全部保持不变"
+
+#: src/ui/bringin.rs:194
+msgid "Keep them where they are"
+msgstr "全部保留在原处"
 
 #: src/ui/consoles.rs:755
 #: src/ui/tutorial.rs:190
@@ -3956,9 +4092,26 @@ msgstr "鼠标"
 msgid "Mouse pointer"
 msgstr "鼠标指针"
 
+#: src/ui/bringin.rs:230
+msgid "Move it to Pogue's games folder"
+msgstr "移到 Pogue 的游戏文件夹"
+
+#: src/ui/bringin.rs:187
+msgid "Move to Pogue's games folder"
+msgstr "移到 Pogue 的游戏文件夹"
+
+#: src/ui/bringin.rs:94
+msgid "Moving games to the games folder"
+msgstr "正在将游戏移到游戏文件夹"
+
 #: src/ui/mod.rs:1632
 msgid "Moving {name} {slot} to a version of its own"
 msgstr "正在将 {name} {slot} 移为单独的版本"
+
+#: src/ui/bringin.rs:92
+#: src/ui/bringin.rs:107
+msgid "Moving {title}"
+msgstr "正在移动 {title}"
 
 #: src/standard.rs:190
 msgid "Music"
@@ -5102,9 +5255,9 @@ msgstr "Pogue 仍在运行"
 msgid "Pogue isn't on the network at the moment"
 msgstr "Pogue 目前未接入网络"
 
-#: src/ui/folders.rs:262
-msgid "Pogue looks through these folders when it starts and while it's open. Games that can be played at once are added to the library, and the others are offered for installing. The files stay where they are."
-msgstr "Pogue 会在启动时和运行期间在这些文件夹中查找游戏。可以直接游玩的游戏会添加到游戏库中，其余的会提示你安装。文件保留在原处。"
+#: src/ui/folders.rs:585
+msgid "Pogue looks through these folders when it starts and while it's open. Games that can be played at once are added to the library, Windows Store games are installed by themselves, and the others are offered for installing. The files stay where they are."
+msgstr "Pogue 会在启动时和运行期间在这些文件夹中查找游戏。可以直接游玩的游戏会添加到游戏库中，Windows Store 游戏会自动安装，其余的会提示你安装。文件保留在原处。"
 
 #: src/ui/consoles.rs:480
 msgid "Pogue makes a copy of its own and leaves yours where it is. One is enough for every game."
@@ -6381,6 +6534,10 @@ msgstr "部分内容无法传来：{name} 没有保留那些文件，也没有�
 msgid "Some of your time expires on {time}"
 msgstr "你的部分时间将于 {time} 到期"
 
+#: src/ui/bringin.rs:116
+msgid "Some of {name} couldn't be deleted where it was: {folder}"
+msgstr "{name} 的部分文件无法从原位置删除：{folder}"
+
 #: src/ui/network.rs:288
 msgid "Some saves here are newer than those coming."
 msgstr "这里的部分存档比传来的要新。"
@@ -6820,6 +6977,10 @@ msgstr "管理应用"
 msgid "The controller's, if it has any"
 msgstr "手柄上的动作感应器（如果有）"
 
+#: src/transfer.rs:255
+msgid "The copy of {name} isn't the same as the original, so nothing was changed."
+msgstr "{name} 的副本与原件不一致，因此未做任何更改。"
+
 #: src/ui/arcade.rs:180
 msgid "The desk changed your name to {name}."
 msgstr "前台把你的名字改成了 {name}。"
@@ -6867,6 +7028,10 @@ msgstr "文件夹在原位置使用，只链接到前缀中，从不更改：请
 #: src/ui/folders.rs:337
 msgid "The folder it's in isn't there at the moment. Connect its disk or network share to play it."
 msgstr "目前找不到游戏所在的文件夹。要游玩，请连接它所在的磁盘或网络共享。"
+
+#: src/ui/bringin.rs:167
+msgid "The folder {folder}, {size}"
+msgstr "文件夹 {folder}，{size}"
 
 #: src/standard.rs:80
 msgid "The four buttons"
@@ -6940,6 +7105,10 @@ msgstr "恢复游戏自己的图标"
 #: src/ui/windows.rs:1368
 msgid "The game's own joystick support still sees the controller as a joystick."
 msgstr "游戏自身的摇杆支持仍会把手柄识别为摇杆。"
+
+#: src/ui/bringin.rs:139
+msgid "The games are in the games folder"
+msgstr "游戏已在游戏文件夹中"
 
 #: src/ui/windows.rs:1234
 msgid "The host's name or IP address, and its port if it isn't 213 (host:port)"
@@ -7102,10 +7271,6 @@ msgstr "设置它所用的应用包文件夹已不存在（{folder}）。请从�
 msgid "The package folder it was set up from is gone. Set it up again from where it is now, or remove it."
 msgstr "设置它所用的应用包文件夹已不存在。请从它现在的位置重新设置，或将其移除。"
 
-#: src/ui/dialogs.rs:512
-msgid "The package is unpacked once into wine-pogue's packages folder; the file itself isn't changed."
-msgstr "应用包会一次性解包到 wine-pogue 的应用包文件夹中；文件本身不会被更改。"
-
 #: src/standard.rs:84
 msgid "The picture fills the screen, whatever its shape."
 msgstr "无论屏幕是什么比例，画面都会填满整个屏幕。"
@@ -7218,6 +7383,15 @@ msgstr "{name} 上没有这台电脑能用的内容。"
 msgid "There isn't enough room for it."
 msgstr "空间不足，放不下它。"
 
+#: src/ui/folders.rs:279
+msgid "There isn't room to install {title}: it takes about {size}, and {free} are free."
+msgstr "空间不足，无法安装 {title}：约需 {size}，而可用空间为 {free}。"
+
+#: src/transfer.rs:310
+#: src/ui/bringin.rs:200
+msgid "There isn't room: it takes about {size}, and {free} are free."
+msgstr "空间不足：约需 {size}，而可用空间为 {free}。"
+
 #: src/ui/family.rs:605
 msgid "There isn't room: unpacked, it takes about {size}, and {free} are free."
 msgstr "空间不足：解压后约占 {size}，而可用空间为 {free}。"
@@ -7271,9 +7445,9 @@ msgstr "这些主机对电脑要求很高，而且每多一名玩家就多一份
 msgid "These games, their pictures and settings, to Pogue on another computer on this network"
 msgstr "将这些游戏及其图片和设置发送到此网络中另一台电脑上的 Pogue"
 
-#: src/ui/folders.rs:208
-msgid "These have to be installed before they can be played. The files stay where they are."
-msgstr "这些游戏需要先安装才能游玩。文件保留在原处。"
+#: src/ui/folders.rs:486
+msgid "These have to be installed before they can be played. Pogue installs Windows Store games by itself; the others wait for you. The files stay where they are."
+msgstr "这些游戏需要先安装才能游玩。Windows Store 游戏由 Pogue 自动安装，其余的等你来安装。文件保留在原处。"
 
 #: src/standard.rs:51
 msgid "They are looked for over Bluetooth: press 1 and 2 on them once the game has started."
@@ -8120,6 +8294,10 @@ msgstr "手柄左摇杆在游戏中充当什么"
 msgid "What a controller's right stick is to the game"
 msgstr "手柄右摇杆在游戏中充当什么"
 
+#: src/ui/bringin.rs:196
+msgid "What can't be deleted where it is can't be moved."
+msgstr "无法从原处删除的内容，就无法移动。"
+
 #: src/ui/dialogs.rs:840
 msgid "What each app's manifest says it opens. The app starts with the file or link, as it does on Windows."
 msgstr "每个应用的清单声明它能打开的内容。应用会像在 Windows 上一样，随文件或链接一起启动。"
@@ -8155,6 +8333,10 @@ msgstr "发生了什么？（可选）"
 #: src/ps3.rs:33
 msgid "What happens the first time something is drawn: it appears a moment late, or the game stops for a moment."
 msgstr "首次绘制某个图形时的处理方式：图形稍晚一点出现，或者游戏短暂停顿。"
+
+#: src/ui/bringin.rs:228
+msgid "What happens to a game you open or drop on Pogue that isn't in its games folder yet."
+msgstr "当你打开尚未在 Pogue 游戏文件夹中的游戏，或将其拖到 Pogue 上时，如何处理。"
 
 #: src/ui/nearby.rs:513
 msgid "What it runs on is downloaded too: {size}."
@@ -10707,6 +10889,10 @@ msgstr "{name} 尚未设置"
 msgid "{name} is not set up in {folder}"
 msgstr "{name} 未在 {folder} 中设置"
 
+#: src/ui/bringin.rs:109
+msgid "{name} is running. Close it first."
+msgstr "{name} 正在运行。请先关闭它。"
+
 #: src/install.rs:458
 msgid "{name} is set up"
 msgstr "{name} 已设置"
@@ -10714,6 +10900,10 @@ msgstr "{name} 已设置"
 #: src/disc/fat.rs:347
 msgid "{name} isn't a DOS file name (8.3)"
 msgstr "{name} 不是 DOS 文件名（8.3 格式）"
+
+#: src/transfer.rs:238
+msgid "{name} isn't a file or a folder."
+msgstr "{name} 不是文件或文件夹。"
 
 #: src/downloads.rs:132
 msgid "{name} isn't at the owner's desk"
@@ -10850,6 +11040,11 @@ msgstr[0] "{n} 个文件无法添加"
 msgid "{n} file didn't arrive right"
 msgid_plural "{n} files didn't arrive right"
 msgstr[0] "{n} 个文件传输出错"
+
+#: src/ui/bringin.rs:168
+msgid "{n} file in {folder}, {size}"
+msgid_plural "{n} files in {folder}, {size}"
+msgstr[0] "{folder} 中的 {n} 个文件，{size}"
 
 #: src/ui/mod.rs:2427
 msgid "{n} found"
@@ -11003,6 +11198,10 @@ msgstr "已安装 {runner} {tag}"
 #: src/ui/dialogs.rs:797
 msgid "{scheme}// links"
 msgstr "{scheme}// 链接"
+
+#: src/ui/bringin.rs:178
+msgid "{size} in all"
+msgstr "共 {size}"
 
 #: src/export/games.rs:55
 #: src/export.rs:162
@@ -11701,6 +11900,11 @@ msgstr "不完整"
 msgid "Where it is downloaded from can't be reached. Is this computer connected to the internet?"
 msgstr "无法连接到下载来源。这台电脑连上互联网了吗？"
 
+#: src/ui/bringin.rs:162
+msgid "Where should this game go?"
+msgid_plural "Where should these games go?"
+msgstr[0] "游戏要放在哪里？"
+
 msgid "Pogue unpacks each into a folder beside it, and adds the games, updates and extra content it finds there. The files themselves stay."
 msgstr "Pogue 会将每个文件解压到其旁边的文件夹中，并添加在其中找到的游戏、更新和附加内容。文件本身会保留。"
 
@@ -11723,3 +11927,7 @@ msgstr "Pogue 的补丁"
 #: src/ui/consoles.rs:323
 msgid "Xenia community patches"
 msgstr "Xenia 社区补丁"
+
+#: src/ui/dialogs.rs
+msgid "The package is unpacked once into your games folder, under \"Windows Store\"; the file itself isn't changed."
+msgstr "应用包会一次性解包到你的游戏文件夹中的“Windows Store”下；文件本身不会被更改。"

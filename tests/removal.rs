@@ -2480,3 +2480,20 @@ fn a_drive_as_the_folder_of_games() {
     assert!(said.contains("Evening/letter.odt\""), "{said}");
     assert!(after.contains("drive/Windows/Boats/boats.exe") && after.contains(".Trash-0/files/Evening/letter.odt") && !after.contains("drive/Windows/Evening"), "{said}{after}");
 }
+
+/// (updates and extra content that are kept in their game's folder)
+#[test]
+fn updates_in_the_games_folder() {
+    for (ticked, stays) in [(&["files"][..], true), (&["files", "extras"][..], false)] {
+        let h = Home::new(if stays { "updates-kept" } else { "updates-gone" });
+        let game = h.file("Games/Pogue/Xbox 360/Kites/default.xex");
+        let update = h.file("Games/Pogue/Xbox 360/Kites/Updates/TU_1");
+        h.console("xbox360", &[("4d530001", json!({ "path": game, "name": "Kites", "title_id": "4D530001" }))]);
+        std::fs::write(h.file(".local/share/pogue/xbox360/extras.json"), json!([{ "path": update, "kind": "update", "title_id": "4D530001", "name": "TU 1" }]).to_string()).unwrap();
+        let said = h.offer("xbox360:4d530001");
+        assert!(said.contains("TU_1"), "{said}");
+        h.remove("xbox360:4d530001", ticked);
+        assert!(!game.exists(), "{said}");
+        assert_eq!(update.exists(), stays, "{said}");
+    }
+}

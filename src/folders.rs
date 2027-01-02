@@ -51,7 +51,7 @@ const SELDOM: Duration = Duration::from_secs(1800);
 const QUIET: Duration = Duration::from_secs(2);
 /// What is remembered is from another way of telling games apart: looked at again. Raise it with every kind of game that
 /// is recognised newly.
-const EDITION: u32 = 6;
+const EDITION: u32 = 7;
 
 /// ... and by what is here to be asked.
 fn edition() -> u32 {
@@ -163,9 +163,13 @@ enum Say {
 
 /// What a file or a game's folder is. This is the only place where one is opened. `console`: the console's folder it is in,
 /// "" for one directly in the folder of games.
-fn judge(p: &Path, console: Option<&str>) -> What {
+pub(crate) fn judge(p: &Path, console: Option<&str>) -> What {
     let of_name = |f: fn(&Path) -> bool| f(p) && p.is_file();
     if of_name(crate::android::is_game_file) || of_name(install::is_package_file) || of_name(crate::bundle::is_bundle) {
+        return What::Install;
+    }
+    // (an unpacked package; where Windows games are kept, the player says it is one of those)
+    if p.is_dir() && !console.is_some_and(|c| PROGRAMS.contains(&c)) && crate::store_games::look(p).is_some() {
         return What::Install;
     }
     match detect::one(p) {
@@ -581,6 +585,18 @@ impl Walk<'_> {
                 return below;
             }
         }
+        // an unpacked Store package: one thing, whatever is in it
+        if !is_games && !of_console && !programs_here && crate::store_games::is_package_folder(&files, &folders) {
+            if !self.has_arrived(dir) {
+                return below;
+            }
+            if let Ok(m) = dir.metadata() {
+                if self.place(dir, stamp(&m)).what == What::Install {
+                    below.install.push(dir.to_path_buf());
+                    return below;
+                }
+            }
+        }
         // (what is below a folder follows it in the map)
         let below_here = self.old.places.range::<Path, _>((Bound::Included(dir), Bound::Unbounded)).take_while(|(p, _)| p.starts_with(dir));
         self.many = top || { below_here }.any(|(p, x)| matches!(x.what, What::Game(_)) && p.parent() == Some(dir));
@@ -590,6 +606,12 @@ impl Walk<'_> {
         for p in files.iter().filter(|p| detect::is_program_name(&name(p))) {
             let Some(m) = p.metadata().ok().filter(|m| m.is_file()) else { continue };
             if matches!(self.place(p, stamp(&m)).what, What::Game(_) | What::Fresh) {
+                // (the updates and extra content that are kept in it are looked for all the same)
+                let console = self.console;
+                for f in folders.iter().filter(|f| depth > 0 && ["updates", "dlc"].contains(&name(f).as_str())) {
+                    self.folder(f, depth - 1, false);
+                    self.console = console;
+                }
                 below.games = true;
                 return below;
             }
@@ -750,6 +772,10 @@ pub struct Kept {
     /// called by where it is.
     pub removed: BTreeSet<(String, String, String)>,
     pub hidden: BTreeSet<PathBuf>,
+    /// Store games that were installed by themselves, or tried to be, with their version: never by themselves again.
+    pub tried: BTreeMap<PathBuf, String>,
+    /// Those there was no room for, which has been said.
+    pub no_room: BTreeSet<PathBuf>,
 }
 
 pub const STORE: &str = "store:";

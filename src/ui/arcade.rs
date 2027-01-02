@@ -1,5 +1,6 @@
 //! Arcade mode's screens: the lock, the visitors' library, the owner's way in, and the section in Settings. While it is on,
 //! visitors see nothing of the rest of the window: `arcade_frame` draws in place of it.
+use super::scroll::{Places, Reveal, Scroll};
 use super::theme::Listed;
 use super::{Dim, Gui, Roomy};
 use crate::apps::App;
@@ -12,6 +13,8 @@ use pogue_arcade_protocol::code::Wrong;
 use pogue_arcade_protocol::message::{Command, NotReady, Refusal, State, Step};
 use pogue_arcade_protocol::station::Pairing;
 use std::cell::RefCell;
+use std::collections::hash_map::DefaultHasher;
+use std::hash::{Hash, Hasher};
 use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -64,6 +67,9 @@ pub struct ArcadeUi {
     owner: Option<Instant>,
     /// A game that didn't start.
     pub failed: Option<String>,
+    /// Where the games are scrolled to, and the card that had the focus.
+    scroll: Scroll,
+    focused: Option<egui::Id>,
     search: String,
     last_front: Option<Instant>,
     /// In Settings.
@@ -630,15 +636,24 @@ impl Gui {
             if games.is_empty() {
                 ui.centered_and_justified(|ui| ui.label(if self.arcade_ui.search.is_empty() { t!("There are no games here yet.") } else { t!("No game has this in its name.") }));
             }
-            egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
+            let mut held = self.arcade_ui.scroll.begin(ui);
+            let view = held.view;
+            let shown = egui::ScrollArea::vertical().auto_shrink(false).vertical_scroll_offset(held.offset).show(ui, |ui| {
+                self.arcade_ui.scroll.dragged(ui, &mut held);
                 let size = egui::vec2(170.0, 218.0);
                 let n = ((ui.available_width() + 12.0) / (size.x + 12.0)).floor().max(1.0) as usize;
                 ui.spacing_mut().item_spacing = Vec2::splat(12.0);
-                for row in games.chunks(n) {
+                let lead = ui.cursor().top() - ui.min_rect().top();
+                // (the card with the focus, and its place)
+                let mut focused = None;
+                for (r, row) in games.chunks(n).enumerate() {
                     ui.horizontal(|ui| {
                         ui.add_space(((ui.available_width() - n as f32 * (size.x + 12.0)) / 2.0).max(0.0));
-                        for a in row {
+                        for (i, a) in row.iter().enumerate() {
                             let card = self.visitors_card(ui, a, size, busy.is_none() && !starting);
+                            if card.has_focus() {
+                                focused = Some((card.id, r * n + i));
+                            }
                             if together && self.can_invite(a) && super::nearby::people(ui, card.rect, &a.id()).on_hover_text(t!("Play with others nearby…")).clicked() {
                                 lobby = Some(a.clone());
                             } else if card.clicked() {
@@ -647,7 +662,19 @@ impl Gui {
                         }
                     });
                 }
+                let scroll = &mut self.arcade_ui.scroll;
+                if focused.is_some_and(|f| Some(f.0) != self.arcade_ui.focused) {
+                    scroll.reveal(Reveal::Glide);
+                }
+                self.arcade_ui.focused = focused.map(|f| f.0);
+                let places = Places { lead, pitch: size.y + 12.0, high: size.y, per_row: n, view, content: ui.min_rect().height(), margin: 6.0 };
+                let mut hasher = DefaultHasher::new();
+                games.iter().for_each(|a| a.id().hash(&mut hasher));
+                scroll.arrange(places, hasher.finish(), games.len(), focused.map(|f| f.1), self.settings.reduce_motion,
+                               |at| games.get(at).map(App::id).unwrap_or_default(), |id| games.iter().position(|a| a.is(id)));
+                scroll.arranged(ui, &mut held);
             });
+            self.arcade_ui.scroll.end(&held, shown.state.offset.y);
         });
         if let Some(a) = play {
             // (it isn't the lobby's game that starts)
@@ -746,9 +773,6 @@ impl Gui {
         let (rect, r) = ui.allocate_exact_size(size, if free { Sense::click() } else { Sense::hover() });
         let title = self.title_of(a);
         r.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, free, &title));
-        if r.has_focus() {
-            r.scroll_to_me(None);
-        }
         if !ui.is_rect_visible(rect) {
             return r;
         }

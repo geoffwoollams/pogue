@@ -47,19 +47,32 @@ pub(super) struct Folders {
     /// What was known of which games can be played, and those that were to be and couldn't.
     playable: u64,
     refused: HashSet<String>,
+    store: Store,
+}
+
+/// Installing the folders' Store games, one at a time.
+#[derive(Default)]
+struct Store {
+    /// A place being looked at.
+    look: Option<Receiver<(PathBuf, Option<crate::store_games::Game>)>>,
+    /// The install under way: its job, place and version.
+    job: Option<(usize, PathBuf, String)>,
+    /// Places that aren't to be installed, as far as this run of Pogue goes.
+    passed: HashSet<PathBuf>,
 }
 
 impl Default for Folders {
     fn default() -> Self {
         let (tx, rx) = channel();
-        Folders { list: Vec::new(), tx, rx, kept: Kept::load(), adding: false, given: HashSet::new(), new: Vec::new(), refreshed: None, looked: None, asked: None, archives: Default::default(), playable: 0, refused: HashSet::new() }
+        Folders { list: Vec::new(), tx, rx, kept: Kept::load(), adding: false, given: HashSet::new(), new: Vec::new(), refreshed: None, looked: None, asked: None, archives: Default::default(), playable: 0, refused: HashSet::new(), store: Default::default() }
     }
 }
 
 impl Folders {
     /// What can be installed: those shown, and those put away.
     fn installable(&self) -> (Vec<PathBuf>, Vec<PathBuf>) {
-        self.list.iter().flat_map(|w| w.status.install.iter().cloned()).partition(|p| !self.kept.hidden.contains(p))
+        let installing = self.store.job.as_ref().map(|j| j.1.as_path());
+        self.list.iter().flat_map(|w| w.status.install.iter().cloned()).filter(|p| Some(p.as_path()) != installing).partition(|p| !self.kept.hidden.contains(p))
     }
 }
 
@@ -157,6 +170,7 @@ impl Gui {
         if !self.folders.adding {
             self.folders_add();
         }
+        self.store_games_install();
         if finished && !self.folders.adding {
             self.folders.refreshed = None;
             self.scan_others();
@@ -174,6 +188,110 @@ impl Gui {
             }
             self.folders.looked = Some(Instant::now());
         }
+    }
+
+    /// Windows Store games in the folders are installed without asking, as the Install button would: one at a time, not
+    /// while a game runs, and only what isn't in the library, and wasn't removed, hidden or tried before.
+    fn store_games_install(&mut self) {
+        if let Some((job, path, version)) = self.folders.store.job.clone() {
+            let state = self.jobs.list.iter().find(|j| j.id == job).map(|j| &j.state);
+            if matches!(state, Some(crate::jobs::JobState::Queued | crate::jobs::JobState::Running)) {
+                return;
+            }
+            let failed = matches!(state, Some(crate::jobs::JobState::Failed(_)));
+            Kept::change(|k| {
+                k.tried.insert(path.clone(), version);
+                // (one that failed stays in the list, to be tried by hand)
+                if !failed {
+                    k.hidden.insert(path.clone());
+                }
+            });
+            self.folders.kept = Kept::load();
+            self.folders.store.job = None;
+            // (the next is decided by the library as it is with this one)
+            self.uwp_read = false;
+            self.reload_apps(None);
+            return;
+        }
+        let may = self.arcade.is_none() && !crate::arcade::is_on() && self.rt.installed() && self.runtime_job.is_none() && self.uwp_read && !self.apps_loading
+            && self.apps_error.is_none() && !self.jobs.busy() && self.starting.is_empty() && self.running.is_empty() && !folders::is_playing();
+        if !may {
+            return;
+        }
+        if let Some(look) = &self.folders.store.look {
+            let Ok((path, game)) = look.try_recv() else { return };
+            self.folders.store.look = None;
+            match game {
+                Some(g) => self.store_game_found(path, g),
+                None => {
+                    self.folders.store.passed.insert(path);
+                }
+            }
+            return;
+        }
+        let (shown, _) = self.folders.installable();
+        let next = shown.into_iter().filter(|p| !self.folders.store.passed.contains(p) && !self.store_game_removed(p))
+            .min_by_key(|p| (crate::store_games::rank(p), p.clone()));
+        let Some(path) = next else { return };
+        let (tx, rx) = channel();
+        let wake = self.wake();
+        std::thread::spawn(move || {
+            let game = std::panic::catch_unwind(|| crate::store_games::look(&path)).unwrap_or_default();
+            let _ = tx.send((path, game));
+            wake();
+        });
+        self.folders.store.look = Some(rx);
+    }
+
+    fn store_game_removed(&self, p: &Path) -> bool {
+        let at = p.canonicalize().unwrap_or_else(|_| p.to_path_buf());
+        self.folders.kept.removed.iter().any(|r| r.0 == folders::STORE && (Path::new(&r.1) == at || at.starts_with(&r.1)))
+    }
+
+    fn store_game_found(&mut self, path: PathBuf, g: crate::store_games::Game) {
+        let (name, version) = (g.info.name.clone(), g.info.version.clone());
+        let existing: Vec<crate::apps::App> = self.apps.iter().filter(|a| a.name.eq_ignore_ascii_case(&name)).cloned().collect();
+        let slot = crate::install::slot_for(&version);
+        if existing.iter().any(|a| a.version.as_deref() == Some(version.as_str()) || a.versions.iter().any(|v| v.slot == slot)) {
+            // here already: it isn't offered either
+            Kept::change(|k| {
+                k.hidden.insert(path);
+            });
+            self.folders.kept = Kept::load();
+            return;
+        }
+        if self.folders.kept.tried.get(&path) == Some(&version) {
+            self.folders.store.passed.insert(path);
+            return;
+        }
+        // another version beside one that is here has its own prefix and saves
+        let (slot, home) = self.plan_setup(&existing, &name, &version, None);
+        // (a package file is unpacked into the folder of games)
+        let to = match path.is_file() {
+            true => self.settings.games_dir(),
+            false => home.clone().unwrap_or_else(crate::paths::uwp_data),
+        };
+        let there = to.ancestors().find(|p| p.exists()).unwrap_or(Path::new("/"));
+        let need = g.copies.saturating_add(crate::store_games::SPARE);
+        if g.copies > 0 && crate::bundle::free_space(there).is_some_and(|free| free < need) {
+            let free = crate::bundle::free_space(there).unwrap_or(0);
+            if !self.folders.kept.no_room.contains(&path) {
+                Kept::change(|k| {
+                    k.no_room.insert(path.clone());
+                });
+                self.folders.kept = Kept::load();
+                self.banner(About::File(path.clone()), Level::Warning, t!("There isn't room to install {title}: it takes about {size}, and {free} are free.",
+                    title = g.info.display_name, size = util::human_size(need), free = util::human_size(free)));
+            }
+            self.folders.store.passed.insert(path);
+            return;
+        }
+        let source = crate::store_games::source(&path);
+        // (no launcher of a version beside the first: it would be named like its)
+        let launcher = self.settings.install_launcher && home.is_none();
+        let id = self.queue_setup(source, name, slot, home, launcher, None);
+        self.install_banner(id, &g.info.display_name, &version);
+        self.folders.store.job = Some((id, path, version));
     }
 
     /// The next games of one kind that wait, once what they run on is here.
@@ -369,7 +487,7 @@ impl Gui {
 
     pub(super) fn from_folders_dialog(&mut self, ui: &mut egui::Ui, hidden: &mut bool) -> Outcome {
         ui.heading(t!("Games to install from your folders"));
-        ui.label(t!("These have to be installed before they can be played. The files stay where they are."));
+        ui.label(t!("These have to be installed before they can be played. Pogue installs Windows Store games by itself; the others wait for you. The files stay where they are."));
         let (shown, away) = self.folders.installable();
         let all = if *hidden { &away } else { &shown };
         let (mut install, mut turn) = (None, None);
@@ -467,8 +585,9 @@ impl Gui {
 
     pub(super) fn library_settings(&mut self, ui: &mut egui::Ui) {
         self.games_folder_settings(ui);
+        self.bring_settings(ui);
         super::theme::headline(ui, t!("Folders with games"));
-        ui.dim(t!("Pogue looks through these folders when it starts and while it's open. Games that can be played at once are added to the library, and the others are offered for installing. The files stay where they are."));
+        ui.dim(t!("Pogue looks through these folders when it starts and while it's open. Games that can be played at once are added to the library, Windows Store games are installed by themselves, and the others are offered for installing. The files stay where they are."));
         let mut remove = None;
         for w in self.folders.list.iter().filter(|w| self.settings.library_folders.contains(&w.root)) {
             let s = &w.status;
@@ -504,7 +623,16 @@ impl Gui {
             ui.horizontal(|ui| {
                 ui.dim(tn!(out, "{n} game you removed isn't added again.", "{n} games you removed aren't added again."));
                 if ui.button(t!("Let them be added again")).on_hover_text(t!("Those that are still in your folders come back to the library.")).clicked() {
-                    Kept::change(|k| k.removed.clear());
+                    Kept::change(|k| {
+                        // (Store games that were removed are installed again)
+                        for r in std::mem::take(&mut k.removed).into_iter().filter(|r| r.0 == folders::STORE) {
+                            k.tried.remove(Path::new(&r.1));
+                            k.hidden.remove(Path::new(&r.1));
+                        }
+                        k.tried.retain(|p, _| k.hidden.contains(p));
+                        k.no_room.clear();
+                    });
+                    self.folders.store.passed.clear();
                     crate::extras::all_back();
                     self.folders.kept = Kept::load();
                     self.folders.list.iter().for_each(|w| w.forgot());

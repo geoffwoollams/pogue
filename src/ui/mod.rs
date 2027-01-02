@@ -7,7 +7,9 @@ mod account;
 mod arcade;
 mod ready;
 mod removal;
+pub mod bringin;
 mod consoles;
+mod cover;
 mod controllers;
 mod runners;
 mod folders;
@@ -36,6 +38,8 @@ mod tile;
 mod location;
 mod network;
 mod notes;
+mod scroll;
+mod details;
 
 use crate::apps::{self, App, AppOptions};
 use crate::consoles::Console;
@@ -328,6 +332,8 @@ pub struct Gui {
     /// Pogue's list of known games as last fetched: the sidebar shows their notes.
     pub known: Arc<crate::knownapps::Db>,
     apps_loading: bool,
+    /// The Store apps have been read, and not only from what was kept.
+    uwp_read: bool,
     /// A job changed the apps (an install, a version switch): their images are read again even when the list is the same.
     apps_changed: bool,
     /// A game to select once the library has it (a pogue://show link).
@@ -460,7 +466,7 @@ pub struct Gui {
     pad_zoom: i32,
     /// Sections to move by in the settings window: a controller's shoulder buttons, Ctrl+Tab.
     pub(super) settings_step: i32,
-    /// The grid's columns as last drawn, for moving up and down; scroll the selected game into view on the next frame.
+    /// The grid's columns as last drawn, for moving up and down.
     grid_cols: usize,
     /// The top bar as last drawn: Down from a control in it goes back to the games.
     top_rect: egui::Rect,
@@ -486,7 +492,8 @@ pub struct Gui {
     bar_widths: [f32; 4],
     /// The minimum window width last asked for.
     bar_min_sent: f32,
-    scroll_to_selected: bool,
+    /// Where the library is scrolled to.
+    scroll: scroll::Scroll,
     /// Whether the window had the focus at the last frame (release_lost_buttons).
     had_focus: bool,
     /// The game the last click in the library was on: a double-click plays a game only when both clicks were on it.
@@ -505,6 +512,7 @@ pub struct Gui {
     /// The Location settings' lookups (location.rs).
     location: location::LocationUi,
     folders: folders::Folders,
+    bringing: bringin::Bringing,
     /// Chosen in the list of what the folders have to install: opened once that is closed.
     folder_install: Option<PathBuf>,
     /// What was seen in the folders that are being opened.
@@ -525,6 +533,8 @@ struct Order {
     filter_only: Option<String>,
     sort: crate::settings::SortBy,
     shown: Arc<[usize]>,
+    /// One more each time it is worked out again.
+    rev: u64,
 }
 
 /// Those that can't be played come after all others, whatever the order, but for what is only away for a while.
@@ -603,6 +613,7 @@ impl Gui {
             known_rx,
             known: crate::knownapps::load(),
             apps_loading: false,
+            uwp_read: false,
             apps_changed: false,
             pending_select: select,
             apps_error: None,
@@ -712,7 +723,11 @@ impl Gui {
             bar_base: 0.0,
             bar_widths: [100.0, 130.0, 160.0, 44.0],
             bar_min_sent: 0.0,
-            scroll_to_selected: true,
+            scroll: {
+                let mut s = scroll::Scroll::default();
+                s.reveal(scroll::Reveal::Start);
+                s
+            },
             had_focus: true,
             first_click: None,
             minimized_for_game: false,
@@ -724,6 +739,7 @@ impl Gui {
             tile_wake: f64::MAX,
             location: Default::default(),
             folders: Default::default(),
+            bringing: Default::default(),
             folder_install: None,
             looked: Vec::new(),
             ctx,
@@ -1468,6 +1484,7 @@ impl Gui {
             match r {
                 Ok(list) => {
                     self.apps_error = None;
+                    self.uwp_read = true;
                     // the same list as shown (the cached one at start): nothing to redraw, so nothing flickers
                     if std::mem::take(&mut self.apps_changed) || !apps::same(&list, &self.uwp_apps) {
                         self.uwp_apps = list;
@@ -1562,6 +1579,8 @@ impl Gui {
                     }
                 }
                 UiEvent::Beside { more, asked } => self.beside_consoles(more, asked),
+                UiEvent::BringPlanned { id, items } => self.bring_planned(id, items),
+                UiEvent::Brought { id, brought } => self.brought(id, *brought),
                 UiEvent::Unpacked { archive, dir } => self.unpacked(&archive, dir),
                 UiEvent::Exported(p) => {
                     let (text, folder) = if p.is_file() {
@@ -1859,7 +1878,7 @@ impl Gui {
         if self.apps.iter().any(|a| a.id() == id) {
             self.pending_select = None;
             self.selected = Some(id);
-            self.scroll_to_selected = true;
+            self.scroll.reveal(scroll::Reveal::Glide);
         }
     }
 
@@ -1975,7 +1994,9 @@ impl Gui {
         // (before the look at them: what changes meanwhile is another order)
         let playable = playable::changes();
         let shown: Arc<[usize]> = self.work_out_shown().into();
+        let rev = order.as_ref().map_or(0, |o| o.rev) + 1;
         *order = Some(Order {
+            rev,
             apps: self.apps_rev,
             records: self.records.changes(),
             playable,
@@ -1989,6 +2010,11 @@ impl Gui {
             shown: shown.clone(),
         });
         shown
+    }
+
+    /// Changes whenever the library shows other games, or in another order.
+    fn shown_rev(&self) -> u64 {
+        self.order.borrow().as_ref().map_or(0, |o| o.rev)
     }
 
     fn work_out_shown(&self) -> Vec<usize> {
@@ -2452,9 +2478,14 @@ impl Gui {
                 self.queue_setup(path, i.name.clone(), None, None, launcher, None);
             }
             (Ok(i), e) if e.is_empty() => {
-                let launcher = self.settings.install_launcher;
-                let id = self.queue_setup(path, i.name.clone(), None, None, launcher, None);
-                self.install_banner(id, &i.display_name, &i.version);
+                let (launcher, i) = (self.settings.install_launcher, i.clone());
+                // (an unpacked package's folder may go to the folder of games first. One that is converted is copied there anyway)
+                let given = if is_file { Vec::new() } else { vec![(path.clone(), crate::bringin::Hint::Store)] };
+                self.bring(given, move |gui, now| {
+                    let Some(path) = now(&path) else { return };
+                    let id = gui.queue_setup(path, i.name.clone(), None, None, launcher, None);
+                    gui.install_banner(id, &i.display_name, &i.version);
+                });
             }
             // set up already (replace it, or keep both?), or unreadable: ask
             _ => self.ask(Dialog::Install { path, is_file, info, existing, same: SameName::Replace(0), launcher: self.settings.install_launcher }),
@@ -2816,7 +2847,7 @@ impl eframe::App for Gui {
                 self.failure_notice(&key, &r, &title);
             }
         }
-        // for testing: a console's dialog (POGUE_TEST_DIALOG=bios, folders, or remove, several, earlier, export or play for the game selected)
+        // for testing: a console's dialog (POGUE_TEST_DIALOG=bios, folders, or remove, several, earlier, export, play or details for the game selected)
         if self.frames > 10 && std::env::var_os("POGUE_TEST_SELECT").is_none() {
             if let Ok(which) = std::env::var("POGUE_TEST_DIALOG") {
                 std::env::remove_var("POGUE_TEST_DIALOG");

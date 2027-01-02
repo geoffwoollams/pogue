@@ -109,6 +109,10 @@ impl Gui {
                 self.turn_hidden(a);
                 return true;
             }
+            if item(ui, true, t!("Details…")) {
+                self.dialog = Some(self.details_dialog_for(a));
+                return true;
+            }
             if item(ui, true, t!("Remove…")) {
                 self.dialog = Some(super::dialogs::uninstall(self, a));
                 return true;
@@ -317,6 +321,10 @@ impl Gui {
 
         // the rest
         section(ui, t!("Manage"));
+        if item(ui, true, t!("Details…")) {
+            self.dialog = Some(self.details_dialog_for(a));
+            return true;
+        }
         if item(ui, true, t!("Rename…")) {
             self.dialog = Some(Dialog::Rename { name: a.name.clone(), text: self.title_of(a) });
             return true;

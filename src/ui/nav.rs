@@ -174,7 +174,7 @@ impl Gui {
         if !self.selected.as_ref().map(|s| visible.contains(s)).unwrap_or(false) {
             self.selected = visible.first().cloned();
         }
-        self.scroll_to_selected = true;
+        self.scroll.reveal(super::scroll::Reveal::Glide);
     }
 
     /// To the first button of a library that shows no games: with the next picture, or this press would go on to the one after it.
@@ -386,7 +386,7 @@ impl Gui {
             };
             self.selected = Some(ids[next].clone());
             self.settings.last_selected = self.selected.clone();
-            self.scroll_to_selected = true;
+            self.scroll.reveal(super::scroll::Reveal::Glide);
             return;
         }
         // (without games the arrows are for the buttons there: from the first on, egui goes to the nearest)

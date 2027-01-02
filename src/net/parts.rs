@@ -30,7 +30,8 @@ const ELECTRON: &str = "electron";
 const OWN_PS2: &str = "own/ps2/";
 const OWN_PS3: &str = "own/ps3/PS3UPDAT.PUP";
 /// Where wine-pogue's list of downloads is (as in uwptool.py).
-const LIST_URLS: [&str; 2] = ["https://raw.githubusercontent.com/geoffwoollams/pogue-data/main/downloads.txt",
+const LIST_URLS: [&str; 3] = ["https://raw.githubusercontent.com/geoffwoollams/pogue-data/main/downloads.txt",
+                              "https://raw.githubusercontent.com/geoffwoollams/pogue/main/backup/downloads.txt",
                               "https://raw.githubusercontent.com/geoffwoollams/wine-pogue/main/downloads.txt"];
 /// An offer with more of them isn't one of Pogue's; everything there is may be more, with the known games' pictures.
 const MOST: usize = 300;
@@ -329,7 +330,9 @@ fn internet() -> bool {
             // (a test's network has a server of its own)
             #[cfg(debug_assertions)]
             let url = std::env::var("POGUE_TEST_INTERNET").unwrap_or(url);
-            let is = within(move || github::fetch_text(&url).is_ok()) == Some(true);
+            // (the second copy of the first, where that one is gone)
+            let second = (url == LIST_URLS[0]).then(|| LIST_URLS[1].to_string());
+            let is = within(move || github::fetch_text(&url).is_ok() || second.is_some_and(|u| github::fetch_text(&u).is_ok())) == Some(true);
             *last = Some((std::time::Instant::now(), is));
             is
         }

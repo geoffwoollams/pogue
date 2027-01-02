@@ -22,8 +22,10 @@ pub struct Extra {
     /// How the ids of the games start that it is for, when that isn't `title_id`.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub games: Vec<String>,
+    #[serde(deserialize_with = "crate::util::mended")]
     pub name: String,
     /// That game's name, when it says that.
+    #[serde(deserialize_with = "crate::util::mended")]
     pub game: String,
     /// Where a runner has it when it isn't the player's own file or folder: a path in the data folder.
     pub place: String,
@@ -158,7 +160,9 @@ pub struct Content {
     pub kind: String,
     pub title_id: String,
     pub games: Vec<String>,
+    #[serde(deserialize_with = "crate::util::mended")]
     pub name: String,
+    #[serde(deserialize_with = "crate::util::mended")]
     pub game: String,
     pub path: PathBuf,
     /// As in `Extra`, and where it starts there.
@@ -370,6 +374,21 @@ impl Console {
         }
     }
 
+    /// Things were moved or copied: those that are kept by where they were are kept by where they are now.
+    pub fn moved(self, now: &dyn Fn(&Path) -> Option<PathBuf>) -> Result<(), String> {
+        let _one = lock_games();
+        let mut all: Vec<Extra> = util::json_to_change(&self.extras_file())?;
+        let before = all.clone();
+        for e in &mut all {
+            if let Some(to) = now(&e.path) {
+                e.path = to;
+                e.disk = e.path.metadata().map_or(0, |m| std::os::unix::fs::MetadataExt::dev(&m));
+            }
+            e.answers = std::mem::take(&mut e.answers).into_iter().map(|(p, a)| (now(&p).unwrap_or(p), a)).collect();
+        }
+        if all != before { write_json(&self.extras_file(), &all) } else { Ok(()) }
+    }
+
     /// Keep these too. One that is known already is brought up to date.
     pub(super) fn keep_extras(self, found: &[Extra]) -> Result<(), String> {
         if found.is_empty() {
@@ -523,4 +542,20 @@ fn seen(mut all: Vec<Extra>, how: How) -> Vec<Extra> {
 
 fn file_name(p: &Path) -> String {
     p.file_name().unwrap_or_default().to_string_lossy().to_string()
+}
+
+#[cfg(test)]
+mod name_tests {
+    use super::*;
+
+    /// A name that a file on the disk has wrongly is read rightly, from a runner and from what was kept.
+    #[test]
+    fn names_are_read_as_they_were_meant() {
+        let wrong = "Brick Kingdom\u{c2}\u{ae}";
+        let json = serde_json::json!({"name": wrong, "game": wrong, "title_id": "1", "kind": "update"}).to_string();
+        let e: Extra = serde_json::from_str(&json).unwrap();
+        let c: Content = serde_json::from_str(&json).unwrap();
+        let k: Known = serde_json::from_str(&json).unwrap();
+        assert_eq!([&e.name, &e.game, &c.name, &c.game, &k.name], ["Brick Kingdom®"; 5]);
+    }
 }

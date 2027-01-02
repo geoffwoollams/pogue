@@ -286,7 +286,8 @@ pub fn repoint_launchers() {
                 continue;
             }
             let Ok(text) = std::fs::read_to_string(e.path()) else { continue };
-            if let Some(fixed) = repoint_text(&text, &exe) {
+            let pictured = crate::others::with_picture(&text);
+            if let Some(fixed) = repoint_text(pictured.as_deref().unwrap_or(&text), &exe).or(pictured) {
                 if util::write_if_changed(&e.path(), fixed.as_bytes()).unwrap_or(false) {
                     crate::others::may_start_it(&e.path());
                     changed = true;
@@ -505,6 +506,13 @@ pub fn uninstall() -> Result<(), String> {
     crate::android::forget_icons();
     set_default_entries(&[], Some(ANDROID_ENTRY));
     crate::autostart::set(crate::autostart::PLAYER, false)?;
+    // (what gave the games' windows their names)
+    for e in std::fs::read_dir(paths::applications()).into_iter().flatten().flatten() {
+        let name = e.file_name().to_string_lossy().to_string();
+        if name.starts_with("pogue-window-") && name.ends_with(".desktop") {
+            let _ = std::fs::remove_file(e.path());
+        }
+    }
     for f in [desktop_file(), android_desktop_file(), android_marker(), icon_file(), mime_file(), crate::assoc::mime_file(), paths::installed_exe()] {
         match std::fs::remove_file(&f) {
             Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(format!("{}: {e}", f.display())),
