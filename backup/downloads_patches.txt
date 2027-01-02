@@ -1,0 +1,9 @@
+# The versions of the game patches Pogue downloads. A line here counts over the same name in the console's own list, so newer
+# patches need no release of a runner or of Pogue (from Pogue 1.0.0; older ones use the list's own).
+# Lines as in downloads.txt, each name after its console's:
+# <console>/<name> <version> <sha256> <oldest Pogue, or 0> <address> [<address> ...]
+#
+# To offer newer patches: put in the newer commit and what its archive hashes to. Only names ending in "patches" count.
+xbox360/patches 9f74bebc7d25bbbbbd8cee2a18349255a002be04 a8d6a8123c333b946e50f4c829c04b5c513f49d056d650f7965a2c27fc009e85 0 https://github.com/xenia-canary/game-patches/archive/9f74bebc7d25bbbbbd8cee2a18349255a002be04.tar.gz
+xbox360/pogue-patches 9bebff3db03a6bfa16bcbce0c504d71da9a6e741 6440c964b63b592f90ab5e2e042009ad22aa10a6622addcd746a4ea583906653 1.0.0 https://raw.githubusercontent.com/geoffwoollams/pogue-data/9bebff3db03a6bfa16bcbce0c504d71da9a6e741/patches/xbox360.tar.gz https://raw.githubusercontent.com/geoffwoollams/pogue/main/backup/patches/xbox360.tar.gz
+ps2/patches 1b2f9080d45ea626df84b818bcedf23c6edd635b cdbf1ed296b42ae6e1473a45eaf45480d391c66f699f2b599574ab610f53f47c 0 https://github.com/PCSX2/pcsx2_patches/archive/1b2f9080d45ea626df84b818bcedf23c6edd635b.tar.gz
